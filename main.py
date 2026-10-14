@@ -1,0 +1,609 @@
+"""BG Gremlin Group — TTV desktop application (Qt, CPU only)."""
+from __future__ import annotations
+
+import importlib.util
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from PySide6.QtCore import Qt, QThread, QTimer, QUrl, Signal
+from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap, QLinearGradient
+from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
+from PySide6.QtWidgets import (
+    QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog,
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
+    QMessageBox, QProgressBar, QPushButton, QScrollArea, QSizePolicy,
+    QSpacerItem, QSplitter, QTextEdit, QVBoxLayout, QWidget,
+)
+
+from ttv_core import (
+    CATALOGUE, VOICE_BY_KEY, Voice, export_audio, install_voice,
+    model_files, new_preview_path, read_settings, ready, save_settings,
+    speaker_options, synthesize,
+)
+
+APP_TITLE = "TTV | BG Gremlin Group"
+PURPLE = "#A96AFF"
+CSS = """
+QWidget { color: #F1ECFA; font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; }
+QWidget#sidebar { background-color: #100D17; border-right: 1px solid #3A284D; }
+QFrame#panel { background-color: rgba(22, 17, 32, 238); border: 1px solid #372A4B; border-radius: 17px; }
+QFrame#mini { background-color: #21172F; border: 1px solid #403054; border-radius: 12px; }
+QLabel#eyebrow { font-size: 11px; font-weight: 800; color: #AE80EA; letter-spacing: 2px; }
+QLabel#heading { font-size: 29px; font-weight: 800; color: #FFFFFF; }
+QLabel#title { font-size: 19px; font-weight: 750; color: #F5EEFF; }
+QLabel#muted { color: #A99EB7; }
+QLabel#stat { color: #D9C2FF; font-size: 19px; font-weight: 750; }
+QTextEdit, QLineEdit, QComboBox, QDoubleSpinBox {
+    background-color: #100E19; color: #F4EDFF; border: 1px solid #48335F;
+    border-radius: 9px; padding: 10px 12px; selection-background-color: #6E39B5;
+}
+QTextEdit:focus, QLineEdit:focus, QComboBox:focus, QDoubleSpinBox:focus { border: 1px solid #B782FF; }
+QTextEdit { font-size: 14px; line-height: 1.5; }
+QComboBox { min-height: 18px; }
+QComboBox::drop-down { border: none; width: 25px; }
+QComboBox QAbstractItemView { background: #1E152C; border: 1px solid #8257AD; selection-background-color: #513276; }
+QPushButton {
+    border: 1px solid #4B375F; border-radius: 10px; background: #251A35;
+    padding: 11px 16px; font-weight: 650; color: #EEE5F9;
+}
+QPushButton:hover { background-color: #3B2853; border-color: #9861D2; }
+QPushButton:pressed { background-color: #563573; }
+QPushButton:disabled { color: #736883; background: #1B1722; border-color: #33283E; }
+QPushButton#primary { background: #8244CE; color: #FFFFFF; border: 1px solid #AC72F4; }
+QPushButton#primary:hover { background: #9B59E3; }
+QPushButton#secondary { background: #311D49; border-color: #7045A0; }
+QPushButton#quiet { background: transparent; border-color: #3C2E4B; }
+QProgressBar { background: #130F1E; border: 1px solid #3D2C51; border-radius: 6px; height: 12px; text-align: center; color: transparent; }
+QProgressBar::chunk { background: #AD70F5; border-radius: 5px; }
+QCheckBox { spacing: 10px; color: #D7CDE4; }
+QCheckBox::indicator { height: 15px; width: 15px; border: 1px solid #8163A4; border-radius: 4px; background: #181022; }
+QCheckBox::indicator:checked { background: #9451D7; }
+QScrollBar:vertical { background: #171121; width: 9px; border: none; }
+QScrollBar::handle:vertical { background: #59416B; border-radius: 4px; min-height: 26px; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
+"""
+
+def bundled_asset(filename: str) -> Path:
+    root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    return root / "assets" / filename
+
+class CarbonBackground(QWidget):
+    """Subtle procedural woven-carbon texture; no external image dependency."""
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+        gradient = QLinearGradient(0, 0, self.width(), self.height())
+        gradient.setColorAt(0, QColor("#140F1D"))
+        gradient.setColorAt(1, QColor("#07060B"))
+        painter.fillRect(self.rect(), gradient)
+        painter.setPen(QPen(QColor(104, 72, 134, 18), 1))
+        for y in range(0, self.height(), 12):
+            offset = 6 if (y // 12) % 2 else 0
+            for x in range(-12 + offset, self.width(), 12):
+                painter.drawLine(x, y, x + 7, y + 7)
+                painter.drawLine(x + 7, y, x, y + 7)
+        painter.end()
+
+class Job(QThread):
+    update = Signal(float, str)
+    success = Signal(object)
+    failure = Signal(str)
+
+    def __init__(self, kind: str, **params):
+        super().__init__()
+        self.kind, self.params = kind, params
+
+    def run(self):
+        try:
+            if self.kind == "download":
+                install_voice(self.params["voice"], self.params["directory"],
+                              self.update.emit, self.isInterruptionRequested)
+                self.success.emit("download")
+            elif self.kind == "generate":
+                voice = self.params["voice"]
+                directory = self.params["directory"]
+                if not ready(voice, directory):
+                    self.update.emit(0, "Installing voice model files (first use)")
+                    install_voice(voice, directory, lambda p, s: self.update.emit(p * 0.6, s),
+                                  self.isInterruptionRequested)
+                if self.isInterruptionRequested():
+                    raise InterruptedError("Generation cancelled")
+                wav = new_preview_path()
+                try:
+                    synthesize(voice, directory, self.params["text"], self.params["speed"],
+                               wav, self.params["speaker_id"],
+                               lambda p, s: self.update.emit(0.6 + p * 0.4, s),
+                               self.isInterruptionRequested)
+                except Exception:
+                    wav.unlink(missing_ok=True)
+                    raise
+                self.success.emit(("generate", str(wav)))
+            elif self.kind == "export":
+                export_audio(self.params["wav"], self.params["output"])
+                self.success.emit(("export", str(self.params["output"])))
+            elif self.kind == "dependencies":
+                if getattr(sys, "frozen", False):
+                    raise RuntimeError("Packaged builds include Python dependencies. Rebuild if a module is missing.")
+                commands = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
+                            "kokoro-onnx", "piper-tts", "soundfile", "imageio-ffmpeg"]
+                self.update.emit(0.1, "Installing missing Python packages into this interpreter")
+                subprocess.run(commands, check=True, capture_output=True, text=True,
+                               timeout=1800, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                self.update.emit(1, "Runtime dependencies installed")
+                self.success.emit("dependencies")
+            else:
+                raise ValueError(f"Unknown task: {self.kind}")
+        except InterruptedError as exc:
+            self.failure.emit(str(exc))
+        except subprocess.CalledProcessError as exc:
+            details = (exc.stderr or exc.stdout or str(exc)).strip()
+            self.failure.emit(details[-3000:])
+        except Exception as exc:
+            self.failure.emit(f"{type(exc).__name__}: {exc}")
+
+class Studio(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.config = read_settings()
+        self._voice_dir = Path(str(self.config["voice_dir"])).expanduser()
+        self.preview: Path | None = None
+        self.worker: Job | None = None
+        self.audio_output = QAudioOutput(self)
+        self.audio_output.setVolume(0.9)
+        self.player = QMediaPlayer(self)
+        self.player.setAudioOutput(self.audio_output)
+        self.player.errorOccurred.connect(lambda *_: self._status(self.player.errorString()))
+        self.setWindowTitle(APP_TITLE)
+        icon = bundled_asset("brand_logo.jpg")
+        if icon.is_file():
+            self.setWindowIcon(QIcon(str(icon)))
+        self.resize(1200, 760)
+        self.setMinimumSize(930, 630)
+        self._construct()
+        self._refresh_voices()
+        self._refresh_state()
+        self._status("Ready · CPU inference · No GPU required")
+        QTimer.singleShot(400, self._check_dependencies)
+
+    def _label(self, text: str, role: str = "muted") -> QLabel:
+        item = QLabel(text)
+        item.setObjectName(role)
+        item.setWordWrap(True)
+        return item
+
+    def _panel(self, layout: QVBoxLayout | QHBoxLayout) -> QFrame:
+        card = QFrame()
+        card.setObjectName("panel")
+        card.setLayout(layout)
+        return card
+
+    def _construct(self):
+        canvas = CarbonBackground()
+        self.setCentralWidget(canvas)
+        outer = QHBoxLayout(canvas)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        sidebar = QWidget(objectName="sidebar")
+        sidebar.setFixedWidth(237)
+        side = QVBoxLayout(sidebar)
+        side.setContentsMargins(24, 26, 24, 25)
+        side.setSpacing(17)
+        logo = QLabel()
+        logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        pix = QPixmap(str(bundled_asset("brand_logo.jpg")))
+        if not pix.isNull():
+            logo.setPixmap(pix.scaled(184, 184, Qt.AspectRatioMode.KeepAspectRatio,
+                                      Qt.TransformationMode.SmoothTransformation))
+        else:
+            logo.setText("BG\nGREMLIN\nGROUP")
+        side.addWidget(logo)
+        side.addWidget(self._label("BG GREMLIN GROUP", "eyebrow"))
+        side.addWidget(self._label("TEXT TO VOICE", "title"))
+        side.addWidget(self._label("Private, offline-capable narration studio.\nBuilt for Windows · CPU only."))
+        side.addSpacing(12)
+        side.addWidget(self._label("VOICE LIBRARY", "eyebrow"))
+        self.library_count = self._label("", "stat")
+        side.addWidget(self.library_count)
+        self.storage_label = self._label("")
+        self.storage_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        side.addWidget(self.storage_label)
+        change = QPushButton("Change voice folder")
+        change.setObjectName("quiet")
+        change.clicked.connect(self._change_directory)
+        side.addWidget(change)
+        open_folder = QPushButton("Open voice folder")
+        open_folder.setObjectName("quiet")
+        open_folder.clicked.connect(self._open_directory)
+        side.addWidget(open_folder)
+        side.addStretch()
+        side.addWidget(self._label("MODEL SOURCES", "eyebrow"))
+        side.addWidget(self._label("Kokoro (Apache 2.0 model)\nPiper (individual voice licences vary)\nDownloads require internet once."))
+        side.addWidget(self._label("TTV / BG Gremlin Group  •  v1.0"))
+        outer.addWidget(sidebar)
+
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        area.setStyleSheet("QScrollArea { background: transparent; border: none; } QScrollArea > QWidget > QWidget { background: transparent; }")
+        main = QWidget()
+        main_layout = QVBoxLayout(main)
+        main_layout.setContentsMargins(35, 29, 35, 27)
+        main_layout.setSpacing(22)
+
+        header = QHBoxLayout()
+        headline = QVBoxLayout()
+        headline.setSpacing(3)
+        headline.addWidget(self._label("CREATION DESK  /  TTV", "eyebrow"))
+        headline.addWidget(self._label("Voiceover Studio", "heading"))
+        headline.addWidget(self._label("Write, audition, and export broadcast-ready narration."))
+        header.addLayout(headline)
+        header.addStretch()
+        badge = self._label("●  LOCAL CPU MODE", "eyebrow")
+        badge.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        header.addWidget(badge)
+        main_layout.addLayout(header)
+
+        content = QHBoxLayout()
+        content.setSpacing(18)
+        editor_layout = QVBoxLayout()
+        editor_layout.setContentsMargins(21, 22, 21, 22)
+        editor_layout.setSpacing(14)
+        editor_layout.addWidget(self._label("NARRATION SCRIPT", "eyebrow"))
+        editor_layout.addWidget(self._label("Your text", "title"))
+        self.text = QTextEdit()
+        self.text.setPlaceholderText("Type or paste the exact narration you want spoken…")
+        self.text.setMinimumHeight(310)
+        self.text.textChanged.connect(self._text_changed)
+        editor_layout.addWidget(self.text, stretch=1)
+        self.char_count = self._label("0 characters")
+        editor_layout.addWidget(self.char_count)
+        content.addWidget(self._panel(editor_layout), stretch=3)
+
+        choices = QVBoxLayout()
+        choices.setContentsMargins(20, 22, 20, 22)
+        choices.setSpacing(12)
+        choices.addWidget(self._label("VOICE ENGINE", "eyebrow"))
+        choices.addWidget(self._label("Choose a narrator", "title"))
+        self.search = QLineEdit()
+        self.search.setPlaceholderText("Search name, accent, or engine")
+        self.search.textChanged.connect(self._refresh_voices)
+        choices.addWidget(self.search)
+        self.voice_combo = QComboBox()
+        self.voice_combo.currentIndexChanged.connect(self._voice_changed)
+        choices.addWidget(self.voice_combo)
+        self.voice_description = self._label("")
+        choices.addWidget(self.voice_description)
+        self.download_button = QPushButton("Download selected voice")
+        self.download_button.setObjectName("secondary")
+        self.download_button.clicked.connect(self._download)
+        choices.addWidget(self.download_button)
+        choices.addSpacing(5)
+        choices.addWidget(self._label("SPEAKER", "eyebrow"))
+        self.speaker_combo = QComboBox()
+        choices.addWidget(self.speaker_combo)
+        choices.addWidget(self._label("SPEAKING SPEED", "eyebrow"))
+        self.speed = QDoubleSpinBox()
+        self.speed.setMinimum(0.7)
+        self.speed.setMaximum(1.3)
+        self.speed.setSingleStep(0.05)
+        self.speed.setDecimals(2)
+        self.speed.setSuffix(" ×")
+        try:
+            self.speed.setValue(float(self.config["speed"]))
+        except (ValueError, TypeError):
+            self.speed.setValue(1.0)
+        self.speed.valueChanged.connect(self._save_preferences)
+        choices.addWidget(self.speed)
+        choices.addStretch()
+        self.generate_button = QPushButton("✦  Generate voiceover")
+        self.generate_button.setObjectName("primary")
+        self.generate_button.clicked.connect(self._generate)
+        choices.addWidget(self.generate_button)
+        content.addWidget(self._panel(choices), stretch=2)
+        main_layout.addLayout(content, stretch=1)
+
+        foot = QHBoxLayout()
+        foot.setSpacing(15)
+        player = QVBoxLayout()
+        player.setContentsMargins(19, 17, 19, 17)
+        player.setSpacing(11)
+        player.addWidget(self._label("PLAYBACK & TASK STATUS", "eyebrow"))
+        playback = QHBoxLayout()
+        self.play_button = QPushButton("▶  Play")
+        self.play_button.clicked.connect(self._play)
+        self.stop_button = QPushButton("■  Stop")
+        self.stop_button.setObjectName("quiet")
+        self.stop_button.clicked.connect(self.player.stop)
+        self.cancel_button = QPushButton("Cancel task")
+        self.cancel_button.setObjectName("quiet")
+        self.cancel_button.clicked.connect(self._cancel)
+        playback.addWidget(self.play_button)
+        playback.addWidget(self.stop_button)
+        playback.addWidget(self.cancel_button)
+        playback.addStretch()
+        player.addLayout(playback)
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setValue(0)
+        player.addWidget(self.progress_bar)
+        self.status = self._label("Ready")
+        player.addWidget(self.status)
+        foot.addWidget(self._panel(player), stretch=3)
+
+        export = QVBoxLayout()
+        export.setContentsMargins(19, 17, 19, 17)
+        export.setSpacing(11)
+        export.addWidget(self._label("EXPORT AUDIO", "eyebrow"))
+        self.format = QComboBox()
+        self.format.addItem("MP3 · High quality", "mp3")
+        self.format.addItem("WAV · Lossless", "wav")
+        self.format.setCurrentIndex(0 if self.config.get("format") != "wav" else 1)
+        self.format.currentIndexChanged.connect(self._save_preferences)
+        export.addWidget(self.format)
+        self.export_button = QPushButton("Export to file")
+        self.export_button.setObjectName("primary")
+        self.export_button.clicked.connect(self._export)
+        export.addWidget(self.export_button)
+        foot.addWidget(self._panel(export), stretch=2)
+        main_layout.addLayout(foot)
+
+        area.setWidget(main)
+        outer.addWidget(area, stretch=1)
+
+    def _selected_voice(self) -> Voice | None:
+        return VOICE_BY_KEY.get(self.voice_combo.currentData())
+
+    def _refresh_voices(self):
+        old = self.voice_combo.currentData() or self.config.get("voice", "bf_emma")
+        needle = self.search.text().strip().lower()
+        self.voice_combo.blockSignals(True)
+        self.voice_combo.clear()
+        for v in CATALOGUE:
+            searchable = f"{v.name} {v.key} {v.engine} {v.accent} {v.description}".lower()
+            if needle and needle not in searchable:
+                continue
+            self.voice_combo.addItem(f"{v.name}  ·  {v.accent}  /  {v.engine}", v.key)
+        index = self.voice_combo.findData(old)
+        self.voice_combo.setCurrentIndex(index if index >= 0 else (0 if self.voice_combo.count() else -1))
+        self.voice_combo.blockSignals(False)
+        self._voice_changed()
+
+    def _voice_changed(self):
+        voice = self._selected_voice()
+        self.speaker_combo.clear()
+        if voice:
+            is_ready = ready(voice, self._voice_dir)
+            self.voice_description.setText(
+                f"{voice.description}  •  {('Installed' if is_ready else 'Not installed')}"
+                f"\n{voice.engine} local inference")
+            self.download_button.setText("Voice installed ✓" if is_ready else "↓  Download selected voice")
+            self.download_button.setEnabled(not is_ready and self.worker is None)
+            for title, sid in speaker_options(voice, self._voice_dir):
+                self.speaker_combo.addItem(title, sid)
+            self.config["voice"] = voice.key
+            self._save_preferences()
+        self.generate_button.setEnabled(bool(voice) and self.worker is None and bool(self.text.toPlainText().strip()))
+        self._update_library_stats()
+
+    def _update_library_stats(self):
+        installed = sum(ready(v, self._voice_dir) for v in CATALOGUE)
+        self.library_count.setText(f"{installed} / {len(CATALOGUE)} listed")
+        self.storage_label.setText(str(self._voice_dir))
+
+    def _text_changed(self):
+        self.char_count.setText(f"{len(self.text.toPlainText()):,} characters")
+        self.generate_button.setEnabled(bool(self.text.toPlainText().strip())
+                                        and self._selected_voice() is not None
+                                        and self.worker is None)
+
+    def _save_preferences(self, *_):
+        self.config["voice_dir"] = str(self._voice_dir)
+        self.config["speed"] = self.speed.value()
+        self.config["format"] = self.format.currentData()
+        try:
+            save_settings(self.config)
+        except OSError as exc:
+            self._status(f"Could not save settings: {exc}")
+
+    def _change_directory(self):
+        selected = QFileDialog.getExistingDirectory(self, "Choose your voice library", str(self._voice_dir))
+        if selected:
+            self._voice_dir = Path(selected)
+            self._save_preferences()
+            self._refresh_state()
+            self._status("Voice library location updated. Existing files were not moved.")
+
+    def _open_directory(self):
+        try:
+            self._voice_dir.mkdir(parents=True, exist_ok=True)
+            from PySide6.QtGui import QDesktopServices
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(self._voice_dir)))
+        except OSError as exc:
+            QMessageBox.warning(self, "Folder unavailable", str(exc))
+
+    def _status(self, message: str):
+        self.status.setText(message)
+
+    def _refresh_state(self):
+        self._voice_changed()
+        enabled = self.preview is not None and self.preview.is_file()
+        self.play_button.setEnabled(enabled)
+        self.stop_button.setEnabled(enabled)
+        self.export_button.setEnabled(enabled and self.worker is None)
+        self.cancel_button.setEnabled(self.worker is not None)
+
+    def _begin(self, kind: str, **params):
+        if self.worker is not None:
+            return
+        self.player.stop()
+        self.worker = Job(kind, **params)
+        self.worker.update.connect(self._progress)
+        self.worker.success.connect(self._success)
+        self.worker.failure.connect(self._failure)
+        self.worker.finished.connect(self._finished)
+        self.progress_bar.setValue(0)
+        self.generate_button.setEnabled(False)
+        self.download_button.setEnabled(False)
+        self.export_button.setEnabled(False)
+        self.cancel_button.setEnabled(True)
+        self._status("Starting task…")
+        self.worker.start()
+
+    def _progress(self, fraction: float, message: str):
+        self.progress_bar.setValue(int(max(0, min(1, fraction)) * 100))
+        self._status(message)
+
+    def _download(self):
+        voice = self._selected_voice()
+        if voice:
+            self._begin("download", voice=voice, directory=self._voice_dir)
+
+    def _generate(self):
+        voice = self._selected_voice()
+        if voice is None:
+            return
+        if not self.text.toPlainText().strip():
+            QMessageBox.information(self, "No text", "Enter narration text before generating.")
+            return
+        if not ready(voice, self._voice_dir):
+            files = model_files(voice, self._voice_dir)
+            names = "\n".join(f"• {path.name}" for _, path, _ in files if not path.is_file())
+            reply = QMessageBox.question(
+                self, "Download voice files?",
+                f"{voice.name} needs model files. Download them from the official project now?\n\n"
+                f"{names}\n\nThe files stay in your chosen voice library.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.Yes)
+            if reply != QMessageBox.StandardButton.Yes:
+                return
+        self._begin("generate", voice=voice, directory=self._voice_dir,
+                    text=self.text.toPlainText(), speed=self.speed.value(),
+                    speaker_id=self.speaker_combo.currentData())
+
+    def _play(self):
+        if not self.preview or not self.preview.is_file():
+            return
+        if self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
+            self.player.pause()
+            self.play_button.setText("▶  Resume")
+        else:
+            self.player.play()
+            self.play_button.setText("Ⅱ  Pause")
+
+    def _export(self):
+        if not self.preview or not self.preview.is_file():
+            return
+        extension = str(self.format.currentData())
+        directory = str(self.config.get("last_export_dir") or Path.home() / "Documents")
+        filename = str(Path(directory) / f"BGGremlin_TTV_voiceover.{extension}")
+        selected, _ = QFileDialog.getSaveFileName(
+            self, "Export voiceover", filename,
+            "MP3 Audio (*.mp3)" if extension == "mp3" else "WAV Audio (*.wav)")
+        if selected:
+            destination = Path(selected)
+            if destination.suffix.lower() != f".{extension}":
+                destination = destination.with_suffix(f".{extension}")
+            if destination.exists():
+                choice = QMessageBox.question(self, "Replace existing file?",
+                                              f"Replace {destination.name}?",
+                                              QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                              QMessageBox.StandardButton.No)
+                if choice != QMessageBox.StandardButton.Yes:
+                    return
+            self.config["last_export_dir"] = str(destination.parent)
+            self._save_preferences()
+            self._begin("export", wav=self.preview, output=destination)
+
+    def _cancel(self):
+        if self.worker:
+            self.worker.requestInterruption()
+            self._status("Cancellation requested. Finishing the active operation…")
+            self.cancel_button.setEnabled(False)
+
+    def _success(self, result):
+        if result == "download":
+            self._status("Voice installed and ready for offline narration.")
+        elif result == "dependencies":
+            self._status("Python runtime dependencies installed.")
+        elif isinstance(result, tuple) and result[0] == "generate":
+            old = self.preview
+            self.preview = Path(result[1])
+            self.player.setSource(QUrl.fromLocalFile(str(self.preview)))
+            self._status("Voiceover generated. Play it or export as MP3/WAV.")
+            if old and old != self.preview:
+                try:
+                    old.unlink(missing_ok=True)
+                except OSError:
+                    pass
+        elif isinstance(result, tuple) and result[0] == "export":
+            self._status(f"Exported: {result[1]}")
+        self.progress_bar.setValue(100)
+
+    def _failure(self, error: str):
+        self._status(error)
+        if "cancelled" not in error.lower():
+            QMessageBox.warning(self, "TTV task failed", error)
+
+    def _finished(self):
+        finished = self.worker
+        self.worker = None
+        if finished is not None:
+            finished.deleteLater()
+        self._refresh_state()
+
+    def _check_dependencies(self):
+        missing = []
+        for module, package in [("kokoro_onnx", "kokoro-onnx"),
+                                ("piper", "piper-tts"),
+                                ("soundfile", "soundfile"),
+                                ("imageio_ffmpeg", "imageio-ffmpeg")]:
+            if importlib.util.find_spec(module) is None:
+                missing.append(package)
+        if not missing:
+            return
+        if getattr(sys, "frozen", False):
+            QMessageBox.warning(self, "Incomplete Windows build",
+                                "Packaged executable is missing: " + ", ".join(missing) +
+                                "\nRebuild using build_windows.cmd; it bundles Python dependencies.")
+            return
+        answer = QMessageBox.question(
+            self, "Install missing dependencies?",
+            "The following Python packages are missing:\n" + "\n".join(missing) +
+            "\n\nInstall them into the Python interpreter running TTV?\n"
+            "No separate tools need to be on PATH.",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.Yes)
+        if answer == QMessageBox.StandardButton.Yes:
+            self._begin("dependencies")
+
+    def closeEvent(self, event):
+        if self.worker and self.worker.isRunning():
+            event.ignore()
+            QMessageBox.information(self, "Task still running",
+                                    "Cancel or wait for the active task before closing.")
+            return
+        self.player.stop()
+        self.player.setSource(QUrl())
+        if self.preview:
+            try:
+                self.preview.unlink(missing_ok=True)
+            except OSError:
+                pass
+        self._save_preferences()
+        super().closeEvent(event)
+
+def main() -> int:
+    app = QApplication(sys.argv)
+    app.setStyle("Fusion")
+    app.setStyleSheet(CSS)
+    app.setApplicationName("BG Gremlin TTV")
+    app.setOrganizationName("BG Gremlin Group")
+    app.setFont(QFont("Segoe UI", 10))
+    window = Studio()
+    window.show()
+    return app.exec()
+
+if __name__ == "__main__":
+    raise SystemExit(main())
