@@ -1,6 +1,7 @@
 """BG Gremlin Group — TTV desktop application (Qt, CPU only)."""
 from __future__ import annotations
 
+import base64
 import importlib.util
 import os
 import subprocess
@@ -68,6 +69,18 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
 def bundled_asset(filename: str) -> Path:
     root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
     return root / "assets" / filename
+
+
+def branded_pixmap() -> QPixmap:
+    """Load the user-provided logo shipped in the EXE without external files."""
+    pix = QPixmap()
+    try:
+        encoded = bundled_asset("brand_logo.b64").read_text(encoding="ascii").strip()
+        pix.loadFromData(base64.b64decode(encoded, validate=True), "PNG")
+    except (OSError, ValueError):
+        pass
+    return pix
+
 
 class CarbonBackground(QWidget):
     """Subtle procedural woven-carbon texture; no external image dependency."""
@@ -156,9 +169,9 @@ class Studio(QMainWindow):
         self.player.setAudioOutput(self.audio_output)
         self.player.errorOccurred.connect(lambda *_: self._status(self.player.errorString()))
         self.setWindowTitle(APP_TITLE)
-        icon = bundled_asset("brand_logo.jpg")
-        if icon.is_file():
-            self.setWindowIcon(QIcon(str(icon)))
+        brand = branded_pixmap()
+        if not brand.isNull():
+            self.setWindowIcon(QIcon(brand))
         self.resize(1200, 760)
         self.setMinimumSize(930, 630)
         self._construct()
@@ -193,7 +206,7 @@ class Studio(QMainWindow):
         side.setSpacing(17)
         logo = QLabel()
         logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        pix = QPixmap(str(bundled_asset("brand_logo.jpg")))
+        pix = branded_pixmap()
         if not pix.isNull():
             logo.setPixmap(pix.scaled(184, 184, Qt.AspectRatioMode.KeepAspectRatio,
                                       Qt.TransformationMode.SmoothTransformation))
