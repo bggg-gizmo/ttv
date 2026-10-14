@@ -1,0 +1,262 @@
+"""CPU-only voice catalogue, downloads, synthesis and export for BG Gremlin TTV."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import urllib.request
+import wave
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable
+
+Progress = Callable[[float, str], None]
+KOKORO_RELEASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1"
+PIPER_RELEASE = "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB"
+
+@dataclass(frozen=True)
+class Voice:
+    key: str
+    name: str
+    engine: str
+    accent: str
+    relative: str = ""
+    description: str = ""
+
+KOKORO_VOICES = [
+    Voice("bf_emma", "Emma", "Kokoro", "British English", description="Female · British"),
+    Voice("bf_isabella", "Isabella", "Kokoro", "British English", description="Female · British"),
+    Voice("bf_alice", "Alice", "Kokoro", "British English", description="Female · British"),
+    Voice("bf_lily", "Lily", "Kokoro", "British English", description="Female · British"),
+    Voice("af_heart", "Heart", "Kokoro", "American English", description="Female · American"),
+    Voice("af_bella", "Bella", "Kokoro", "American English", description="Female · American"),
+    Voice("af_nicole", "Nicole", "Kokoro", "American English", description="Female · American"),
+    Voice("af_sarah", "Sarah", "Kokoro", "American English", description="Female · American"),
+    Voice("af_sky", "Sky", "Kokoro", "American English", description="Female · American"),
+    Voice("af_nova", "Nova", "Kokoro", "American English", description="Female · American"),
+    Voice("af_jessica", "Jessica", "Kokoro", "American English", description="Female · American"),
+    Voice("af_river", "River", "Kokoro", "American English", description="Female · American"),
+    Voice("af_alloy", "Alloy", "Kokoro", "American English", description="Female · American"),
+    Voice("af_aoede", "Aoede", "Kokoro", "American English", description="Female · American"),
+    Voice("af_kore", "Kore", "Kokoro", "American English", description="Female · American"),
+]
+PIPER_VOICES = [
+    Voice("piper_cori_high", "Cori · High", "Piper", "British English", "cori/high/en_GB-cori-high", "Female · high quality"),
+    Voice("piper_cori_medium", "Cori · Medium", "Piper", "British English", "cori/medium/en_GB-cori-medium", "Female · medium quality"),
+    Voice("piper_alba", "Alba", "Piper", "British English", "alba/medium/en_GB-alba-medium", "Female · medium quality"),
+    Voice("piper_jenny", "Jenny Dioco", "Piper", "British English", "jenny_dioco/medium/en_GB-jenny_dioco-medium", "Female · medium quality"),
+    Voice("piper_southern", "Southern English Female", "Piper", "British English", "southern_english_female/low/en_GB-southern_english_female-low", "Female · low quality"),
+    Voice("piper_vctk", "VCTK · multi-speaker", "Piper", "British English", "vctk/medium/en_GB-vctk-medium", "109-speaker collection · mixed genders"),
+]
+CATALOGUE = KOKORO_VOICES + PIPER_VOICES
+VOICE_BY_KEY = {voice.key: voice for voice in CATALOGUE}
+
+def default_voice_directory() -> Path:
+    return Path.home() / "Desktop" / "TextToVoice" / "voices"
+
+def settings_file() -> Path:
+    root = Path(os.environ.get("APPDATA") or (Path.home() / ".config"))
+    return root / "BGGremlinGroup" / "TTV" / "settings.json"
+
+def read_settings() -> dict:
+    defaults = {
+        "voice_dir": str(default_voice_directory()),
+        "voice": "bf_emma",
+        "speed": 1.0,
+        "format": "mp3",
+        "last_export_dir": str(Path.home() / "Documents"),
+    }
+    try:
+        data = json.loads(settings_file().read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            defaults.update({k: v for k, v in data.items() if k in defaults})
+    except (OSError, json.JSONDecodeError, ValueError):
+        pass
+    return defaults
+
+def save_settings(data: dict) -> None:
+    location = settings_file()
+    location.parent.mkdir(parents=True, exist_ok=True)
+    temp = location.with_suffix(".tmp")
+    temp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    temp.replace(location)
+
+def model_files(voice: Voice, voice_dir: Path) -> list[tuple[str, Path, int]]:
+    root = Path(voice_dir)
+    if voice.engine == "Kokoro":
+        return [
+            (f"{KOKORO_RELEASE}/kokoro-v1.0.int8.onnx", root / "kokoro" / "kokoro-v1.0.int8.onnx", 10_000_000),
+            (f"{KOKORO_RELEASE}/voices-v1.0.bin", root / "kokoro" / "voices-v1.0.bin", 1_000_000),
+        ]
+    url = f"{PIPER_RELEASE}/{voice.relative}"
+    filename = voice.relative.split("/")[-1]
+    directory = root / "piper" / filename
+    return [
+        (f"{url}.onnx", directory / f"{filename}.onnx", 1_000_000),
+        (f"{url}.onnx.json", directory / f"{filename}.onnx.json", 100),
+    ]
+
+def ready(voice: Voice, voice_dir: Path) -> bool:
+    return all(path.is_file() and path.stat().st_size >= minimum
+               for _, path, minimum in model_files(voice, voice_dir))
+
+def install_voice(voice: Voice, voice_dir: Path, progress: Progress, cancelled: Callable[[], bool]) -> None:
+    files = model_files(voice, voice_dir)
+    for index, (url, path, minimum) in enumerate(files):
+        if cancelled():
+            raise InterruptedError("Download cancelled")
+        if path.is_file() and path.stat().st_size >= minimum:
+            progress((index + 1) / len(files), f"Already installed: {path.name}")
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part = path.with_name(path.name + ".download")
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "BGGremlinTTV/1.0"})
+            with urllib.request.urlopen(request, timeout=45) as response, part.open("wb") as output:
+                content_type = response.headers.get("Content-Type", "").lower()
+                if "text/html" in content_type:
+                    raise RuntimeError(f"Download returned HTML instead of {path.name}")
+                expected = int(response.headers.get("Content-Length") or 0)
+                received = 0
+                while True:
+                    if cancelled():
+                        raise InterruptedError("Download cancelled")
+                    block = response.read(256 * 1024)
+                    if not block:
+                        break
+                    output.write(block)
+                    received += len(block)
+                    portion = (received / expected) if expected else 0.0
+                    progress(min(0.99, (index + min(0.99, portion)) / len(files)),
+                             f"Downloading {path.name} · {received / 1048576:.1f} MB")
+                if expected and received != expected:
+                    raise RuntimeError(f"Incomplete download: {path.name}")
+            if part.stat().st_size < minimum:
+                raise RuntimeError(f"Downloaded file is unexpectedly small: {path.name}")
+            if path.name.endswith(".json"):
+                with part.open(encoding="utf-8") as f:
+                    config = json.load(f)
+                if not isinstance(config, dict) or "audio" not in config:
+                    raise RuntimeError(f"Invalid Piper configuration: {path.name}")
+            part.replace(path)
+            progress((index + 1) / len(files), f"Installed {path.name}")
+        finally:
+            part.unlink(missing_ok=True)
+
+def speaker_options(voice: Voice, voice_dir: Path) -> list[tuple[str, int | None]]:
+    if voice.engine != "Piper" or not ready(voice, voice_dir):
+        return [("Default speaker", None)]
+    config_path = model_files(voice, voice_dir)[1][1]
+    try:
+        obj = json.loads(config_path.read_text(encoding="utf-8"))
+        speakers = obj.get("speaker_id_map", {})
+        if isinstance(speakers, dict) and speakers:
+            return sorted(((str(name), int(number)) for name, number in speakers.items()),
+                          key=lambda entry: entry[0].lower())
+    except (OSError, ValueError, TypeError):
+        pass
+    return [("Default speaker", None)]
+
+def split_text(text: str, max_chars: int = 260) -> list[str]:
+    """Split long narrations without truncating words or punctuation."""
+    words = re.findall(r"\S+", text)
+    chunks: list[str] = []
+    current = ""
+    for word in words:
+        if len(word) > max_chars:
+            if current:
+                chunks.append(current)
+                current = ""
+            for start in range(0, len(word), max_chars):
+                chunks.append(word[start:start + max_chars])
+            continue
+        if current and len(current) + len(word) + 1 > max_chars:
+            chunks.append(current)
+            current = ""
+        current = f"{current} {word}".strip()
+    if current:
+        chunks.append(current)
+    return chunks
+
+def synthesize(voice: Voice, voice_dir: Path, text: str, speed: float,
+               wav_path: Path, speaker_id: int | None, progress: Progress,
+               cancelled: Callable[[], bool]) -> None:
+    if not text.strip():
+        raise ValueError("Enter some narration text first.")
+    if not ready(voice, voice_dir):
+        raise FileNotFoundError(f"Voice files missing for {voice.name}")
+    wav_path.parent.mkdir(parents=True, exist_ok=True)
+    model = model_files(voice, voice_dir)[0][1]
+    if voice.engine == "Kokoro":
+        import numpy as np
+        import soundfile as sf
+        from kokoro_onnx import Kokoro
+        progress(0.05, f"Loading Kokoro · {voice.name}")
+        synthesizer = Kokoro(str(model), str(model_files(voice, voice_dir)[1][1]))
+        chunks = split_text(text)
+        pieces = []
+        language = "en-gb" if voice.key.startswith("bf_") else "en-us"
+        rate = 24000
+        for index, chunk in enumerate(chunks):
+            if cancelled():
+                raise InterruptedError("Generation cancelled")
+            samples, rate = synthesizer.create(chunk, voice=voice.key,
+                                               speed=float(speed), lang=language)
+            pieces.append(np.asarray(samples, dtype=np.float32))
+            if index < len(chunks) - 1:
+                pieces.append(np.zeros(int(rate * 0.12), dtype=np.float32))
+            progress(0.1 + 0.85 * (index + 1) / len(chunks),
+                     f"Narrating segment {index + 1} of {len(chunks)}")
+        sf.write(str(wav_path), np.concatenate(pieces), rate, subtype="PCM_16")
+    else:
+        from piper import PiperVoice, SynthesisConfig
+        progress(0.08, f"Loading Piper · {voice.name}")
+        synthesizer = PiperVoice.load(str(model), use_cuda=False)
+        kwargs = {"length_scale": 1.0 / float(speed)}
+        if speaker_id is not None:
+            kwargs["speaker_id"] = speaker_id
+        options = SynthesisConfig(**kwargs)
+        if cancelled():
+            raise InterruptedError("Generation cancelled")
+        with wave.open(str(wav_path), "wb") as wav:
+            synthesizer.synthesize_wav(text, wav, syn_config=options)
+        progress(0.96, "Finalising narration")
+    if not wav_path.is_file() or wav_path.stat().st_size <= 44:
+        raise RuntimeError("Speech engine did not generate usable audio.")
+    progress(1.0, "Narration ready")
+
+def export_audio(wav_path: Path, output: Path) -> None:
+    """Export without needing system PATH, codecs, or a separately installed FFmpeg."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if output.suffix.lower() == ".wav":
+        if wav_path.resolve() != output.resolve():
+            shutil.copyfile(wav_path, output)
+        return
+    if output.suffix.lower() != ".mp3":
+        raise ValueError("Supported output formats: WAV and MP3")
+    import imageio_ffmpeg
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    temp = output.with_name(output.stem + ".partial.mp3")
+    try:
+        subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin",
+                        "-y", "-i", str(wav_path), "-codec:a", "libmp3lame",
+                        "-qscale:a", "2", "-f", "mp3", str(temp)],
+                       check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                       timeout=1800, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if not temp.is_file() or temp.stat().st_size == 0:
+            raise RuntimeError("FFmpeg did not create an MP3 file.")
+        os.replace(temp, output)
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(error.stderr.decode("utf-8", "replace").strip() or "MP3 encoding failed") from error
+    finally:
+        temp.unlink(missing_ok=True)
+
+def new_preview_path() -> Path:
+    base = Path(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()) / "BGGremlinGroup" / "TTV" / "cache"
+    base.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(prefix="narration_", suffix=".wav", dir=base)
+    os.close(fd)
+    return Path(name)
