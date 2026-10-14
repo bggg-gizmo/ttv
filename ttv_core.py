@@ -10,6 +10,7 @@ import tempfile
 import urllib.request
 import wave
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Callable
 
@@ -99,6 +100,22 @@ def model_files(voice: Voice, voice_dir: Path) -> list[tuple[str, Path, int]]:
         (f"{url}.onnx.json", directory / f"{filename}.onnx.json", 100),
     ]
 
+@lru_cache(maxsize=8)
+def _available_files(root: str) -> dict[str, tuple[Path, ...]]:
+    by_name: dict[str, list[Path]] = {}
+    if Path(root).is_dir():
+        for directory, _, filenames in os.walk(root):
+            for filename in filenames:
+                if filename.endswith((".onnx", ".onnx.json", ".bin")):
+                    by_name.setdefault(filename.lower(), []).append(Path(directory) / filename)
+    return {key: tuple(value) for key, value in by_name.items()}
+
+
+def rescan_voice_library() -> None:
+    """Refresh index when the user adds, moves or removes model files."""
+    _available_files.cache_clear()
+
+
 def located_model_files(voice: Voice, voice_dir: Path) -> list[tuple[str, Path, int]]:
     """Use existing files in the user's current layout, without moving anything.
 
@@ -115,18 +132,13 @@ def located_model_files(voice: Voice, voice_dir: Path) -> list[tuple[str, Path, 
     if not root.is_dir():
         return expected
 
+    inventory = _available_files(str(root.resolve()))
+
     def find_valid(names: tuple[str, ...], minimum: int) -> Path | None:
         for name in names:
-            direct = root / name
-            if direct.is_file() and direct.stat().st_size >= minimum:
-                return direct
-        # Existing libraries may have Kokoro/Piper models in subfolders.
-        for directory, _, filenames in os.walk(root):
-            for name in names:
-                if name in filenames:
-                    candidate = Path(directory) / name
-                    if candidate.stat().st_size >= minimum:
-                        return candidate
+            for candidate in inventory.get(name.lower(), ()):
+                if candidate.is_file() and candidate.stat().st_size >= minimum:
+                    return candidate
         return None
 
     if voice.engine == "Kokoro":
@@ -192,6 +204,7 @@ def install_voice(voice: Voice, voice_dir: Path, progress: Progress, cancelled: 
                 if not isinstance(config, dict) or "audio" not in config:
                     raise RuntimeError(f"Invalid Piper configuration: {path.name}")
             part.replace(path)
+            rescan_voice_library()
             progress((index + 1) / len(files), f"Installed {path.name}")
         finally:
             part.unlink(missing_ok=True)
