@@ -1,0 +1,40 @@
+name: Windows CPU EXE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '**.py'
+      - 'requirements.txt'
+      - 'build_windows.cmd'
+      - 'assets/**'
+      - '.github/workflows/windows-build.yml'
+  pull_request:
+    paths:
+      - '**.py'
+      - 'requirements.txt'
+      - 'build_windows.cmd'
+      - 'assets/**'
+      - '.github/workflows/windows-build.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: 'x64'
+      - name: Build Windows executable
+        shell: cmd
+        run: call build_windows.cmd
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: BGGremlin-TTV-Windows-x64
+          path: dist/BGGremlin-TTV.exe
+          if-no-files-found: error
