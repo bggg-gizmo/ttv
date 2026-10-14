@@ -98,6 +98,13 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
+echo Running end-to-end CPU audio checks (Kokoro, Piper, WAV and MP3)...
+".venv\Scripts\python.exe" smoke_audio.py
+if errorlevel 1 (
+  echo ERROR: Voice synthesis verification failed. Build stopped.
+  exit /b 1
+)
+echo.
 echo Building self-contained EXE with all included voice models...
 echo First launch may take longer as bundled models are extracted...
 
