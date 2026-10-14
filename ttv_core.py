@@ -53,10 +53,34 @@ PIPER_VOICES = [
     Voice("piper_vctk", "VCTK · multi-speaker", "Piper", "British English", "vctk/medium/en_GB-vctk-medium", "109-speaker collection · mixed genders"),
 ]
 CATALOGUE = KOKORO_VOICES + PIPER_VOICES
+# The entire Kokoro English v1.0 voice bank is stored in one shared voices-v1.0.bin.
+KOKORO_VOICES.extend([
+    Voice("am_adam", "Adam", "Kokoro", "American English", description="Male · American"),
+    Voice("am_echo", "Echo", "Kokoro", "American English", description="Male · American"),
+    Voice("am_eric", "Eric", "Kokoro", "American English", description="Male · American"),
+    Voice("am_fenrir", "Fenrir", "Kokoro", "American English", description="Male · American"),
+    Voice("am_liam", "Liam", "Kokoro", "American English", description="Male · American"),
+    Voice("am_michael", "Michael", "Kokoro", "American English", description="Male · American"),
+    Voice("am_onyx", "Onyx", "Kokoro", "American English", description="Male · American"),
+    Voice("am_puck", "Puck", "Kokoro", "American English", description="Male · American"),
+    Voice("bm_daniel", "Daniel", "Kokoro", "British English", description="Male · British"),
+    Voice("bm_fable", "Fable", "Kokoro", "British English", description="Male · British"),
+    Voice("bm_george", "George", "Kokoro", "British English", description="Male · British"),
+    Voice("bm_lewis", "Lewis", "Kokoro", "British English", description="Male · British"),
+])
+CATALOGUE = KOKORO_VOICES + PIPER_VOICES
 VOICE_BY_KEY = {voice.key: voice for voice in CATALOGUE}
 
 def default_voice_directory() -> Path:
     return Path.home() / "Desktop" / "TextToVoice" / "voices"
+
+def bundled_voice_directory() -> Path:
+    """Path to models embedded inside the single-file Windows executable."""
+    frozen_root = getattr(__import__("sys"), "_MEIPASS", None)
+    if frozen_root:
+        return Path(frozen_root) / "voices"
+    return Path(__file__).resolve().parent / "bundle" / "voices"
+
 
 def settings_file() -> Path:
     root = Path(os.environ.get("APPDATA") or (Path.home() / ".config"))
@@ -129,10 +153,17 @@ def located_model_files(voice: Voice, voice_dir: Path) -> list[tuple[str, Path, 
         return expected
 
     root = Path(voice_dir)
-    if not root.is_dir():
+    roots = [root]
+    bundled = bundled_voice_directory()
+    if bundled.resolve() != root.resolve():
+        roots.append(bundled)
+    inventory: dict[str, tuple[Path, ...]] = {}
+    for source in roots:
+        if source.is_dir():
+            for name, locations in _available_files(str(source.resolve())).items():
+                inventory[name] = inventory.get(name, ()) + locations
+    if not inventory:
         return expected
-
-    inventory = _available_files(str(root.resolve()))
 
     def find_valid(names: tuple[str, ...], minimum: int) -> Path | None:
         for name in names:
@@ -262,7 +293,7 @@ def synthesize(voice: Voice, voice_dir: Path, text: str, speed: float,
         synthesizer = Kokoro(str(model), str(located[1][1]))
         chunks = split_text(text)
         pieces = []
-        language = "en-gb" if voice.key.startswith("bf_") else "en-us"
+        language = "en-gb" if voice.key.startswith(("bf_", "bm_")) else "en-us"
         rate = 24000
         for index, chunk in enumerate(chunks):
             if cancelled():
