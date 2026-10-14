@@ -1,0 +1,19 @@
+# Python, model weights, local environments and generated artifacts
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.spec
+*.onnx
+*.onnx.json
+*.pt
+*.bin
+*.wav
+*.mp3
+*.download
+*.partial.mp3
+.pytest_cache/
+.vscode/
+.idea/
+Thumbs.db
