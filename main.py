@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
 from ttv_core import (
     CATALOGUE, VOICE_BY_KEY, Voice, export_audio, install_voice,
     model_files, new_preview_path, read_settings, ready, save_settings,
-    speaker_options, synthesize,
+    rescan_voice_library, speaker_options, synthesize,
 )
 
 APP_TITLE = "TTV | BG Gremlin Group"
@@ -215,7 +215,7 @@ class Studio(QMainWindow):
         side.addWidget(logo)
         side.addWidget(self._label("BG GREMLIN GROUP", "eyebrow"))
         side.addWidget(self._label("TEXT TO VOICE", "title"))
-        side.addWidget(self._label("Private, offline-capable narration studio.\nBuilt for Windows · CPU only."))
+        side.addWidget(self._label("Private, fully offline narration studio.\nVoice models embedded · CPU only."))
         side.addSpacing(12)
         side.addWidget(self._label("VOICE LIBRARY", "eyebrow"))
         self.library_count = self._label("", "stat")
@@ -391,7 +391,7 @@ class Studio(QMainWindow):
             self.voice_description.setText(
                 f"{voice.description}  •  {('Installed' if is_ready else 'Not installed')}"
                 f"\n{voice.engine} local inference")
-            self.download_button.setText("Voice installed ✓" if is_ready else "↓  Download selected voice")
+            self.download_button.setText("Available offline ✓" if is_ready else "↓  Download selected voice")
             self.download_button.setEnabled(not is_ready and self.worker is None)
             for title, sid in speaker_options(voice, self._voice_dir):
                 self.speaker_combo.addItem(title, sid)
@@ -402,7 +402,7 @@ class Studio(QMainWindow):
 
     def _update_library_stats(self):
         installed = sum(ready(v, self._voice_dir) for v in CATALOGUE)
-        self.library_count.setText(f"{installed} / {len(CATALOGUE)} listed")
+        self.library_count.setText(f"{installed} / {len(CATALOGUE)} ready")
         self.storage_label.setText(str(self._voice_dir))
 
     def _text_changed(self):
@@ -424,9 +424,10 @@ class Studio(QMainWindow):
         selected = QFileDialog.getExistingDirectory(self, "Choose your voice library", str(self._voice_dir))
         if selected:
             self._voice_dir = Path(selected)
+            rescan_voice_library()
             self._save_preferences()
             self._refresh_state()
-            self._status("Voice library location updated. Existing files were not moved.")
+            self._status("External voice directory changed; embedded voices remain available offline.")
 
     def _open_directory(self):
         try:
