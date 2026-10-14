@@ -99,11 +99,61 @@ def model_files(voice: Voice, voice_dir: Path) -> list[tuple[str, Path, int]]:
         (f"{url}.onnx.json", directory / f"{filename}.onnx.json", 100),
     ]
 
+def located_model_files(voice: Voice, voice_dir: Path) -> list[tuple[str, Path, int]]:
+    """Use existing files in the user's current layout, without moving anything.
+
+    The normal app-managed layout is the fallback for new downloads. Piper voice
+    pairs are detected by their precise filenames, so unrelated models are not
+    accidentally loaded. Kokoro supports regular, FP16 and INT8 v1.0 models.
+    """
+    expected = model_files(voice, voice_dir)
+    if all(path.is_file() and path.stat().st_size >= minimum
+           for _, path, minimum in expected):
+        return expected
+
+    root = Path(voice_dir)
+    if not root.is_dir():
+        return expected
+
+    def find_valid(names: tuple[str, ...], minimum: int) -> Path | None:
+        for name in names:
+            direct = root / name
+            if direct.is_file() and direct.stat().st_size >= minimum:
+                return direct
+        # Existing libraries may have Kokoro/Piper models in subfolders.
+        for directory, _, filenames in os.walk(root):
+            for name in names:
+                if name in filenames:
+                    candidate = Path(directory) / name
+                    if candidate.stat().st_size >= minimum:
+                        return candidate
+        return None
+
+    if voice.engine == "Kokoro":
+        model = find_valid(("kokoro-v1.0.int8.onnx", "kokoro-v1.0.fp16.onnx",
+                            "kokoro-v1.0.onnx"), 10_000_000)
+        vectors = find_valid(("voices-v1.0.bin",), 1_000_000)
+        if model is not None and vectors is not None:
+            return [(expected[0][0], model, expected[0][2]),
+                    (expected[1][0], vectors, expected[1][2])]
+    else:
+        filename = voice.relative.split("/")[-1]
+        model = find_valid((f"{filename}.onnx",), 1_000_000)
+        config = find_valid((f"{filename}.onnx.json",), 100)
+        if model and config and model.parent == config.parent:
+            return [(expected[0][0], model, expected[0][2]),
+                    (expected[1][0], config, expected[1][2])]
+    return expected
+
+
 def ready(voice: Voice, voice_dir: Path) -> bool:
     return all(path.is_file() and path.stat().st_size >= minimum
-               for _, path, minimum in model_files(voice, voice_dir))
+               for _, path, minimum in located_model_files(voice, voice_dir))
 
 def install_voice(voice: Voice, voice_dir: Path, progress: Progress, cancelled: Callable[[], bool]) -> None:
+    if ready(voice, voice_dir):
+        progress(1.0, "Voice files already found in your library")
+        return
     files = model_files(voice, voice_dir)
     for index, (url, path, minimum) in enumerate(files):
         if cancelled():
@@ -149,7 +199,7 @@ def install_voice(voice: Voice, voice_dir: Path, progress: Progress, cancelled: 
 def speaker_options(voice: Voice, voice_dir: Path) -> list[tuple[str, int | None]]:
     if voice.engine != "Piper" or not ready(voice, voice_dir):
         return [("Default speaker", None)]
-    config_path = model_files(voice, voice_dir)[1][1]
+    config_path = located_model_files(voice, voice_dir)[1][1]
     try:
         obj = json.loads(config_path.read_text(encoding="utf-8"))
         speakers = obj.get("speaker_id_map", {})
@@ -189,13 +239,14 @@ def synthesize(voice: Voice, voice_dir: Path, text: str, speed: float,
     if not ready(voice, voice_dir):
         raise FileNotFoundError(f"Voice files missing for {voice.name}")
     wav_path.parent.mkdir(parents=True, exist_ok=True)
-    model = model_files(voice, voice_dir)[0][1]
+    located = located_model_files(voice, voice_dir)
+    model = located[0][1]
     if voice.engine == "Kokoro":
         import numpy as np
         import soundfile as sf
         from kokoro_onnx import Kokoro
         progress(0.05, f"Loading Kokoro · {voice.name}")
-        synthesizer = Kokoro(str(model), str(model_files(voice, voice_dir)[1][1]))
+        synthesizer = Kokoro(str(model), str(located[1][1]))
         chunks = split_text(text)
         pieces = []
         language = "en-gb" if voice.key.startswith("bf_") else "en-us"
