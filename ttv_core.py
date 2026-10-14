@@ -63,6 +63,7 @@ KOKORO_VOICES.extend([
     Voice("am_michael", "Michael", "Kokoro", "American English", description="Male · American"),
     Voice("am_onyx", "Onyx", "Kokoro", "American English", description="Male · American"),
     Voice("am_puck", "Puck", "Kokoro", "American English", description="Male · American"),
+    Voice("am_santa", "Santa", "Kokoro", "American English", description="Male · American"),
     Voice("bm_daniel", "Daniel", "Kokoro", "British English", description="Male · British"),
     Voice("bm_fable", "Fable", "Kokoro", "British English", description="Male · British"),
     Voice("bm_george", "George", "Kokoro", "British English", description="Male · British"),
