@@ -10,7 +10,10 @@ echo  CPU-only Windows build - Python 3.11 x64
 echo.
 
 if defined PYTHON_EXE (
-  if exist "%PYTHON_EXE%" goto have_python
+  if exist "%PYTHON_EXE%" (
+    "%PYTHON_EXE%" -c "import sys; assert sys.version_info[:2] == (3,11) and sys.maxsize > 2**32" >nul 2>&1
+    if not errorlevel 1 goto have_python
+  )
   echo ERROR: PYTHON_EXE is set but does not exist: %PYTHON_EXE%
   exit /b 1
 )
@@ -79,12 +82,27 @@ echo Running core tests...
 ".venv\Scripts\python.exe" -m unittest discover -s tests -v
 if errorlevel 1 exit /b 1
 echo.
-echo Building self-contained EXE (this can take several minutes)...
+echo Preparing ALL voice models to embed inside the EXE...
+echo Source folder: %USERPROFILE%\Desktop\TextToVoice\voices
+if defined TTV_VOICE_SOURCE (
+  ".venv\Scripts\python.exe" bundle_models.py --source "%TTV_VOICE_SOURCE%"
+) else (
+  ".venv\Scripts\python.exe" bundle_models.py
+)
+if errorlevel 1 (
+  echo ERROR: Some voice models could not be embedded. Build stopped.
+  exit /b 1
+)
+echo.
+echo Building self-contained EXE with all included voice models...
+echo First launch may take longer as bundled models are extracted...
+
 set "ICON_ARGS="
 if exist "assets\app.ico" set "ICON_ARGS=--icon=assets\app.ico"
 ".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onefile --windowed ^
  --name "BGGremlin-TTV" ^
  --add-data "assets;assets" ^
+ --add-data "bundle\voices;voices" ^
  --collect-all "espeakng_loader" ^
  --collect-all "piper" ^
  --collect-all "kokoro_onnx" ^
@@ -101,6 +119,7 @@ if not exist "dist\BGGremlin-TTV.exe" exit /b 1
 echo.
 echo BUILD COMPLETE: %CD%\dist\BGGremlin-TTV.exe
 echo Python, FFmpeg and TTS runtime dependencies are bundled.
-echo Voice models are downloaded on first use to your selected voice folder.
+echo All listed voices are already embedded and usable OFFLINE.
+echo You can optionally use the configurable external voice folder for extra models.
 echo.
 exit /b 0
