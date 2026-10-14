@@ -68,6 +68,7 @@ The selected voice, model directory, speed, export format and most recent export
 | ttv_core.py | Voice catalogue, model discovery, synthesis and audio encoding |
 | bundle_models.py | Download/reuse all supported model files for EXE embedding |
 | build_icon.py | Automatically generate branded Windows application icon |
+| smoke_audio.py | End-to-end Kokoro/Piper WAV and MP3 verification before packaging |
 | build_windows.cmd | Detect/install dependencies, prepare voice models and build one-file EXE |
 | run_windows.cmd | Launch source app from a local environment |
 | tests/test_ttv_core.py | Core unit tests |
@@ -82,6 +83,10 @@ The application code is MIT licensed (see LICENSE). Third-party software and emb
 - Piper runtime: https://pypi.org/project/piper-tts/
 - Piper voices: https://huggingface.co/rhasspy/piper-voices
 
-## Build verification
+## Windows executable download
 
-The Windows workflow runs on changes to main. The finished EXE is only confirmed to build successfully after Windows CI completes. The GitHub Actions artifact is a build artifact, not a GitHub Release.
+The Windows CI workflow builds and verifies the self-contained EXE and publishes it to the private repository's rolling prerelease, bypassing Actions artifact-storage quotas:
+
+**https://github.com/bggg-gizmo/ttv/releases/tag/ttv-latest**
+
+Its release asset is named BGGremlin-TTV.exe. You can also build the same portable EXE locally with build_windows.cmd. The workflow performs an end-to-end synthesis and export test with Kokoro and Piper before packaging. A release download is only available once the build and publish job succeeds.
