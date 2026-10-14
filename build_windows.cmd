@@ -78,6 +78,10 @@ if errorlevel 1 exit /b 1
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements.txt
 if errorlevel 1 exit /b 1
 echo.
+echo Creating BG Gremlin Windows icon...
+".venv\Scripts\python.exe" build_icon.py
+if errorlevel 1 exit /b 1
+echo.
 echo Running core tests...
 ".venv\Scripts\python.exe" -m unittest discover -s tests -v
 if errorlevel 1 exit /b 1
