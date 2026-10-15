@@ -1,0 +1,80 @@
+"""Internal frozen-EXE smoke test: prove bundled voices work without network.
+
+Writes a machine-readable report for verify_offline_exe.py. This intentionally
+tests the packaged file itself, including its packaged worker subprocesses.
+"""
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+import traceback
+from pathlib import Path
+
+
+def verify(output: Path) -> int:
+    result = {"result": "failed", "engines": {}, "offline": True}
+    # Ensure optional providers can never fetch remote model data during tests.
+    os.environ.update({
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "HF_HUB_DISABLE_TELEMETRY": "1",
+        "CUDA_VISIBLE_DEVICES": "-1",
+    })
+    try:
+        import torch
+        from optional_engines import engine_ready, run_engine
+        from ttv_core import CATALOGUE, VOICE_BY_KEY, ready, synthesize, export_audio
+        from ttv_core import bundled_voice_directory
+
+        if torch.cuda.is_available():
+            raise RuntimeError("Unexpected CUDA runtime; CPU-only package required")
+        root = bundled_voice_directory()
+        missing = [voice.name for voice in CATALOGUE if not ready(voice, root)]
+        if missing:
+            raise RuntimeError("Missing embedded voice files: " + ", ".join(missing))
+        result["engines"]["kokoro_piper"] = {"voices": len(CATALOGUE), "ready": True}
+        for optional in ("chatterbox", "openvoice", "ptstyle"):
+            if not engine_ready(optional):
+                raise RuntimeError(f"Embedded {optional} runtime/checkpoints unavailable")
+        result["engines"]["optional_assets"] = True
+
+        with tempfile.TemporaryDirectory(prefix="ttv-frozen-check-") as temp:
+            directory = Path(temp)
+            base = directory / "base.wav"
+            narration = ("Welcome to the BG Gremlin Group offline voice studio. "
+                         "This computer needs no graphics card or internet access "
+                         "to narrate your software demonstrations and training videos. "
+                         "Every model is embedded inside the application.")
+            synthesize(VOICE_BY_KEY["bf_emma"], root, narration,
+                       1.0, base, None, lambda *_: None, lambda: False)
+            if base.stat().st_size < 160_000:
+                raise RuntimeError("Kokoro base narration is unexpectedly short")
+            result["engines"]["kokoro"] = True
+            for engine in ("chatterbox", "openvoice"):
+                wav = directory / (engine + ".wav")
+                run_engine(engine,
+                           "Welcome to our offline voiceover demonstration.",
+                           base, wav, 1.0, lambda *_: None, lambda: False,
+                           base_audio=base)
+                if not wav.is_file() or wav.stat().st_size < 10_000:
+                    raise RuntimeError(f"Bundled {engine} failed to generate usable WAV")
+                mp3 = directory / (engine + ".mp3")
+                export_audio(wav, mp3)
+                if not mp3.is_file() or mp3.stat().st_size < 2000:
+                    raise RuntimeError(f"Bundled {engine} MP3 encoding failed")
+                result["engines"][engine] = True
+        result["result"] = "passed"
+        return 0
+    except BaseException as exc:
+        result["error"] = f"{type(exc).__name__}: {exc}"
+        result["traceback"] = traceback.format_exc()[-8000:]
+        return 1
+    finally:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(result, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    import sys
+    raise SystemExit(verify(Path(sys.argv[1])))
