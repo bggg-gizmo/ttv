@@ -83,6 +83,33 @@ def bundled_voice_directory() -> Path:
     return Path(__file__).resolve().parent / "bundle" / "voices"
 
 
+def imported_style_root() -> Path:
+    root = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share")
+    return root / "BGGremlinGroup" / "TTV" / "styles"
+
+
+def imported_style_path(voice: Voice) -> Path:
+    name = voice.key.removeprefix("pt_")
+    if voice.engine != "Kokoro PT" or not re.fullmatch(r"[ab][fm]_[a-z0-9_]+", name):
+        raise ValueError("Invalid imported Kokoro voice identifier")
+    return imported_style_root() / f"{name}.npy"
+
+
+def imported_voice_catalogue() -> list[Voice]:
+    directory = imported_style_root()
+    if not directory.is_dir():
+        return []
+    voices = []
+    for style in sorted(directory.glob("*.npy")):
+        if not re.fullmatch(r"[ab][fm]_[a-z0-9_]+", style.stem):
+            continue
+        name = style.stem
+        accent = "British English" if name[0] == "b" else "American English"
+        voices.append(Voice("pt_" + name, f"{name[3:].replace('_', ' ').title()} · PT",
+                            "Kokoro PT", accent, description="Imported Kokoro style · local"))
+    return voices
+
+
 def settings_file() -> Path:
     root = Path(os.environ.get("APPDATA") or (Path.home() / ".config"))
     return root / "BGGremlinGroup" / "TTV" / "settings.json"
@@ -112,7 +139,7 @@ def save_settings(data: dict) -> None:
 
 def model_files(voice: Voice, voice_dir: Path) -> list[tuple[str, Path, int]]:
     root = Path(voice_dir)
-    if voice.engine == "Kokoro":
+    if voice.engine in ("Kokoro", "Kokoro PT"):
         return [
             (f"{KOKORO_RELEASE}/kokoro-v1.0.int8.onnx", root / "kokoro" / "kokoro-v1.0.int8.onnx", 10_000_000),
             (f"{KOKORO_RELEASE}/voices-v1.0.bin", root / "kokoro" / "voices-v1.0.bin", 1_000_000),
@@ -173,7 +200,7 @@ def located_model_files(voice: Voice, voice_dir: Path) -> list[tuple[str, Path, 
                     return candidate
         return None
 
-    if voice.engine == "Kokoro":
+    if voice.engine in ("Kokoro", "Kokoro PT"):
         model = find_valid(("kokoro-v1.0.int8.onnx", "kokoro-v1.0.fp16.onnx",
                             "kokoro-v1.0.onnx"), 10_000_000)
         vectors = find_valid(("voices-v1.0.bin",), 1_000_000)
@@ -191,6 +218,8 @@ def located_model_files(voice: Voice, voice_dir: Path) -> list[tuple[str, Path, 
 
 
 def ready(voice: Voice, voice_dir: Path) -> bool:
+    if voice.engine == "Kokoro PT" and not imported_style_path(voice).is_file():
+        return False
     return all(path.is_file() and path.stat().st_size >= minimum
                for _, path, minimum in located_model_files(voice, voice_dir))
 
@@ -286,7 +315,7 @@ def synthesize(voice: Voice, voice_dir: Path, text: str, speed: float,
     wav_path.parent.mkdir(parents=True, exist_ok=True)
     located = located_model_files(voice, voice_dir)
     model = located[0][1]
-    if voice.engine == "Kokoro":
+    if voice.engine in ("Kokoro", "Kokoro PT"):
         import numpy as np
         import soundfile as sf
         from kokoro_onnx import Kokoro
@@ -294,12 +323,20 @@ def synthesize(voice: Voice, voice_dir: Path, text: str, speed: float,
         synthesizer = Kokoro(str(model), str(located[1][1]))
         chunks = split_text(text)
         pieces = []
-        language = "en-gb" if voice.key.startswith(("bf_", "bm_")) else "en-us"
+        style = voice.key
+        accent_id = voice.key
+        if voice.engine == "Kokoro PT":
+            accent_id = voice.key.removeprefix("pt_")
+            style = np.load(imported_style_path(voice), allow_pickle=False)
+            if (style.ndim not in (2, 3) or style.shape[-1] != 256
+                    or style.shape[0] < 128):
+                raise ValueError("Imported Kokoro style has invalid dimensions")
+        language = "en-gb" if accent_id.startswith(("bf_", "bm_")) else "en-us"
         rate = 24000
         for index, chunk in enumerate(chunks):
             if cancelled():
                 raise InterruptedError("Generation cancelled")
-            samples, rate = synthesizer.create(chunk, voice=voice.key,
+            samples, rate = synthesizer.create(chunk, voice=style,
                                                speed=float(speed), lang=language)
             pieces.append(np.asarray(samples, dtype=np.float32))
             if index < len(chunks) - 1:
