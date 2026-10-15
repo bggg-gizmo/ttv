@@ -328,8 +328,8 @@ def synthesize(voice: Voice, voice_dir: Path, text: str, speed: float,
         if voice.engine == "Kokoro PT":
             accent_id = voice.key.removeprefix("pt_")
             style = np.load(imported_style_path(voice), allow_pickle=False)
-            if (style.ndim not in (2, 3) or style.shape[-1] != 256
-                    or style.shape[0] < 128):
+            if (style.ndim != 3 or style.shape[1:] != (1, 256)
+                    or not 128 <= style.shape[0] <= 1024):
                 raise ValueError("Imported Kokoro style has invalid dimensions")
         language = "en-gb" if accent_id.startswith(("bf_", "bm_")) else "en-us"
         rate = 24000
