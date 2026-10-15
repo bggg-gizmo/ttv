@@ -891,4 +891,10 @@ def main() -> int:
     return app.exec()
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    if len(sys.argv) > 1 and sys.argv[1] == "--ttv-worker":
+        # The same EXE provides an isolated CPU subprocess; no external Python.
+        sys.argv = [sys.argv[0], *sys.argv[2:]]
+        from optional_worker import main as worker_main
+        worker_main()
+    else:
+        raise SystemExit(main())
