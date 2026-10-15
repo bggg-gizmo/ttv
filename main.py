@@ -437,9 +437,18 @@ class Studio(QMainWindow):
         playback.addWidget(self.cancel_button)
         playback.addStretch()
         player.addLayout(playback)
+        player.addWidget(self._label("TASK PROGRESS", "eyebrow"))
         self.progress_bar = QProgressBar()
+        self.progress_bar.setObjectName("taskProgress")
         self.progress_bar.setValue(0)
+        self.progress_bar.setAccessibleName("Task progress")
         player.addWidget(self.progress_bar)
+        player.addWidget(self._label("PLAYBACK POSITION", "eyebrow"))
+        self.playback_bar = QProgressBar()
+        self.playback_bar.setObjectName("playbackProgress")
+        self.playback_bar.setValue(0)
+        self.playback_bar.setAccessibleName("Audio playback position")
+        player.addWidget(self.playback_bar)
         self.status = self._label("Ready")
         player.addWidget(self.status)
         foot.addWidget(self._panel(player), stretch=3)
@@ -572,7 +581,10 @@ class Studio(QMainWindow):
             self.play_button.setText("▶  Resume")
             self._status("Playback paused")
         else:
-            self.play_button.setText("▶  Play")
+            self.play_button.setText(
+                "▶  Play again" if self.player.mediaStatus() ==
+                QMediaPlayer.MediaStatus.EndOfMedia else "▶  Play"
+            )
             # Do not overwrite an active task status when generating/exporting.
             if self.worker is None and self.preview and self.preview.is_file():
                 self._status("Ready to play or export")
@@ -580,9 +592,9 @@ class Studio(QMainWindow):
     def _media_status_changed(self, status):
         if status == QMediaPlayer.MediaStatus.EndOfMedia:
             self.play_button.setText("▶  Play again")
-            if not self._task_progress:
-                self.progress_bar.setValue(100)
-            self._status("Playback finished · replay or export")
+            self.playback_bar.setValue(100)
+            if self.worker is None:
+                self._status("Playback finished · replay or export")
         elif status == QMediaPlayer.MediaStatus.InvalidMedia:
             self._player_error()
 
@@ -590,19 +602,19 @@ class Studio(QMainWindow):
         self._media_duration = max(0, duration)
 
     def _position_changed(self, position: int):
-        if self._task_progress or self.worker is not None:
-            return
         if self._media_duration > 0:
-            self.progress_bar.setValue(int(max(0, min(100, (position * 100) // self._media_duration))))
+            self.playback_bar.setValue(
+                int(max(0, min(100, (position * 100) // self._media_duration)))
+            )
 
     def _stop_playback(self):
         """Stop audio immediately and explicitly rewind to the beginning."""
         self.player.stop()
         self.player.setPosition(0)
         self.play_button.setText("▶  Play")
-        if not self._task_progress:
-            self.progress_bar.setValue(0)
-        self._status("Playback stopped · ready to play from the beginning")
+        self.playback_bar.setValue(0)
+        if self.worker is None:
+            self._status("Playback stopped · ready to play from the beginning")
 
     def _player_error(self, *_):
         error = self.player.errorString().strip()
@@ -808,6 +820,7 @@ class Studio(QMainWindow):
             old = self.preview
             self.preview = Path(result[1])
             self.player.setSource(QUrl.fromLocalFile(str(self.preview)))
+            self.playback_bar.setValue(0)
             self.play_button.setText("▶  Play")
             self._status("Voiceover generated. Play it or export as MP3/WAV.")
             if old and old != self.preview:
@@ -831,12 +844,10 @@ class Studio(QMainWindow):
         if finished is not None:
             finished.deleteLater()
         self._refresh_state()
-        # The progress bar belongs to synthesis while a task runs, then
-        # tracks the actual media playback position.
+        # Task and playback each have their own stable progress bar; do not
+        # reset completed task progress when starting an audio preview.
         if self.preview and self.preview.is_file():
             self._position_changed(self.player.position())
-        else:
-            self.progress_bar.setValue(0)
 
     def _check_dependencies(self):
         missing = []
