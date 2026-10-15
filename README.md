@@ -13,11 +13,15 @@
 **A local, CPU-first voiceover studio built for Windows.**  
 Write your script, pick a voice, listen back and export — with no cloud synthesis and no GPU required.
 
-[**⬇ Download Windows EXE**](https://github.com/bggg-gizmo/ttv/releases/download/ttv-latest/BGGremlin-TTV.exe)
+[**🛠 Full-offline Windows build instructions**](#️-build-the-complete-exe-yourself)
 &nbsp; • &nbsp;
-[**📦 View releases**](https://github.com/bggg-gizmo/ttv/releases/tag/ttv-latest)
-&nbsp; • &nbsp;
-[**🛠 Build status**](https://github.com/bggg-gizmo/ttv/actions/workflows/windows-build.yml)
+[**📁 Source code**](https://github.com/bggg-gizmo/ttv/tree/main)
+
+> [!WARNING]
+> **The older downloadable GitHub Release is NOT this full-offline edition.**
+> Full Chatterbox Nano and OpenVoice V2 bundling is in the local Windows build
+> source and still requires real Windows build verification. **No GitHub Actions
+> builds are enabled or authorised.** Don't treat the earlier EXE as updated.
 
 <sub>BG Gremlin Group · TTV · Text to Voice · Windows x64</sub>
 
@@ -43,11 +47,14 @@ Write your script, pick a voice, listen back and export — with no cloud synthe
 
 ### Download and run
 
-1. Open the [**latest Windows release**](https://github.com/bggg-gizmo/ttv/releases/tag/ttv-latest).
-2. Download **BGGremlin-TTV.exe**.
-3. Run it on **Windows 10/11 x64**. It uses your CPU — **no dedicated GPU needed**.
-4. Enter narration, choose a voice and click **Generate voiceover**.
-5. Preview your audio and export it as **MP3** or **WAV**.
+1. Obtain the current [TTV source code](https://github.com/bggg-gizmo/ttv/archive/refs/heads/main.zip) and extract it on **Windows 10/11 x64**.
+2. Run **build_windows.cmd** locally. This script downloads all required model assets and CPU runtimes *during the build*, never when opening the finished EXE.
+3. When the full offline smoke tests and packaged-EXE verification succeed, copy **dist\BGGremlin-TTV.exe** to your preferred location.
+4. Open it, choose a voice, generate a narration and export as MP3 or WAV.
+
+**Existing GitHub Release:** an older Kokoro/Piper build only. The latest
+all-engines build has **not yet been compiled or verified on Windows**. Do not
+confuse the older release with the full-offline source.
 
 The portable EXE is deliberately large because it contains the inference runtime and model files (the first build was approximately **668 MB**). A single-file PyInstaller build unpacks its contents temporarily on launch, so startup can take longer than a typical small Windows app.
 
@@ -89,21 +96,31 @@ The **34 original Kokoro/Piper voices remain embedded in the EXE**. TTV also exp
 | **OpenVoice V2 (CPU)** | Generate with any embedded Kokoro narrator, then convert its timbre to match a reference recording | A Kokoro base voice and reference audio |
 | **Import Kokoro `.pt` voice** | Safely convert compatible Kokoro voicepack tensors to a reusable voice in the TTV narrator list | A compatible `.pt` voicepack, e.g. `bf_emma.pt` |
 
-### Installing Chatterbox Nano or OpenVoice V2
+### Chatterbox Nano and OpenVoice V2 in the full-offline edition
 
-1. Open the **narrator selector** and search for **Chatterbox** or **OpenVoice**.
-2. Click **Install Chatterbox CPU engine** or **Install OpenVoice CPU engine**.
-3. Review and approve the one-time download. TTV uses its own app-managed isolated Python 3.11 installation and **CPU-only PyTorch**, not the system `PATH`.
-4. Choose a **WAV/MP3 reference recording**; OpenVoice additionally lets you choose the Kokoro base narrator.
-5. Generate and export audio using the existing preview and MP3/WAV controls.
+The updated **build_windows.cmd** prepares Chatterbox Nano, OpenVoice V2 and
+their CPU-only PyTorch dependencies **before freezing the EXE**. In the
+resulting full edition, selecting either engine uses the embedded model files
+and invokes a worker using the **same executable**. No second Python
+installation or model download should be required at runtime.
 
-Installation needs internet access and several gigabytes of temporary/download storage; the models may be substantially slower than Kokoro/Piper. After installing and caching its model, Chatterbox Nano can run locally; OpenVoice conversion uses its locally downloaded checkpoint. An isolated engine failure should not damage the bundled 34-voice TTV installation.
+Choose a clean **WAV/MP3 reference recording** you have permission to use.
+OpenVoice V2 also offers a Kokoro base narrator. These recordings are user
+inputs, not missing dependencies.
 
-These extras do **not** currently ship preinstalled in the base EXE. They have different PyTorch requirements, so TTV keeps them in isolated environments under:
+**Build-time only:** the first compilation downloads large model weights
+(including roughly 2 GB of Chatterbox Nano weights actually used by inference)
+and CPU-only libraries. Allow substantial disk space, memory and time.
+The build tests both optional engines *without model-network access*, then
+launches the frozen EXE itself and requires the same tests before reporting
+success.
 
-```text
-%LOCALAPPDATA%\BGGremlinGroup\TTV\engines
-```
+**Status:** packaging and verification are implemented in source but have
+**not yet passed a complete local Windows build**. This cannot be presented
+as a downloadable, verified full-offline EXE until it has.
+
+The old per-engine first-use installer remains available only in **unfrozen
+source mode** for development; it is not used by the full-offline EXE.
 
 **Verified upstream model and source downloads** (TTV obtains these for you; manual download normally isn't required):
 
@@ -114,7 +131,9 @@ These extras do **not** currently ship preinstalled in the base EXE. They have d
 
 ### Import an individual Kokoro `.pt` file
 
-Click **Import Kokoro .pt voice** in the sidebar and select the file. TTV asks permission before installing a CPU PyTorch importer if needed. The import reads PyTorch weights in restricted `weights_only` mode, validates the style shape, and saves a separate **non-executable NumPy** voice style under:
+Click **Import Kokoro .pt voice** in the sidebar and select the file. The
+full-offline EXE includes the CPU PyTorch importer, so no runtime installation
+is needed. The import reads PyTorch weights in restricted `weights_only` mode, validates the style shape, and saves a separate **non-executable NumPy** voice style under:
 
 ```text
 %LOCALAPPDATA%\BGGremlinGroup\TTV\styles
@@ -144,8 +163,13 @@ The script:
 2. Creates a project-local `.venv` and installs Python dependencies inside it.
 3. Generates the Windows `.ico` from the bundled BG Gremlin Group artwork.
 4. Runs unit tests and gathers every supported Kokoro/Piper model, **reusing compatible files already in your voice library** before downloading anything missing.
-5. Tests real **Kokoro and Piper synthesis**, **WAV** generation and **MP3** encoding.
-6. Builds a one-file Windows EXE with all supported models embedded.
+5. Installs **CPU-only PyTorch** and the Chatterbox/OpenVoice runtime libraries in the **build environment**.
+6. Downloads the minimal official Chatterbox Nano weights and verifies the OpenVoice V2 checkpoint SHA-256.
+7. Runs real Kokoro, Piper, Chatterbox Nano and OpenVoice WAV/MP3 tests **without fetching models at inference time**.
+8. Builds a one-file Windows EXE with both inference engines, the optional engines, shared libraries, audio codecs, voice banks, branding and the GUI embedded.
+9. **Runs the actual frozen EXE offline**, including both optional voice engines. Build exits unsuccessfully if packaging was incomplete.
+
+**GitHub Actions is disabled**. This build runs **only on your Windows machine**, via CMD; no hosted runner, scheduled build, or release publishing is involved.
 
 **Result:** `dist\BGGremlin-TTV.exe`
 
@@ -196,7 +220,12 @@ This stores the selected voice, external library location, speaking speed, outpu
 ttv/
 ├── main.py                         # PySide6 GUI and audio preview
 ├── ttv_core.py                     # Voices, inference, downloads and exports
-├── optional_engines.py             # Isolated CPU engine installers and model downloads
+├── optional_engines.py             # Frozen CPU model routing and source-mode installers
+├── prepare_full_offline.py         # Stage verified Nano and OpenVoice models
+├── smoke_full_offline.py           # Verify both optional engines offline
+├── offline_selftest.py             # Verify actual packed EXE inference
+├── verify_offline_exe.py           # Gate build on frozen EXE self-test
+├── requirements-full.txt           # Extra CPU inference libraries
 ├── optional_worker.py              # Chatterbox/OpenVoice generation and .pt conversion
 ├── bundle_models.py                # Prepare all embedded voice models
 ├── smoke_audio.py                  # CPU speech synthesis and export checks
@@ -210,7 +239,7 @@ ttv/
 ├── tests/
 │   └── test_ttv_core.py            # Unit tests
 └── .github/workflows/
-    └── windows-build.yml           # Windows build and release publishing
+    └── windows-build.yml           # Disabled: no GitHub Actions triggers
 ```
 
 To use alternate icon artwork for a local build, place your chosen PNG at `assets\app-icon.png` before running `build_windows.cmd`. The build turns it into a Windows icon without modifying the original logo asset.
@@ -244,6 +273,6 @@ The **TTV application code** is [MIT licensed](LICENSE). **Bundled dependencies 
 **BG GREMLIN GROUP**  
 <sub>TEXT TO VOICE · VOICEOVERS WITHOUT A GPU</sub>
 
-[Download](https://github.com/bggg-gizmo/ttv/releases/tag/ttv-latest) · [Source](https://github.com/bggg-gizmo/ttv) · [Windows build](https://github.com/bggg-gizmo/ttv/actions/workflows/windows-build.yml)
+[Current source](https://github.com/bggg-gizmo/ttv) · [Local Windows build script](https://github.com/bggg-gizmo/ttv/blob/main/build_windows.cmd) · GitHub Actions disabled
 
 </div>
