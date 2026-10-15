@@ -18,6 +18,12 @@ def report(message: str) -> None:
 def chatterbox_model():
     from chatterbox.tts_turbo import ChatterboxTurboTTS
     report("Loading Chatterbox Nano on CPU")
+    bundle = os.environ.get("TTV_OFFLINE_BUNDLE_ROOT")
+    if bundle:
+        root = Path(bundle) / "nano"
+        if not (root / "t3_nano_v1.safetensors").is_file():
+            raise FileNotFoundError("Embedded Chatterbox Nano model missing")
+        return ChatterboxTurboTTS.from_local(str(root), device="cpu", nano=True)
     return ChatterboxTurboTTS.from_pretrained(device="cpu", nano=True)
 
 
@@ -75,6 +81,12 @@ def openvoice_generate(request: dict) -> None:
     """
     import numpy as np
     import soundfile as sf
+    bundle = os.environ.get("TTV_OFFLINE_BUNDLE_ROOT")
+    if bundle:
+        module_root = Path(bundle) / "openvoice_code"
+        if not (module_root / "openvoice" / "api.py").is_file():
+            raise FileNotFoundError("Embedded OpenVoice source is missing")
+        sys.path.insert(0, str(module_root))
     from openvoice.api import ToneColorConverter, OpenVoiceBaseClass
 
     base = Path(request["base_audio"]) if request.get("base_audio") else None
