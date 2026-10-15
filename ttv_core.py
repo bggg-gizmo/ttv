@@ -88,25 +88,33 @@ def imported_style_root() -> Path:
     return root / "BGGremlinGroup" / "TTV" / "styles"
 
 
+def bundled_style_root() -> Path:
+    root = Path(getattr(__import__("sys"), "_MEIPASS", Path(__file__).resolve().parent))
+    return root / "offline" / "kokoro_styles"
+
+
 def imported_style_path(voice: Voice) -> Path:
     name = voice.key.removeprefix("pt_")
     if voice.engine != "Kokoro PT" or not re.fullmatch(r"[ab][fm]_[a-z0-9_]+", name):
         raise ValueError("Invalid imported Kokoro voice identifier")
-    return imported_style_root() / f"{name}.npy"
+    # Manually imported styles override a baked-in style with the same name.
+    external = imported_style_root() / f"{name}.npy"
+    return external if external.is_file() else bundled_style_root() / f"{name}.npy"
 
 
 def imported_voice_catalogue() -> list[Voice]:
-    directory = imported_style_root()
-    if not directory.is_dir():
-        return []
+    styles: dict[str, Path] = {}
+    for directory in (bundled_style_root(), imported_style_root()):
+        if directory.is_dir():
+            for style in directory.glob("*.npy"):
+                if re.fullmatch(r"[ab][fm]_[a-z0-9_]+", style.stem):
+                    styles[style.stem] = style
     voices = []
-    for style in sorted(directory.glob("*.npy")):
-        if not re.fullmatch(r"[ab][fm]_[a-z0-9_]+", style.stem):
-            continue
-        name = style.stem
+    for name in sorted(styles):
         accent = "British English" if name[0] == "b" else "American English"
         voices.append(Voice("pt_" + name, f"{name[3:].replace('_', ' ').title()} · PT",
-                            "Kokoro PT", accent, description="Imported Kokoro style · local"))
+                            "Kokoro PT", accent,
+                            description="Embedded/imported Kokoro style · offline"))
     return voices
 
 
