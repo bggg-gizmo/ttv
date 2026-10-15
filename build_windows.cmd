@@ -78,6 +78,22 @@ if errorlevel 1 exit /b 1
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements.txt
 if errorlevel 1 exit /b 1
 echo.
+echo Installing optional CPU inference engines in the BUILD environment...
+echo This is a large, one-time download. The finished EXE will not download anything.
+".venv\Scripts\python.exe" -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchaudio==2.6.0
+if errorlevel 1 exit /b 1
+".venv\Scripts\python.exe" -m pip install --disable-pip-version-check --no-deps chatterbox-tts==0.1.7
+if errorlevel 1 exit /b 1
+".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements-full.txt
+if errorlevel 1 exit /b 1
+".venv\Scripts\python.exe" -m pip install --disable-pip-version-check --no-deps https://github.com/resemble-ai/Perth/archive/refs/heads/master.zip
+if errorlevel 1 exit /b 1
+".venv\Scripts\python.exe" -c "import torch, torchaudio, chatterbox.tts_turbo, perth; assert not torch.cuda.is_available()"
+if errorlevel 1 (
+  echo ERROR: Full CPU inference packages were not installed correctly.
+  exit /b 1
+)
+echo.
 echo Creating BG Gremlin Windows icon...
 ".venv\Scripts\python.exe" build_icon.py
 if errorlevel 1 exit /b 1
@@ -105,6 +121,20 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
+echo Preparing full offline Chatterbox Nano and OpenVoice checkpoints...
+".venv\Scripts\python.exe" prepare_full_offline.py
+if errorlevel 1 (
+  echo ERROR: One or more optional engine models are missing. No EXE will be built.
+  exit /b 1
+)
+echo.
+echo Testing actual CPU-only Chatterbox Nano and OpenVoice synthesis without network...
+".venv\Scripts\python.exe" smoke_full_offline.py
+if errorlevel 1 (
+  echo ERROR: Optional engine offline verification failed. No EXE will be built.
+  exit /b 1
+)
+echo.
 echo Building self-contained EXE with all included voice models...
 echo First launch may take longer as bundled models are extracted...
 
@@ -115,6 +145,20 @@ if exist "assets\app.ico" set "ICON_ARGS=--icon=assets\app.ico"
  --add-data "assets;assets" ^
  --add-data "bundle\voices;voices" ^
  --add-data "optional_worker.py;." ^
+ --add-data "bundle\full;offline" ^
+ --collect-all "torch" ^
+ --collect-all "torchaudio" ^
+ --collect-all "chatterbox" ^
+ --collect-all "perth" ^
+ --collect-all "transformers" ^
+ --collect-all "diffusers" ^
+ --collect-all "s3tokenizer" ^
+ --collect-all "safetensors" ^
+ --collect-all "librosa" ^
+ --collect-all "eng_to_ipa" ^
+ --collect-all "cn2an" ^
+ --collect-all "pypinyin" ^
+ --collect-all "jieba" ^
  --collect-all "espeakng_loader" ^
  --collect-all "piper" ^
  --collect-all "kokoro_onnx" ^
@@ -131,7 +175,7 @@ if not exist "dist\BGGremlin-TTV.exe" exit /b 1
 echo.
 echo BUILD COMPLETE: %CD%\dist\BGGremlin-TTV.exe
 echo Python, FFmpeg and TTS runtime dependencies are bundled.
-echo All listed voices are already embedded and usable OFFLINE.
-echo You can optionally use the configurable external voice folder for extra models.
+echo Kokoro, Piper, Chatterbox Nano, OpenVoice V2, and the PT voice importer are embedded OFFLINE.
+echo No internet, external Python installation, or model download is needed when running the EXE.
 echo.
 exit /b 0
