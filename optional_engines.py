@@ -277,13 +277,13 @@ def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool])
         progress(.48, "Installing Chatterbox Nano and speech dependencies")
         # Avoid CUDA builds and a Git executable dependency from the upstream
         # project's VCS-pinned Perth entry. Install its source ZIP ourselves.
-        pip("chatterbox-tts==0.1.7", no_deps=True)
+        pip("https://github.com/resemble-ai/chatterbox/archive/refs/heads/master.zip", no_deps=True)
         pip("numpy==1.26.4", "librosa==0.11.0", "s3tokenizer",
             "transformers==5.2.0", "diffusers==0.29.0",
             "conformer==0.3.2", "safetensors==0.5.3",
             "spacy-pkuseg", "pykakasi==2.3.0", "pyloudnorm",
-            "omegaconf", "soundfile", "huggingface-hub")
-        pip("https://github.com/resemble-ai/Perth/archive/refs/heads/master.zip", no_deps=False)
+            "omegaconf", "soundfile", "huggingface-hub", "setuptools<81")
+        pip("resemble-perth==1.0.1")
         progress(.75, "Downloading and caching the Nano model")
         script = embedded_worker_path()
         env.update(_engine_environment(kind))
