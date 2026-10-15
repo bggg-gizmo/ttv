@@ -23,7 +23,10 @@ from ttv_core import (
     model_files, new_preview_path, read_settings, ready, save_settings,
     rescan_voice_library, speaker_options, synthesize,
 )
-from optional_engines import engine_ready, install_engine, run_engine
+from optional_engines import (
+    engine_ready, import_kokoro_pt, install_engine, pt_style_environment, run_engine,
+)
+from ttv_core import imported_voice_catalogue, imported_style_root
 
 ADVANCED = [
     Voice("chatterbox_nano", "Nano · Reference voice", "Chatterbox", "English",
@@ -130,6 +133,16 @@ class Job(QThread):
                 kind = self.params["engine"]
                 install_engine(kind, self.update.emit, self.isInterruptionRequested)
                 self.success.emit(("engine_install", kind))
+            elif self.kind == "import_pt":
+                try:
+                    pt_style_environment()
+                except RuntimeError:
+                    install_engine("ptstyle", lambda p, s: self.update.emit(p * .7, s),
+                                   self.isInterruptionRequested)
+                name = import_kokoro_pt(
+                    self.params["source"], lambda p, s: self.update.emit(.7 + p * .3, s),
+                    self.isInterruptionRequested)
+                self.success.emit(("import_pt", name))
             elif self.kind == "generate":
                 voice = self.params["voice"]
                 directory = self.params["directory"]
@@ -274,6 +287,10 @@ class Studio(QMainWindow):
         open_folder.setObjectName("quiet")
         open_folder.clicked.connect(self._open_directory)
         side.addWidget(open_folder)
+        import_pt = QPushButton("Import Kokoro .pt voice")
+        import_pt.setObjectName("quiet")
+        import_pt.clicked.connect(self._choose_pt_import)
+        side.addWidget(import_pt)
         side.addStretch()
         side.addWidget(self._label("MODEL SOURCES", "eyebrow"))
         side.addWidget(self._label("Kokoro (Apache 2.0 model)\nPiper (individual voice licences vary)\nDownloads require internet once."))
@@ -452,10 +469,12 @@ class Studio(QMainWindow):
 
     def _refresh_voices(self):
         old = self.voice_combo.currentData() or self.config.get("voice", "bf_emma")
+        imported = imported_voice_catalogue()
+        UI_VOICE_BY_KEY.update({v.key: v for v in imported})
         needle = self.search.text().strip().lower()
         self.voice_combo.blockSignals(True)
         self.voice_combo.clear()
-        for v in ALL_UI_VOICES:
+        for v in CATALOGUE + imported + ADVANCED:
             searchable = f"{v.name} {v.key} {v.engine} {v.accent} {v.description}".lower()
             if needle and needle not in searchable:
                 continue
@@ -622,6 +641,39 @@ class Studio(QMainWindow):
         self.progress_bar.setValue(int(max(0, min(1, fraction)) * 100))
         self._status(message)
 
+    def _choose_pt_import(self):
+        filename, _ = QFileDialog.getOpenFileName(
+            self, "Import Kokoro PT speaker file", str(self._voice_dir),
+            "Kokoro Voicepack (*.pt)")
+        if not filename:
+            return
+        source = Path(filename)
+        import re
+        identifier = re.sub(r"[^a-z0-9_]+", "_", source.stem.lower()).strip("_")
+        target = imported_style_root() / (identifier + ".npy")
+        if target.exists():
+            answer = QMessageBox.question(
+                self, "Replace imported speaker?",
+                f"{identifier} has already been imported. Overwrite the converted copy? "
+                f"Your original .pt file will not be changed.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No)
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        try:
+            pt_style_environment()
+        except RuntimeError:
+            answer = QMessageBox.question(
+                self, "Install CPU voicepack import runtime?",
+                "To securely convert Kokoro .pt voice files, TTV needs a separate "
+                "CPU PyTorch environment. This is a one-time, potentially large "
+                "download. No admin access or PATH changes are needed.\n\nContinue?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No)
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        self._begin("import_pt", source=source)
+
     def _choose_reference(self):
         filename, _ = QFileDialog.getOpenFileName(
             self, "Select a voice reference recording",
@@ -742,6 +794,14 @@ class Studio(QMainWindow):
             self._status("Voice installed and ready for offline narration.")
         elif isinstance(result, tuple) and result[0] == "engine_install":
             self._status(f"{result[1].title()} CPU engine installed and ready.")
+        elif isinstance(result, tuple) and result[0] == "import_pt":
+            key = "pt_" + Path(result[1]).stem
+            self.search.setText("")
+            self._refresh_voices()
+            idx = self.voice_combo.findData(key)
+            if idx >= 0:
+                self.voice_combo.setCurrentIndex(idx)
+            self._status(f"Kokoro .pt imported as {Path(result[1]).stem}; original unchanged.")
         elif result == "dependencies":
             self._status("Python runtime dependencies installed.")
         elif isinstance(result, tuple) and result[0] == "generate":
