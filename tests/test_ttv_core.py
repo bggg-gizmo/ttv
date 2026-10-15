@@ -29,7 +29,11 @@ class VoiceLibraryTests(unittest.TestCase):
             self.assertEqual(len(files), 2)
             self.assertTrue(files[0][0].endswith("en_GB-alba-medium.onnx"))
             self.assertTrue(files[1][0].endswith("en_GB-alba-medium.onnx.json"))
-            self.assertFalse(ready(VOICE_BY_KEY["piper_alba"], Path(temp)))
+            # A previous local build may have already staged bundled models.
+            # Isolate this test from the project-wide staging directory.
+            with patch("ttv_core.bundled_voice_directory",
+                       return_value=Path(temp) / "nonexistent-bundle"):
+                self.assertFalse(ready(VOICE_BY_KEY["piper_alba"], Path(temp)))
 
     def test_split_text_preserves_every_word(self):
         text = "This is a sample narration! " * 47
@@ -62,10 +66,12 @@ class VoiceLibraryTests(unittest.TestCase):
 
     def test_speaker_options_default_when_voice_not_installed(self):
         with tempfile.TemporaryDirectory() as directory:
-            self.assertEqual(
-                speaker_options(VOICE_BY_KEY["piper_vctk"], Path(directory)),
-                [("Default speaker", None)]
-            )
+            with patch("ttv_core.bundled_voice_directory",
+                       return_value=Path(directory) / "nonexistent-bundle"):
+                self.assertEqual(
+                    speaker_options(VOICE_BY_KEY["piper_vctk"], Path(directory)),
+                    [("Default speaker", None)]
+                )
 
 
 if __name__ == "__main__":
