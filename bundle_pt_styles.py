@@ -7,6 +7,8 @@ PyTorch checkpoints are unpickled or included.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -42,10 +44,12 @@ def prepare(source: Path) -> int:
     if not source.is_dir():
         print(f"No existing Kokoro PT voice library at {source}; built-in bank will be used.")
         DEST.mkdir(parents=True, exist_ok=True)
+        (DEST / "manifest.json").write_text(json.dumps({"files": []}, indent=2), encoding="utf-8")
         return 0
     DEST.mkdir(parents=True, exist_ok=True)
     converted = 0
     skipped = 0
+    manifest_files: list[dict] = []
     for item in sorted(source.rglob("*.pt")):
         # Ignore incomplete/full-model or non-English checkpoint files.
         if not re.fullmatch(r"[ab][fm]_[a-z0-9_]+", item.stem.lower()):
@@ -56,10 +60,15 @@ def prepare(source: Path) -> int:
             array = load_style(item)
             np.save(destination, array, allow_pickle=False)
             converted += 1
+            digest = hashlib.sha256(destination.read_bytes()).hexdigest()
+            manifest_files.append({"filename": destination.name, "sha256": digest})
             print(f"Embedded PT style: {item.name} -> {destination.name}")
         except Exception as error:
             print(f"Skipped incompatible PT file {item.name}: {error}")
             skipped += 1
+    (DEST / "manifest.json").write_text(
+        json.dumps({"files": manifest_files}, indent=2), encoding="utf-8"
+    )
     print(f"Done: {converted} Kokoro PT styles embedded; {skipped} incompatible files skipped.")
     return converted
 
