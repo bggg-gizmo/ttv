@@ -1,7 +1,15 @@
-# GitHub Actions disabled at repository owner's request.
-# NO push, pull_request, schedule or workflow_dispatch triggers.
-# Build locally with build_windows.cmd instead.
-name: Disabled - TTV Builds
-on: {}
+# Deliberately inert. No scheduled, manual, main-branch or PR builds.
+# The only event filter is a nonexistent reserved branch, and its job is
+# additionally disabled. Do not re-enable without repository-owner approval.
+name: Disabled - TTV Windows build
+on:
+  push:
+    branches:
+      - __ttv_actions_DISABLED_no_runner_allowed__
 permissions: {}
-jobs: {}
+jobs:
+  never_execute:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "TTV GitHub Actions are disabled by repository owner"
