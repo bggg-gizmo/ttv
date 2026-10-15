@@ -82,13 +82,13 @@ echo Installing optional CPU inference engines in the BUILD environment...
 echo This is a large, one-time download. The finished EXE will not download anything.
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchaudio==2.6.0
 if errorlevel 1 exit /b 1
-".venv\Scripts\python.exe" -m pip install --disable-pip-version-check --no-deps chatterbox-tts==0.1.7
+".venv\Scripts\python.exe" -m pip install --disable-pip-version-check --no-deps https://github.com/resemble-ai/chatterbox/archive/refs/heads/master.zip
 if errorlevel 1 exit /b 1
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements-full.txt
 if errorlevel 1 exit /b 1
-".venv\Scripts\python.exe" -m pip install --disable-pip-version-check --no-deps https://github.com/resemble-ai/Perth/archive/refs/heads/master.zip
+".venv\Scripts\python.exe" -m pip install --disable-pip-version-check resemble-perth==1.0.1
 if errorlevel 1 exit /b 1
-".venv\Scripts\python.exe" -c "import torch, torchaudio, chatterbox.tts_turbo, perth; assert not torch.cuda.is_available()"
+".venv\Scripts\python.exe" -c "import inspect,torch,torchaudio,chatterbox.tts_turbo,perth; assert not torch.cuda.is_available(); assert 'nano' in inspect.signature(chatterbox.tts_turbo.ChatterboxTurboTTS.from_local).parameters; assert callable(perth.PerthImplicitWatermarker)"
 if errorlevel 1 (
   echo ERROR: Full CPU inference packages were not installed correctly.
   exit /b 1
