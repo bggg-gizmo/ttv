@@ -22,7 +22,7 @@ from ttv_core import Progress
 
 UV_VERSION = "0.12.20"
 UV_URL = f"https://github.com/astral-sh/uv/releases/download/{UV_VERSION}/uv-x86_64-pc-windows-msvc.zip"
-UV_SHA256 = "9168dd989623a010750733959a1e4ed0e23890c693fec2d4b9259d8167c179743ca"
+UV_SHA256 = "95f9bc30fbb3574d276e28ac4a6de932d25153645853d13da8c21eec3bc88d06"
 OPENVOICE_CODE = "https://github.com/myshell-ai/OpenVoice/archive/refs/heads/main.zip"
 OPENVOICE_HF = "https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/main/converter"
 OPENVOICE_CHECKPOINT_SHA256 = "9652c27e92b6b2a91632590ac9962ef7ae2b712e5c5b7f4c34ec55ee2b37ab9e"
