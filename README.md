@@ -79,6 +79,53 @@ All voice models listed below are included in the Windows release; model downloa
 
 **Want to experiment?** The voice folder can point to your existing compatible **Kokoro ONNX** or **Piper ONNX** files. The app doesn't delete or move the originals. Standalone Kokoro `.pt` style files cannot be loaded directly by the ONNX engine, and **Chatterbox** / **OpenVoice** are not currently integrated as TTV synthesis engines.
 
+## 🧬 Additional local voice engines (optional)
+
+The **34 original Kokoro/Piper voices remain embedded in the EXE**. TTV also exposes three optional features through the same GUI. These are deliberately installed separately so that the default lightweight CPU workflow remains unchanged:
+
+| Optional feature | What it does | What you need |
+|---|---|---|
+| **Chatterbox Nano (CPU)** | Generate English narration in the timbre of your reference recording | A clean recording you have permission to use |
+| **OpenVoice V2 (CPU)** | Generate with any embedded Kokoro narrator, then convert its timbre to match a reference recording | A Kokoro base voice and reference audio |
+| **Import Kokoro `.pt` voice** | Safely convert compatible Kokoro voicepack tensors to a reusable voice in the TTV narrator list | A compatible `.pt` voicepack, e.g. `bf_emma.pt` |
+
+### Installing Chatterbox Nano or OpenVoice V2
+
+1. Open the **narrator selector** and search for **Chatterbox** or **OpenVoice**.
+2. Click **Install Chatterbox CPU engine** or **Install OpenVoice CPU engine**.
+3. Review and approve the one-time download. TTV uses its own app-managed isolated Python 3.11 installation and **CPU-only PyTorch**, not the system `PATH`.
+4. Choose a **WAV/MP3 reference recording**; OpenVoice additionally lets you choose the Kokoro base narrator.
+5. Generate and export audio using the existing preview and MP3/WAV controls.
+
+Installation needs internet access and several gigabytes of temporary/download storage; the models may be substantially slower than Kokoro/Piper. After installing and caching its model, Chatterbox Nano can run locally; OpenVoice conversion uses its locally downloaded checkpoint. An isolated engine failure should not damage the bundled 34-voice TTV installation.
+
+These extras do **not** currently ship preinstalled in the base EXE. They have different PyTorch requirements, so TTV keeps them in isolated environments under:
+
+```text
+%LOCALAPPDATA%\BGGremlinGroup\TTV\engines
+```
+
+**Verified upstream model and source downloads** (TTV obtains these for you; manual download normally isn't required):
+
+- [Chatterbox Nano model — ResembleAI](https://huggingface.co/ResembleAI/chatterbox-nano)
+- [Chatterbox source and installation](https://github.com/resemble-ai/chatterbox)
+- [OpenVoice V2 official converter checkpoint](https://huggingface.co/myshell-ai/OpenVoiceV2/tree/main/converter)
+- [OpenVoice source — MyShell](https://github.com/myshell-ai/OpenVoice)
+
+### Import an individual Kokoro `.pt` file
+
+Click **Import Kokoro .pt voice** in the sidebar and select the file. TTV asks permission before installing a CPU PyTorch importer if needed. The import reads PyTorch weights in restricted `weights_only` mode, validates the style shape, and saves a separate **non-executable NumPy** voice style under:
+
+```text
+%LOCALAPPDATA%\BGGremlinGroup\TTV\styles
+```
+
+Compatible voicepacks typically use `[510, 1, 256]` or `[510, 256]` style tensors with a filename such as `bf_emma.pt`. Imported profiles appear as separate **Kokoro PT** voices in the narrator selector; the original `.pt` files are not moved, modified or deleted.
+
+> [!NOTE]
+> Only compatible Kokoro **voice-style** files can be imported. A complete model checkpoint, a Chatterbox model or an OpenVoice checkpoint renamed to `.pt` is not a compatible Kokoro voicepack.
+
+
 ## ⚙️ Build the complete EXE yourself
 
 Want to verify the source or customise the branding? Building uses one Windows CMD script.
@@ -149,6 +196,8 @@ This stores the selected voice, external library location, speaking speed, outpu
 ttv/
 ├── main.py                         # PySide6 GUI and audio preview
 ├── ttv_core.py                     # Voices, inference, downloads and exports
+├── optional_engines.py             # Isolated CPU engine installers and model downloads
+├── optional_worker.py              # Chatterbox/OpenVoice generation and .pt conversion
 ├── bundle_models.py                # Prepare all embedded voice models
 ├── smoke_audio.py                  # CPU speech synthesis and export checks
 ├── build_icon.py                   # BG Gremlin Group Windows icon generator
@@ -173,13 +222,13 @@ To use alternate icon artwork for a local build, place your chosen PNG at `asset
 | **First launch is slow** | The large standalone EXE unpacks bundled libraries and voice models to a temporary directory. Allow it time to start. |
 | **No GPU installed** | That's expected: Kokoro and Piper are configured for **CPU inference**. |
 | **A voice isn't available from an external folder** | Check the model format and matching Piper `.onnx.json` file. Embedded voices are available independently. |
-| **A Kokoro `.pt` file doesn't load** | TTV uses Kokoro **ONNX** and the shared `voices-v1.0.bin` bank, not raw `.pt` style files. |
+| **An imported Kokoro .pt file doesn't load** | Use the **Import Kokoro .pt voice** button. The importer validates style tensors and converts them without modifying the original; full model checkpoints are not supported as voices. |
 | **The EXE is missing from `dist`** | Run `build_windows.cmd` and read the first failing command. The build stops on model, test, or packaging failures. |
 | **Windows warns about an unknown publisher** | The EXE is currently **unsigned**. Inspect the code/build and only run it if you trust its origin. |
 
 ## 🔐 Local processing and licensing
 
-**Voiceover generation happens locally.** The packaged models do not require network calls for speech synthesis. Building the executable can require internet access for dependencies and model downloads. This project does not provide online speech generation.
+**Voiceover generation happens locally.** The packaged models do not require network calls for speech synthesis. Building the executable and installing optional engines can require internet access for dependencies and models. Reference audio is processed locally; no cloud synthesis service is used.
 
 The **TTV application code** is [MIT licensed](LICENSE). **Bundled dependencies and voice models keep their own licences**; check them before commercial redistribution of a repackaged EXE, especially individual Piper voices.
 
