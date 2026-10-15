@@ -277,7 +277,7 @@ def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool])
         progress(.48, "Installing Chatterbox Nano and speech dependencies")
         # Avoid CUDA builds and a Git executable dependency from the upstream
         # project's VCS-pinned Perth entry. Install its source ZIP ourselves.
-        pip("https://github.com/resemble-ai/chatterbox/archive/refs/heads/master.zip", no_deps=True)
+        pip("https://github.com/resemble-ai/chatterbox/archive/5de7a54aa4e5e2baadb0182dde554908b48b85c2.zip", no_deps=True)
         pip("numpy==1.26.4", "librosa==0.11.0", "s3tokenizer",
             "transformers==5.2.0", "diffusers==0.29.0",
             "conformer==0.3.2", "safetensors==0.5.3",
