@@ -23,3 +23,6 @@ cn2an
 jieba
 langid
 scipy
+
+# Older setuptools still supplies pkg_resources used by Perth's watermark backend.
+setuptools<81
