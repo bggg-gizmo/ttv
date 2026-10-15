@@ -901,12 +901,37 @@ def main() -> int:
     window.show()
     return app.exec()
 
+def _restore_worker_stdio() -> None:
+    """A PyInstaller --windowed child may not have Python stdout/stderr objects.
+
+    The GUI passes a real pipe to the worker. Reattach that handle when possible
+    so the parent can display synthesis progress and diagnostics. If no console
+    pipe exists, send worker messages to the null device instead of crashing.
+    """
+    if sys.stdout is None:
+        writer = None
+        if os.name == "nt":
+            try:
+                import ctypes
+                import msvcrt
+                handle = ctypes.windll.kernel32.GetStdHandle(-11)
+                if handle and handle != ctypes.c_void_p(-1).value:
+                    descriptor = msvcrt.open_osfhandle(handle, os.O_WRONLY)
+                    writer = os.fdopen(descriptor, "w", buffering=1, encoding="utf-8")
+            except (OSError, ValueError, AttributeError):
+                writer = None
+        sys.stdout = writer or open(os.devnull, "w", encoding="utf-8")
+    if sys.stderr is None:
+        sys.stderr = sys.stdout
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--ttv-self-test":
         from offline_selftest import verify
         raise SystemExit(verify(Path(sys.argv[2])))
     if len(sys.argv) > 1 and sys.argv[1] == "--ttv-worker":
         # The same EXE provides an isolated CPU subprocess; no external Python.
+        _restore_worker_stdio()
         sys.argv = [sys.argv[0], *sys.argv[2:]]
         from optional_worker import main as worker_main
         worker_main()
