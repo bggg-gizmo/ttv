@@ -120,7 +120,38 @@ def openvoice_generate(request: dict) -> None:
     report("OpenVoice V2 voice conversion complete")
 
 
+def import_style(request_path: Path) -> None:
+    """Validate and convert a Kokoro voicepack without loading unsafe pickle objects."""
+    import numpy as np
+    import torch
+    args = json.loads(request_path.read_text(encoding="utf-8"))
+    path = Path(args["source"])
+    result = Path(args["target"])
+    tensor = torch.load(path, map_location="cpu", weights_only=True)
+    if isinstance(tensor, dict):
+        if "style" in tensor:
+            tensor = tensor["style"]
+        elif "embedding" in tensor:
+            tensor = tensor["embedding"]
+        else:
+            raise ValueError("Voicepack has no 'style' or 'embedding' tensor")
+    if not isinstance(tensor, torch.Tensor):
+        raise ValueError("Kokoro PT voicepack must contain a tensor")
+    array = tensor.detach().cpu().float().numpy()
+    if array.ndim == 3 and array.shape[1] == 1:
+        array = array[:, 0, :]
+    if (array.ndim != 2 or array.shape[1] != 256
+            or not 128 <= array.shape[0] <= 1024 or not np.isfinite(array).all()):
+        raise ValueError("Kokoro voicepack must have shape [510, 1, 256] or [510, 256]")
+    result.parent.mkdir(parents=True, exist_ok=True)
+    np.save(result, array.astype(np.float32), allow_pickle=False)
+    report(f"Converted Kokoro style {path.name}")
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "import_style":
+        import_style(Path(sys.argv[2]))
+        return
     if len(sys.argv) >= 3 and sys.argv[1] == "prefetch" and sys.argv[2] == "chatterbox":
         chatterbox_model()
         report("Chatterbox Nano model cached for offline use")
