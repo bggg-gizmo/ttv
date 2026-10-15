@@ -23,6 +23,18 @@ from ttv_core import (
     model_files, new_preview_path, read_settings, ready, save_settings,
     rescan_voice_library, speaker_options, synthesize,
 )
+from optional_engines import engine_ready, install_engine, run_engine
+
+ADVANCED = [
+    Voice("chatterbox_nano", "Nano · Reference voice", "Chatterbox", "English",
+          description="CPU cloning · your reference recording"),
+    Voice("openvoice_v2", "OpenVoice V2 · Voice conversion", "OpenVoice", "English",
+          description="CPU timbre conversion · choose a Kokoro base"),
+]
+ALL_UI_VOICES = CATALOGUE + ADVANCED
+UI_VOICE_BY_KEY = {v.key: v for v in ALL_UI_VOICES}
+ENGINE_IDS = {"Chatterbox": "chatterbox", "OpenVoice": "openvoice"}
+
 
 APP_TITLE = "TTV | BG Gremlin Group"
 PURPLE = "#A96AFF"
@@ -114,10 +126,15 @@ class Job(QThread):
                 install_voice(self.params["voice"], self.params["directory"],
                               self.update.emit, self.isInterruptionRequested)
                 self.success.emit("download")
+            elif self.kind == "engine_install":
+                kind = self.params["engine"]
+                install_engine(kind, self.update.emit, self.isInterruptionRequested)
+                self.success.emit(("engine_install", kind))
             elif self.kind == "generate":
                 voice = self.params["voice"]
                 directory = self.params["directory"]
-                if not ready(voice, directory):
+                kind = ENGINE_IDS.get(voice.engine)
+                if not kind and not ready(voice, directory):
                     self.update.emit(0, "Installing voice model files (first use)")
                     install_voice(voice, directory, lambda p, s: self.update.emit(p * 0.6, s),
                                   self.isInterruptionRequested)
@@ -125,10 +142,28 @@ class Job(QThread):
                     raise InterruptedError("Generation cancelled")
                 wav = new_preview_path()
                 try:
-                    synthesize(voice, directory, self.params["text"], self.params["speed"],
-                               wav, self.params["speaker_id"],
-                               lambda p, s: self.update.emit(0.6 + p * 0.4, s),
-                               self.isInterruptionRequested)
+                    if kind:
+                        base = None
+                        if kind == "openvoice":
+                            base_voice = VOICE_BY_KEY[self.params["base_voice"]]
+                            base = new_preview_path()
+                            synthesize(base_voice, directory, self.params["text"],
+                                       self.params["speed"], base, None,
+                                       lambda p, s: self.update.emit(p * 0.3, s),
+                                       self.isInterruptionRequested)
+                        try:
+                            run_engine(kind, self.params["text"],
+                                       self.params["reference"], wav, self.params["speed"],
+                                       lambda p, s: self.update.emit(0.3 + p * 0.7, s),
+                                       self.isInterruptionRequested, base_audio=base)
+                        finally:
+                            if base:
+                                base.unlink(missing_ok=True)
+                    else:
+                        synthesize(voice, directory, self.params["text"], self.params["speed"],
+                                   wav, self.params["speaker_id"],
+                                   lambda p, s: self.update.emit(0.6 + p * 0.4, s),
+                                   self.isInterruptionRequested)
                 except Exception:
                     wav.unlink(missing_ok=True)
                     raise
@@ -163,6 +198,7 @@ class Studio(QMainWindow):
         self._voice_dir = Path(str(self.config["voice_dir"])).expanduser()
         self.preview: Path | None = None
         self.worker: Job | None = None
+        self._reference_audio: Path | None = None
         self.audio_output = QAudioOutput(self)
         self.audio_output.setVolume(0.9)
         self.player = QMediaPlayer(self)
@@ -309,6 +345,32 @@ class Studio(QMainWindow):
         choices.addWidget(self.voice_combo)
         self.voice_description = self._label("")
         choices.addWidget(self.voice_description)
+        self.advanced_settings = QWidget()
+        advanced_layout = QVBoxLayout(self.advanced_settings)
+        advanced_layout.setContentsMargins(0, 2, 0, 5)
+        advanced_layout.setSpacing(9)
+        advanced_layout.addWidget(self._label("REFERENCE SPEAKER RECORDING", "eyebrow"))
+        self.ref_name = self._label("No reference recording selected")
+        self.ref_name.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        advanced_layout.addWidget(self.ref_name)
+        pick_audio = QPushButton("Choose WAV / MP3 reference…")
+        pick_audio.setObjectName("quiet")
+        pick_audio.clicked.connect(self._choose_reference)
+        advanced_layout.addWidget(pick_audio)
+        self.base_label = self._label("OPENVOICE BASE NARRATOR", "eyebrow")
+        advanced_layout.addWidget(self.base_label)
+        self.base_voice = QComboBox()
+        for preset in CATALOGUE:
+            if preset.engine == "Kokoro":
+                self.base_voice.addItem(f"{preset.name} · {preset.accent}", preset.key)
+        self.base_voice.setCurrentIndex(max(0, self.base_voice.findData("bf_emma")))
+        advanced_layout.addWidget(self.base_voice)
+        self.advanced_tip = self._label(
+            "Use a clean 5–20 second recording of a voice you are authorised to clone. "
+            "The reference stays local.")
+        advanced_layout.addWidget(self.advanced_tip)
+        self.advanced_settings.setVisible(False)
+        choices.addWidget(self.advanced_settings)
         self.download_button = QPushButton("Download selected voice")
         self.download_button.setObjectName("secondary")
         self.download_button.clicked.connect(self._download)
@@ -386,14 +448,14 @@ class Studio(QMainWindow):
         outer.addWidget(area, stretch=1)
 
     def _selected_voice(self) -> Voice | None:
-        return VOICE_BY_KEY.get(self.voice_combo.currentData())
+        return UI_VOICE_BY_KEY.get(self.voice_combo.currentData())
 
     def _refresh_voices(self):
         old = self.voice_combo.currentData() or self.config.get("voice", "bf_emma")
         needle = self.search.text().strip().lower()
         self.voice_combo.blockSignals(True)
         self.voice_combo.clear()
-        for v in CATALOGUE:
+        for v in ALL_UI_VOICES:
             searchable = f"{v.name} {v.key} {v.engine} {v.accent} {v.description}".lower()
             if needle and needle not in searchable:
                 continue
@@ -407,14 +469,34 @@ class Studio(QMainWindow):
         voice = self._selected_voice()
         self.speaker_combo.clear()
         if voice:
-            is_ready = ready(voice, self._voice_dir)
+            kind = ENGINE_IDS.get(voice.engine)
+            is_ready = engine_ready(kind) if kind else ready(voice, self._voice_dir)
             self.voice_description.setText(
                 f"{voice.description}  •  {('Installed' if is_ready else 'Not installed')}"
-                f"\n{voice.engine} local inference")
-            self.download_button.setText("Available offline ✓" if is_ready else "↓  Download selected voice")
+                f"\n{voice.engine} local CPU inference")
+            if kind:
+                self.download_button.setText(
+                    "Extra engine installed ✓" if is_ready else f"↓  Install {voice.engine} CPU engine")
+            else:
+                self.download_button.setText("Available offline ✓" if is_ready else "↓  Download selected voice")
             self.download_button.setEnabled(not is_ready and self.worker is None)
-            for title, sid in speaker_options(voice, self._voice_dir):
-                self.speaker_combo.addItem(title, sid)
+            if not kind:
+                for title, sid in speaker_options(voice, self._voice_dir):
+                    self.speaker_combo.addItem(title, sid)
+            else:
+                self.speaker_combo.addItem("Reference voice", None)
+            self.speaker_combo.setEnabled(not bool(kind))
+            self.advanced_settings.setVisible(bool(kind))
+            self.base_label.setVisible(kind == "openvoice")
+            self.base_voice.setVisible(kind == "openvoice")
+            if kind == "chatterbox":
+                self.advanced_tip.setText(
+                    "Chatterbox Nano · clone from a clean reference recording. "
+                    "Install separately for CPU inference; the audio stays local.")
+            elif kind == "openvoice":
+                self.advanced_tip.setText(
+                    "OpenVoice V2 · convert a Kokoro base narrator to your reference timbre. "
+                    "This optional engine runs locally on CPU.")
             self.config["voice"] = voice.key
             self._save_preferences()
         self.generate_button.setEnabled(bool(voice) and self.worker is None and bool(self.text.toPlainText().strip()))
@@ -540,10 +622,32 @@ class Studio(QMainWindow):
         self.progress_bar.setValue(int(max(0, min(1, fraction)) * 100))
         self._status(message)
 
+    def _choose_reference(self):
+        filename, _ = QFileDialog.getOpenFileName(
+            self, "Select a voice reference recording",
+            str(self._voice_dir), "Audio Files (*.wav *.mp3 *.flac *.ogg *.m4a)")
+        if filename:
+            self._reference_audio = Path(filename)
+            self.ref_name.setText(filename)
+
     def _download(self):
         voice = self._selected_voice()
         if voice:
-            self._begin("download", voice=voice, directory=self._voice_dir)
+            kind = ENGINE_IDS.get(voice.engine)
+            if kind:
+                answer = QMessageBox.question(
+                    self, f"Install {voice.engine} CPU engine?",
+                    f"This downloads an isolated Python 3.11 environment, CPU-only PyTorch, "
+                    f"{voice.engine} dependencies and model checkpoints into your local "
+                    f"application-data directory. Downloads can total multiple GB and take time. "
+                    f"No administrator rights or system PATH changes are needed.\n\n"
+                    f"Install {voice.engine}?",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.No)
+                if answer == QMessageBox.StandardButton.Yes:
+                    self._begin("engine_install", engine=kind)
+            else:
+                self._begin("download", voice=voice, directory=self._voice_dir)
 
     def _generate(self):
         voice = self._selected_voice()
@@ -551,6 +655,29 @@ class Studio(QMainWindow):
             return
         if not self.text.toPlainText().strip():
             QMessageBox.information(self, "No text", "Enter narration text before generating.")
+            return
+        kind = ENGINE_IDS.get(voice.engine)
+        if kind:
+            if not engine_ready(kind):
+                QMessageBox.information(
+                    self, "Install optional voice engine",
+                    f"Install {voice.engine} using the voice engine installation button first.")
+                return
+            if not self._reference_audio or not self._reference_audio.is_file():
+                QMessageBox.information(
+                    self, "Choose a reference recording",
+                    "Select a WAV or MP3 voice reference from the reference-audio controls.")
+                return
+            if kind == "openvoice":
+                base_key = self.base_voice.currentData()
+                if base_key not in VOICE_BY_KEY or not ready(VOICE_BY_KEY[base_key], self._voice_dir):
+                    QMessageBox.warning(
+                        self, "Base voice unavailable", "Choose an available embedded Kokoro base voice.")
+                    return
+            self._begin("generate", voice=voice, directory=self._voice_dir,
+                        text=self.text.toPlainText(), speed=self.speed.value(),
+                        speaker_id=None, reference=self._reference_audio,
+                        base_voice=self.base_voice.currentData())
             return
         if not ready(voice, self._voice_dir):
             files = model_files(voice, self._voice_dir)
@@ -613,6 +740,8 @@ class Studio(QMainWindow):
     def _success(self, result):
         if result == "download":
             self._status("Voice installed and ready for offline narration.")
+        elif isinstance(result, tuple) and result[0] == "engine_install":
+            self._status(f"{result[1].title()} CPU engine installed and ready.")
         elif result == "dependencies":
             self._status("Python runtime dependencies installed.")
         elif isinstance(result, tuple) and result[0] == "generate":
