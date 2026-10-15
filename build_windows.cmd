@@ -128,6 +128,17 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
+echo Importing compatible Kokoro .pt styles from the existing voice folder...
+if defined TTV_VOICE_SOURCE (
+  ".venv\Scripts\python.exe" bundle_pt_styles.py --source "%TTV_VOICE_SOURCE%"
+) else (
+  ".venv\Scripts\python.exe" bundle_pt_styles.py
+)
+if errorlevel 1 (
+  echo ERROR: Embedded PT-style preparation failed.
+  exit /b 1
+)
+echo.
 echo Testing actual CPU-only Chatterbox Nano and OpenVoice synthesis without network...
 ".venv\Scripts\python.exe" smoke_full_offline.py
 if errorlevel 1 (
