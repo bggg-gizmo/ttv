@@ -114,6 +114,7 @@ if exist "assets\app.ico" set "ICON_ARGS=--icon=assets\app.ico"
  --name "BGGremlin-TTV" ^
  --add-data "assets;assets" ^
  --add-data "bundle\voices;voices" ^
+ --add-data "optional_worker.py;." ^
  --collect-all "espeakng_loader" ^
  --collect-all "piper" ^
  --collect-all "kokoro_onnx" ^
