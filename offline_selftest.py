@@ -34,6 +34,29 @@ def verify(output: Path) -> int:
         if missing:
             raise RuntimeError("Missing embedded voice files: " + ", ".join(missing))
         result["engines"]["kokoro_piper"] = {"voices": len(CATALOGUE), "ready": True}
+        # Prove that each compatible user .pt style discovered during the build
+        # survived into the executable, with the expected inert array bytes.
+        import hashlib
+        import numpy as np
+        from ttv_core import bundled_style_root
+        style_dir = bundled_style_root()
+        manifest = style_dir / "manifest.json"
+        if not manifest.is_file():
+            raise RuntimeError("Embedded PT voice-style manifest is missing")
+        assets = json.loads(manifest.read_text(encoding="utf-8")).get("files", [])
+        for item in assets:
+            filename = item["filename"]
+            if Path(filename).name != filename or not filename.endswith(".npy"):
+                raise RuntimeError("Invalid embedded PT style manifest filename")
+            item_path = style_dir / filename
+            if not item_path.is_file():
+                raise RuntimeError(f"Bundled PT style missing: {filename}")
+            if hashlib.sha256(item_path.read_bytes()).hexdigest() != item["sha256"]:
+                raise RuntimeError(f"Bundled PT style checksum mismatch: {filename}")
+            shape = np.load(item_path, mmap_mode="r", allow_pickle=False).shape
+            if len(shape) != 3 or shape[1:] != (1, 256):
+                raise RuntimeError(f"Bundled PT style shape invalid: {filename}")
+        result["engines"]["embedded_pt_styles"] = len(assets)
         for optional in ("chatterbox", "openvoice", "ptstyle"):
             if not engine_ready(optional):
                 raise RuntimeError(f"Embedded {optional} runtime/checkpoints unavailable")
