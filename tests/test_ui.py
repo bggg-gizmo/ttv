@@ -39,7 +39,18 @@ class PlaybackUiTests(unittest.TestCase):
         self.studio.play_button.setText("Ⅱ  Pause")
         self.studio._stop_playback()
         self.assertEqual(self.studio.play_button.text(), "▶  Play")
-        self.assertEqual(self.studio.progress_bar.value(), 0)
+        self.assertEqual(self.studio.playback_bar.value(), 0)
+
+    def test_task_and_playback_have_independent_progress(self):
+        self.studio.progress_bar.setValue(76)
+        self.studio._duration_changed(10_000)
+        self.studio._position_changed(2_500)
+        self.assertEqual(self.studio.playback_bar.value(), 25)
+        self.assertEqual(self.studio.progress_bar.value(), 76)
+
+    def test_end_of_media_sets_playback_complete(self):
+        self.studio._media_status_changed(QMediaPlayer.MediaStatus.EndOfMedia)
+        self.assertEqual(self.studio.playback_bar.value(), 100)
 
     def test_pause_state_updates_controls(self):
         self.studio._playback_changed(QMediaPlayer.PlaybackState.PausedState)
