@@ -165,6 +165,9 @@ if exist "assets\app.ico" set "ICON_ARGS=--icon=assets\app.ico"
  --collect-all "imageio_ffmpeg" ^
  --collect-all "soundfile" ^
  --collect-all "onnxruntime" ^
+ --hidden-import "optional_worker" ^
+ --hidden-import "offline_selftest" ^
+ --hidden-import "openvoice" ^
  %ICON_ARGS% main.py
 if errorlevel 1 (
   echo.
@@ -172,6 +175,16 @@ if errorlevel 1 (
   exit /b 1
 )
 if not exist "dist\BGGremlin-TTV.exe" exit /b 1
+echo.
+echo Running post-build verification INSIDE the actual Windows EXE...
+echo This tests local CPU speech synthesis and MP3/WAV with internet models disabled.
+".venv\Scripts\python.exe" verify_offline_exe.py
+if errorlevel 1 (
+  echo.
+  echo ERROR: EXE did not pass fully offline verification.
+  echo An unverified EXE may exist in dist but MUST NOT be distributed.
+  exit /b 1
+)
 echo.
 echo BUILD COMPLETE: %CD%\dist\BGGremlin-TTV.exe
 echo Python, FFmpeg and TTS runtime dependencies are bundled.
