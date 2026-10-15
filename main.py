@@ -293,7 +293,7 @@ class Studio(QMainWindow):
         side.addWidget(import_pt)
         side.addStretch()
         side.addWidget(self._label("MODEL SOURCES", "eyebrow"))
-        side.addWidget(self._label("Kokoro (Apache 2.0 model)\nPiper (individual voice licences vary)\nDownloads require internet once."))
+        side.addWidget(self._label("Kokoro, Piper, Chatterbox Nano and OpenVoice V2.\nAll models in the full EXE.\nDownloads occur only while building."))
         side.addWidget(self._label("TTV / BG Gremlin Group  •  v1.0"))
         sidebar_scroll = QScrollArea()
         sidebar_scroll.setObjectName("sidebarScroll")
@@ -504,7 +504,8 @@ class Studio(QMainWindow):
                 f"\n{voice.engine} local CPU inference")
             if kind:
                 self.download_button.setText(
-                    "Extra engine installed ✓" if is_ready else f"↓  Install {voice.engine} CPU engine")
+                    "Embedded and offline ✓" if is_ready and getattr(sys, "frozen", False) else
+                    ("Extra engine installed ✓" if is_ready else f"↓  Install {voice.engine} CPU engine"))
             else:
                 self.download_button.setText("Available offline ✓" if is_ready else "↓  Download selected voice")
             self.download_button.setEnabled(not is_ready and self.worker is None)
