@@ -27,6 +27,30 @@ OPENVOICE_CODE = "https://github.com/myshell-ai/OpenVoice/archive/refs/heads/mai
 OPENVOICE_HF = "https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/main/converter"
 OPENVOICE_CHECKPOINT_SHA256 = "9652c27e92b6b2a91632590ac9962ef7ae2b712e5c5b7f4c34ec55ee2b37ab9e"
 
+def offline_bundle_root() -> Path:
+    """All engines/models embedded in the full offline Windows EXE."""
+    root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    return root / "offline"
+
+
+def _bundled_engine_ready(kind: str) -> bool:
+    bundle = offline_bundle_root()
+    if not getattr(sys, "frozen", False):
+        return False
+    if kind == "chatterbox":
+        return all((bundle / "nano" / file).is_file()
+                   for file in ("t3_nano_v1.safetensors",
+                                "s3gen_meanflow.safetensors", "ve.safetensors", "vocab.json"))
+    if kind == "openvoice":
+        return all((bundle / file).is_file() for file in (
+            "openvoice_models/converter/checkpoint.pth",
+            "openvoice_models/converter/config.json",
+            "openvoice_code/openvoice/api.py"))
+    if kind == "ptstyle":
+        return _bundled_engine_ready("chatterbox")
+    return False
+
+
 def engine_home() -> Path:
     return Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share") / "BGGremlinGroup" / "TTV" / "engines"
 
@@ -35,6 +59,8 @@ def python_for(kind: str) -> Path:
     return engine_home() / kind / "venv" / suffix
 
 def engine_ready(kind: str) -> bool:
+    if getattr(sys, "frozen", False):
+        return _bundled_engine_ready(kind)
     root = engine_home() / kind
     if not python_for(kind).is_file() or not (root / ".ready-v1").is_file():
         return False
@@ -212,6 +238,11 @@ def _extract_openvoice_source(root: Path, progress: Progress, cancelled: Callabl
         raise RuntimeError("OpenVoice source download missing openvoice/api.py")
 
 def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool]) -> None:
+    if getattr(sys, "frozen", False):
+        if _bundled_engine_ready(kind):
+            progress(1.0, f"{kind} is embedded and offline-ready")
+            return
+        raise RuntimeError("Incomplete full-offline EXE: rebuild on Windows with build_windows.cmd")
     if kind not in ("chatterbox", "openvoice", "ptstyle"):
         raise ValueError(f"Unknown optional engine: {kind}")
     if engine_ready(kind):
@@ -280,18 +311,35 @@ def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool])
 
 def _engine_environment(kind: str) -> dict:
     env = os.environ.copy()
+    if getattr(sys, "frozen", False):
+        env["HF_HUB_OFFLINE"] = "1"
+        env["TRANSFORMERS_OFFLINE"] = "1"
+        env["HF_HUB_DISABLE_TELEMETRY"] = "1"
+        env["TTV_FULL_OFFLINE"] = "1"
+        env["TTV_OFFLINE_BUNDLE_ROOT"] = str(offline_bundle_root())
     env["CUDA_VISIBLE_DEVICES"] = "-1"
     env["HF_HOME"] = str(engine_home() / kind / "model-cache")
     env["HF_HUB_CACHE"] = str(engine_home() / kind / "model-cache" / "hub")
     env["OMP_NUM_THREADS"] = str(min(8, os.cpu_count() or 4))
     env["PYTHONUNBUFFERED"] = "1"
     if kind == "openvoice":
-        env["PYTHONPATH"] = str(engine_home() / kind / "code")
+        env["PYTHONPATH"] = str(
+            offline_bundle_root() / "openvoice_code"
+            if getattr(sys, "frozen", False)
+            else engine_home() / kind / "code"
+        )
     return env
 
 def embedded_worker_path() -> Path:
     bundle = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
     return bundle / "optional_worker.py"
+
+def _worker_command(kind: str, command: str, request: Path) -> list[str]:
+    if getattr(sys, "frozen", False):
+        # Spawn the SAME portable EXE, not system Python or a downloaded runtime.
+        return [sys.executable, "--ttv-worker", command, str(request)]
+    return [str(python_for(kind)), "-u", str(embedded_worker_path()), command, str(request)]
+
 
 def normalise_reference(reference: Path, destination: Path, progress: Progress,
                         cancelled: Callable[[], bool]) -> None:
@@ -319,17 +367,24 @@ def run_engine(kind: str, text: str, reference: Path, target: Path, speed: float
         payload = {"kind": kind, "text": text, "reference": str(prepared),
                    "output": str(target), "speed": speed,
                    "base_audio": str(base_audio) if base_audio else None,
-                   "models": str(engine_home() / kind / "models")}
+                   "models": str(
+                       offline_bundle_root() / "openvoice_models"
+                       if getattr(sys, "frozen", False) and kind == "openvoice"
+                       else engine_home() / kind / "models")}
         request = Path(d) / "request.json"
         request.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-        _run([str(python_for(kind)), "-u", str(embedded_worker_path()), "generate", str(request)],
+        _run(_worker_command(kind, "generate", request),
              progress, cancelled, _engine_environment(kind), timeout=7200)
     if not target.is_file() or target.stat().st_size < 5000:
         raise RuntimeError(f"{kind} did not create a usable WAV file")
 
 
 def pt_style_environment() -> tuple[Path, str]:
-    """Use any already-installed isolated Torch runtime; no extra downloads."""
+    """Use embedded CPU PyTorch in the full-offline EXE when packaged."""
+    if getattr(sys, "frozen", False):
+        if _bundled_engine_ready("ptstyle"):
+            return Path(sys.executable), "ptstyle"
+        raise RuntimeError("Embedded CPU PyTorch unavailable; full-offline build is incomplete.")
     for kind in ("chatterbox", "openvoice", "ptstyle"):
         if engine_ready(kind):
             return python_for(kind), kind
@@ -360,7 +415,7 @@ def import_kokoro_pt(source: Path, progress: Progress,
         request.write_text(json.dumps({"source": str(source), "target": str(staging)}),
                            encoding="utf-8")
         progress(.15, "Checking and converting Kokoro .pt voicepack")
-        _run([str(python), "-u", str(embedded_worker_path()), "import_style", str(request)],
+        _run(_worker_command(kind, "import_style", request),
              progress, cancelled, _engine_environment(kind), timeout=300)
         import numpy as np
         arr = np.load(staging, allow_pickle=False)
