@@ -891,6 +891,9 @@ def main() -> int:
     return app.exec()
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "--ttv-self-test":
+        from offline_selftest import verify
+        raise SystemExit(verify(Path(sys.argv[2])))
     if len(sys.argv) > 1 and sys.argv[1] == "--ttv-worker":
         # The same EXE provides an isolated CPU subprocess; no external Python.
         sys.argv = [sys.argv[0], *sys.argv[2:]]
