@@ -200,6 +200,10 @@ build_windows.cmd
 
 The models in the source directory are **reused, not relocated or deleted**. Missing assets are downloaded into the build staging area, then bundled in the EXE.
 
+**Existing Kokoro `.pt` voicepacks:** the build also searches that folder recursively for compatible English `af_`, `am_`, `bf_` and `bm_` voice styles, converts them with PyTorch's restricted `weights_only=True` loader, and embeds the resulting `.npy` voice styles. The originals are not modified and are **not required at runtime** for the imported bundled styles. Incompatible/full-model `.pt` checkpoints are skipped; the original Kokoro ONNX voices remain available regardless.
+
+**Practical requirements:** the full offline build needs significant disk space (allow at least **20 GB free as a starting estimate**, potentially more), a stable internet connection during the initial build only, and considerable build time on CPU. The complete **one-file EXE is not verified yet**; the build will stop if the archive exceeds Windows/PyInstaller limits or any packaged model fails offline testing. No incomplete EXE is declared a successful build.
+
 </details>
 
 ## 📂 Files, preferences and portability
