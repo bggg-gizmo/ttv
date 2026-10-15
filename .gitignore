@@ -17,3 +17,12 @@ dist/
 .vscode/
 .idea/
 Thumbs.db
+
+# Multi-gigabyte model libraries are staging assets, not Git commits
+bundle/full/
+bundle/voices/
+assets/app.ico
+*.safetensors
+*.pth
+*.npy
+*.zip.download
