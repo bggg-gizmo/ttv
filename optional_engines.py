@@ -364,7 +364,7 @@ def import_kokoro_pt(source: Path, progress: Progress,
              progress, cancelled, _engine_environment(kind), timeout=300)
         import numpy as np
         arr = np.load(staging, allow_pickle=False)
-        if (arr.ndim not in (2, 3) or arr.shape[-1] != 256
+        if (arr.ndim != 3 or arr.shape[1:] != (1, 256)
                 or not 128 <= arr.shape[0] <= 1024
                 or not np.isfinite(arr).all()):
             raise ValueError("This .pt does not contain a valid Kokoro style.")
