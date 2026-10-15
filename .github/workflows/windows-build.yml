@@ -1,60 +1,7 @@
-name: Windows CPU EXE
-
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '**.py'
-      - 'requirements.txt'
-      - 'build_windows.cmd'
-      - 'assets/**'
-      - '.github/workflows/windows-build.yml'
-  pull_request:
-    paths:
-      - '**.py'
-      - 'requirements.txt'
-      - 'build_windows.cmd'
-      - 'assets/**'
-      - '.github/workflows/windows-build.yml'
-
-concurrency:
-  group: ttv-windows-${{ github.ref }}
-  cancel-in-progress: true
-
-jobs:
-  build:
-    runs-on: windows-latest
-    timeout-minutes: 50
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-          architecture: 'x64'
-      - name: Build and test offline Windows executable
-        shell: cmd
-        run: call build_windows.cmd
-      - name: Publish rolling Windows EXE release
-        if: github.ref == 'refs/heads/main'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $tag = 'ttv-latest'
-          $repo = $env:GITHUB_REPOSITORY
-          $existing = gh release list --repo $repo --limit 100 --json tagName | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (-not ($existing | Where-Object { $_.tagName -eq $tag })) {
-            gh release create $tag --repo $repo --target $env:GITHUB_SHA --title "BG Gremlin Group TTV - Windows CPU" --notes "Portable Windows x64 CPU-only build with bundled Kokoro and Piper voices, playback and MP3/WAV export. Review the repository README and third-party model licences." --prerelease
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          } else {
-            gh api --method PATCH "repos/$repo/git/refs/tags/$tag" -f sha=$env:GITHUB_SHA -F force=true
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-          gh release upload $tag 'dist/BGGremlin-TTV.exe' --repo $repo --clobber
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Write-Host "Windows executable published to the private repository release $tag."
+# GitHub Actions disabled at repository owner's request.
+# NO push, pull_request, schedule or workflow_dispatch triggers.
+# Build locally with build_windows.cmd instead.
+name: Disabled - TTV Builds
+on: {}
+permissions: {}
+jobs: {}
