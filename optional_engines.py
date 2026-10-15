@@ -1,0 +1,325 @@
+"""Opt-in CPU engines installed in isolated, app-managed environments.
+
+Kokoro/Piper and the already-built standalone EXE are deliberately untouched.
+Chatterbox Nano and OpenVoice V2 run in separate Python processes to prevent
+PyTorch version conflicts. No system PATH is required for Python, uv, or FFmpeg.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import zipfile
+from pathlib import Path
+from typing import Callable
+
+from ttv_core import Progress
+
+UV_VERSION = "0.12.20"
+UV_URL = f"https://github.com/astral-sh/uv/releases/download/{UV_VERSION}/uv-x86_64-pc-windows-msvc.zip"
+UV_SHA256 = "9168dd989623a010750733959a1e4ed0e23890c693fec2d4b9259d8167c179743ca"
+OPENVOICE_CODE = "https://github.com/myshell-ai/OpenVoice/archive/refs/heads/main.zip"
+OPENVOICE_HF = "https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/main/converter"
+OPENVOICE_CHECKPOINT_SHA256 = "9652c27e92b6b2a91632590ac9962ef7ae2b712e5c5b7f4c34ec55ee2b37ab9e"
+
+def engine_home() -> Path:
+    return Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share") / "BGGremlinGroup" / "TTV" / "engines"
+
+def python_for(kind: str) -> Path:
+    suffix = Path("Scripts/python.exe") if sys.platform == "win32" else Path("bin/python")
+    return engine_home() / kind / "venv" / suffix
+
+def engine_ready(kind: str) -> bool:
+    root = engine_home() / kind
+    if not python_for(kind).is_file() or not (root / ".ready-v1").is_file():
+        return False
+    if kind == "openvoice":
+        return ((root / "code" / "openvoice" / "api.py").is_file()
+                and (root / "models" / "converter" / "checkpoint.pth").is_file()
+                and (root / "models" / "converter" / "config.json").is_file())
+    if kind == "chatterbox":
+        return True
+    return False
+
+def _check_cancel(cancelled: Callable[[], bool]):
+    if cancelled():
+        raise InterruptedError("Engine operation cancelled")
+
+def _download(url: str, output: Path, progress: Progress, cancelled: Callable[[], bool],
+              expected_sha256: str | None = None, max_bytes: int = 300 * 1024 * 1024) -> None:
+    if output.is_file() and expected_sha256:
+        if _sha256(output) == expected_sha256:
+            return
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temp = output.with_suffix(output.suffix + ".download")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "BGGremlin-TTV/1.1"})
+        digest = hashlib.sha256()
+        with urllib.request.urlopen(req, timeout=90) as response, temp.open("wb") as f:
+            size = int(response.headers.get("Content-Length") or 0)
+            if size > max_bytes:
+                raise RuntimeError("Download exceeds configured size limit")
+            total = 0
+            while True:
+                _check_cancel(cancelled)
+                chunk = response.read(1024 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > max_bytes:
+                    raise RuntimeError("Download exceeds configured size limit")
+                f.write(chunk)
+                digest.update(chunk)
+                progress(min(0.99, total / size) if size else 0.1,
+                         f"Downloading {output.name} · {total // (1024 * 1024)} MiB")
+            if size and total != size:
+                raise RuntimeError(f"Incomplete download: {output.name}")
+        if expected_sha256 and digest.hexdigest() != expected_sha256:
+            raise RuntimeError(f"Checksum mismatch for {output.name}")
+        if temp.stat().st_size < 100:
+            raise RuntimeError(f"Download too small: {output.name}")
+        temp.replace(output)
+    finally:
+        temp.unlink(missing_ok=True)
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+def _run(cmd: list[str], progress: Progress, cancelled: Callable[[], bool],
+         environment: dict | None = None, timeout: float = 2400) -> None:
+    import time
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, errors="replace", bufsize=1, encoding="utf-8",
+                            env=environment, creationflags=flags)
+    # Reader thread allows cancellation even when pip/model downloads are silent.
+    import threading
+    import queue
+    lines: queue.Queue[str] = queue.Queue()
+    def reader():
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            lines.put(line.strip())
+    threading.Thread(target=reader, daemon=True).start()
+    start = time.monotonic()
+    last: list[str] = []
+    try:
+        while proc.poll() is None:
+            if cancelled():
+                proc.kill()
+                raise InterruptedError("Engine operation cancelled")
+            if time.monotonic() - start > timeout:
+                proc.kill()
+                raise TimeoutError("Engine installation/generation timed out")
+            try:
+                msg = lines.get(timeout=0.2)
+                if msg:
+                    last.append(msg)
+                    last = last[-30:]
+                    if msg.startswith("TTV_PROGRESS "):
+                        progress(0.6, msg.removeprefix("TTV_PROGRESS "))
+                    elif len(msg) < 240:
+                        progress(0.5, msg)
+            except queue.Empty:
+                pass
+        while not lines.empty():
+            last.append(lines.get_nowait())
+        if proc.returncode:
+            raise RuntimeError("Subprocess failed (exit " + str(proc.returncode) + "):\n" +
+                               "\n".join(last[-15:]))
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=10)
+        if proc.stdout is not None:
+            proc.stdout.close()
+
+def _uv(progress: Progress, cancelled: Callable[[], bool]) -> Path:
+    uv = engine_home() / "tools" / ("uv.exe" if os.name == "nt" else "uv")
+    if uv.is_file():
+        return uv
+    if os.name != "nt":
+        raise RuntimeError("The optional engine installer currently supports Windows x64 only.")
+    archive = uv.parent / "uv.zip"
+    progress(0.05, "Installing isolated dependency manager (uv)")
+    _download(UV_URL, archive, lambda p, msg: progress(0.05 + p * 0.10, msg),
+              cancelled, UV_SHA256, 90 * 1024 * 1024)
+    with zipfile.ZipFile(archive) as z:
+        matches = [name for name in z.namelist() if name.split("/")[-1].lower() == "uv.exe"]
+        if len(matches) != 1:
+            raise RuntimeError("Official uv ZIP does not contain exactly one uv.exe")
+        info = z.getinfo(matches[0])
+        if info.file_size > 50 * 1024 * 1024:
+            raise RuntimeError("uv executable is unexpectedly large")
+        with z.open(info) as src, uv.open("wb") as dst:
+            shutil.copyfileobj(src, dst)
+    return uv
+
+def _install_runtime(kind: str, progress: Progress, cancelled: Callable[[], bool]) -> Path:
+    uv = _uv(progress, cancelled)
+    root = engine_home() / kind
+    root.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["UV_PYTHON_INSTALL_DIR"] = str(engine_home() / "tools" / "python")
+    env["UV_CACHE_DIR"] = str(engine_home() / "tools" / "uv-cache")
+    env["UV_NO_PROGRESS"] = "1"
+    progress(0.16, "Checking isolated Python 3.11 installation")
+    _run([str(uv), "python", "install", "3.11"], progress, cancelled, env, 900)
+    python = python_for(kind)
+    if not python.is_file():
+        _run([str(uv), "venv", "--python", "3.11", str(root / "venv")],
+             progress, cancelled, env, 300)
+    if not python.is_file():
+        raise RuntimeError("Isolated Python environment was not created")
+    return uv
+
+def _extract_openvoice_source(root: Path, progress: Progress, cancelled: Callable[[], bool]):
+    code = root / "code"
+    if (code / "openvoice" / "api.py").is_file():
+        return
+    archive = root / "source.zip"
+    _download(OPENVOICE_CODE, archive, lambda p, s: progress(.36, s),
+              cancelled, max_bytes=40 * 1024 * 1024)
+    code.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(archive) as z:
+        for member in z.infolist():
+            _check_cancel(cancelled)
+            name = member.filename
+            segments = Path(name.replace("\\", "/")).parts
+            if not segments or len(segments) < 2 or member.is_dir():
+                continue
+            if any(p in ("..", "") for p in segments):
+                raise RuntimeError("Unsafe OpenVoice archive path")
+            relative = Path(*segments[1:])
+            destination = (code / relative).resolve()
+            if not destination.is_relative_to(code.resolve()):
+                raise RuntimeError("Unsafe OpenVoice archive path")
+            if member.file_size > 15 * 1024 * 1024:
+                raise RuntimeError("Unexpected large OpenVoice source file")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with z.open(member) as f, destination.open("wb") as out:
+                shutil.copyfileobj(f, out)
+    if not (code / "openvoice" / "api.py").is_file():
+        raise RuntimeError("OpenVoice source download missing openvoice/api.py")
+
+def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool]) -> None:
+    if kind not in ("chatterbox", "openvoice"):
+        raise ValueError(f"Unknown optional engine: {kind}")
+    if engine_ready(kind):
+        progress(1.0, f"{kind} already installed")
+        return
+    root = engine_home() / kind
+    root.mkdir(parents=True, exist_ok=True)
+    # Marker is written only after all steps succeed. Safe to retry failure.
+    (root / ".ready-v1").unlink(missing_ok=True)
+    uv = _install_runtime(kind, progress, cancelled)
+    python = python_for(kind)
+    env = os.environ.copy()
+    env["UV_PYTHON_INSTALL_DIR"] = str(engine_home() / "tools" / "python")
+    env["UV_CACHE_DIR"] = str(engine_home() / "tools" / "uv-cache")
+    env["UV_NO_PROGRESS"] = "1"
+    def pip(*packages: str, index: str | None = None, no_deps: bool = False):
+        command = [str(uv), "pip", "install", "--python", str(python)]
+        if no_deps:
+            command.append("--no-deps")
+        if index:
+            command += ["--index-url", index]
+        command += list(packages)
+        _run(command, progress, cancelled, env)
+
+    progress(.28, "Installing CPU-only PyTorch runtime (large download)")
+    if kind == "chatterbox":
+        pip("torch==2.6.0", "torchaudio==2.6.0",
+            index="https://download.pytorch.org/whl/cpu")
+        progress(.48, "Installing Chatterbox Nano and speech dependencies")
+        # Avoid CUDA builds and a Git executable dependency from the upstream
+        # project's VCS-pinned Perth entry. Install its source ZIP ourselves.
+        pip("chatterbox-tts==0.1.7", no_deps=True)
+        pip("numpy==1.26.4", "librosa==0.11.0", "s3tokenizer",
+            "transformers==5.2.0", "diffusers==0.29.0",
+            "conformer==0.3.2", "safetensors==0.5.3",
+            "spacy-pkuseg", "pykakasi==2.3.0", "pyloudnorm",
+            "omegaconf", "soundfile", "huggingface-hub")
+        pip("https://github.com/resemble-ai/Perth/archive/refs/heads/master.zip", no_deps=False)
+        progress(.75, "Downloading and caching the Nano model")
+        script = embedded_worker_path()
+        env.update(_engine_environment(kind))
+        _run([str(python), "-u", str(script), "prefetch", "chatterbox"],
+             lambda p, s: progress(.8, s), cancelled, env, timeout=3600)
+    else:
+        pip("torch==2.5.1", "torchaudio==2.5.1",
+            index="https://download.pytorch.org/whl/cpu")
+        progress(.45, "Installing OpenVoice V2 inference libraries")
+        pip("numpy==1.26.4", "librosa==0.10.2.post1", "soundfile",
+            "pydub", "eng_to_ipa", "inflect", "Unidecode",
+            "pypinyin", "cn2an", "jieba", "langid", "scipy")
+        _extract_openvoice_source(root, progress, cancelled)
+        progress(.65, "Downloading OpenVoice V2 CPU converter checkpoint")
+        model = root / "models" / "converter"
+        _download(OPENVOICE_HF + "/config.json", model / "config.json",
+                  lambda p, s: progress(.68, s), cancelled, max_bytes=1024 * 1024)
+        _download(OPENVOICE_HF + "/checkpoint.pth", model / "checkpoint.pth",
+                  lambda p, s: progress(.7 + p * .27, s), cancelled,
+                  expected_sha256=OPENVOICE_CHECKPOINT_SHA256, max_bytes=250 * 1024 * 1024)
+        if not (root / "code" / "openvoice" / "api.py").is_file():
+            raise RuntimeError("OpenVoice module is missing after installation.")
+    (root / ".ready-v1").write_text("installed\n", encoding="ascii")
+    progress(1.0, f"{kind.title()} CPU runtime installed")
+
+def _engine_environment(kind: str) -> dict:
+    env = os.environ.copy()
+    env["CUDA_VISIBLE_DEVICES"] = "-1"
+    env["HF_HOME"] = str(engine_home() / kind / "model-cache")
+    env["HF_HUB_CACHE"] = str(engine_home() / kind / "model-cache" / "hub")
+    env["OMP_NUM_THREADS"] = str(min(8, os.cpu_count() or 4))
+    env["PYTHONUNBUFFERED"] = "1"
+    if kind == "openvoice":
+        env["PYTHONPATH"] = str(engine_home() / kind / "code")
+    return env
+
+def embedded_worker_path() -> Path:
+    bundle = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    return bundle / "optional_worker.py"
+
+def normalise_reference(reference: Path, destination: Path, progress: Progress,
+                        cancelled: Callable[[], bool]) -> None:
+    if reference.suffix.lower() not in (".wav", ".mp3", ".flac", ".ogg", ".m4a"):
+        raise ValueError("Reference audio must be WAV, MP3, FLAC, OGG or M4A.")
+    if not reference.is_file() or reference.stat().st_size > 80 * 1024 * 1024:
+        raise ValueError("Reference audio is unavailable or too large (80 MB maximum).")
+    import imageio_ffmpeg
+    progress(.1, "Preparing reference audio · maximum 20 seconds")
+    _run([imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-loglevel", "error",
+          "-nostdin", "-y", "-i", str(reference), "-t", "20", "-ac", "1",
+          "-ar", "24000", "-sample_fmt", "s16", str(destination)],
+         progress, cancelled, timeout=120)
+    if not destination.is_file() or destination.stat().st_size < 24000:
+        raise ValueError("Reference recording needs at least half a second of speech")
+
+def run_engine(kind: str, text: str, reference: Path, target: Path, speed: float,
+               progress: Progress, cancelled: Callable[[], bool],
+               base_audio: Path | None = None) -> None:
+    if not engine_ready(kind):
+        raise RuntimeError(f"Install {kind} from the TTV voice selector first.")
+    with tempfile.TemporaryDirectory(prefix="ttv-voice-ref-") as d:
+        prepared = Path(d) / "reference.wav"
+        normalise_reference(reference, prepared, progress, cancelled)
+        payload = {"kind": kind, "text": text, "reference": str(prepared),
+                   "output": str(target), "speed": speed,
+                   "base_audio": str(base_audio) if base_audio else None,
+                   "models": str(engine_home() / kind / "models")}
+        request = Path(d) / "request.json"
+        request.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        _run([str(python_for(kind)), "-u", str(embedded_worker_path()), "generate", str(request)],
+             progress, cancelled, _engine_environment(kind), timeout=7200)
+    if not target.is_file() or target.stat().st_size < 5000:
+        raise RuntimeError(f"{kind} did not create a usable WAV file")
