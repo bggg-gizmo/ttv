@@ -1,0 +1,141 @@
+"""Subprocess entrypoint for optional PyTorch voice engines.
+
+Runs only inside separately managed, CPU-only Python environments.
+All model files, user reference clips and output paths remain local.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+
+def report(message: str) -> None:
+    print("TTV_PROGRESS " + message, flush=True)
+
+
+def chatterbox_model():
+    from chatterbox.tts_turbo import ChatterboxTurboTTS
+    report("Loading Chatterbox Nano on CPU")
+    return ChatterboxTurboTTS.from_pretrained(device="cpu", nano=True)
+
+
+def _chunks(text: str, limit: int = 260) -> list[str]:
+    # Chunk narration while retaining words; supports long scripts.
+    segments: list[str] = []
+    current = ""
+    for word in text.split():
+        if current and len(current) + len(word) + 1 > limit:
+            segments.append(current)
+            current = ""
+        if len(word) > limit:
+            if current:
+                segments.append(current)
+                current = ""
+            for pos in range(0, len(word), limit):
+                segments.append(word[pos:pos + limit])
+        else:
+            current = f"{current} {word}".strip()
+    if current:
+        segments.append(current)
+    return segments
+
+
+def chatterbox_generate(request: dict) -> None:
+    import numpy as np
+    import soundfile as sf
+    import librosa
+
+    model = chatterbox_model()
+    lines = _chunks(request["text"])
+    if not lines:
+        raise ValueError("Narration text is empty")
+    pieces = []
+    sr = int(model.sr)
+    for n, part in enumerate(lines):
+        report(f"Chatterbox Nano: segment {n + 1} of {len(lines)}")
+        audio = model.generate(part, audio_prompt_path=request["reference"])
+        array = audio.detach().cpu().numpy().reshape(-1).astype(np.float32)
+        speed = float(request.get("speed", 1))
+        if not 0.99 <= speed <= 1.01:
+            array = librosa.effects.time_stretch(array, rate=speed).astype(np.float32)
+        pieces.append(array)
+        if n != len(lines) - 1:
+            pieces.append(np.zeros(int(sr * 0.12), dtype=np.float32))
+    sf.write(request["output"], np.concatenate(pieces), sr, subtype="PCM_16")
+    report("Chatterbox Nano narration complete")
+
+
+def openvoice_generate(request: dict) -> None:
+    """Use the existing Kokoro TTS output as the base for OpenVoice V2.
+
+    The OpenVoice reference encoder operates directly on clean WAV recordings;
+    it does not require a Whisper VAD model, MeloTTS or a GPU.
+    """
+    import numpy as np
+    import soundfile as sf
+    from openvoice.api import ToneColorConverter, OpenVoiceBaseClass
+
+    base = Path(request["base_audio"]) if request.get("base_audio") else None
+    if not base or not base.is_file():
+        raise ValueError("OpenVoice V2 requires a generated base narrator WAV")
+    checkpoint = Path(request["models"]) / "converter"
+    config = checkpoint / "config.json"
+    model_file = checkpoint / "checkpoint.pth"
+    if not config.is_file() or not model_file.is_file():
+        raise FileNotFoundError("Missing OpenVoice V2 converter model/checkpoint")
+
+    report("Loading OpenVoice V2 converter on CPU")
+    # The official ToneColorConverter constructor always loads a heavyweight
+    # watermark model. Initialise its documented base class explicitly instead
+    # and keep the converter's own conversion/embedding methods untouched.
+    converter = object.__new__(ToneColorConverter)
+    OpenVoiceBaseClass.__init__(converter, str(config), device="cpu")
+    converter.watermark_model = None
+    converter.version = getattr(converter.hps, "_version_", "v2")
+    converter.load_ckpt(str(model_file))
+
+    report("Extracting reference speaker timbre")
+    # Encoder embeddings from 12s of clean base speech are sufficient,
+    # avoiding loading a long narration twice during embedding extraction.
+    info = sf.info(str(base))
+    source, source_sr = sf.read(str(base), frames=min(info.frames, info.samplerate * 12),
+                                always_2d=False, dtype="float32")
+    if hasattr(source, "ndim") and source.ndim > 1:
+        source = np.mean(source, axis=1)
+    if len(source) < info.samplerate // 2:
+        raise ValueError("Base speech is too short for OpenVoice conversion")
+    source_clip = base.with_name(base.stem + "_timbre.wav")
+    try:
+        sf.write(str(source_clip), source, source_sr)
+        source_embedding = converter.extract_se(str(source_clip))
+        target_embedding = converter.extract_se(str(request["reference"]))
+        report("Converting source speech to reference voice")
+        converter.convert(audio_src_path=str(base), src_se=source_embedding,
+                          tgt_se=target_embedding,
+                          output_path=request["output"], message="@MyShell")
+    finally:
+        source_clip.unlink(missing_ok=True)
+    report("OpenVoice V2 voice conversion complete")
+
+
+def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "prefetch" and sys.argv[2] == "chatterbox":
+        chatterbox_model()
+        report("Chatterbox Nano model cached for offline use")
+        return
+    if len(sys.argv) != 3 or sys.argv[1] != "generate":
+        raise SystemExit("Usage: optional_worker.py prefetch chatterbox | generate request.json")
+    request = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+    kind = request.get("kind")
+    if kind == "chatterbox":
+        chatterbox_generate(request)
+    elif kind == "openvoice":
+        openvoice_generate(request)
+    else:
+        raise ValueError(f"Unknown optional engine: {kind}")
+
+
+if __name__ == "__main__":
+    main()
