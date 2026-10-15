@@ -82,7 +82,7 @@ echo Installing optional CPU inference engines in the BUILD environment...
 echo This is a large, one-time download. The finished EXE will not download anything.
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchaudio==2.6.0
 if errorlevel 1 exit /b 1
-".venv\Scripts\python.exe" -m pip install --disable-pip-version-check --no-deps https://github.com/resemble-ai/chatterbox/archive/refs/heads/master.zip
+".venv\Scripts\python.exe" -m pip install --disable-pip-version-check --no-deps https://github.com/resemble-ai/chatterbox/archive/5de7a54aa4e5e2baadb0182dde554908b48b85c2.zip
 if errorlevel 1 exit /b 1
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements-full.txt
 if errorlevel 1 exit /b 1
