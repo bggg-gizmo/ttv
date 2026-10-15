@@ -42,7 +42,7 @@ def engine_ready(kind: str) -> bool:
         return ((root / "code" / "openvoice" / "api.py").is_file()
                 and (root / "models" / "converter" / "checkpoint.pth").is_file()
                 and (root / "models" / "converter" / "config.json").is_file())
-    if kind == "chatterbox":
+    if kind in ("chatterbox", "ptstyle"):
         return True
     return False
 
@@ -212,7 +212,7 @@ def _extract_openvoice_source(root: Path, progress: Progress, cancelled: Callabl
         raise RuntimeError("OpenVoice source download missing openvoice/api.py")
 
 def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool]) -> None:
-    if kind not in ("chatterbox", "openvoice"):
+    if kind not in ("chatterbox", "openvoice", "ptstyle"):
         raise ValueError(f"Unknown optional engine: {kind}")
     if engine_ready(kind):
         progress(1.0, f"{kind} already installed")
@@ -237,7 +237,10 @@ def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool])
         _run(command, progress, cancelled, env)
 
     progress(.28, "Installing CPU-only PyTorch runtime (large download)")
-    if kind == "chatterbox":
+    if kind == "ptstyle":
+        pip("torch==2.5.1", index="https://download.pytorch.org/whl/cpu")
+        pip("numpy==1.26.4")
+    elif kind == "chatterbox":
         pip("torch==2.6.0", "torchaudio==2.6.0",
             index="https://download.pytorch.org/whl/cpu")
         progress(.48, "Installing Chatterbox Nano and speech dependencies")
@@ -323,3 +326,49 @@ def run_engine(kind: str, text: str, reference: Path, target: Path, speed: float
              progress, cancelled, _engine_environment(kind), timeout=7200)
     if not target.is_file() or target.stat().st_size < 5000:
         raise RuntimeError(f"{kind} did not create a usable WAV file")
+
+
+def pt_style_environment() -> tuple[Path, str]:
+    """Use any already-installed isolated Torch runtime; no extra downloads."""
+    for kind in ("chatterbox", "openvoice", "ptstyle"):
+        if engine_ready(kind):
+            return python_for(kind), kind
+    raise RuntimeError("Install the Kokoro PT import runtime first.")
+
+
+def import_kokoro_pt(source: Path, progress: Progress,
+                     cancelled: Callable[[], bool]) -> Path:
+    """Convert a trusted Kokoro voicepack to an inert .npy style array.
+
+    PyTorch weights_only=True prevents arbitrary pickle-object deserialization.
+    The source .pt is read-only and never moved/deleted.
+    """
+    import re
+    from ttv_core import imported_style_root
+    if source.suffix.lower() != ".pt" or not source.is_file():
+        raise ValueError("Choose an existing Kokoro .pt voicepack.")
+    if source.stat().st_size > 8 * 1024 * 1024:
+        raise ValueError("Voicepack exceeds 8 MiB; expected a 510×1×256 Kokoro style.")
+    name = re.sub(r"[^a-z0-9_]+", "_", source.stem.lower()).strip("_")
+    if not re.fullmatch(r"[ab][fm]_[a-z0-9_]+", name):
+        raise ValueError("Kokoro voice filenames must begin af_, am_, bf_ or bm_.")
+    target = imported_style_root() / (name + ".npy")
+    python, kind = pt_style_environment()
+    with tempfile.TemporaryDirectory(prefix="ttv-pt-") as temp:
+        request = Path(temp) / "import.json"
+        staging = Path(temp) / "style.npy"
+        request.write_text(json.dumps({"source": str(source), "target": str(staging)}),
+                           encoding="utf-8")
+        progress(.15, "Checking and converting Kokoro .pt voicepack")
+        _run([str(python), "-u", str(embedded_worker_path()), "import_style", str(request)],
+             progress, cancelled, _engine_environment(kind), timeout=300)
+        import numpy as np
+        arr = np.load(staging, allow_pickle=False)
+        if (arr.ndim not in (2, 3) or arr.shape[-1] != 256
+                or not 128 <= arr.shape[0] <= 1024
+                or not np.isfinite(arr).all()):
+            raise ValueError("This .pt does not contain a valid Kokoro style.")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        staging.replace(target)
+    progress(1.0, f"Imported Kokoro PT voice: {name}")
+    return target
