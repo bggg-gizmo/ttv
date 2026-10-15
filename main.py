@@ -167,13 +167,19 @@ class Studio(QMainWindow):
         self.audio_output.setVolume(0.9)
         self.player = QMediaPlayer(self)
         self.player.setAudioOutput(self.audio_output)
-        self.player.errorOccurred.connect(lambda *_: self._status(self.player.errorString()))
+        self.player.playbackStateChanged.connect(self._playback_changed)
+        self.player.mediaStatusChanged.connect(self._media_status_changed)
+        self.player.positionChanged.connect(self._position_changed)
+        self.player.durationChanged.connect(self._duration_changed)
+        self.player.errorOccurred.connect(self._player_error)
+        self._media_duration = 0
+        self._task_progress = False
         self.setWindowTitle(APP_TITLE)
         brand = branded_pixmap()
         if not brand.isNull():
             self.setWindowIcon(QIcon(brand))
         self.resize(1200, 760)
-        self.setMinimumSize(930, 630)
+        self.setMinimumSize(900, 540)
         self._construct()
         self._refresh_voices()
         self._refresh_state()
@@ -212,6 +218,7 @@ class Studio(QMainWindow):
                                       Qt.TransformationMode.SmoothTransformation))
         else:
             logo.setText("BG\nGREMLIN\nGROUP")
+        logo.setFixedHeight(184)
         side.addWidget(logo)
         side.addWidget(self._label("BG GREMLIN GROUP", "eyebrow"))
         side.addWidget(self._label("TEXT TO VOICE", "title"))
@@ -235,7 +242,20 @@ class Studio(QMainWindow):
         side.addWidget(self._label("MODEL SOURCES", "eyebrow"))
         side.addWidget(self._label("Kokoro (Apache 2.0 model)\nPiper (individual voice licences vary)\nDownloads require internet once."))
         side.addWidget(self._label("TTV / BG Gremlin Group  •  v1.0"))
-        outer.addWidget(sidebar)
+        sidebar_scroll = QScrollArea()
+        sidebar_scroll.setObjectName("sidebarScroll")
+        sidebar_scroll.setWidgetResizable(True)
+        sidebar_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        sidebar_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        sidebar_scroll.setFixedWidth(237)
+        sidebar_scroll.setWidget(sidebar)
+        # The sidebar can scroll vertically at 125-200% display scaling or
+        # when the window is shortened; logo and controls are never clipped.
+        sidebar_scroll.setStyleSheet(
+            "QScrollArea#sidebarScroll { background: #100D17; border: none;"
+            " border-right: 1px solid #3A284D; }"
+        )
+        outer.addWidget(sidebar_scroll)
 
         area = QScrollArea()
         area.setWidgetResizable(True)
@@ -329,7 +349,7 @@ class Studio(QMainWindow):
         self.play_button.clicked.connect(self._play)
         self.stop_button = QPushButton("■  Stop")
         self.stop_button.setObjectName("quiet")
-        self.stop_button.clicked.connect(self.player.stop)
+        self.stop_button.clicked.connect(self._stop_playback)
         self.cancel_button = QPushButton("Cancel task")
         self.cancel_button.setObjectName("quiet")
         self.cancel_button.clicked.connect(self._cancel)
@@ -440,6 +460,55 @@ class Studio(QMainWindow):
     def _status(self, message: str):
         self.status.setText(message)
 
+    def _playback_changed(self, state):
+        """Keep the play button accurate when playback starts, pauses or stops."""
+        playing = state == QMediaPlayer.PlaybackState.PlayingState
+        paused = state == QMediaPlayer.PlaybackState.PausedState
+        if playing:
+            self.play_button.setText("Ⅱ  Pause")
+            self._status("Playing voiceover…")
+        elif paused:
+            self.play_button.setText("▶  Resume")
+            self._status("Playback paused")
+        else:
+            self.play_button.setText("▶  Play")
+            # Do not overwrite an active task status when generating/exporting.
+            if self.worker is None and self.preview and self.preview.is_file():
+                self._status("Ready to play or export")
+
+    def _media_status_changed(self, status):
+        if status == QMediaPlayer.MediaStatus.EndOfMedia:
+            self.play_button.setText("▶  Play again")
+            if not self._task_progress:
+                self.progress_bar.setValue(100)
+            self._status("Playback finished · replay or export")
+        elif status == QMediaPlayer.MediaStatus.InvalidMedia:
+            self._player_error()
+
+    def _duration_changed(self, duration: int):
+        self._media_duration = max(0, duration)
+
+    def _position_changed(self, position: int):
+        if self._task_progress or self.worker is not None:
+            return
+        if self._media_duration > 0:
+            self.progress_bar.setValue(int(max(0, min(100, (position * 100) // self._media_duration))))
+
+    def _stop_playback(self):
+        """Stop audio immediately and explicitly rewind to the beginning."""
+        self.player.stop()
+        self.player.setPosition(0)
+        self.play_button.setText("▶  Play")
+        if not self._task_progress:
+            self.progress_bar.setValue(0)
+        self._status("Playback stopped · ready to play from the beginning")
+
+    def _player_error(self, *_):
+        error = self.player.errorString().strip()
+        if error:
+            self._status(f"Playback error: {error}")
+        self.play_button.setText("▶  Play")
+
     def _refresh_state(self):
         self._voice_changed()
         enabled = self.preview is not None and self.preview.is_file()
@@ -452,6 +521,8 @@ class Studio(QMainWindow):
         if self.worker is not None:
             return
         self.player.stop()
+        self.play_button.setText("▶  Play")
+        self._task_progress = True
         self.worker = Job(kind, **params)
         self.worker.update.connect(self._progress)
         self.worker.success.connect(self._success)
@@ -501,10 +572,13 @@ class Studio(QMainWindow):
             return
         if self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
             self.player.pause()
-            self.play_button.setText("▶  Resume")
         else:
+            # Rewind even when Qt leaves the player at the EndOfMedia state.
+            if (self.player.mediaStatus() == QMediaPlayer.MediaStatus.EndOfMedia
+                    or (self._media_duration > 0
+                        and self.player.position() >= self._media_duration - 30)):
+                self.player.setPosition(0)
             self.player.play()
-            self.play_button.setText("Ⅱ  Pause")
 
     def _export(self):
         if not self.preview or not self.preview.is_file():
@@ -545,6 +619,7 @@ class Studio(QMainWindow):
             old = self.preview
             self.preview = Path(result[1])
             self.player.setSource(QUrl.fromLocalFile(str(self.preview)))
+            self.play_button.setText("▶  Play")
             self._status("Voiceover generated. Play it or export as MP3/WAV.")
             if old and old != self.preview:
                 try:
@@ -563,9 +638,16 @@ class Studio(QMainWindow):
     def _finished(self):
         finished = self.worker
         self.worker = None
+        self._task_progress = False
         if finished is not None:
             finished.deleteLater()
         self._refresh_state()
+        # The progress bar belongs to synthesis while a task runs, then
+        # tracks the actual media playback position.
+        if self.preview and self.preview.is_file():
+            self._position_changed(self.player.position())
+        else:
+            self.progress_bar.setValue(0)
 
     def _check_dependencies(self):
         missing = []
