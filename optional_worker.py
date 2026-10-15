@@ -138,9 +138,9 @@ def import_style(request_path: Path) -> None:
     if not isinstance(tensor, torch.Tensor):
         raise ValueError("Kokoro PT voicepack must contain a tensor")
     array = tensor.detach().cpu().float().numpy()
-    if array.ndim == 3 and array.shape[1] == 1:
-        array = array[:, 0, :]
-    if (array.ndim != 2 or array.shape[1] != 256
+    if array.ndim == 2 and array.shape[1] == 256:
+        array = array[:, None, :]
+    if (array.ndim != 3 or array.shape[1:] != (1, 256)
             or not 128 <= array.shape[0] <= 1024 or not np.isfinite(array).all()):
         raise ValueError("Kokoro voicepack must have shape [510, 1, 256] or [510, 256]")
     result.parent.mkdir(parents=True, exist_ok=True)
