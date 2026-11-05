@@ -280,3 +280,30 @@ The **TTV application code** is [MIT licensed](LICENSE). **Bundled dependencies 
 [Current source](https://github.com/bggg-gizmo/ttv) · [Local Windows build script](https://github.com/bggg-gizmo/ttv/blob/main/build_windows.cmd) · GitHub Actions disabled
 
 </div>
+
+
+## 🎭 Character Actor Studio — reusable cloned voices for vlogs
+
+The source now includes an additive **Character Actor Studio** tab alongside the
+original one-voice editor. It provides persistent local Chatterbox Nano/OpenVoice
+V2 reference profiles, a named cast of cloned or existing Kokoro/Piper voices,
+saved multi-speaker scripts, and sequential CPU-only dialogue rendering.
+
+Write each new turn as \`Character Name: spoken words\`; continuation lines
+remain assigned to the same actor. TTV produces separate WAV files for every
+turn, a combined WAV and MP3, speaker-labelled SRT subtitles, and a JSON
+timeline manifest. Each render goes into a new folder without overwriting
+earlier work. Reference recordings are copied to app-managed storage without
+altering the originals.
+
+**[Complete Character Actor Studio guide](docs/CHARACTER_STUDIO.md)** explains
+profile creation, script grammar, scene exports, local storage, character
+management, memory considerations and testing. The existing no-GPU goal and
+all original voices remain intact.
+
+**Verification status:** This source-level expansion includes deterministic
+regression tests, but has **not** been validated with actual Chatterbox and
+OpenVoice checkpoints on a Windows CPU-only machine. Do not present it as a
+verified or newly released EXE. Run the local \`build_windows.cmd\` and
+packaged self-tests before distributing a complete all-engine build.
+GitHub Actions remain disabled.

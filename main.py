@@ -4,8 +4,11 @@ from __future__ import annotations
 import base64
 import importlib.util
 import os
+import re
+import shutil
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QThread, QTimer, QUrl, Signal
@@ -13,9 +16,9 @@ from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap, QLinear
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog,
-    QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QInputDialog,
     QMessageBox, QProgressBar, QPushButton, QScrollArea, QSizePolicy,
-    QSpacerItem, QSplitter, QTextEdit, QVBoxLayout, QWidget,
+    QSpacerItem, QSplitter, QTabWidget, QTextEdit, QVBoxLayout, QWidget,
 )
 
 from ttv_core import (
@@ -27,6 +30,7 @@ from optional_engines import (
     engine_ready, import_kokoro_pt, install_engine, pt_style_environment, run_engine,
 )
 from ttv_core import imported_voice_catalogue, imported_style_root
+from character_studio import ActorLibrary, parse_dialogue, render_dialogue
 
 ADVANCED = [
     Voice("chatterbox_nano", "Nano · Reference voice", "Chatterbox", "English",
@@ -181,6 +185,12 @@ class Job(QThread):
                     wav.unlink(missing_ok=True)
                     raise
                 self.success.emit(("generate", str(wav)))
+            elif self.kind == "render_project":
+                result = render_dialogue(
+                    self.params["library"], self.params["script"],
+                    self.params["output"], self.params["directory"],
+                    self.update.emit, self.isInterruptionRequested)
+                self.success.emit(("render_project", str(result.directory), str(result.master_wav)))
             elif self.kind == "export":
                 export_audio(self.params["wav"], self.params["output"])
                 self.success.emit(("export", str(self.params["output"])))
@@ -212,6 +222,16 @@ class Studio(QMainWindow):
         self.preview: Path | None = None
         self.worker: Job | None = None
         self._reference_audio: Path | None = None
+        self.actor_reference: Path | None = None
+        self.actor_project_id: str | None = None
+        self.actor_last_render_dir: Path | None = None
+        self.actor_library: ActorLibrary | None = None
+        self.actor_library_error = ""
+        try:
+            self.actor_library = ActorLibrary()
+        except (ValueError, OSError, TypeError, KeyError) as error:
+            # A damaged character library must never prevent existing TTV use.
+            self.actor_library_error = str(error)
         self.audio_output = QAudioOutput(self)
         self.audio_output.setVolume(0.9)
         self.player = QMediaPlayer(self)
@@ -471,7 +491,350 @@ class Studio(QMainWindow):
         main_layout.addLayout(foot)
 
         area.setWidget(main)
-        outer.addWidget(area, stretch=1)
+        tabs = QTabWidget()
+        tabs.setObjectName("studioTabs")
+        tabs.addTab(area, "Voiceover Studio")
+        tabs.addTab(self._build_actor_tab(), "Character Actor Studio")
+        outer.addWidget(tabs, stretch=1)
+
+
+    def _build_actor_tab(self) -> QScrollArea:
+        """Keep the original narrator studio untouched in its own tab."""
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        main = QWidget()
+        layout = QVBoxLayout(main)
+        layout.setContentsMargins(28, 26, 28, 26)
+        layout.setSpacing(16)
+        layout.addWidget(self._label("CHARACTER ACTOR STUDIO  /  LOCAL CPU", "eyebrow"))
+        layout.addWidget(self._label("Voice profiles, actors and vlog dialogue", "heading"))
+        layout.addWidget(self._label(
+            "Clone from recordings you control, assign named actors, then render "
+            "individual tracks and a finished WAV/MP3 with subtitle timings."))
+
+        profiles = QVBoxLayout()
+        profiles.setContentsMargins(18, 18, 18, 18)
+        profiles.setSpacing(9)
+        profiles.addWidget(self._label("PERSISTENT VOICE PROFILES", "eyebrow"))
+        profiles.addWidget(self._label("Add a reusable reference voice", "title"))
+        self.actor_profile_name = QLineEdit()
+        self.actor_profile_name.setPlaceholderText("Voice profile name")
+        profiles.addWidget(self.actor_profile_name)
+        self.actor_profile_engine = QComboBox()
+        self.actor_profile_engine.addItem("Chatterbox Nano · direct cloning", "chatterbox")
+        self.actor_profile_engine.addItem("OpenVoice V2 · timbre conversion", "openvoice")
+        profiles.addWidget(self.actor_profile_engine)
+        profiles.addWidget(self._label("OpenVoice Kokoro base narrator", "muted"))
+        self.actor_base_voice = QComboBox()
+        for voice in CATALOGUE:
+            if voice.engine == "Kokoro":
+                self.actor_base_voice.addItem(f"{voice.name} · {voice.accent}", voice.key)
+        self.actor_base_voice.setCurrentIndex(max(0, self.actor_base_voice.findData("bf_emma")))
+        profiles.addWidget(self.actor_base_voice)
+        self.actor_reference_label = self._label("No reference audio chosen")
+        profiles.addWidget(self.actor_reference_label)
+        select_reference = QPushButton("Choose voice reference (WAV / MP3 / FLAC / OGG / M4A)")
+        select_reference.clicked.connect(self._actor_choose_reference)
+        profiles.addWidget(select_reference)
+        add_profile = QPushButton("Save cloned voice profile")
+        add_profile.setObjectName("secondary")
+        add_profile.clicked.connect(self._actor_add_profile)
+        profiles.addWidget(add_profile)
+        profiles.addWidget(self._label("Saved voice profiles", "eyebrow"))
+        self.actor_profile_list = QComboBox()
+        profiles.addWidget(self.actor_profile_list)
+        remove_profile = QPushButton("Delete selected profile copy")
+        remove_profile.clicked.connect(self._actor_remove_profile)
+        profiles.addWidget(remove_profile)
+        layout.addWidget(self._panel(profiles))
+
+        actors = QVBoxLayout()
+        actors.setContentsMargins(18, 18, 18, 18)
+        actors.setSpacing(9)
+        actors.addWidget(self._label("CHARACTER CAST", "eyebrow"))
+        actors.addWidget(self._label("Assign any cloned or built-in voice", "title"))
+        self.actor_character_name = QLineEdit()
+        self.actor_character_name.setPlaceholderText("Character name · used in script labels")
+        actors.addWidget(self.actor_character_name)
+        self.actor_source = QComboBox()
+        self.actor_source.currentIndexChanged.connect(self._actor_update_speakers)
+        actors.addWidget(self.actor_source)
+        actors.addWidget(self._label("Piper VCTK speaker profile", "muted"))
+        self.actor_speaker = QComboBox()
+        actors.addWidget(self.actor_speaker)
+        actors.addWidget(self._label("Character speaking speed", "muted"))
+        self.actor_speed = QDoubleSpinBox()
+        self.actor_speed.setMinimum(0.7)
+        self.actor_speed.setMaximum(1.3)
+        self.actor_speed.setDecimals(2)
+        self.actor_speed.setSingleStep(0.05)
+        self.actor_speed.setValue(1.0)
+        actors.addWidget(self.actor_speed)
+        add_actor = QPushButton("Add character to cast")
+        add_actor.setObjectName("secondary")
+        add_actor.clicked.connect(self._actor_add_character)
+        actors.addWidget(add_actor)
+        actors.addWidget(self._label("Current cast", "eyebrow"))
+        self.actor_cast = QComboBox()
+        actors.addWidget(self.actor_cast)
+        remove_actor = QPushButton("Remove selected character")
+        remove_actor.clicked.connect(self._actor_remove_character)
+        actors.addWidget(remove_actor)
+        layout.addWidget(self._panel(actors))
+
+        scripts = QVBoxLayout()
+        scripts.setContentsMargins(18, 18, 18, 18)
+        scripts.setSpacing(9)
+        scripts.addWidget(self._label("VLOG PROJECT", "eyebrow"))
+        scripts.addWidget(self._label("Multi-character dialogue", "title"))
+        self.actor_project_name = QLineEdit("Vlog project")
+        scripts.addWidget(self.actor_project_name)
+        self.actor_script = QTextEdit()
+        self.actor_script.setMinimumHeight(250)
+        self.actor_script.setPlaceholderText(
+            "Character Name: Spoken dialogue\n"
+            "Second Character: Reply, with [laugh] for Chatterbox expression")
+        scripts.addWidget(self.actor_script)
+        scripts.addWidget(self._label(
+            "Each dialogue starts with an existing character name and a colon. "
+            "Following lines continue the same speaker. Chatterbox understands "
+            "supported performance tags such as [laugh] and [chuckle]."))
+        commands = QHBoxLayout()
+        create_project = QPushButton("New")
+        create_project.clicked.connect(self._actor_new_project)
+        commands.addWidget(create_project)
+        open_project = QPushButton("Open")
+        open_project.clicked.connect(self._actor_open_project)
+        commands.addWidget(open_project)
+        save_project = QPushButton("Save project")
+        save_project.clicked.connect(self._actor_save_project)
+        commands.addWidget(save_project)
+        scripts.addLayout(commands)
+        self.actor_render_button = QPushButton("Render dialogue · CPU only")
+        self.actor_render_button.setObjectName("primary")
+        self.actor_render_button.clicked.connect(self._actor_render)
+        scripts.addWidget(self.actor_render_button)
+        replay = QPushButton("Play last generated dialogue")
+        replay.clicked.connect(self._play)
+        scripts.addWidget(replay)
+        open_render = QPushButton("Open last render folder")
+        open_render.clicked.connect(self._actor_open_render_folder)
+        scripts.addWidget(open_render)
+        cancel_project = QPushButton("Cancel active render")
+        cancel_project.clicked.connect(self._cancel)
+        scripts.addWidget(cancel_project)
+        self.actor_progress_bar = QProgressBar()
+        self.actor_progress_bar.setValue(0)
+        scripts.addWidget(self.actor_progress_bar)
+        self.actor_status = self._label(
+            "Exports: dialogue.wav, dialogue.mp3, dialogue.srt, individual tracks and manifest.json")
+        scripts.addWidget(self.actor_status)
+        layout.addWidget(self._panel(scripts))
+        if self.actor_library is None:
+            self.actor_status.setText(
+                "Character library unavailable; original voiceover studio still works. "
+                + self.actor_library_error)
+            self.actor_render_button.setEnabled(False)
+        else:
+            self._actor_refresh()
+        layout.addStretch()
+        area.setWidget(main)
+        return area
+
+    def _actor_refresh(self) -> None:
+        library = self.actor_library
+        if library is None:
+            return
+        old_profile = self.actor_profile_list.currentData()
+        old_source = self.actor_source.currentData()
+        old_cast = self.actor_cast.currentData()
+        for combo in (self.actor_profile_list, self.actor_source, self.actor_cast):
+            combo.blockSignals(True)
+            combo.clear()
+        for profile in library.profiles:
+            title = f"{profile.name} · {profile.engine}"
+            self.actor_profile_list.addItem(title, profile.id)
+            self.actor_source.addItem("Cloned · " + title, ("profile", profile.id))
+        for voice in CATALOGUE:
+            self.actor_source.addItem(
+                f"Built-in · {voice.name} / {voice.accent} ({voice.engine})",
+                ("preset", voice.key))
+        for actor in library.characters:
+            self.actor_cast.addItem(
+                f"{actor.name} · {actor.source_type} / {actor.source_id}",
+                actor.id)
+        for combo, old in ((self.actor_profile_list, old_profile),
+                           (self.actor_source, old_source),
+                           (self.actor_cast, old_cast)):
+            index = combo.findData(old)
+            combo.setCurrentIndex(index if index >= 0 else (0 if combo.count() else -1))
+            combo.blockSignals(False)
+        self._actor_update_speakers()
+
+    def _actor_update_speakers(self, *_):
+        self.actor_speaker.clear()
+        source = self.actor_source.currentData()
+        if source == ("preset", "piper_vctk"):
+            for label, identifier in speaker_options(VOICE_BY_KEY["piper_vctk"], self._voice_dir):
+                self.actor_speaker.addItem(label, identifier)
+            self.actor_speaker.setEnabled(True)
+        else:
+            self.actor_speaker.addItem("Default / not applicable", None)
+            self.actor_speaker.setEnabled(False)
+
+    def _actor_open_render_folder(self) -> None:
+        if self.actor_last_render_dir and self.actor_last_render_dir.is_dir():
+            from PySide6.QtGui import QDesktopServices
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.actor_last_render_dir)))
+        else:
+            QMessageBox.information(self, "No render yet", "Render a dialogue project first.")
+
+    def _actor_choose_reference(self) -> None:
+        name, _ = QFileDialog.getOpenFileName(
+            self, "Choose a voice sample", str(self._voice_dir),
+            "Voice recordings (*.wav *.mp3 *.flac *.ogg *.m4a)")
+        if name:
+            self.actor_reference = Path(name)
+            self.actor_reference_label.setText(name)
+
+    def _actor_add_profile(self) -> None:
+        if self.actor_library is None or self.worker is not None:
+            return
+        if self.actor_reference is None:
+            QMessageBox.warning(self, "Reference required", "Choose a voice recording first.")
+            return
+        try:
+            profile = self.actor_library.add_profile(
+                self.actor_profile_name.text(), self.actor_reference,
+                self.actor_profile_engine.currentData(), self.actor_base_voice.currentData())
+            self.actor_reference = None
+            self.actor_reference_label.setText("Reference recording copied into local profile library")
+            self.actor_profile_name.clear()
+            self._actor_refresh()
+            self.actor_status.setText(f"Saved local voice profile: {profile.name}")
+        except Exception as error:
+            QMessageBox.warning(self, "Voice profile not saved", str(error))
+
+    def _actor_remove_profile(self) -> None:
+        if self.actor_library is None or self.worker is not None:
+            return
+        identifier = self.actor_profile_list.currentData()
+        if not identifier:
+            return
+        if QMessageBox.question(
+                self, "Delete voice profile?",
+                "Delete this managed reference recording and its profile? "
+                "Your original recording is never deleted.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            self.actor_library.remove_profile(identifier)
+            self._actor_refresh()
+            self.actor_status.setText("Managed voice profile deleted; original audio preserved")
+        except Exception as error:
+            QMessageBox.warning(self, "Unable to delete voice", str(error))
+
+    def _actor_add_character(self) -> None:
+        if self.actor_library is None or self.worker is not None:
+            return
+        source = self.actor_source.currentData()
+        if not source:
+            QMessageBox.warning(self, "Voice required", "Select a cloned or built-in voice first.")
+            return
+        try:
+            actor = self.actor_library.add_character(
+                self.actor_character_name.text(), source[0], source[1],
+                self.actor_speed.value(), self.actor_speaker.currentData())
+            self.actor_character_name.clear()
+            self._actor_refresh()
+            self.actor_status.setText(f"Character added: {actor.name}")
+        except Exception as error:
+            QMessageBox.warning(self, "Character not added", str(error))
+
+    def _actor_remove_character(self) -> None:
+        if self.actor_library is None or self.worker is not None:
+            return
+        identifier = self.actor_cast.currentData()
+        if not identifier:
+            return
+        if QMessageBox.question(
+                self, "Remove character?",
+                "Remove this character from the cast? Saved project scripts are not changed.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            self.actor_library.remove_character(identifier)
+            self._actor_refresh()
+            self.actor_status.setText("Character removed from cast")
+        except Exception as error:
+            QMessageBox.warning(self, "Character not removed", str(error))
+
+    def _actor_new_project(self) -> None:
+        if self.worker is not None:
+            return
+        self.actor_project_id = None
+        self.actor_project_name.setText("Vlog project")
+        self.actor_script.clear()
+        self.actor_status.setText("New unsaved vlog project")
+
+    def _actor_save_project(self) -> None:
+        if self.actor_library is None or self.worker is not None:
+            return
+        try:
+            project = self.actor_library.save_project(
+                self.actor_project_name.text(),
+                self.actor_script.toPlainText(), self.actor_project_id)
+            self.actor_project_id = project.id
+            self.actor_status.setText(f"Project saved locally: {project.name}")
+        except Exception as error:
+            QMessageBox.warning(self, "Could not save project", str(error))
+
+    def _actor_open_project(self) -> None:
+        if self.actor_library is None or self.worker is not None:
+            return
+        try:
+            projects = self.actor_library.list_projects()
+            if not projects:
+                QMessageBox.information(self, "No projects yet", "Save a vlog project first.")
+                return
+            labels = [f"{p.name} · {p.id[:8]}" for p in projects]
+            choice, confirmed = QInputDialog.getItem(
+                self, "Open character project", "Saved projects:", labels, 0, False)
+            if not confirmed:
+                return
+            project = projects[labels.index(choice)]
+            self.actor_project_id = project.id
+            self.actor_project_name.setText(project.name)
+            self.actor_script.setPlainText(project.script)
+            self.actor_status.setText(f"Opened project: {project.name}")
+        except Exception as error:
+            QMessageBox.warning(self, "Could not open project", str(error))
+
+    def _actor_render(self) -> None:
+        if self.actor_library is None or self.worker is not None:
+            return
+        try:
+            parse_dialogue(self.actor_script.toPlainText(), self.actor_library.characters)
+            name = self.actor_project_name.text().strip()
+            if not name:
+                raise ValueError("Enter a project name")
+        except (ValueError, TypeError) as error:
+            QMessageBox.warning(self, "Invalid dialogue", str(error))
+            return
+        destination = QFileDialog.getExistingDirectory(
+            self, "Choose a folder for the completed vlog voiceover",
+            str(self.config.get("last_export_dir") or Path.home() / "Documents"))
+        if not destination:
+            return
+        slug = re.sub(r"[^A-Za-z0-9_-]+", "_", name).strip("_")[:48] or "vlog"
+        output = Path(destination) / f"{slug}_{uuid.uuid4().hex[:12]}"
+        self.actor_status.setText("Rendering each character sequentially on CPU")
+        self._begin("render_project", library=self.actor_library,
+                    script=self.actor_script.toPlainText(),
+                    output=output, directory=self._voice_dir)
 
     def _selected_voice(self) -> Voice | None:
         return UI_VOICE_BY_KEY.get(self.voice_combo.currentData())
@@ -647,12 +1010,17 @@ class Studio(QMainWindow):
         self.download_button.setEnabled(False)
         self.export_button.setEnabled(False)
         self.cancel_button.setEnabled(True)
+        if self.actor_library is not None:
+            self.actor_render_button.setEnabled(False)
         self._status("Starting task…")
         self.worker.start()
 
     def _progress(self, fraction: float, message: str):
         self.progress_bar.setValue(int(max(0, min(1, fraction)) * 100))
         self._status(message)
+        if self.worker is not None and self.worker.kind == "render_project":
+            self.actor_progress_bar.setValue(int(max(0, min(1, fraction)) * 100))
+            self.actor_status.setText(message)
 
     def _choose_pt_import(self):
         filename, _ = QFileDialog.getOpenFileName(
@@ -817,6 +1185,27 @@ class Studio(QMainWindow):
             self._status(f"Kokoro .pt imported as {Path(result[1]).stem}; original unchanged.")
         elif result == "dependencies":
             self._status("Python runtime dependencies installed.")
+        elif isinstance(result, tuple) and result[0] == "render_project":
+            # Project outputs must survive GUI close. Preview uses a separate
+            # disposable cache copy, as in the original single-voice studio.
+            self.actor_last_render_dir = Path(result[1])
+            original = self.preview
+            copy = new_preview_path()
+            try:
+                shutil.copyfile(result[2], copy)
+                self.preview = copy
+                self.player.setSource(QUrl.fromLocalFile(str(copy)))
+                if original and original != copy:
+                    original.unlink(missing_ok=True)
+            except OSError as error:
+                copy.unlink(missing_ok=True)
+                QMessageBox.warning(self, "Preview unavailable",
+                                    f"Render saved successfully at {result[1]}. "
+                                    f"Could not copy playback preview: {error}")
+            self.playback_bar.setValue(0)
+            self.actor_progress_bar.setValue(100)
+            self.actor_status.setText(f"Rendered complete vlog dialogue to {result[1]}")
+            self._status(f"Rendered character dialogue: {result[1]}")
         elif isinstance(result, tuple) and result[0] == "generate":
             old = self.preview
             self.preview = Path(result[1])
@@ -835,6 +1224,8 @@ class Studio(QMainWindow):
 
     def _failure(self, error: str):
         self._status(error)
+        if self.worker is not None and self.worker.kind == "render_project":
+            self.actor_status.setText("Render failed: " + error)
         if "cancelled" not in error.lower():
             QMessageBox.warning(self, "TTV task failed", error)
 
@@ -845,6 +1236,8 @@ class Studio(QMainWindow):
         if finished is not None:
             finished.deleteLater()
         self._refresh_state()
+        if self.actor_library is not None:
+            self.actor_render_button.setEnabled(True)
         # Task and playback each have their own stable progress bar; do not
         # reset completed task progress when starting an audio preview.
         if self.preview and self.preview.is_file():

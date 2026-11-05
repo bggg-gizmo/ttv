@@ -6,7 +6,7 @@ import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication, QScrollArea
+from PySide6.QtWidgets import QApplication, QScrollArea, QTabWidget
 from PySide6.QtMultimedia import QMediaPlayer
 
 from main import Studio
@@ -57,6 +57,23 @@ class PlaybackUiTests(unittest.TestCase):
         self.assertEqual(self.studio.play_button.text(), "▶  Resume")
         self.studio._playback_changed(QMediaPlayer.PlaybackState.PlayingState)
         self.assertEqual(self.studio.play_button.text(), "Ⅱ  Pause")
+
+    def test_actor_studio_is_additive_and_preserves_original_tab(self):
+        tabs = self.studio.findChild(QTabWidget, "studioTabs")
+        self.assertIsNotNone(tabs)
+        self.assertEqual(tabs.count(), 2)
+        self.assertEqual(tabs.tabText(0), "Voiceover Studio")
+        self.assertEqual(tabs.tabText(1), "Character Actor Studio")
+        self.assertIsNotNone(self.studio.text)
+        self.assertIsNotNone(self.studio.actor_script)
+        self.assertIsNotNone(self.studio.actor_profile_name)
+
+    def test_character_script_can_be_entered_without_affecting_original_script(self):
+        self.studio.text.setPlainText("Original narrator text")
+        self.studio.actor_script.setPlainText("Host: Character dialogue")
+        self.assertEqual(self.studio.text.toPlainText(), "Original narrator text")
+        self.assertEqual(self.studio.actor_script.toPlainText(),
+                         "Host: Character dialogue")
 
     def test_chatterbox_and_openvoice_are_listed(self):
         self.studio.search.setText("chatterbox")
