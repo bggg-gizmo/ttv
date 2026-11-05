@@ -151,7 +151,26 @@ starts a separate worker, so longer sessions can be slow; persistent model
 workers/cached reference embeddings are potential future performance work,
 not features claimed by this build.
 
-## Building and testing
+## Launching, building and testing
+
+This Character Actor Studio is integrated into **the same TTV application on
+`main`**. The original Voiceover Studio remains its first tab. Both work from
+a single source launcher or the eventual single Windows executable.
+
+**Recommended for CPU-only PCs: launch directly without compiling anything.**
+Open Command Prompt in the repository folder and run:
+
+~~~cmd
+run_windows.cmd
+~~~
+
+The launcher looks for Python 3.11 x64, asks before any Python installation,
+creates `.venv` if missing, installs only baseline CPU packages when required,
+and opens the existing `main.py` PySide6 application. A previously installed
+local environment is reused and is never deleted. It does not invoke
+`build_windows.cmd` or install Chatterbox/OpenVoice automatically. Select an
+optional cloning engine inside the original Voiceover Studio tab to opt into
+its isolated CPU installer, then use it for persistent Character Actor profiles.
 
 To run source-mode unit tests in a configured Python 3.11 environment:
 
