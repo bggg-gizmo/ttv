@@ -87,6 +87,28 @@ def verify(output: Path) -> int:
                 if not mp3.is_file() or mp3.stat().st_size < 2000:
                     raise RuntimeError(f"Bundled {engine} MP3 encoding failed")
                 result["engines"][engine] = True
+            # Exercise the new character studio inside the actual frozen EXE,
+            # using both original engines and the bundled FFmpeg encoder.
+            from character_studio import ActorLibrary, render_dialogue
+            library = ActorLibrary(directory / "actor-library")
+            library.add_character("Host", "preset", "bf_emma")
+            library.add_character("Guest", "preset", "piper_cori_medium")
+            batch = render_dialogue(
+                library,
+                "Host: This is a fully local character voiceover.\n"
+                "Guest: Multiple characters can share one episode.",
+                directory / "character-vlog", root,
+                lambda *_: None, lambda: False,
+            )
+            if not all(item.is_file() for item in (
+                    batch.master_wav, batch.master_mp3, batch.subtitles, batch.manifest)):
+                raise RuntimeError("Packaged character studio did not export complete audio")
+            if len(list((batch.directory / "tracks").glob("*.wav"))) != 2:
+                raise RuntimeError("Character studio omitted dialogue tracks")
+            manifest = json.loads(batch.manifest.read_text(encoding="utf-8"))
+            if len(manifest.get("cues", [])) != 2:
+                raise RuntimeError("Character studio render manifest is incomplete")
+            result["engines"]["character_studio"] = True
         result["result"] = "passed"
         return 0
     except BaseException as exc:
