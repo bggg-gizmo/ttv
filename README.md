@@ -214,6 +214,35 @@ Compatible voicepacks typically use `[510, 1, 256]` or `[510, 256]` style tensor
 
 
 
+## 🖼️ Avatar Studio — turn your own photo into a talking video
+
+TTV now includes a **third tab, Avatar Studio**, integrated into the
+same Windows app alongside Voiceover Studio and Character Actor Studio.
+
+**Photo-first, CPU-only:** Import your own JPG, PNG or WEBP portrait, click
+the center of your lips, adjust the mouth width, and generate a talking
+MP4 synchronized to the voiceover or character dialogue produced by TTV.
+You can also choose a previously saved WAV/MP3 audio file. Keep the real
+photograph as the default appearance or select an illustrated/photo-toon
+fallback. Save reusable avatar profiles locally. The original source
+photograph and audio are never changed or uploaded.
+
+The renderer uses Pillow, NumPy and the FFmpeg executable already installed
+with the baseline TTV dependencies. It generates video frames one at a
+time on CPU; it does not require another model download or a dedicated
+GPU. Supported formats include H.264/AAC MP4 at 512–720-pixel square
+resolution and 15–24 FPS.
+
+**Quality qualification:** This first version uses lightweight 2.5D
+mouth-region animation driven by the speech envelope. It is **not** a
+photorealistic neural facial reenactment engine and does not promise
+perfect phoneme-to-lip correspondence. A front-facing image with visible
+lips and correct mouth placement is important. A heavier neural
+talking-head option can be developed later after real CPU testing.
+
+**[Full Avatar Studio usage guide](docs/AVATAR_STUDIO.md)** covers portrait
+imports, voice integration, output settings, privacy and limitations.
+
 ## 🎭 Character Actor Studio — reusable cloned voices for vlogs
 
 The source now includes an additive **Character Actor Studio** tab alongside the

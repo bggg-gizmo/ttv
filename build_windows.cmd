@@ -178,6 +178,7 @@ if exist "assets\app.ico" set "ICON_ARGS=--icon=assets\app.ico"
  --collect-all "onnxruntime" ^
  --hidden-import "optional_worker" ^
  --hidden-import "offline_selftest" ^
+ --hidden-import "avatar_studio" ^
  --hidden-import "openvoice" ^
  %ICON_ARGS% main.py
 if errorlevel 1 (

@@ -64,9 +64,10 @@ class PlaybackUiTests(unittest.TestCase):
     def test_actor_studio_is_additive_and_preserves_original_tab(self):
         tabs = self.studio.findChild(QTabWidget, "studioTabs")
         self.assertIsNotNone(tabs)
-        self.assertEqual(tabs.count(), 2)
+        self.assertEqual(tabs.count(), 3)
         self.assertEqual(tabs.tabText(0), "Voiceover Studio")
         self.assertEqual(tabs.tabText(1), "Character Actor Studio")
+        self.assertEqual(tabs.tabText(2), "Avatar Studio")
         self.assertIsNotNone(self.studio.text)
         self.assertIsNotNone(self.studio.actor_script)
         self.assertIsNotNone(self.studio.actor_profile_name)
@@ -122,6 +123,46 @@ class PlaybackUiTests(unittest.TestCase):
             self.studio.actor_script, self.studio.actor_expression_tag)
         self.assertIn("[clear throat]", self.studio.actor_script.toPlainText())
         self.assertIn("Host: First line", self.studio.actor_script.toPlainText())
+
+    def test_avatar_tab_is_integrated_not_a_separate_program(self):
+        tabs = self.studio.findChild(QTabWidget, "studioTabs")
+        self.assertIsNotNone(tabs)
+        self.assertEqual(tabs.tabText(2), "Avatar Studio")
+        self.assertIsNotNone(self.studio.avatar_list)
+        self.assertIsNotNone(self.studio.avatar_preview)
+        self.assertIsNotNone(self.studio.avatar_render_button)
+        self.assertIsNotNone(self.studio.avatar_style)
+        self.assertEqual(self.studio.avatar_style.currentData(), "photo")
+        self.assertIsNotNone(self.studio.actor_script)
+        self.assertIsNotNone(self.studio.text)
+
+    def test_avatar_render_uses_latest_voice_audio_and_existing_job(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            from PIL import Image
+            from avatar_studio import AvatarLibrary
+            self.studio.avatar_library = AvatarLibrary(Path(folder) / "avatars")
+            photo = Path(folder) / "portrait.png"
+            Image.effect_noise((400, 400), 35).convert("RGB").save(photo)
+            avatar = self.studio.avatar_library.add_photo("Self", photo)
+            self.studio._avatar_refresh(avatar.id)
+            voice = Path(folder) / "voice.wav"
+            voice.write_bytes(b"dummy wav source")
+            self.studio.preview = voice
+            self.studio.avatar_external_audio = None
+            destination = str(Path(folder) / "talking_self.mp4")
+            with patch("main.QFileDialog.getSaveFileName",
+                       return_value=(destination, "MP4 Video (*.mp4)")), \
+                 patch.object(self.studio, "_begin") as start, \
+                 patch.object(self.studio, "_save_preferences"):
+                self.studio._avatar_render()
+            start.assert_called_once()
+            self.assertEqual(start.call_args.args[0], "avatar_render")
+            params = start.call_args.kwargs
+            self.assertEqual(params["audio"], voice)
+            self.assertEqual(params["photo"], self.studio.avatar_library.photo_path(avatar))
+            self.assertEqual(params["style"], "photo")
+            self.assertEqual(params["resolution"], 512)
 
     def test_chatterbox_and_openvoice_are_listed(self):
         self.studio.search.setText("chatterbox")

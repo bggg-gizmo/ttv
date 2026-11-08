@@ -100,7 +100,7 @@ if errorlevel 1 (
 )
 
 :check_runtime
-"%TTV_ENV_PY%" -c "import importlib.util; assert all(importlib.util.find_spec(m) is not None for m in ('PySide6','kokoro_onnx','piper','onnxruntime','numpy','soundfile','imageio_ffmpeg'))" >nul 2>&1
+"%TTV_ENV_PY%" -c "import importlib.util; assert all(importlib.util.find_spec(m) is not None for m in ('PySide6','kokoro_onnx','piper','onnxruntime','numpy','soundfile','imageio_ffmpeg','PIL'))" >nul 2>&1
 if not errorlevel 1 goto source_selftest
 
 echo.
@@ -120,7 +120,7 @@ if errorlevel 1 (
 
 :source_selftest
 echo.
-if exist ".venv\.ttv-source-selftest-v2" goto prepare_voices
+if exist ".venv\.ttv-source-selftest-v3" goto prepare_voices
 echo Running one-time local regression checks before downloading large voice models...
 echo This checks audio conversion and the two integrated TTV editors.
 "%TTV_ENV_PY%" -m unittest discover -s tests -v
@@ -130,7 +130,7 @@ if errorlevel 1 (
   echo Check the messages above. TTV will still attempt to start.
   echo The test suite will retry on the next launch.
 ) else (
-  >".venv\.ttv-source-selftest-v2" echo Source checks passed
+  >".venv\.ttv-source-selftest-v3" echo Source checks passed
 )
 
 :prepare_voices

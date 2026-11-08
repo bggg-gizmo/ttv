@@ -109,6 +109,35 @@ def verify(output: Path) -> int:
             if len(manifest.get("cues", [])) != 2:
                 raise RuntimeError("Character studio render manifest is incomplete")
             result["engines"]["character_studio"] = True
+
+            # Verify photo-first Avatar Studio in the actual packaged EXE.
+            # A synthetic portrait is sufficient to exercise Pillow, NumPy,
+            # the actual MP4 encoder and audio mux without user photos.
+            from PIL import Image
+            from avatar_studio import AvatarLibrary, render_avatar
+            import imageio_ffmpeg
+            import subprocess
+            portrait = directory / "synthetic-avatar.png"
+            Image.effect_noise((512, 512), 45).convert("RGB").save(portrait)
+            short_voice = directory / "avatar-short.wav"
+            subprocess.run([
+                imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-loglevel",
+                "error", "-nostdin", "-y", "-i", str(base),
+                "-t", "2.0", "-ac", "1", "-ar", "16000",
+                "-c:a", "pcm_s16le", "-f", "wav", str(short_voice),
+            ], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                timeout=60,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            avatars = AvatarLibrary(directory / "avatars")
+            photo_profile = avatars.add_photo("My sample portrait", portrait)
+            video = render_avatar(
+                avatars.photo_path(photo_profile), short_voice,
+                directory / "avatar.mp4", mouth_x=0.5, mouth_y=0.68,
+                style="photo", resolution=512, fps=15,
+                progress=lambda *_: None, cancelled=lambda: False)
+            if not video.is_file() or video.stat().st_size < 10_000:
+                raise RuntimeError("Packaged Avatar Studio did not export a playable MP4")
+            result["engines"]["photo_avatar"] = True
         result["result"] = "passed"
         return 0
     except BaseException as exc:

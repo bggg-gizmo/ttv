@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import importlib.util
+import io
 import os
 import re
 import shutil
@@ -31,6 +32,7 @@ from optional_engines import (
 )
 from ttv_core import imported_voice_catalogue, imported_style_root
 from character_studio import ActorLibrary, parse_dialogue, render_dialogue
+from avatar_studio import AvatarLibrary, portrait_image, render_avatar
 from voice_discovery import choose_voice_source
 from optional_worker import SUPPORTED_NANO_TAGS
 
@@ -193,6 +195,16 @@ class Job(QThread):
                     self.params["engine"], self.params["base_voice"],
                     self.update.emit, self.isInterruptionRequested)
                 self.success.emit(("actor_profile", profile.id, profile.name))
+            elif self.kind == "avatar_render":
+                output = render_avatar(
+                    self.params["photo"], self.params["audio"], self.params["output"],
+                    mouth_x=self.params["mouth_x"], mouth_y=self.params["mouth_y"],
+                    mouth_width=self.params["mouth_width"],
+                    intensity=self.params["intensity"],
+                    style=self.params["style"], resolution=self.params["resolution"],
+                    fps=self.params["fps"],
+                    progress=self.update.emit, cancelled=self.isInterruptionRequested)
+                self.success.emit(("avatar_render", str(output)))
             elif self.kind == "render_project":
                 result = render_dialogue(
                     self.params["library"], self.params["script"],
@@ -206,7 +218,7 @@ class Job(QThread):
                 if getattr(sys, "frozen", False):
                     raise RuntimeError("Packaged builds include Python dependencies. Rebuild if a module is missing.")
                 commands = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
-                            "kokoro-onnx", "piper-tts", "soundfile", "imageio-ffmpeg"]
+                            "kokoro-onnx", "piper-tts", "soundfile", "imageio-ffmpeg", "Pillow"]
                 self.update.emit(0.1, "Installing missing Python packages into this interpreter")
                 subprocess.run(commands, check=True, capture_output=True, text=True,
                                timeout=1800, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -221,6 +233,32 @@ class Job(QThread):
             self.failure.emit(details[-3000:])
         except Exception as exc:
             self.failure.emit(f"{type(exc).__name__}: {exc}")
+
+class AvatarPhotoPreview(QLabel):
+    """Click the mouth center on the exact square crop used for MP4 output."""
+
+    mouthClicked = Signal(float, float)
+
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("avatarPhotoPreview")
+        self.setFixedSize(360, 360)
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setStyleSheet(
+            "QLabel#avatarPhotoPreview { background: #120E1D; "
+            "border: 1px solid #6C4792; border-radius: 9px; }")
+        self.setText("Import your portrait to position its mouth")
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.pixmap() is not None:
+            point = event.position()
+            self.mouthClicked.emit(
+                max(.04, min(.96, point.x() / self.width())),
+                max(.04, min(.96, point.y() / self.height())))
+            event.accept()
+        else:
+            super().mousePressEvent(event)
+
 
 class Studio(QMainWindow):
     def __init__(self):
@@ -249,6 +287,15 @@ class Studio(QMainWindow):
         except (ValueError, OSError, TypeError, KeyError) as error:
             # A damaged character library must never prevent existing TTV use.
             self.actor_library_error = str(error)
+        self.avatar_library: AvatarLibrary | None = None
+        self.avatar_library_error = ""
+        self.avatar_external_audio: Path | None = None
+        self.avatar_last_video: Path | None = None
+        try:
+            self.avatar_library = AvatarLibrary()
+        except (ValueError, OSError, TypeError, KeyError) as error:
+            # An invalid avatar index must not break voice and actor rendering.
+            self.avatar_library_error = str(error)
         self.audio_output = QAudioOutput(self)
         self.audio_output.setVolume(0.9)
         self.player = QMediaPlayer(self)
@@ -525,6 +572,7 @@ class Studio(QMainWindow):
         tabs.setObjectName("studioTabs")
         tabs.addTab(area, "Voiceover Studio")
         tabs.addTab(self._build_actor_tab(), "Character Actor Studio")
+        tabs.addTab(self._build_avatar_tab(), "Avatar Studio")
         outer.addWidget(tabs, stretch=1)
 
 
@@ -683,6 +731,326 @@ class Studio(QMainWindow):
         layout.addStretch()
         area.setWidget(main)
         return area
+
+    def _build_avatar_tab(self) -> QScrollArea:
+        """Photo-first CPU avatar creator; existing voice tabs remain intact."""
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        main = QWidget()
+        layout = QVBoxLayout(main)
+        layout.setContentsMargins(28, 26, 28, 26)
+        layout.setSpacing(16)
+        layout.addWidget(self._label("AVATAR STUDIO  /  PHOTO-FIRST CPU", "eyebrow"))
+        layout.addWidget(self._label("Make your own photo speak", "heading"))
+        layout.addWidget(self._label(
+            "Bring a portrait of yourself, use audio from TTV voice cloning or "
+            "your own WAV/MP3, click your mouth in the picture, and export a "
+            "synchronized MP4. This lightweight local photo animation is NOT "
+            "neural photorealistic facial reenactment."))
+
+        controls = QHBoxLayout()
+        controls.setSpacing(16)
+        left = QVBoxLayout()
+        left.setContentsMargins(18, 18, 18, 18)
+        left.setSpacing(10)
+        left.addWidget(self._label("YOUR SAVED PORTRAITS", "eyebrow"))
+        self.avatar_list = QComboBox()
+        self.avatar_list.currentIndexChanged.connect(self._avatar_selected)
+        left.addWidget(self.avatar_list)
+        import_photo = QPushButton("Import my photo (JPG / PNG / WEBP / BMP)")
+        import_photo.setObjectName("secondary")
+        import_photo.clicked.connect(self._avatar_import_photo)
+        left.addWidget(import_photo)
+        delete_photo = QPushButton("Delete saved portrait copy")
+        delete_photo.clicked.connect(self._avatar_delete_photo)
+        left.addWidget(delete_photo)
+        left.addWidget(self._label(
+            "Use a front-facing portrait with visible lips. "
+            "TTV stores a private copy; the original photo is untouched."))
+        self.avatar_preview = AvatarPhotoPreview()
+        self.avatar_preview.mouthClicked.connect(self._avatar_place_mouth)
+        left.addWidget(self.avatar_preview)
+        self.avatar_mouth_position = self._label(
+            "Click the middle of your closed lips to position the mouth")
+        left.addWidget(self.avatar_mouth_position)
+        left.addStretch()
+        controls.addWidget(self._panel(left), stretch=1)
+
+        right = QVBoxLayout()
+        right.setContentsMargins(18, 18, 18, 18)
+        right.setSpacing(12)
+        right.addWidget(self._label("PHOTO ANIMATION", "eyebrow"))
+        right.addWidget(self._label("Choose animation appearance", "title"))
+        self.avatar_style = QComboBox()
+        self.avatar_style.addItem("My real photograph · subtle lip animation", "photo")
+        self.avatar_style.addItem("Illustrated portrait · animated fallback", "illustrated")
+        self.avatar_style.currentIndexChanged.connect(self._avatar_selected)
+        right.addWidget(self.avatar_style)
+        right.addWidget(self._label("Mouth-region width · fraction of portrait"))
+        self.avatar_mouth_width = QDoubleSpinBox()
+        self.avatar_mouth_width.setMinimum(.06)
+        self.avatar_mouth_width.setMaximum(.42)
+        self.avatar_mouth_width.setDecimals(2)
+        self.avatar_mouth_width.setSingleStep(.01)
+        self.avatar_mouth_width.setValue(.19)
+        self.avatar_mouth_width.valueChanged.connect(self._avatar_change_width)
+        right.addWidget(self.avatar_mouth_width)
+        right.addWidget(self._label("Mouth animation intensity"))
+        self.avatar_intensity = QDoubleSpinBox()
+        self.avatar_intensity.setMinimum(.1)
+        self.avatar_intensity.setMaximum(1.6)
+        self.avatar_intensity.setSingleStep(.1)
+        self.avatar_intensity.setDecimals(1)
+        self.avatar_intensity.setValue(1.0)
+        right.addWidget(self.avatar_intensity)
+        right.addWidget(self._label("Video size"))
+        self.avatar_resolution = QComboBox()
+        self.avatar_resolution.addItem("512 × 512 · faster CPU render", 512)
+        self.avatar_resolution.addItem("640 × 640 · sharper CPU render", 640)
+        self.avatar_resolution.addItem("720 × 720 · highest resolution", 720)
+        right.addWidget(self.avatar_resolution)
+        right.addWidget(self._label("Frames per second"))
+        self.avatar_fps = QComboBox()
+        self.avatar_fps.addItem("20 FPS · CPU recommended", 20)
+        self.avatar_fps.addItem("15 FPS · faster", 15)
+        self.avatar_fps.addItem("24 FPS · smoother", 24)
+        right.addWidget(self.avatar_fps)
+        right.addWidget(self._label("AUDIO SOURCE", "eyebrow"))
+        self.avatar_audio_label = self._label(
+            "Uses the last generated TTV voiceover or character dialogue by default.")
+        right.addWidget(self.avatar_audio_label)
+        use_voice = QPushButton("Use last generated TTV audio")
+        use_voice.clicked.connect(self._avatar_use_ttv_audio)
+        right.addWidget(use_voice)
+        choose_audio = QPushButton("Choose existing WAV / MP3 / MP4 audio")
+        choose_audio.clicked.connect(self._avatar_choose_audio)
+        right.addWidget(choose_audio)
+        right.addWidget(self._label(
+            "TTV reads voice volume to animate the photo's mouth. "
+            "This is an offline audio-driven portrait, not an AI deepfake "
+            "or full 3D facial-performance model."))
+        self.avatar_render_button = QPushButton("Render my talking photo · MP4")
+        self.avatar_render_button.setObjectName("primary")
+        self.avatar_render_button.clicked.connect(self._avatar_render)
+        right.addWidget(self.avatar_render_button)
+        open_video = QPushButton("Open last avatar video")
+        open_video.clicked.connect(self._avatar_open_video)
+        right.addWidget(open_video)
+        self.avatar_progress = QProgressBar()
+        self.avatar_progress.setValue(0)
+        right.addWidget(self.avatar_progress)
+        self.avatar_status = self._label(
+            "Import a portrait, choose its mouth position, then generate "
+            "voice audio in TTV or choose an existing recording.")
+        right.addWidget(self.avatar_status)
+        right.addStretch()
+        controls.addWidget(self._panel(right), stretch=1)
+        layout.addLayout(controls)
+        layout.addStretch()
+        area.setWidget(main)
+        if self.avatar_library is None:
+            self.avatar_status.setText("Avatar library unavailable: " + self.avatar_library_error)
+            self.avatar_render_button.setEnabled(False)
+        else:
+            self._avatar_refresh()
+        return area
+
+    def _avatar_refresh(self, select_id: str | None = None):
+        library = self.avatar_library
+        if library is None:
+            return
+        current = select_id or self.avatar_list.currentData()
+        self.avatar_list.blockSignals(True)
+        self.avatar_list.clear()
+        for avatar in library.avatars:
+            self.avatar_list.addItem(avatar.name, avatar.id)
+        found = self.avatar_list.findData(current)
+        self.avatar_list.setCurrentIndex(
+            found if found >= 0 else (0 if self.avatar_list.count() else -1))
+        self.avatar_list.blockSignals(False)
+        self._avatar_selected()
+
+    def _avatar_selected(self, *_):
+        library = self.avatar_library
+        if library is None:
+            return
+        avatar = library.get(self.avatar_list.currentData()) if self.avatar_list.currentData() else None
+        if avatar is None:
+            self.avatar_preview.clear()
+            self.avatar_preview.setText("Import a portrait to position its mouth")
+            self.avatar_mouth_position.setText(
+                "Click the middle of your lips after importing a portrait")
+            return
+        try:
+            photo = library.photo_path(avatar)
+            portrait = portrait_image(photo, 360, self.avatar_style.currentData())
+            memory = io.BytesIO()
+            portrait.save(memory, format="PNG")
+            picture = QPixmap()
+            if not picture.loadFromData(memory.getvalue(), "PNG"):
+                raise ValueError("Could not display imported portrait")
+            painter = QPainter(picture)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(QPen(QColor("#B477FF"), 3))
+            point_x, point_y = avatar.mouth_x * 360, avatar.mouth_y * 360
+            painter.drawEllipse(
+                int(point_x - 8), int(point_y - 8), 16, 16)
+            painter.drawLine(int(point_x - 13), int(point_y),
+                             int(point_x + 13), int(point_y))
+            painter.end()
+            self.avatar_preview.setPixmap(picture)
+            self.avatar_mouth_width.blockSignals(True)
+            self.avatar_mouth_width.setValue(avatar.mouth_width)
+            self.avatar_mouth_width.blockSignals(False)
+            self.avatar_mouth_position.setText(
+                f"Mouth: X {avatar.mouth_x:.2f}, Y {avatar.mouth_y:.2f}; "
+                "click the lip center to change it")
+        except Exception as error:
+            self.avatar_preview.clear()
+            self.avatar_preview.setText("Cannot display this portrait")
+            self.avatar_status.setText(f"Portrait preview failed: {error}")
+
+    def _avatar_import_photo(self):
+        if self.avatar_library is None or self.worker is not None:
+            return
+        filename, _ = QFileDialog.getOpenFileName(
+            self, "Choose your portrait photograph",
+            str(Path.home() / "Pictures"),
+            "Portrait photos (*.jpg *.jpeg *.png *.webp *.bmp)")
+        if not filename:
+            return
+        label, accepted = QInputDialog.getText(
+            self, "Save local avatar", "Avatar profile name:",
+            text=Path(filename).stem[:64])
+        if not accepted:
+            return
+        try:
+            avatar = self.avatar_library.add_photo(label, Path(filename))
+            self._avatar_refresh(avatar.id)
+            self.avatar_status.setText(
+                f"Saved your portrait locally as {avatar.name}. "
+                "Click the center of your lips in the preview.")
+        except Exception as error:
+            QMessageBox.warning(self, "Could not import portrait", str(error))
+
+    def _avatar_delete_photo(self):
+        library = self.avatar_library
+        if library is None or self.worker is not None:
+            return
+        identifier = self.avatar_list.currentData()
+        if not identifier:
+            return
+        if QMessageBox.question(
+                self, "Delete managed avatar photo?",
+                "Delete this TTV avatar profile and its private photo copy? "
+                "Your original photo is never deleted.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            library.remove(identifier)
+            self._avatar_refresh()
+            self.avatar_status.setText("Avatar profile removed; original photo preserved")
+        except Exception as error:
+            QMessageBox.warning(self, "Could not remove avatar", str(error))
+
+    def _avatar_place_mouth(self, x: float, y: float):
+        if self.avatar_library is None or self.worker is not None:
+            return
+        identifier = self.avatar_list.currentData()
+        if not identifier:
+            return
+        try:
+            self.avatar_library.set_mouth(
+                identifier, x, y, self.avatar_mouth_width.value())
+            self._avatar_selected()
+            self.avatar_status.setText("Mouth location saved for this avatar")
+        except Exception as error:
+            QMessageBox.warning(self, "Could not place mouth", str(error))
+
+    def _avatar_change_width(self, value: float):
+        if self.avatar_library is None or self.worker is not None:
+            return
+        identifier = self.avatar_list.currentData()
+        if not identifier:
+            return
+        try:
+            avatar = self.avatar_library.get(identifier)
+            if avatar:
+                self.avatar_library.set_mouth(
+                    identifier, avatar.mouth_x, avatar.mouth_y, value)
+                self._avatar_selected()
+        except Exception as error:
+            self.avatar_status.setText("Mouth-width update failed: " + str(error))
+
+    def _avatar_use_ttv_audio(self):
+        self.avatar_external_audio = None
+        self.avatar_audio_label.setText(
+            "Using the latest voiceover or rendered character dialogue from TTV")
+
+    def _avatar_choose_audio(self):
+        filename, _ = QFileDialog.getOpenFileName(
+            self, "Choose audio for the talking avatar",
+            str(self.config.get("last_export_dir") or Path.home() / "Documents"),
+            "Voice audio (*.wav *.mp3 *.mp4 *.flac *.ogg *.m4a)")
+        if filename:
+            self.avatar_external_audio = Path(filename)
+            self.avatar_audio_label.setText(filename)
+
+    def _avatar_render(self):
+        library = self.avatar_library
+        if library is None or self.worker is not None:
+            return
+        identifier = self.avatar_list.currentData()
+        avatar = library.get(identifier) if identifier else None
+        if avatar is None:
+            QMessageBox.warning(self, "Portrait required", "Import a portrait of yourself first.")
+            return
+        audio = self.avatar_external_audio or self.preview
+        if audio is None or not audio.is_file():
+            QMessageBox.warning(
+                self, "Audio required",
+                "Generate a TTV voiceover, render Character Actor dialogue, "
+                "or select an existing WAV/MP3 file first.")
+            return
+        target = Path(self.config.get("last_export_dir") or Path.home() / "Documents")
+        default_name = re.sub(r"[^A-Za-z0-9_-]+", "_", avatar.name).strip("_")[:48] or "avatar"
+        default_output = target / f"{default_name}_{uuid.uuid4().hex[:10]}.mp4"
+        selection, _ = QFileDialog.getSaveFileName(
+            self, "Export your talking-photo avatar MP4", str(default_output),
+            "MP4 Video (*.mp4)")
+        if not selection:
+            return
+        output = Path(selection)
+        if output.suffix.lower() != ".mp4":
+            output = output.with_suffix(".mp4")
+        if output.exists():
+            QMessageBox.warning(self, "File already exists",
+                                "Choose a new MP4 filename; TTV never overwrites avatar videos.")
+            return
+        self.avatar_progress.setValue(0)
+        self.avatar_status.setText("Rendering your talking portrait locally on CPU")
+        self.config["last_export_dir"] = str(output.parent)
+        self._save_preferences()
+        self._begin(
+            "avatar_render",
+            photo=library.photo_path(avatar),
+            audio=audio, output=output,
+            mouth_x=avatar.mouth_x, mouth_y=avatar.mouth_y,
+            mouth_width=avatar.mouth_width,
+            intensity=self.avatar_intensity.value(),
+            style=self.avatar_style.currentData(),
+            resolution=self.avatar_resolution.currentData(),
+            fps=self.avatar_fps.currentData())
+
+    def _avatar_open_video(self):
+        if self.avatar_last_video and self.avatar_last_video.is_file():
+            from PySide6.QtGui import QDesktopServices
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.avatar_last_video)))
+        else:
+            QMessageBox.information(self, "No avatar video",
+                                    "Render a talking-photo avatar MP4 first.")
 
     @staticmethod
     def _insert_expression(editor: QTextEdit, selector: QComboBox) -> None:
@@ -1065,6 +1433,8 @@ class Studio(QMainWindow):
         self.cancel_button.setEnabled(True)
         if self.actor_library is not None:
             self.actor_render_button.setEnabled(False)
+        if hasattr(self, "avatar_render_button"):
+            self.avatar_render_button.setEnabled(False)
         self._status("Starting task…")
         self.worker.start()
 
@@ -1074,6 +1444,9 @@ class Studio(QMainWindow):
         if self.worker is not None and self.worker.kind == "render_project":
             self.actor_progress_bar.setValue(int(max(0, min(1, fraction)) * 100))
             self.actor_status.setText(message)
+        if self.worker is not None and self.worker.kind == "avatar_render":
+            self.avatar_progress.setValue(int(max(0, min(1, fraction)) * 100))
+            self.avatar_status.setText(message)
 
     def _choose_pt_import(self):
         filename, _ = QFileDialog.getOpenFileName(
@@ -1246,6 +1619,11 @@ class Studio(QMainWindow):
             self._actor_refresh()
             self.actor_status.setText(f"Reusable voice profile saved: {result[2]}")
             self._status(f"Local voice reference ready for cloning: {result[2]}")
+        elif isinstance(result, tuple) and result[0] == "avatar_render":
+            self.avatar_last_video = Path(result[1])
+            self.avatar_progress.setValue(100)
+            self.avatar_status.setText(f"Finished talking portrait: {result[1]}")
+            self._status(f"Photo-avatar MP4 exported: {result[1]}")
         elif isinstance(result, tuple) and result[0] == "render_project":
             # Project outputs must survive GUI close. Preview uses a separate
             # disposable cache copy, as in the original single-voice studio.
@@ -1289,6 +1667,8 @@ class Studio(QMainWindow):
             self.actor_status.setText("Render failed: " + error)
         if self.worker is not None and self.worker.kind == "actor_profile":
             self.actor_status.setText("Voice reference import failed: " + error)
+        if self.worker is not None and self.worker.kind == "avatar_render":
+            self.avatar_status.setText("Avatar MP4 export failed: " + error)
         if "cancelled" not in error.lower():
             QMessageBox.warning(self, "TTV task failed", error)
 
@@ -1301,6 +1681,8 @@ class Studio(QMainWindow):
         self._refresh_state()
         if self.actor_library is not None:
             self.actor_render_button.setEnabled(True)
+        if self.avatar_library is not None:
+            self.avatar_render_button.setEnabled(True)
         # Task and playback each have their own stable progress bar; do not
         # reset completed task progress when starting an audio preview.
         if self.preview and self.preview.is_file():
@@ -1311,7 +1693,8 @@ class Studio(QMainWindow):
         for module, package in [("kokoro_onnx", "kokoro-onnx"),
                                 ("piper", "piper-tts"),
                                 ("soundfile", "soundfile"),
-                                ("imageio_ffmpeg", "imageio-ffmpeg")]:
+                                ("imageio_ffmpeg", "imageio-ffmpeg"),
+                                ("PIL", "Pillow")]:
             if importlib.util.find_spec(module) is None:
                 missing.append(package)
         if not missing:
