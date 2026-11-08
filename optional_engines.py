@@ -237,7 +237,8 @@ def _extract_openvoice_source(root: Path, progress: Progress, cancelled: Callabl
     if not (code / "openvoice" / "api.py").is_file():
         raise RuntimeError("OpenVoice source download missing openvoice/api.py")
 
-def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool]) -> None:
+def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool],
+                   voice_source: Path | None = None) -> None:
     if getattr(sys, "frozen", False):
         if _bundled_engine_ready(kind):
             progress(1.0, f"{kind} is embedded and offline-ready")
@@ -250,6 +251,10 @@ def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool])
         return
     root = engine_home() / kind
     root.mkdir(parents=True, exist_ok=True)
+    from voice_discovery import (choose_voice_source, find_chatterbox_code,
+                                 find_openvoice_code, find_openvoice_converter,
+                                 find_nano_models)
+    source = Path(voice_source).expanduser().resolve() if voice_source is not None else choose_voice_source()
     # Marker is written only after all steps succeed. Safe to retry failure.
     (root / ".ready-v1").unlink(missing_ok=True)
     uv = _install_runtime(kind, progress, cancelled)
@@ -277,18 +282,46 @@ def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool])
         progress(.48, "Installing Chatterbox Nano and speech dependencies")
         # Avoid CUDA builds and a Git executable dependency from the upstream
         # project's VCS-pinned Perth entry. Install its source ZIP ourselves.
-        pip("https://github.com/resemble-ai/chatterbox/archive/5de7a54aa4e5e2baadb0182dde554908b48b85c2.zip", no_deps=True)
+        local_chatterbox = find_chatterbox_code(source)
+        if local_chatterbox:
+            progress(.45, f"Reusing existing local Chatterbox source: {local_chatterbox}")
+            try:
+                pip(str(local_chatterbox), no_deps=True)
+            except RuntimeError as error:
+                progress(.47, f"Local Chatterbox setup was incompatible ({error}); "
+                              "using the tested pinned CPU source")
+                local_chatterbox = None
+        if not local_chatterbox:
+            pip("https://github.com/resemble-ai/chatterbox/archive/5de7a54aa4e5e2baadb0182dde554908b48b85c2.zip", no_deps=True)
         pip("numpy==1.26.4", "librosa==0.11.0", "s3tokenizer",
             "transformers==5.2.0", "diffusers==0.29.0",
             "conformer==0.3.2", "safetensors==0.5.3",
             "spacy-pkuseg", "pykakasi==2.3.0", "pyloudnorm",
             "omegaconf", "soundfile", "huggingface-hub", "setuptools<81")
         pip("resemble-perth==1.0.1")
-        progress(.75, "Downloading and caching the Nano model")
+        local_nano = find_nano_models(source)
+        config_path = root / "local_nano.json"
+        if local_nano:
+            progress(.73, f"Reusing existing local Chatterbox Nano weights: {local_nano}")
+            config_path.write_text(json.dumps({"folder": str(local_nano)}), encoding="utf-8")
+        else:
+            config_path.unlink(missing_ok=True)
+            progress(.75, "Downloading and caching the Nano model")
         script = embedded_worker_path()
         env.update(_engine_environment(kind))
-        _run([str(python), "-u", str(script), "prefetch", "chatterbox"],
-             lambda p, s: progress(.8, s), cancelled, env, timeout=3600)
+        try:
+            _run([str(python), "-u", str(script), "prefetch", "chatterbox"],
+                 lambda p, s: progress(.8, s), cancelled, env, timeout=3600)
+        except RuntimeError:
+            if not local_chatterbox:
+                raise
+            # A local checkout may have changed its Turbo/Nano APIs. Preserve
+            # the original source and retry in the isolated environment with
+            # the known compatible pinned version.
+            progress(.83, "Local Chatterbox API incompatible; retrying pinned Nano source")
+            pip("https://github.com/resemble-ai/chatterbox/archive/5de7a54aa4e5e2baadb0182dde554908b48b85c2.zip", no_deps=True)
+            _run([str(python), "-u", str(script), "prefetch", "chatterbox"],
+                 lambda p, s: progress(.9, s), cancelled, env, timeout=3600)
     else:
         pip("torch==2.5.1", "torchaudio==2.5.1",
             index="https://download.pytorch.org/whl/cpu")
@@ -296,14 +329,36 @@ def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool])
         pip("numpy==1.26.4", "librosa==0.10.2.post1", "soundfile",
             "pydub", "eng_to_ipa", "inflect", "Unidecode",
             "pypinyin", "cn2an", "jieba", "langid", "scipy")
-        _extract_openvoice_source(root, progress, cancelled)
-        progress(.65, "Downloading OpenVoice V2 CPU converter checkpoint")
+        local_openvoice = find_openvoice_code(source)
+        if local_openvoice:
+            progress(.52, f"Reusing existing local OpenVoice source: {local_openvoice}")
+            destination = root / "code" / "openvoice"
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if not (destination / "api.py").is_file():
+                shutil.copytree(local_openvoice / "openvoice", destination,
+                                dirs_exist_ok=True)
+        else:
+            _extract_openvoice_source(root, progress, cancelled)
         model = root / "models" / "converter"
-        _download(OPENVOICE_HF + "/config.json", model / "config.json",
-                  lambda p, s: progress(.68, s), cancelled, max_bytes=1024 * 1024)
-        _download(OPENVOICE_HF + "/checkpoint.pth", model / "checkpoint.pth",
-                  lambda p, s: progress(.7 + p * .27, s), cancelled,
-                  expected_sha256=OPENVOICE_CHECKPOINT_SHA256, max_bytes=250 * 1024 * 1024)
+        local_converter = find_openvoice_converter(source)
+        if local_converter:
+            progress(.67, f"Reusing verified OpenVoice checkpoint: {local_converter}")
+            model.mkdir(parents=True, exist_ok=True)
+            for filename in ("config.json", "checkpoint.pth"):
+                destination = model / filename
+                original = local_converter / filename
+                if not destination.is_file() or (filename == "checkpoint.pth" and
+                        _sha256(destination) != OPENVOICE_CHECKPOINT_SHA256):
+                    shutil.copy2(original, destination)
+        else:
+            progress(.65, "Downloading OpenVoice V2 CPU converter checkpoint")
+            _download(OPENVOICE_HF + "/config.json", model / "config.json",
+                      lambda p, s: progress(.68, s), cancelled, max_bytes=1024 * 1024)
+            _download(OPENVOICE_HF + "/checkpoint.pth", model / "checkpoint.pth",
+                      lambda p, s: progress(.7 + p * .27, s), cancelled,
+                      expected_sha256=OPENVOICE_CHECKPOINT_SHA256, max_bytes=250 * 1024 * 1024)
+        if _sha256(model / "checkpoint.pth") != OPENVOICE_CHECKPOINT_SHA256:
+            raise RuntimeError("OpenVoice checkpoint failed SHA256 verification")
         if not (root / "code" / "openvoice" / "api.py").is_file():
             raise RuntimeError("OpenVoice module is missing after installation.")
     (root / ".ready-v1").write_text("installed\n", encoding="ascii")
@@ -321,6 +376,16 @@ def _engine_environment(kind: str) -> dict:
     env["HF_HOME"] = str(engine_home() / kind / "model-cache")
     env["HF_HUB_CACHE"] = str(engine_home() / kind / "model-cache" / "hub")
     env["OMP_NUM_THREADS"] = str(min(8, os.cpu_count() or 4))
+    if kind == "chatterbox" and not getattr(sys, "frozen", False):
+        config = engine_home() / "chatterbox" / "local_nano.json"
+        if config.is_file():
+            try:
+                from voice_discovery import find_nano_models
+                source_dir = Path(json.loads(config.read_text(encoding="utf-8"))["folder"])
+                if find_nano_models(source_dir) == source_dir.resolve():
+                    env["TTV_NANO_LOCAL_MODEL"] = str(source_dir.resolve())
+            except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+                pass
     env["PYTHONUNBUFFERED"] = "1"
     if kind == "openvoice":
         env["PYTHONPATH"] = str(
@@ -360,7 +425,7 @@ def run_engine(kind: str, text: str, reference: Path, target: Path, speed: float
                progress: Progress, cancelled: Callable[[], bool],
                base_audio: Path | None = None) -> None:
     if not engine_ready(kind):
-        raise RuntimeError(f"Install {kind} from the TTV voice selector first.")
+        raise RuntimeError(f"{kind} is not installed; run run_windows.cmd to prepare all CPU engines, or use the voice engine installer.")
     with tempfile.TemporaryDirectory(prefix="ttv-voice-ref-") as d:
         prepared = Path(d) / "reference.wav"
         normalise_reference(reference, prepared, progress, cancelled)

@@ -100,7 +100,7 @@ if errorlevel 1 (
 
 :check_runtime
 "%TTV_ENV_PY%" -c "import importlib.util; assert all(importlib.util.find_spec(m) is not None for m in ('PySide6','kokoro_onnx','piper','onnxruntime','numpy','soundfile','imageio_ffmpeg'))" >nul 2>&1
-if not errorlevel 1 goto launch
+if not errorlevel 1 goto prepare_voices
 
 echo.
 echo Installing missing baseline CPU packages into .venv...
@@ -115,6 +115,26 @@ if errorlevel 1 (
   echo ERROR: Baseline dependency installation failed.
   echo The existing files and environment have not been deleted.
   exit /b 1
+)
+
+:prepare_voices
+echo.
+echo Checking the current user's existing voice library and preparing CPU engines...
+echo The first setup may download missing models and isolated CPU runtimes.
+echo Voice folders and source checkouts are never deleted or overwritten.
+if /I "%TTV_SKIP_VOICE_BOOTSTRAP%"=="1" (
+  echo Automatic voice setup skipped because TTV_SKIP_VOICE_BOOTSTRAP=1.
+  goto launch
+)
+if defined TTV_VOICE_SOURCE (
+  "%TTV_ENV_PY%" bootstrap_voices.py --source "%TTV_VOICE_SOURCE%"
+) else (
+  "%TTV_ENV_PY%" bootstrap_voices.py
+)
+if errorlevel 1 (
+  echo.
+  echo WARNING: Some voice components could not be set up automatically.
+  echo Launching TTV with available voices; rerun this CMD to retry missing ones.
 )
 
 :launch

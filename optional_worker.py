@@ -24,6 +24,16 @@ def chatterbox_model():
         if not (root / "t3_nano_v1.safetensors").is_file():
             raise FileNotFoundError("Embedded Chatterbox Nano model missing")
         return ChatterboxTurboTTS.from_local(str(root), device="cpu", nano=True)
+    local = os.environ.get("TTV_NANO_LOCAL_MODEL")
+    if local:
+        root = Path(local)
+        from voice_discovery import NANO_REQUIRED
+        if not all((root / name).is_file()
+                   and (root / name).stat().st_size >= minimum
+                   for name, minimum in NANO_REQUIRED.items()):
+            raise FileNotFoundError("Selected local Chatterbox Nano model is incomplete")
+        report(f"Reusing existing Chatterbox Nano checkpoint at {root}")
+        return ChatterboxTurboTTS.from_local(str(root), device="cpu", nano=True)
     return ChatterboxTurboTTS.from_pretrained(device="cpu", nano=True)
 
 

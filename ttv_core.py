@@ -73,7 +73,20 @@ CATALOGUE = KOKORO_VOICES + PIPER_VOICES
 VOICE_BY_KEY = {voice.key: voice for voice in CATALOGUE}
 
 def default_voice_directory() -> Path:
-    return Path.home() / "Desktop" / "TextToVoice" / "voices"
+    """Detect the current Windows user's voice folder without hardcoded accounts."""
+    if os.environ.get("TTV_VOICE_SOURCE"):
+        return Path(os.environ["TTV_VOICE_SOURCE"]).expanduser()
+    root = Path.home()
+    normal = root / "Desktop" / "TextToVoice" / "voices"
+    for candidate in (
+        normal,
+        root / "OneDrive" / "Desktop" / "TextToVoice" / "voices",
+        root / "Documents" / "TextToVoice" / "voices",
+        Path(__file__).resolve().parent / "voices",
+    ):
+        if candidate.is_dir():
+            return candidate
+    return normal
 
 def bundled_voice_directory() -> Path:
     """Path to models embedded inside the single-file Windows executable."""

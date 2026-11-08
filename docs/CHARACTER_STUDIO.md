@@ -165,12 +165,50 @@ run_windows.cmd
 ~~~
 
 The launcher looks for Python 3.11 x64, asks before any Python installation,
-creates `.venv` if missing, installs only baseline CPU packages when required,
-and opens the existing `main.py` PySide6 application. A previously installed
-local environment is reused and is never deleted. It does not invoke
-`build_windows.cmd` or install Chatterbox/OpenVoice automatically. Select an
-optional cloning engine inside the original Voiceover Studio tab to opt into
-its isolated CPU installer, then use it for persistent Character Actor profiles.
+creates `.venv` if missing, and installs baseline CPU packages if required.
+It then runs `bootstrap_voices.py` automatically, checks already downloaded
+voice assets, installs missing Kokoro/Piper models, and prepares the Chatterbox
+Nano and OpenVoice V2 CPU runtimes **one at a time**. Their dependencies and
+model weights can total several GB on disk. The existing folders are read-only
+to discovery and aren't moved or deleted. All bootstrap errors are reported;
+TTV launches with the available voices even if an optional install fails.
+
+On Windows, TTV searches these paths for each user, in order:
+
+1. Explicit `TTV_VOICE_SOURCE` environment override, if supplied
+2. `%USERPROFILE%\Desktop\TextToVoice\voices`
+3. `%USERPROFILE%\OneDrive\Desktop\TextToVoice\voices`
+4. `%USERPROFILE%\Documents\TextToVoice\voices`
+5. A `voices` directory alongside the repository source
+
+Thus `C:\Users\mrtoo\Desktop\TextToVoice\voices` works on the original PC,
+but isn't hardcoded for anyone else. The script checks existing Kokoro
+`.onnx`/`.bin` and matched Piper `.onnx`/`.onnx.json` pairs before downloading
+anything. An `OpenVoice-main` checkout or `chatterbox-master` checkout is
+recognized only when it contains the expected source files. Existing model
+checkpoints are reused only if the required files pass structural checks;
+the OpenVoice converter checksum is verified. A source checkout on its own is
+**not** a voice model, and a missing checkpoint is downloaded if needed.
+
+To inspect existing installations without any writes:
+
+~~~cmd
+.venv\Scripts\python.exe bootstrap_voices.py --status-only
+~~~
+
+The automatic bootstrapping can be explicitly disabled without removing
+anything:
+
+~~~cmd
+set "TTV_SKIP_VOICE_BOOTSTRAP=1"
+run_windows.cmd
+~~~
+
+The voice installer buttons inside the existing Voiceover Studio remain
+available if you want to retry an engine manually. A detailed report is saved
+under `%LOCALAPPDATA%\BGGremlinGroup\TTV\bootstrap-report.json`. The all-model
+EXE can still be built separately using `build_windows.cmd`; no GitHub
+Actions builds are enabled.
 
 To run source-mode unit tests in a configured Python 3.11 environment:
 

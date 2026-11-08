@@ -31,6 +31,7 @@ from optional_engines import (
 )
 from ttv_core import imported_voice_catalogue, imported_style_root
 from character_studio import ActorLibrary, parse_dialogue, render_dialogue
+from voice_discovery import choose_voice_source
 
 ADVANCED = [
     Voice("chatterbox_nano", "Nano · Reference voice", "Chatterbox", "English",
@@ -219,6 +220,15 @@ class Studio(QMainWindow):
         super().__init__()
         self.config = read_settings()
         self._voice_dir = Path(str(self.config["voice_dir"])).expanduser()
+        if os.environ.get("TTV_VOICE_SOURCE"):
+            # Explicit per-session override for a different user's voice folder.
+            self._voice_dir = Path(os.environ["TTV_VOICE_SOURCE"]).expanduser()
+        elif not self._voice_dir.is_dir():
+            # Stale settings must not hide already installed models in a
+            # redirected Windows Desktop, OneDrive or repository voices folder.
+            found = choose_voice_source()
+            if found.is_dir():
+                self._voice_dir = found
         self.preview: Path | None = None
         self.worker: Job | None = None
         self._reference_audio: Path | None = None
@@ -313,7 +323,7 @@ class Studio(QMainWindow):
         side.addWidget(import_pt)
         side.addStretch()
         side.addWidget(self._label("MODEL SOURCES", "eyebrow"))
-        side.addWidget(self._label("Kokoro, Piper, Chatterbox Nano and OpenVoice V2.\nAll models in the full EXE.\nDownloads occur only while building."))
+        side.addWidget(self._label("Kokoro, Piper, Chatterbox Nano and OpenVoice V2.\nExisting voice files reused.\nSource launcher prepares missing CPU engines."))
         side.addWidget(self._label("TTV / BG Gremlin Group  •  v1.0"))
         sidebar_scroll = QScrollArea()
         sidebar_scroll.setObjectName("sidebarScroll")
@@ -884,7 +894,7 @@ class Studio(QMainWindow):
             if kind == "chatterbox":
                 self.advanced_tip.setText(
                     "Chatterbox Nano · clone from a clean reference recording. "
-                    "Install separately for CPU inference; the audio stays local.")
+                    "CPU inference is prepared by the Windows CMD launcher; audio stays local.")
             elif kind == "openvoice":
                 self.advanced_tip.setText(
                     "OpenVoice V2 · convert a Kokoro base narrator to your reference timbre. "

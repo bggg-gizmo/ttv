@@ -66,11 +66,42 @@ environment. If Python is missing, it **asks for permission** before using
 winget; it never silently installs Python. Existing model folders and
 environments are not deleted. A later launch reuses the installed environment.
 
-The large cloning engines are **not** installed automatically. For
-Chatterbox Nano or OpenVoice V2, open the voice selector in the original
-**Voiceover Studio** tab, choose the desired engine and approve its optional
-CPU installation. The **Character Actor Studio** tab can then save reference
-recordings as persistent voice profiles for your vlog cast.
+**Voice assets are now discovered and prepared automatically on source launch.**
+The CMD checks the current Windows user's existing `Desktop\TextToVoice\voices`
+folder (or OneDrive Desktop, Documents, or a local repository `voices`
+folder), inventories compatible Kokoro/Piper files, detects existing
+OpenVoice/Chatterbox source trees and verifies any local model checkpoints.
+Existing voice recordings and models are never removed. Missing Kokoro/Piper
+models and isolated Chatterbox Nano/OpenVoice V2 CPU environments are installed
+sequentially. A second launch reuses prepared installations. The optional
+installer buttons inside Voiceover Studio remain available for repair/retry.
+
+For the original setup, this detects
+`C:\Users\mrtoo\Desktop\TextToVoice\voices` using the current user profile,
+but **that literal account name is not built into the application**.
+Other users get the equivalent folder in their own Windows profile.
+
+To use a different existing voice root, set `TTV_VOICE_SOURCE` before starting:
+
+```cmd
+set "TTV_VOICE_SOURCE=D:\MyVoices"
+run_windows.cmd
+```
+
+For an inventory without installations or downloads:
+
+```cmd
+.venv\Scripts\python.exe bootstrap_voices.py --status-only
+```
+
+For a quick launch without repeating the automatic voice setup, set
+`TTV_SKIP_VOICE_BOOTSTRAP=1` and run the CMD. Any failed download is
+reported in the terminal and saved to
+`%LOCALAPPDATA%\BGGremlinGroup\TTV\bootstrap-report.json`; the app still
+opens with the voices already available. Re-run the CMD to retry missing
+components. A complete first setup can involve several GB of CPU-only Python
+packages and model weights; free **disk space** is a separate requirement from
+available RAM.
 
 To create the completely self-contained Windows EXE instead, run
 **build_windows.cmd** locally. That build uses the existing offline
