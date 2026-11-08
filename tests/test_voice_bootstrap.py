@@ -117,6 +117,7 @@ class BootstrapSafetyTests(unittest.TestCase):
         with patch("bootstrap_voices._print_inventory", return_value={}), \
              patch("bootstrap_voices.ready", return_value=True), \
              patch("bootstrap_voices.engine_ready", return_value=True), \
+             patch("bootstrap_voices.verify_existing_engine", return_value=True), \
              patch("bootstrap_voices.install_engine") as install, \
              patch("bootstrap_voices.install_voice") as download, \
              patch("bootstrap_voices.output_report_path", return_value=report_path):
@@ -199,6 +200,7 @@ class BootstrapSafetyTests(unittest.TestCase):
         with patch("bootstrap_voices._print_inventory", return_value={}), \
              patch("bootstrap_voices.ready", return_value=True), \
              patch("bootstrap_voices.engine_ready", return_value=True), \
+             patch("bootstrap_voices.verify_existing_engine", return_value=True), \
              patch("bootstrap_voices.imported_style_root", return_value=style_root), \
              patch("bootstrap_voices.import_kokoro_pt",
                    side_effect=simulate_import) as converter, \

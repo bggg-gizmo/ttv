@@ -18,7 +18,8 @@ import uuid
 import zipfile
 from pathlib import Path
 
-from optional_engines import engine_home, engine_ready, install_engine, import_kokoro_pt
+from optional_engines import (engine_home, engine_ready, install_engine,
+                              import_kokoro_pt, verify_existing_engine)
 from ttv_core import (CATALOGUE, Voice, imported_style_root, install_voice,
                       model_files, ready, rescan_voice_library)
 from voice_discovery import choose_voice_source, discover
@@ -185,16 +186,27 @@ def bootstrap(source: Path, *, install_presets: bool = True,
         # Sequential installs help control the peak pressure on CPU-only PCs.
         for kind in ("chatterbox", "openvoice"):
             if engine_ready(kind):
-                report["cloning_engines"][kind] = "reused existing CPU runtime"
-                print(f"{kind}: installed and ready", flush=True)
-                continue
+                try:
+                    verify_existing_engine(kind, _print_progress(kind), lambda: False)
+                    report["cloning_engines"][kind] = "reused and verified CPU runtime"
+                    print(f"{kind}: already installed and CPU-verified", flush=True)
+                    continue
+                except Exception as error:
+                    # A stale readiness marker should not trap the user in a
+                    # permanently broken installation. Clearing our own marker
+                    # triggers a repair in the existing isolated environment;
+                    # installed packages, models and personal files remain.
+                    print(f"Repairing {kind} after failed CPU check: {error}", flush=True)
+                    root = engine_home() / kind
+                    (root / ".ready-v1").unlink(missing_ok=True)
+                    (root / ".cpu-verified-v1").unlink(missing_ok=True)
             try:
                 print(f"Preparing {kind} in isolated CPU environment...", flush=True)
                 install_engine(kind, _print_progress(kind), lambda: False,
                                voice_source=source)
                 if not engine_ready(kind):
                     raise RuntimeError("Engine readiness marker/checkpoint is missing")
-                report["cloning_engines"][kind] = "installed or reused local assets"
+                report["cloning_engines"][kind] = "installed and verified CPU runtime"
                 print(f"{kind}: installed and ready", flush=True)
             except Exception as error:
                 message = f"{kind}: {type(error).__name__}: {error}"

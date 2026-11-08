@@ -66,8 +66,12 @@ The normalizer uses the FFmpeg binary already included with
 `imageio-ffmpeg`; it does not require a separate FFmpeg download, does not
 use a GPU, and never uploads your recording to a website. It extracts at most
 20 seconds from the beginning of the recording. For best results, make
-the first 5–20 seconds clean speech in your voice without background music
-or another speaker; trim the clip externally if your speech starts later.
+the first **6–20 seconds** clean speech in your voice without background
+music or another speaker; trim the clip externally if your speech starts later.
+Chatterbox Nano requires **more than five seconds** of usable speech; the
+normalizer now checks the actual decoded WAV duration and reports an explicit
+error rather than letting the model fail later. OpenVoice V2 accepts shorter
+clips, but 6–20 seconds is still a useful target.
 
 A raw MP3/FLAC/OGG/M4A/WAV recording can be up to 80 MiB. An MP4 video
 can be up to 4 GiB because the application extracts only the short reference
@@ -103,11 +107,27 @@ language. A label that does not match a cast member is rejected with its
 source line number; the renderer never silently assigns it to a previous
 speaker. Empty dialogue turns and unassigned opening lines are also rejected.
 
-Chatterbox Nano supports inline expressive tags documented by its model,
-including `[laugh]` and `[chuckle]`. The project parser preserves these
-tags verbatim. A Kokoro/Piper/OpenVoice output may pronounce or ignore such
-tags depending on the engine; this interface does not claim universal
-emotion-control support.
+Chatterbox Nano supports exactly **19 native tokenizer expression tags**.
+Both TTV editors now have a dropdown and an **Insert expression** button
+that inserts an exact supported tag at the script cursor:
+
+- Acting/emotion: `[angry]`, `[happy]`, `[crying]`, `[fear]`,
+  `[surprised]`, `[whispering]`, `[sarcastic]`, `[dramatic]`,
+  `[narration]`, `[advertisement]`
+- Vocal effects: `[laugh]`, `[chuckle]`, `[sigh]`, `[gasp]`,
+  `[cough]`, `[sniff]`, `[groan]`, `[shush]`, `[clear throat]`
+
+The renderer passes these tokens directly into Chatterbox Nano. Long script
+chunking preserves compound tokens such as `[clear throat]` without splitting
+them at a line boundary. The native vocabulary **does not contain**
+`[sultry]`, `[screaming]`, `[yelling]`, `[sad]` or `[laughing]`.
+Do not assume unsupported tags will produce the requested performance or even
+be ignored; the model may pronounce their text. Use `[laugh]` rather than
+`[laughing]`; `[crying]` is not synonymous with a subtle sad voice.
+
+These tags are specific to Nano, not guaranteed by OpenVoice/Kokoro/Piper.
+Their effects vary with the recording and model; this is not a promise of
+a perfect voice clone or actor-level emotional accuracy.
 
 ## Produced files
 
@@ -200,6 +220,11 @@ run_windows.cmd
 
 The launcher looks for Python 3.11 x64, asks before any Python installation,
 creates `.venv` if missing, and installs baseline CPU packages if required.
+Before downloading large voice models, it runs the repository's local regression
+tests once per environment and retains the CMD window on startup errors.
+Source installs are additionally checked by importing the actual isolated
+CPU PyTorch, Chatterbox Nano and OpenVoice V2 APIs before declaring the
+engines ready. Older installs are verified once and repaired if necessary.
 It then runs `bootstrap_voices.py` automatically, checks already downloaded
 voice assets, installs missing Kokoro/Piper models, and prepares the Chatterbox
 Nano and OpenVoice V2 CPU runtimes **one at a time**. Their dependencies and

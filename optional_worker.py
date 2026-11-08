@@ -7,8 +7,18 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
+
+# Exact official Chatterbox Nano/Turbo tokenizer tokens. Other bracketed
+# expressions (e.g. [screaming] or [sultry]) are not model controls.
+SUPPORTED_NANO_TAGS = (
+    "[angry]", "[happy]", "[crying]", "[fear]", "[surprised]",
+    "[whispering]", "[sarcastic]", "[dramatic]", "[narration]",
+    "[advertisement]", "[laugh]", "[chuckle]", "[sigh]", "[gasp]",
+    "[cough]", "[sniff]", "[groan]", "[shush]", "[clear throat]",
+)
 
 
 def report(message: str) -> None:
@@ -38,21 +48,30 @@ def chatterbox_model():
 
 
 def _chunks(text: str, limit: int = 260) -> list[str]:
-    # Chunk narration while retaining words; supports long scripts.
+    """Split long scripts without cutting '[clear throat]' or other tags.
+
+    Nano uses exact 19 tokenizer tags, one of which contains a space. Splitting
+    by whitespace can break that tag at a segment boundary, changing its
+    effect into ordinary speech. Bracket spans are treated as atomic tokens.
+    """
+    if limit < 40:
+        raise ValueError("Chunk limit must fit a complete acting tag")
+    words = re.findall(r"\[[^\[\]\r\n]{1,39}\][,;.!?]*|\S+", text)
     segments: list[str] = []
     current = ""
-    for word in text.split():
-        if current and len(current) + len(word) + 1 > limit:
+    for word in words:
+        if current and len(current) + 1 + len(word) > limit:
             segments.append(current)
             current = ""
         if len(word) > limit:
-            if current:
-                segments.append(current)
-                current = ""
-            for pos in range(0, len(word), limit):
-                segments.append(word[pos:pos + limit])
-        else:
-            current = f"{current} {word}".strip()
+            for start in range(0, len(word), limit):
+                portion = word[start:start + limit]
+                if len(portion) == limit:
+                    segments.append(portion)
+                else:
+                    current = portion
+            continue
+        current = f"{current} {word}".strip()
     if current:
         segments.append(current)
     return segments

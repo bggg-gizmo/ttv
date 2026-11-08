@@ -35,7 +35,7 @@ class ReferenceMediaTests(unittest.TestCase):
             writer.writeframes(
                 b"".join(struct.pack("<h", round(
                     8_000 * math.sin(2 * math.pi * 330 * index / 24_000)
-                )) for index in range(48_000))
+                )) for index in range(144_000))
             )
 
     def encode(self, *args: str) -> None:
@@ -53,13 +53,13 @@ class ReferenceMediaTests(unittest.TestCase):
 
     def make_mp4(self, destination: Path, with_audio: bool = True) -> Path:
         arguments = [
-            "-f", "lavfi", "-i", "color=c=black:s=128x128:r=1:d=2"
+            "-f", "lavfi", "-i", "color=c=black:s=128x128:r=1:d=6"
         ]
         if with_audio:
             arguments += ["-i", str(self.speech), "-c:v", "mpeg4",
                           "-c:a", "aac", "-shortest"]
         else:
-            arguments += ["-c:v", "mpeg4", "-t", "2"]
+            arguments += ["-c:v", "mpeg4", "-t", "6"]
         self.encode(*arguments, destination)
         self.assertTrue(destination.is_file())
         return destination

@@ -223,7 +223,8 @@ class ActorLibrary:
             if suffix == ".mp4":
                 from optional_engines import normalise_reference
                 notify(0.05, "Extracting the MP4 audio track for voice cloning")
-                normalise_reference(recording, temporary, notify, interrupted)
+                normalise_reference(recording, temporary, notify, interrupted,
+                                    min_seconds=5.0 if engine == "chatterbox" else 0.5)
             else:
                 notify(0.1, "Copying reference audio to your local profile library")
                 with recording.open("rb") as src, temporary.open("xb") as target:

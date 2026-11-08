@@ -10,6 +10,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QScrollArea, QTabWidget
 from PySide6.QtMultimedia import QMediaPlayer
+from PySide6.QtGui import QTextCursor
 
 from main import Studio
 
@@ -100,6 +101,27 @@ class PlaybackUiTests(unittest.TestCase):
         start.assert_called_once()
         self.assertEqual(start.call_args.args[0], "actor_profile")
         self.assertEqual(start.call_args.kwargs["recording"].suffix, ".mp4")
+
+    def test_supported_nano_style_picker_inserts_real_model_token(self):
+        self.studio.text.setPlainText("Hello narrator!")
+        self.studio.text.moveCursor(QTextCursor.MoveOperation.End)
+        index = self.studio.expression_tag.findText("[angry]")
+        self.assertGreaterEqual(index, 0)
+        self.studio.expression_tag.setCurrentIndex(index)
+        self.studio._insert_expression(self.studio.text, self.studio.expression_tag)
+        self.assertIn("[angry]", self.studio.text.toPlainText())
+        self.assertIn("Hello narrator!", self.studio.text.toPlainText())
+
+        self.studio.actor_script.setPlainText("Host: First line")
+        self.studio.actor_script.moveCursor(
+            QTextCursor.MoveOperation.End)
+        index = self.studio.actor_expression_tag.findText("[clear throat]")
+        self.assertGreaterEqual(index, 0)
+        self.studio.actor_expression_tag.setCurrentIndex(index)
+        self.studio._insert_expression(
+            self.studio.actor_script, self.studio.actor_expression_tag)
+        self.assertIn("[clear throat]", self.studio.actor_script.toPlainText())
+        self.assertIn("Host: First line", self.studio.actor_script.toPlainText())
 
     def test_chatterbox_and_openvoice_are_listed(self):
         self.studio.search.setText("chatterbox")

@@ -32,6 +32,16 @@ class WindowsLauncherTests(unittest.TestCase):
         self.assertIn("winget install --id Python.Python.3.11", script)
         self.assertIn("Python 3.11 x64", script)
 
+    def test_one_click_launcher_self_tests_before_large_downloads(self):
+        script = (ROOT / "run_windows.cmd").read_text(encoding="utf-8")
+        self.assertIn(":source_selftest", script)
+        self.assertIn("-m unittest discover -s tests -v", script)
+        self.assertIn(".ttv-source-selftest-v2", script)
+        self.assertLess(script.index(":source_selftest"), script.index(":prepare_voices"))
+        self.assertLess(script.index(":prepare_voices"), script.index(":launch"))
+        self.assertIn(":launcher_error", script)
+        self.assertIn("pause >nul", script)
+
     def test_same_application_contains_both_studios(self):
         main = (ROOT / "main.py").read_text(encoding="utf-8")
         self.assertIn('tabs.addTab(area, "Voiceover Studio")', main)

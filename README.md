@@ -64,7 +64,10 @@ The launcher discovers Python 3.11 x64, creates the project-local `.venv`
 if needed and installs the baseline CPU-only dependencies into that
 environment. If Python is missing, it **asks for permission** before using
 winget; it never silently installs Python. Existing model folders and
-environments are not deleted. A later launch reuses the installed environment.
+environments are not deleted. The first run executes local source regression
+tests before the large model downloads. If setup fails, the CMD window
+stays visible so you can read the error. A later launch reuses the installed
+environment.
 
 **Voice assets are now discovered and prepared automatically on source launch.**
 The CMD checks the current Windows user's existing `Desktop\TextToVoice\voices`
@@ -73,8 +76,11 @@ folder), inventories compatible Kokoro/Piper files, detects existing
 OpenVoice/Chatterbox source trees and verifies any local model checkpoints.
 Existing voice recordings and models are never removed. Missing Kokoro/Piper
 models and isolated Chatterbox Nano/OpenVoice V2 CPU environments are installed
-sequentially. A second launch reuses prepared installations. The optional
-installer buttons inside Voiceover Studio remain available for repair/retry.
+sequentially. Each cloning engine is checked by importing its real isolated
+CPU runtime and model API before being marked ready. Older installations are
+also verified and repaired if broken. A second launch reuses prepared
+installations. The optional installer buttons inside Voiceover Studio remain
+available for repair/retry.
 
 For the original setup, this detects
 `C:\Users\mrtoo\Desktop\TextToVoice\voices` using the current user profile,
@@ -230,7 +236,16 @@ audio reference files remain supported. MP4 must contain an audio stream
 with speech; videos without audio are rejected. In Character Actor Studio,
 the extracted clip is saved as a persistent local voice profile and can be
 assigned to any named actor. Voice profiles use reference conditioning, not
-model retraining.
+model retraining. **Chatterbox Nano needs more than five seconds of speech**
+in the audio reference. Use a clean **6–20-second** recording for best results.
+
+**Voice acting tags:** Both editors include a native Chatterbox Nano expression
+picker with all 19 supported tags (including `[angry]`, `[whispering]`,
+`[crying]`, `[laugh]`, `[happy]`, `[dramatic]` and
+`[clear throat]`). Tags are preserved when long scripts are split for
+CPU inference. Unsupported terms such as `[sultry]`, `[screaming]`,
+`[yelling]` and `[sad]` are not advertised as working. This is not a
+guarantee of perfect cloning accuracy or a particular vocal performance.
 
 **[Complete Character Actor Studio guide](docs/CHARACTER_STUDIO.md)** explains
 profile creation, script grammar, scene exports, local storage, character

@@ -72,6 +72,89 @@ def engine_ready(kind: str) -> bool:
         return True
     return False
 
+def verify_engine_runtime(kind: str, progress: Progress,
+                          cancelled: Callable[[], bool]) -> None:
+    """Prove the isolated interpreter can import its CPU engine dependencies.
+
+    An installation marker alone cannot detect a broken torch wheel, missing
+    DLL, or incompatible local source checkout. The validation is performed in
+    the actual isolated environment rather than in TTV's PySide6 interpreter.
+    """
+    if kind not in ("chatterbox", "openvoice", "ptstyle"):
+        raise ValueError(f"Unknown CPU engine: {kind}")
+    if getattr(sys, "frozen", False):
+        if not _bundled_engine_ready(kind):
+            raise RuntimeError(f"Frozen {kind} model is unavailable")
+        return
+    python = python_for(kind)
+    if not python.is_file():
+        raise RuntimeError(f"{kind} isolated Python interpreter is missing")
+    basic = (
+        "import torch; "
+        "assert torch.version.cuda is None, 'CUDA-enabled torch wheel was installed'; "
+        "assert not torch.cuda.is_available(), 'Unexpected CUDA device'; "
+        "print('CPU-only torch is importable')"
+    )
+    if kind == "chatterbox":
+        statement = (
+            basic + "; import torchaudio, inspect; "
+            "from chatterbox.tts_turbo import ChatterboxTurboTTS; "
+            "assert 'nano' in inspect.signature(ChatterboxTurboTTS.from_pretrained).parameters; "
+            "assert 'nano' in inspect.signature(ChatterboxTurboTTS.from_local).parameters; "
+            "print('Chatterbox Nano API is importable')"
+        )
+    elif kind == "openvoice":
+        statement = (
+            basic + "; import torchaudio, librosa, soundfile; "
+            "from openvoice.api import ToneColorConverter, OpenVoiceBaseClass; "
+            "assert callable(ToneColorConverter.extract_se); "
+            "print('OpenVoice V2 converter is importable')"
+        )
+    else:
+        statement = basic
+    progress(0.94, f"Verifying real {kind} CPU Python imports")
+    _run([str(python), "-u", "-c", statement], progress, cancelled,
+         _engine_environment(kind), timeout=300)
+    if kind == "chatterbox":
+        from voice_discovery import find_nano_models
+        config = engine_home() / kind / "local_nano.json"
+        local = None
+        if config.is_file():
+            try:
+                local = Path(json.loads(config.read_text(encoding="utf-8"))["folder"])
+            except (OSError, KeyError, TypeError, ValueError):
+                pass
+        if local is not None and find_nano_models(local) == local.resolve():
+            return
+        # If the model was cached by from_pretrained, ensure at least one
+        # complete snapshot is still available; a deleted HF cache is not ready.
+        hub = engine_home() / kind / "model-cache" / "hub"
+        snapshots = hub / "models--ResembleAI--chatterbox-nano" / "snapshots"
+        if not snapshots.is_dir() or not any(find_nano_models(path) == path.resolve()
+                                             for path in snapshots.iterdir()
+                                             if path.is_dir()):
+            raise RuntimeError("Chatterbox Nano model cache missing: rerun setup")
+
+
+def _verification_stamp(kind: str) -> Path:
+    return engine_home() / kind / ".cpu-verified-v1"
+
+
+def verify_existing_engine(kind: str, progress: Progress,
+                           cancelled: Callable[[], bool]) -> bool:
+    """Validate an older installation once and remember its verified state."""
+    if not engine_ready(kind):
+        return False
+    if getattr(sys, "frozen", False):
+        return True
+    stamp = _verification_stamp(kind)
+    if stamp.is_file():
+        return True
+    verify_engine_runtime(kind, progress, cancelled)
+    stamp.write_text("CPU imports and model files checked\n", encoding="ascii")
+    return True
+
+
 def _check_cancel(cancelled: Callable[[], bool]):
     if cancelled():
         raise InterruptedError("Engine operation cancelled")
@@ -255,8 +338,10 @@ def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool],
                                  find_openvoice_code, find_openvoice_converter,
                                  find_nano_models)
     source = Path(voice_source).expanduser().resolve() if voice_source is not None else choose_voice_source()
-    # Marker is written only after all steps succeed. Safe to retry failure.
+    # Markers are written only after all imports and model checks succeed.
+    # Preserve existing model files and runtime for a safe repair/retry.
     (root / ".ready-v1").unlink(missing_ok=True)
+    _verification_stamp(kind).unlink(missing_ok=True)
     uv = _install_runtime(kind, progress, cancelled)
     python = python_for(kind)
     env = os.environ.copy()
@@ -361,8 +446,11 @@ def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool],
             raise RuntimeError("OpenVoice checkpoint failed SHA256 verification")
         if not (root / "code" / "openvoice" / "api.py").is_file():
             raise RuntimeError("OpenVoice module is missing after installation.")
+    verify_engine_runtime(kind, progress, cancelled)
     (root / ".ready-v1").write_text("installed\n", encoding="ascii")
-    progress(1.0, f"{kind.title()} CPU runtime installed")
+    _verification_stamp(kind).write_text(
+        "CPU imports and model files checked\n", encoding="ascii")
+    progress(1.0, f"{kind.title()} CPU runtime installed and verified")
 
 def _engine_environment(kind: str) -> dict:
     env = os.environ.copy()

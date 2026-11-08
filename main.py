@@ -32,6 +32,7 @@ from optional_engines import (
 from ttv_core import imported_voice_catalogue, imported_style_root
 from character_studio import ActorLibrary, parse_dialogue, render_dialogue
 from voice_discovery import choose_voice_source
+from optional_worker import SUPPORTED_NANO_TAGS
 
 ADVANCED = [
     Voice("chatterbox_nano", "Nano · Reference voice", "Chatterbox", "English",
@@ -380,6 +381,19 @@ class Studio(QMainWindow):
         self.text.setMinimumHeight(310)
         self.text.textChanged.connect(self._text_changed)
         editor_layout.addWidget(self.text, stretch=1)
+        editor_layout.addWidget(self._label(
+            "CHATTERBOX NANO EXPRESSIONS · exact supported tags", "eyebrow"))
+        self.expression_tag = QComboBox()
+        self.expression_tag.addItems(SUPPORTED_NANO_TAGS)
+        editor_layout.addWidget(self.expression_tag)
+        insert_expression = QPushButton("Insert expression in narration")
+        insert_expression.setObjectName("quiet")
+        insert_expression.clicked.connect(
+            lambda: self._insert_expression(self.text, self.expression_tag))
+        editor_layout.addWidget(insert_expression)
+        editor_layout.addWidget(self._label(
+            "Expression tokens work with Chatterbox Nano; other engines "
+            "may pronounce them as text."))
         self.char_count = self._label("0 characters")
         editor_layout.addWidget(self.char_count)
         content.addWidget(self._panel(editor_layout), stretch=3)
@@ -613,6 +627,18 @@ class Studio(QMainWindow):
             "Second Character: Reply, with [laugh] for Chatterbox expression")
         scripts.addWidget(self.actor_script)
         scripts.addWidget(self._label(
+            "CHATTERBOX NANO ACTING TAGS · exact supported vocabulary", "eyebrow"))
+        self.actor_expression_tag = QComboBox()
+        self.actor_expression_tag.addItems(SUPPORTED_NANO_TAGS)
+        scripts.addWidget(self.actor_expression_tag)
+        actor_insert_expression = QPushButton("Insert acting tag at cursor")
+        actor_insert_expression.clicked.connect(
+            lambda: self._insert_expression(self.actor_script, self.actor_expression_tag))
+        scripts.addWidget(actor_insert_expression)
+        scripts.addWidget(self._label(
+            "Use these native expressions with cloned Chatterbox Nano characters. "
+            "For other engines, the tags may be spoken aloud."))
+        scripts.addWidget(self._label(
             "Each dialogue starts with an existing character name and a colon. "
             "Following lines continue the same speaker. Chatterbox understands "
             "supported performance tags such as [laugh] and [chuckle]."))
@@ -657,6 +683,19 @@ class Studio(QMainWindow):
         layout.addStretch()
         area.setWidget(main)
         return area
+
+    @staticmethod
+    def _insert_expression(editor: QTextEdit, selector: QComboBox) -> None:
+        """Insert a confirmed Nano tokenizer tag without altering other text."""
+        tag = selector.currentText()
+        if tag not in SUPPORTED_NANO_TAGS:
+            return
+        cursor = editor.textCursor()
+        if not cursor.atBlockStart():
+            cursor.insertText(" ")
+        cursor.insertText(tag + " ")
+        editor.setTextCursor(cursor)
+        editor.setFocus()
 
     def _actor_refresh(self) -> None:
         library = self.actor_library
