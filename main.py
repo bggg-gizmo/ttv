@@ -33,6 +33,7 @@ from optional_engines import (
 from ttv_core import imported_voice_catalogue, imported_style_root
 from character_studio import ActorLibrary, parse_dialogue, render_dialogue
 from avatar_studio import AvatarLibrary, portrait_image, render_avatar
+from neural_avatar import install_neural_avatar, neural_ready
 from voice_discovery import choose_voice_source
 from optional_worker import SUPPORTED_NANO_TAGS
 
@@ -195,6 +196,9 @@ class Job(QThread):
                     self.params["engine"], self.params["base_voice"],
                     self.update.emit, self.isInterruptionRequested)
                 self.success.emit(("actor_profile", profile.id, profile.name))
+            elif self.kind == "neural_install":
+                install_neural_avatar(self.update.emit, self.isInterruptionRequested)
+                self.success.emit(("neural_install", "Neural CPU talking-head engine installed"))
             elif self.kind == "avatar_render":
                 output = render_avatar(
                     self.params["photo"], self.params["audio"], self.params["output"],
@@ -355,7 +359,7 @@ class Studio(QMainWindow):
         side.addWidget(logo)
         side.addWidget(self._label("BG GREMLIN GROUP", "eyebrow"))
         side.addWidget(self._label("TEXT TO VOICE", "title"))
-        side.addWidget(self._label("Private, fully offline narration studio.\nVoice models embedded · CPU only."))
+        side.addWidget(self._label("Local CPU narration and avatar studio.\nFirst launch prepares missing models."))
         side.addSpacing(12)
         side.addWidget(self._label("VOICE LIBRARY", "eyebrow"))
         self.library_count = self._label("", "stat")
@@ -377,7 +381,7 @@ class Studio(QMainWindow):
         side.addWidget(import_pt)
         side.addStretch()
         side.addWidget(self._label("MODEL SOURCES", "eyebrow"))
-        side.addWidget(self._label("Kokoro, Piper, Chatterbox Nano and OpenVoice V2.\nExisting voice files reused.\nSource launcher prepares missing CPU engines."))
+        side.addWidget(self._label("Kokoro, Piper, Chatterbox, OpenVoice and neural Avatar Studio.\nExisting voice assets reused; CMD prepares all missing CPU engines."))
         side.addWidget(self._label("TTV / BG Gremlin Group  •  v1.0"))
         sidebar_scroll = QScrollArea()
         sidebar_scroll.setObjectName("sidebarScroll")
@@ -744,10 +748,10 @@ class Studio(QMainWindow):
         layout.addWidget(self._label("AVATAR STUDIO  /  PHOTO-FIRST CPU", "eyebrow"))
         layout.addWidget(self._label("Make your own photo speak", "heading"))
         layout.addWidget(self._label(
-            "Bring a portrait of yourself, use audio from TTV voice cloning or "
-            "your own WAV/MP3, click your mouth in the picture, and export a "
-            "synchronized MP4. This lightweight local photo animation is NOT "
-            "neural photorealistic facial reenactment."))
+            "Create a neural talking-head video from your own photo and cloned "
+            "TTV voice. The default uses SadTalker on CPU for lip expressions, "
+            "head movement and blinking. Use the lightweight option only as "
+            "an explicit fallback. No GPU or cloud service is required."))
 
         controls = QHBoxLayout()
         controls.setSpacing(16)
@@ -767,7 +771,8 @@ class Studio(QMainWindow):
         left.addWidget(delete_photo)
         left.addWidget(self._label(
             "Use a front-facing portrait with visible lips. "
-            "TTV stores a private copy; the original photo is untouched."))
+            "TTV stores a private copy; the original photo is untouched. "
+            "The lip marker is used only by lightweight fallback animation."))
         self.avatar_preview = AvatarPhotoPreview()
         self.avatar_preview.mouthClicked.connect(self._avatar_place_mouth)
         left.addWidget(self.avatar_preview)
@@ -783,11 +788,32 @@ class Studio(QMainWindow):
         right.addWidget(self._label("PHOTO ANIMATION", "eyebrow"))
         right.addWidget(self._label("Choose animation appearance", "title"))
         self.avatar_style = QComboBox()
-        self.avatar_style.addItem("My real photograph · subtle lip animation", "photo")
-        self.avatar_style.addItem("Illustrated portrait · animated fallback", "illustrated")
+        self.avatar_style.addItem(
+            "NEURAL · 512px facial animation / most detail (CPU)", "neural512")
+        self.avatar_style.addItem(
+            "NEURAL · 256px facial animation / lower RAM (CPU)", "neural256")
+        self.avatar_style.addItem(
+            "Lightweight mouth-only photo animation · fallback", "photo")
+        self.avatar_style.addItem(
+            "Illustrated photo animation · fallback", "illustrated")
         self.avatar_style.currentIndexChanged.connect(self._avatar_selected)
         right.addWidget(self.avatar_style)
-        right.addWidget(self._label("Mouth-region width · fraction of portrait"))
+        self.avatar_neural_status = self._label(
+            "Neural model status: " +
+            ("installed and ready" if neural_ready()
+             else "needs first-time CPU model installation"))
+        right.addWidget(self.avatar_neural_status)
+        self.avatar_install_neural_button = QPushButton(
+            "Install / repair realistic neural avatar CPU engine")
+        self.avatar_install_neural_button.clicked.connect(
+            lambda: self._begin("neural_install"))
+        right.addWidget(self.avatar_install_neural_button)
+        right.addWidget(self._label(
+            "Default neural mode predicts eye blinks, face expressions "
+            "and head motion from the audio. 512px inference is slower; "
+            "the 256px option uses less memory."))
+        right.addWidget(self._label(
+            "Mouth-region width (used only by lightweight fallback)"))
         self.avatar_mouth_width = QDoubleSpinBox()
         self.avatar_mouth_width.setMinimum(.06)
         self.avatar_mouth_width.setMaximum(.42)
@@ -796,7 +822,8 @@ class Studio(QMainWindow):
         self.avatar_mouth_width.setValue(.19)
         self.avatar_mouth_width.valueChanged.connect(self._avatar_change_width)
         right.addWidget(self.avatar_mouth_width)
-        right.addWidget(self._label("Mouth animation intensity"))
+        right.addWidget(self._label(
+            "Mouth animation intensity (used only by fallback)"))
         self.avatar_intensity = QDoubleSpinBox()
         self.avatar_intensity.setMinimum(.1)
         self.avatar_intensity.setMaximum(1.6)
@@ -827,9 +854,10 @@ class Studio(QMainWindow):
         choose_audio.clicked.connect(self._avatar_choose_audio)
         right.addWidget(choose_audio)
         right.addWidget(self._label(
-            "TTV reads voice volume to animate the photo's mouth. "
-            "This is an offline audio-driven portrait, not an AI deepfake "
-            "or full 3D facial-performance model."))
+            "Neural mode animates your face from the voice recording using "
+            "an isolated CPU neural model. Longer scenes render sequentially "
+            "in short sections to control memory. The original photo and "
+            "audio never leave your PC."))
         self.avatar_render_button = QPushButton("Render my talking photo · MP4")
         self.avatar_render_button.setObjectName("primary")
         self.avatar_render_button.clicked.connect(self._avatar_render)
@@ -1030,7 +1058,19 @@ class Studio(QMainWindow):
                                 "Choose a new MP4 filename; TTV never overwrites avatar videos.")
             return
         self.avatar_progress.setValue(0)
-        self.avatar_status.setText("Rendering your talking portrait locally on CPU")
+        style = self.avatar_style.currentData()
+        if style in ("neural512", "neural256") and not neural_ready():
+            QMessageBox.warning(
+                self, "Neural model installation needed",
+                "The realistic facial-animation CPU engine is not yet ready. "
+                "Run run_windows.cmd for automatic setup, or use Install / "
+                "repair realistic neural avatar CPU engine above. The "
+                "lightweight fallback remains separately available.")
+            return
+        self.avatar_status.setText(
+            "Rendering neural face animation locally on CPU"
+            if style in ("neural512", "neural256")
+            else "Rendering lightweight portrait fallback on CPU")
         self.config["last_export_dir"] = str(output.parent)
         self._save_preferences()
         self._begin(
@@ -1040,7 +1080,7 @@ class Studio(QMainWindow):
             mouth_x=avatar.mouth_x, mouth_y=avatar.mouth_y,
             mouth_width=avatar.mouth_width,
             intensity=self.avatar_intensity.value(),
-            style=self.avatar_style.currentData(),
+            style=style,
             resolution=self.avatar_resolution.currentData(),
             fps=self.avatar_fps.currentData())
 
@@ -1435,6 +1475,8 @@ class Studio(QMainWindow):
             self.actor_render_button.setEnabled(False)
         if hasattr(self, "avatar_render_button"):
             self.avatar_render_button.setEnabled(False)
+        if hasattr(self, "avatar_install_neural_button"):
+            self.avatar_install_neural_button.setEnabled(False)
         self._status("Starting task…")
         self.worker.start()
 
@@ -1444,7 +1486,7 @@ class Studio(QMainWindow):
         if self.worker is not None and self.worker.kind == "render_project":
             self.actor_progress_bar.setValue(int(max(0, min(1, fraction)) * 100))
             self.actor_status.setText(message)
-        if self.worker is not None and self.worker.kind == "avatar_render":
+        if self.worker is not None and self.worker.kind in ("avatar_render", "neural_install"):
             self.avatar_progress.setValue(int(max(0, min(1, fraction)) * 100))
             self.avatar_status.setText(message)
 
@@ -1619,6 +1661,10 @@ class Studio(QMainWindow):
             self._actor_refresh()
             self.actor_status.setText(f"Reusable voice profile saved: {result[2]}")
             self._status(f"Local voice reference ready for cloning: {result[2]}")
+        elif isinstance(result, tuple) and result[0] == "neural_install":
+            self.avatar_neural_status.setText("Neural model status: installed and ready")
+            self.avatar_status.setText("Neural talking-head CPU models installed and verified")
+            self._status("Neural talking-head CPU engine is ready")
         elif isinstance(result, tuple) and result[0] == "avatar_render":
             self.avatar_last_video = Path(result[1])
             self.avatar_progress.setValue(100)
@@ -1669,6 +1715,8 @@ class Studio(QMainWindow):
             self.actor_status.setText("Voice reference import failed: " + error)
         if self.worker is not None and self.worker.kind == "avatar_render":
             self.avatar_status.setText("Avatar MP4 export failed: " + error)
+        if self.worker is not None and self.worker.kind == "neural_install":
+            self.avatar_status.setText("Neural CPU model setup failed: " + error)
         if "cancelled" not in error.lower():
             QMessageBox.warning(self, "TTV task failed", error)
 
@@ -1683,6 +1731,8 @@ class Studio(QMainWindow):
             self.actor_render_button.setEnabled(True)
         if self.avatar_library is not None:
             self.avatar_render_button.setEnabled(True)
+        if hasattr(self, "avatar_install_neural_button"):
+            self.avatar_install_neural_button.setEnabled(True)
         # Task and playback each have their own stable progress bar; do not
         # reset completed task progress when starting an audio preview.
         if self.preview and self.preview.is_file():

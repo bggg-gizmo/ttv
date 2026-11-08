@@ -26,7 +26,7 @@ from typing import Callable
 
 PHOTO_TYPES = frozenset({".png", ".jpg", ".jpeg", ".webp", ".bmp"})
 AUDIO_TYPES = frozenset({".wav", ".mp3", ".flac", ".ogg", ".m4a", ".mp4"})
-STYLES = frozenset({"photo", "illustrated"})
+STYLES = frozenset({"neural512", "neural256", "photo", "illustrated"})
 MAX_PHOTO_BYTES = 40 * 1024 * 1024
 MAX_AUDIO_BYTES = 2 * 1024 * 1024 * 1024
 MAX_DURATION_SECONDS = 30 * 60
@@ -196,6 +196,8 @@ def portrait_image(photo: Path, size: int = 512, style: str = "photo"):
     from PIL import Image, ImageEnhance, ImageFilter, ImageOps
     if style not in STYLES:
         raise ValueError("Unknown avatar style")
+    if style in ("neural512", "neural256"):
+        style = "photo"  # Preview shows the original portrait before neural animation.
     if size not in (360, 512, 640, 720):
         raise ValueError("Unsupported avatar resolution")
     with Image.open(photo) as source:
@@ -322,10 +324,11 @@ def render_avatar(photo: Path, audio: Path, destination: Path, *,
                   style: str = "photo", resolution: int = 512, fps: int = 20,
                   progress: Progress | None = None,
                   cancelled: Cancelled | None = None) -> Path:
-    """Render a CPU-only local talking-portrait MP4 with the original audio.
+    """Render a real neural head or the explicit legacy lightweight fallback.
 
-    MP4 export is atomic and never overwrites a preexisting video. Temporary
-    normalized audio and raw RGB video buffers are discarded after completion.
+    Neural mode is primary: upstream SadTalker predicts 3D face motion from
+    audio. The old local 2.5D photo effect is retained for fallback and tests.
+    No neural rendering failure silently switches the selected quality mode.
     """
     import imageio_ffmpeg
     photo, audio, destination = Path(photo), Path(audio), Path(destination)
@@ -345,6 +348,12 @@ def render_avatar(photo: Path, audio: Path, destination: Path, *,
         raise ValueError("Avatar export must not overwrite original input files")
     if style not in STYLES or resolution not in (512, 640, 720) or fps not in (15, 20, 24):
         raise ValueError("Unsupported avatar style, size or frame rate")
+    if style in ("neural512", "neural256"):
+        from neural_avatar import render_neural_avatar
+        return render_neural_avatar(
+            photo, audio, destination, resolution=resolution, fps=fps,
+            size=512 if style == "neural512" else 256,
+            progress=report, cancelled=stopped)
     for name, value, lower, upper in (
         ("Mouth X", mouth_x, .04, .96),
         ("Mouth Y", mouth_y, .04, .96),

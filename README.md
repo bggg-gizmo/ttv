@@ -38,7 +38,7 @@ Write your script, pick a voice, listen back and export — with no cloud synthe
 | **34 voice selections** across Kokoro and Piper | Type or paste scripts into a full-size editor | Generate and audition speech locally | Dark purple/black interface |
 | Female and male English options, with a **British-English focus** | Search by narrator, engine and accent | Play, pause and stop previews | Subtle woven-carbon aesthetic |
 | **109 VCTK speaker profiles** within its multi-speaker model | Adjust speaking speed from **0.70× to 1.30×** | Export **lossless WAV** or **high-quality MP3** | BG Gremlin Group branding and icon |
-| Embedded models; no download on first run | Remember your voice and export preferences | No cloud speech service | CPU-only · Windows 10/11 x64 |
+| Reuses existing models; downloads missing assets on first source launch | Remember your voice and export preferences | No cloud speech service | CPU-only · Windows 10/11 x64 |
 
 > [!IMPORTANT]
 > The distributed EXE contains the speech engines **and the supported voice-model files**. You do **not** need to install Python, FFmpeg or voice models separately just to run the release build.
@@ -214,34 +214,44 @@ Compatible voicepacks typically use `[510, 1, 256]` or `[510, 256]` style tensor
 
 
 
-## 🖼️ Avatar Studio — turn your own photo into a talking video
+## 🖼️ Avatar Studio — neural animation of your own face, on CPU
 
-TTV now includes a **third tab, Avatar Studio**, integrated into the
-same Windows app alongside Voiceover Studio and Character Actor Studio.
+**Avatar Studio is the third tab inside the same TTV desktop app.**
+The default mode now uses a **real pretrained SadTalker neural talking-head
+pipeline** driven by the local voiceover or character dialogue you create.
+It predicts facial motion, lip articulation, blinking and head pose
+from your audio and an actual photo of you. No GPU or cloud API required.
 
-**Photo-first, CPU-only:** Import your own JPG, PNG or WEBP portrait, click
-the center of your lips, adjust the mouth width, and generate a talking
-MP4 synchronized to the voiceover or character dialogue produced by TTV.
-You can also choose a previously saved WAV/MP3 audio file. Keep the real
-photograph as the default appearance or select an illustrated/photo-toon
-fallback. Save reusable avatar profiles locally. The original source
-photograph and audio are never changed or uploaded.
+**Default: NEURAL 512px** — maximum native pretrained facial-rendering
+resolution, output as a local H.264/AAC MP4. **NEURAL 256px** is available
+for lower memory consumption and slower CPUs. Rendering happens in
+8-second sections, sequentially, to reduce memory pressure on a PC with
+approximately 15 GB RAM. Higher output resolutions use Lanczos scaling,
+not a larger neural checkpoint. All processing is local.
 
-The renderer uses Pillow, NumPy and the FFmpeg executable already installed
-with the baseline TTV dependencies. It generates video frames one at a
-time on CPU; it does not require another model download or a dedicated
-GPU. Supported formats include H.264/AAC MP4 at 512–720-pixel square
-resolution and 15–24 FPS.
+The earlier mouth-only photo animation and illustrated photo effect remain
+available as **explicit fallback choices**; they are no longer the default
+and a failed neural render never silently switches to them.
 
-**Quality qualification:** This first version uses lightweight 2.5D
-mouth-region animation driven by the speech envelope. It is **not** a
-photorealistic neural facial reenactment engine and does not promise
-perfect phoneme-to-lip correspondence. A front-facing image with visible
-lips and correct mouth placement is important. A heavier neural
-talking-head option can be developed later after real CPU testing.
+**One-command setup:** run **run_windows.cmd** from the latest main ZIP.
+It installs the pinned official SadTalker Python 3.8 CPU environment and
+downloads/validates the pretrained checkpoints automatically. The existing
+Python 3.11 voice engines are unchanged. Initial setup requires a network
+connection and approximately 6 GiB of free disk space. Valid downloaded
+files are reused and interrupted neural checkpoints can be resumed.
+The first setup also performs a short real 256px neural inference test
+using official example media before marking the engine ready.
 
-**[Full Avatar Studio usage guide](docs/AVATAR_STUDIO.md)** covers portrait
-imports, voice integration, output settings, privacy and limitations.
+**Quality and verification:** SadTalker performs genuine neural facial
+animation, unlike the previous volume-driven mouth-only effect. The
+quality of a one-photo likeness varies with the source portrait and
+audio. Real Windows CPU-only model inference still requires verification
+on your actual machine before promising a flawless high-fidelity digital
+double. This is not real-time webcam avatar software.
+
+**[Full Avatar Studio neural CPU guide](docs/AVATAR_STUDIO.md)** covers
+your portrait import, voice/audio use, neural quality settings, CPU/RAM,
+automatic installation, storage, testing and the optional fallback.
 
 ## 🎭 Character Actor Studio — reusable cloned voices for vlogs
 

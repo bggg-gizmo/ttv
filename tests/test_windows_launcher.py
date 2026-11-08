@@ -36,7 +36,7 @@ class WindowsLauncherTests(unittest.TestCase):
         script = (ROOT / "run_windows.cmd").read_text(encoding="utf-8")
         self.assertIn(":source_selftest", script)
         self.assertIn("-m unittest discover -s tests -v", script)
-        self.assertIn(".ttv-source-selftest-v3", script)
+        self.assertIn(".ttv-source-selftest-v4", script)
         self.assertLess(script.index(":source_selftest"), script.index(":prepare_voices"))
         self.assertLess(script.index(":prepare_voices"), script.index(":launch"))
         self.assertIn(":launcher_error", script)
@@ -49,6 +49,11 @@ class WindowsLauncherTests(unittest.TestCase):
         self.assertIn('tabs.addTab(self._build_avatar_tab(), "Avatar Studio")', main)
         self.assertIn('elif self.kind == "render_project":', main)
         self.assertIn('elif self.kind == "avatar_render":', main)
+        self.assertIn('elif self.kind == "neural_install":', main)
+        self.assertIn('"neural512"', main)
+        bootstrap = (ROOT / "bootstrap_voices.py").read_text(encoding="utf-8")
+        self.assertIn("install_neural_avatar", bootstrap)
+        self.assertIn("install_neural=(not args.skip_neural", bootstrap)
 
     def test_paid_github_actions_remain_disabled(self):
         workflow = (ROOT / ".github" / "workflows" / "windows-build.yml").read_text(

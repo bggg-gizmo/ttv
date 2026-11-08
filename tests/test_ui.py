@@ -132,7 +132,7 @@ class PlaybackUiTests(unittest.TestCase):
         self.assertIsNotNone(self.studio.avatar_preview)
         self.assertIsNotNone(self.studio.avatar_render_button)
         self.assertIsNotNone(self.studio.avatar_style)
-        self.assertEqual(self.studio.avatar_style.currentData(), "photo")
+        self.assertEqual(self.studio.avatar_style.currentData(), "neural512")
         self.assertIsNotNone(self.studio.actor_script)
         self.assertIsNotNone(self.studio.text)
 
@@ -154,6 +154,7 @@ class PlaybackUiTests(unittest.TestCase):
             with patch("main.QFileDialog.getSaveFileName",
                        return_value=(destination, "MP4 Video (*.mp4)")), \
                  patch.object(self.studio, "_begin") as start, \
+                 patch("main.neural_ready", return_value=True), \
                  patch.object(self.studio, "_save_preferences"):
                 self.studio._avatar_render()
             start.assert_called_once()
@@ -161,7 +162,7 @@ class PlaybackUiTests(unittest.TestCase):
             params = start.call_args.kwargs
             self.assertEqual(params["audio"], voice)
             self.assertEqual(params["photo"], self.studio.avatar_library.photo_path(avatar))
-            self.assertEqual(params["style"], "photo")
+            self.assertEqual(params["style"], "neural512")
             self.assertEqual(params["resolution"], 512)
 
     def test_chatterbox_and_openvoice_are_listed(self):

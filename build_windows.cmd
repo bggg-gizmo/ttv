@@ -179,6 +179,7 @@ if exist "assets\app.ico" set "ICON_ARGS=--icon=assets\app.ico"
  --hidden-import "optional_worker" ^
  --hidden-import "offline_selftest" ^
  --hidden-import "avatar_studio" ^
+ --hidden-import "neural_avatar" ^
  --hidden-import "openvoice" ^
  %ICON_ARGS% main.py
 if errorlevel 1 (

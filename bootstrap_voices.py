@@ -23,6 +23,7 @@ from optional_engines import (engine_home, engine_ready, install_engine,
 from ttv_core import (CATALOGUE, Voice, imported_style_root, install_voice,
                       model_files, ready, rescan_voice_library)
 from voice_discovery import choose_voice_source, discover
+from neural_avatar import install_neural_avatar, neural_ready, verify_existing_neural
 
 RESULT_NAME = "bootstrap-report.json"
 
@@ -132,11 +133,14 @@ def _print_inventory(source: Path) -> dict:
     for kind in ("chatterbox", "openvoice"):
         print(f"{kind} managed CPU runtime: " +
               ("already installed" if engine_ready(kind) else "needs setup"), flush=True)
+    print("Realistic neural avatar CPU runtime: " +
+          ("installed" if neural_ready() else "needs setup"), flush=True)
     return info.to_dict()
 
 
 def bootstrap(source: Path, *, install_presets: bool = True,
-              install_cloning: bool = True, status_only: bool = False) -> dict:
+              install_cloning: bool = True, install_neural: bool = False,
+              status_only: bool = False) -> dict:
     source = Path(source).expanduser().resolve()
     print("TTV LOCAL VOICE DISCOVERY AND CPU SETUP", flush=True)
     report = {
@@ -145,6 +149,7 @@ def bootstrap(source: Path, *, install_presets: bool = True,
         "presets": {},
         "cloning_engines": {},
         "kokoro_pt_styles": {},
+        "neural_avatar": "not requested",
         "errors": [],
     }
     report["discovery_before"] = _print_inventory(source)
@@ -244,6 +249,29 @@ def bootstrap(source: Path, *, install_presets: bool = True,
                 report["errors"].append(message)
                 print("WARNING: " + message, flush=True)
 
+    if install_neural:
+        print("\nPreparing a real neural talking-head engine for Avatar Studio...", flush=True)
+        # Neural source uses an isolated Python 3.8 CPU environment, separate
+        # from the existing TTV Python 3.11 and Chatterbox/OpenVoice versions.
+        # The installation is entirely app-local and reuses valid checkpoints.
+        try:
+            if neural_ready():
+                verify_existing_neural(_print_progress("neural-avatar"), lambda: False)
+                report["neural_avatar"] = "reused and CPU-verified"
+            else:
+                install_neural_avatar(_print_progress("neural-avatar"), lambda: False)
+                if not neural_ready():
+                    raise RuntimeError("Neural Avatar engine is missing verified models")
+                report["neural_avatar"] = "installed and CPU-verified"
+            print("Neural avatar facial animation: CPU engine ready", flush=True)
+        except Exception as error:
+            message = f"neural-avatar: {type(error).__name__}: {error}"
+            report["errors"].append(message)
+            report["neural_avatar"] = "failed: " + str(error)
+            print("WARNING: " + message, flush=True)
+            print("The photo-animation fallback remains available; "
+                  "rerun the launcher to resume neural model installation.", flush=True)
+
     report["discovery_after"] = _print_inventory(source)
     report["engine_home"] = str(engine_home())
     report["success"] = not report["errors"]
@@ -277,11 +305,15 @@ def main(argv: list[str] | None = None) -> int:
                         help="Do not download missing Kokoro/Piper voices")
     parser.add_argument("--skip-cloning", action="store_true",
                         help="Do not install optional Chatterbox/OpenVoice CPU environments")
+    parser.add_argument("--skip-neural", action="store_true",
+                        help="Do not automatically install the CPU neural talking-head avatar engine")
     args = parser.parse_args(argv)
     try:
         source = choose_voice_source(args.source)
         result = bootstrap(source, install_presets=not args.skip_presets,
                            install_cloning=not args.skip_cloning,
+                           install_neural=(not args.skip_neural
+                                           and os.environ.get("TTV_SKIP_NEURAL_AVATAR") != "1"),
                            status_only=args.status_only)
     except Exception as error:
         print(f"ERROR: Voice discovery failed: {type(error).__name__}: {error}",

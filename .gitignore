@@ -26,3 +26,13 @@ assets/app.ico
 *.pth
 *.npy
 *.zip.download
+
+# Private avatar sources, generated videos and imported voice assets
+avatars/
+actors/
+renders/
+*.mp4
+*.mov
+*.m4a
+*.flac
+*.ogg

@@ -1,81 +1,126 @@
-# TTV Avatar Studio — make your own photo speak
+# TTV Avatar Studio — realistic neural talking heads on CPU
 
-Avatar Studio is the **third tab in the same TTV application**. Your own
-photograph is the primary avatar. Choose a local photo and an existing
-TTV voiceover, mark the center of your lips, and export a talking-photo
-MP4 without uploading images, audio or scripts.
+Avatar Studio is the **third tab in the same Windows TTV application**. Its
+default renderer is a real audio-driven neural face animator using the pinned
+official SadTalker pipeline, not the earlier mouth-volume animation.
+It predicts facial expressions, lip movement, blinking and head pose from
+your voice while using your own portrait.
 
-## What the first CPU version actually does
+The existing lightweight photo and illustrated modes remain available
+as explicit fallbacks. Failed neural inference never silently switches
+to the earlier animation effect.
 
-- Uses a JPG, PNG, WEBP or BMP portrait that you provide.
-- Stores a separate, private photo copy, keeping the original unchanged.
-- Displays the same centered square crop used in the video.
-- Lets you click the exact center of the mouth and adjust mouth-region
-  width and motion intensity. Your preferred geometry is saved with
-  that portrait across TTV launches.
-- Reads the audio envelope and animates a small region around the mouth;
-  silence leaves your lips still.
-- Offers **Original photograph** as the default and an **Illustrated photo**
-  look as an optional fallback using that same photograph.
-- Streams individual RGB frames through bundled FFmpeg to an MP4
-  containing the original narration audio. No entire video is stored in RAM.
-- Exports 512, 640 or 720 pixel square video at 15, 20 or 24 FPS.
-- Runs offline on CPU, with no camera, browser, API account or GPU.
+## System requirements and model installation
 
-**Important:** This is **2.5D talking-photo animation**, not neural facial
-reenactment or a guaranteed realistic video deepfake. The mouth movement
-follows the voice's energy rather than individual phonemes. The head and
-eyes stay still. A more realistic neural talking-head engine would need
-its own CPU-tested runtime and checkpoints and would be much slower.
+- Windows 10/11 x64, CPU-only, with approximately 15 GB RAM.
+- No GPU or CUDA runtime required. CPU processing is significantly slower
+  than GPU rendering, and it is not real-time.
+- The Windows CMD source launcher automatically installs isolated
+  Python 3.8, CPU-only PyTorch, pinned upstream SadTalker code, 256px
+  and 512px face checkpoints, facial alignment models and dependencies.
+- Isolated Python 3.8 is required for the upstream neural libraries.
+  TTV's existing Python 3.11 voice runtime is never replaced.
+- The five upstream neural model assets total approximately 1.9 GB.
+  CPU Torch and other libraries also use disk space. A fresh installation
+  requires at least 6 GiB free disk.
+- Models and runtime are installed under
+  %LOCALAPPDATA%\BGGremlinGroup\TTV\engines\sadtalker
+  and reused on subsequent launches. No user photos, scripts or audio are
+  uploaded during setup.
 
-## Use your own portrait
+Model downloads are resumed after interruptions and checked against exact
+official asset sizes and pinned SHA-256 digests. The source code is pinned
+to official SadTalker revision
+cd4c0465ae0b54a6f85af57f5c65fec9fe23e7f8.
 
-1. Download or update **main**, extract it and run **run_windows.cmd**.
-   Open the integrated **Avatar Studio** tab.
-2. Choose **Import my photo** and select a front-facing portrait with
-   clear, unobstructed lips. Name and save the avatar.
-3. Click the precise center between the lips in the square preview.
-   Adjust **Mouth-region width** so the marker covers your mouth.
-4. Generate a cloned narration in **Voiceover Studio**, or render a
-   character/vlog scene in **Character Actor Studio**. Avatar Studio
-   uses that latest TTV audio automatically. Alternatively choose an
-   existing WAV, MP3, FLAC, OGG, M4A or MP4 audio track.
-5. Keep **My real photograph** for the default photo-based appearance.
-   Select **Illustrated portrait** if you prefer an animated look.
-   Select intensity, video resolution, and frame rate.
-6. Click **Render my talking photo · MP4**, choose a new file path,
-   then use **Open last avatar video** after it completes.
+## How to use your own face
 
-When you select an external audio file it remains active until you
-click **Use last generated TTV audio**. The avatar renderer does not
-replace or retrain the existing Chatterbox/OpenVoice/Kokoro/Piper engines.
+1. Download or pull the latest main branch and double-click run_windows.cmd.
+   The launcher prepares the neural engine automatically alongside the
+   existing TTV voice libraries. You need not install SadTalker manually.
+2. In Voiceover Studio, generate speech using your cloned voice. Or render
+   a Character Actor Studio vlog with your cast.
+3. Open Avatar Studio, click Import my photo, and choose a front-facing
+   portrait showing your eyes and mouth clearly. Save the avatar.
+4. Use the default **NEURAL 512px facial animation** for best native neural
+   detail. If your CPU or RAM is constrained, choose **NEURAL 256px**.
+5. Select output size 512, 640 or 720 and output frame rate 15, 20 or 24.
+   640/720 output uses Lanczos scaling; it is not native 720px inference.
+6. Click Render my talking photo · MP4. The latest TTV-generated voiceover
+   or Character Actor dialogue is used automatically. You can also select
+   a previously saved MP3, WAV, MP4, FLAC, OGG or M4A audio file.
+7. TTV runs facial animation sequentially and saves a synchronized MP4.
+   Use Open last avatar video to open the completed video.
 
-## Personal data and storage
+For difficult installs, Avatar Studio also contains an
+**Install / repair realistic neural avatar CPU engine** button. This button
+is optional in the normal first-run CMD workflow.
 
-Imported portraits and positioning metadata are kept under:
+To intentionally disable the large neural downloads, run the following
+from CMD before TTV:
 
-**%LOCALAPPDATA%\BGGremlinGroup\TTV\avatars**
+    set "TTV_SKIP_NEURAL_AVATAR=1"
+    run_windows.cmd
 
-Your original photograph is not modified or deleted. It never gets
-automatically committed to GitHub or bundled into the optional EXE.
-The MP4 is written wherever you select, without overwriting an
-existing file. Temporary normalized audio and video are cleaned
-up after rendering, cancellation or errors.
+This is an advanced opt-out, not a normal installation requirement.
 
-Portraits must be at least 128 by 128 pixels, under 60 million
-pixels, and between 1 KiB and 40 MiB. Audio can run for up to
-30 minutes. Longer videos and higher resolutions take more CPU time.
+## Realistic face animation versus fallback
 
-## Validation and current limitations
+SadTalker uses neural 3D face-motion coefficients and image synthesis to
+predict mouth articulation, eyes, facial expressions and head pose.
+This is a genuine neural renderer, rather than a photo mouth-opening
+effect. One still photograph cannot ensure a perfect likeness in every
+frame. The model may distort teeth, lips or fine facial details, especially
+from blurry or side-on photos. Use a clear, front-facing, well-lit portrait
+for the best results.
 
-The repository contains tests covering avatar profile persistence,
-non-destructive photo importing, mouth placement, animation during
-speech versus silence, actual video/audio MP4 decoding, cancellation,
-and non-overwrite. The packaged offline EXE smoke test also exercises
-a synthetic portrait through the actual MP4 export path.
+Long videos are split into 8-second segments and processed one at a time.
+Only one CPU neural batch is rendered at once; completed worker processes
+release their model memory before the next segment starts. That protects
+the 15 GB RAM target, but increases render time significantly.
 
-**Real Windows CPU-only verification and visual review using your own
-portrait are still required before calling this a high-fidelity clone.**
+The heavier GFPGAN CPU enhancer is not auto-installed. The 512px
+neural checkpoint and high-quality H.264 settings are offered instead.
 
-No new GitHub Actions workflows are created or enabled. Building an
-EXE remains optional and uses the existing local CMD.
+The earlier lightweight photo and illustrated animated modes remain
+available as explicit fallbacks. They use a manual mouth marker and
+simple audio-envelope-driven local image warping. The marker is **not**
+required by the neural renderer, which finds facial landmarks automatically.
+
+## Privacy and safe file handling
+
+- Source photo: never edited or deleted.
+- Saved portraits: %LOCALAPPDATA%\BGGremlinGroup\TTV\avatars
+- Model files: %LOCALAPPDATA%\BGGremlinGroup\TTV\engines\sadtalker
+- Output: a brand-new MP4 at the location you choose.
+- Voice audio: processed only on the local PC.
+- Existing output files: not overwritten.
+- Failed or cancelled renders: do not publish partial videos; temporary
+  fragments are deleted.
+- Third-party model downloads: official pinned sources only; no uploaded
+  images or voice references.
+- Upstream SadTalker code: Apache-2.0 subject to its third-party component
+  licenses. TTV does not commit or redistribute its large pretrained models.
+
+## Verification and optional EXE packaging
+
+Local tests cover source extraction safety, resume and checksum
+verification, model discovery, mode selection, refusal to silently
+downgrade failed neural inference, cancellation, non-overwrite, and real
+FFmpeg audio/video muxing with a simulated upstream neural worker.
+These tests run without triggering model downloads.
+
+After installing all real model assets, the launcher additionally performs
+**an actual 256px pretrained neural talking-head render** with the pinned
+upstream demo image and a short audio sample. It decodes the resulting
+MP4's video and audio streams and marks the engine ready only after success.
+No personal photo or recording is needed for that first-run check. The 512px
+quality option uses a separate official model and its first full inference
+must still be verified on your Windows CPU. On model/runtime failure,
+TTV reports the actual error; it does not generate a fake neural video.
+
+The source ZIP + CMD is the intended automatic-install distribution.
+The existing optional packaged EXE does not contain these additional
+multi-gigabyte neural checkpoints and will require separate installation
+for neural mode. No EXE is compiled by this change, and no paid GitHub
+Actions workflows are triggered.

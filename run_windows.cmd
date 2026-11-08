@@ -11,7 +11,7 @@ echo  Windows x64 / CPU only / no GPU required
 echo.
 echo  Source launcher: no EXE compilation required.
 echo  First launch installs baseline CPU packages and
-echo  any missing Kokoro, Piper, Nano and OpenVoice models.
+echo  any missing voice models and real neural avatar models.
 echo  Existing local voice assets will be reused.
 echo  Setup verifies CPU engines before reporting ready.
 echo.
@@ -120,7 +120,7 @@ if errorlevel 1 (
 
 :source_selftest
 echo.
-if exist ".venv\.ttv-source-selftest-v3" goto prepare_voices
+if exist ".venv\.ttv-source-selftest-v4" goto prepare_voices
 echo Running one-time local regression checks before downloading large voice models...
 echo This checks audio conversion and the two integrated TTV editors.
 "%TTV_ENV_PY%" -m unittest discover -s tests -v
@@ -130,7 +130,7 @@ if errorlevel 1 (
   echo Check the messages above. TTV will still attempt to start.
   echo The test suite will retry on the next launch.
 ) else (
-  >".venv\.ttv-source-selftest-v3" echo Source checks passed
+  >".venv\.ttv-source-selftest-v4" echo Source checks passed
 )
 
 :prepare_voices
