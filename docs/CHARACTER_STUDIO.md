@@ -27,13 +27,18 @@ MP3/WAV exports and local Windows packaging are retained.
 1. Launch TTV and open the **Character Actor Studio** tab. The original
    **Voiceover Studio** remains available alongside it.
 2. Under **Persistent voice profiles**, choose a name, choose **Chatterbox
-   Nano** or **OpenVoice V2**, and select a reference file. For OpenVoice V2,
-   choose an available Kokoro base narrator.
-3. Select **Save cloned voice profile**. TTV copies the original reference into
-   its own private user-data library. The source file stays untouched.
-4. If the chosen cloning engine is not installed in source mode, switch to
-   **Voiceover Studio**, select that engine in the narrator list, and use its
-   existing opt-in install button before rendering.
+   Nano** or **OpenVoice V2**, and select a local **MP3, MP4, WAV, FLAC,
+   OGG or M4A** recording. For OpenVoice V2, choose an available Kokoro
+   base narrator.
+3. Select **Save cloned voice profile**. For MP4 input, TTV extracts up to
+   **20 seconds from its first audio track** using bundled FFmpeg and saves
+   that audio as a 24 kHz mono WAV. It does not copy or save the video.
+   For MP3 and other audio formats, TTV copies the original bytes into
+   its managed reference library. The original recording is never changed.
+   Import runs on a cancellable worker so the interface remains responsive.
+4. `run_windows.cmd` automatically prepares Chatterbox Nano and OpenVoice
+   V2 CPU runtimes when needed. If an installation failed, retry via the
+   existing engine install button in **Voiceover Studio** or rerun CMD.
 5. Under **Character cast**, enter the character name and choose either the
    saved cloned profile or one of the original built-in narrators. Select the
    speaking speed. For the Piper VCTK voice, select an available speaker ID.
@@ -47,6 +52,35 @@ MP3/WAV exports and local Windows packaging are retained.
    TTV creates a new, uniquely named directory and never overwrites an
    existing render. Play the generated preview in either studio, or open the
    render directory.
+
+### Use an MP3 or MP4 recording of your voice
+
+Select a **local** recording in the Voiceover Studio reference selector for
+one-off cloning, or save it as a reusable profile in Character Actor Studio.
+Both Chatterbox Nano and OpenVoice V2 consume audio-only 24 kHz mono WAV
+references after extraction. MP4 is treated as a container: **the video image
+is ignored, and the first audio stream must contain speech**. An MP4 with
+no audio stream is rejected, and no unusable profile is saved.
+
+The normalizer uses the FFmpeg binary already included with
+`imageio-ffmpeg`; it does not require a separate FFmpeg download, does not
+use a GPU, and never uploads your recording to a website. It extracts at most
+20 seconds from the beginning of the recording. For best results, make
+the first 5–20 seconds clean speech in your voice without background music
+or another speaker; trim the clip externally if your speech starts later.
+
+A raw MP3/FLAC/OGG/M4A/WAV recording can be up to 80 MiB. An MP4 video
+can be up to 4 GiB because the application extracts only the short reference
+audio rather than duplicating the entire video. The managed MP4-derived WAV
+is stored under `%LOCALAPPDATA%\BGGremlinGroup\TTV\actors\references`
+and survives program restarts. Existing saved voice profiles are unchanged
+and remain available.
+
+The source-mode `run_windows.cmd` detects and prepares the cloning engines
+on first launch; the model installation process is separate from importing
+your own voice reference. A stored reference is **conditioning audio**,
+not a trained custom model. Real-world resemblance depends on recording
+quality, the selected engine and the model's capabilities.
 
 ### Script grammar
 

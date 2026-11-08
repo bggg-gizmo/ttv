@@ -18,7 +18,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Callable
 
-AUDIO_EXTENSIONS = frozenset({".wav", ".mp3", ".flac", ".ogg", ".m4a"})
+AUDIO_EXTENSIONS = frozenset({".wav", ".mp3", ".flac", ".ogg", ".m4a", ".mp4"})
 CLONING_ENGINES = frozenset({"chatterbox", "openvoice"})
 SCHEMA = 1
 SAMPLE_RATE = 24_000
@@ -180,7 +180,14 @@ class ActorLibrary:
         self._data = candidate
 
     def add_profile(self, name: str, recording: Path, engine: str,
-                    base_voice: str = "bf_emma") -> VoiceProfile:
+                    base_voice: str = "bf_emma", progress: Progress | None = None,
+                    cancelled: Cancelled | None = None) -> VoiceProfile:
+        """Save a reusable local voice reference without altering the recording.
+
+        MP4 imports extract up to 20 seconds of the first audio track into a
+        small mono WAV; the video is never copied into the profile library.
+        Existing WAV/MP3/FLAC/OGG/M4A imports retain their original bytes.
+        """
         name = _display_name(name, "Voice profile")
         if engine not in CLONING_ENGINES:
             raise ValueError("Choose Chatterbox Nano or OpenVoice V2")
@@ -192,22 +199,51 @@ class ActorLibrary:
         recording = Path(recording)
         suffix = recording.suffix.lower()
         if suffix not in AUDIO_EXTENSIONS or not recording.is_file():
-            raise ValueError("Choose an existing WAV, MP3, FLAC, OGG or M4A recording")
+            raise ValueError("Choose an existing WAV, MP3, MP4, FLAC, OGG or M4A recording")
         size = recording.stat().st_size
-        if size < 1000 or size > 80 * 1024 * 1024:
-            raise ValueError("Reference recording must be 1 KB–80 MB")
+        maximum = 4 * 1024 * 1024 * 1024 if suffix == ".mp4" else 80 * 1024 * 1024
+        if size < 1000 or size > maximum:
+            raise ValueError(
+                "Reference audio must be at least 1 KB; audio files are limited "
+                "to 80 MB and MP4 videos to 4 GB")
+        notify = progress or (lambda _fraction, _message: None)
+        interrupted = cancelled or (lambda: False)
+        if interrupted():
+            raise InterruptedError("Voice profile import cancelled")
         identifier = uuid.uuid4().hex
-        profile = VoiceProfile(identifier, name, engine, identifier + suffix, base_voice)
+        # Storing only a 20-second WAV extracted from video prevents duplicated
+        # multi-gigabyte files and keeps the existing profile schema compatible.
+        managed_suffix = ".wav" if suffix == ".mp4" else suffix
+        profile = VoiceProfile(identifier, name, engine, identifier + managed_suffix,
+                               base_voice)
         self.references.mkdir(parents=True, exist_ok=True)
         dest = self.profile_reference(profile)
         temporary = dest.with_name(dest.name + ".partial")
         try:
-            with recording.open("rb") as src, temporary.open("xb") as target:
-                shutil.copyfileobj(src, target, length=1024 * 1024)
-            if temporary.stat().st_size != size:
-                raise IOError("Reference clip copy did not finish")
+            if suffix == ".mp4":
+                from optional_engines import normalise_reference
+                notify(0.05, "Extracting the MP4 audio track for voice cloning")
+                normalise_reference(recording, temporary, notify, interrupted)
+            else:
+                notify(0.1, "Copying reference audio to your local profile library")
+                with recording.open("rb") as src, temporary.open("xb") as target:
+                    copied = 0
+                    while True:
+                        if interrupted():
+                            raise InterruptedError("Voice profile import cancelled")
+                        block = src.read(1024 * 1024)
+                        if not block:
+                            break
+                        target.write(block)
+                        copied += len(block)
+                        notify(0.1 + 0.85 * copied / size, "Copying voice reference")
+                if temporary.stat().st_size != size:
+                    raise IOError("Reference clip copy did not finish")
+            if interrupted():
+                raise InterruptedError("Voice profile import cancelled")
             temporary.replace(dest)
             self._save(self.profiles + [profile], self.characters)
+            notify(1.0, f"Saved reusable voice profile: {name}")
             return profile
         except Exception:
             temporary.unlink(missing_ok=True)

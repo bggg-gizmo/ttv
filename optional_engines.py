@@ -408,18 +408,45 @@ def _worker_command(kind: str, command: str, request: Path) -> list[str]:
 
 def normalise_reference(reference: Path, destination: Path, progress: Progress,
                         cancelled: Callable[[], bool]) -> None:
-    if reference.suffix.lower() not in (".wav", ".mp3", ".flac", ".ogg", ".m4a"):
-        raise ValueError("Reference audio must be WAV, MP3, FLAC, OGG or M4A.")
-    if not reference.is_file() or reference.stat().st_size > 80 * 1024 * 1024:
-        raise ValueError("Reference audio is unavailable or too large (80 MB maximum).")
+    """Extract only the first audio stream to a 20-second mono 24 kHz WAV.
+
+    MP4 video is never processed as frames or copied into the profile library.
+    The bundled FFmpeg binary is used, so no system FFmpeg installation or GPU
+    is required. MP4 can be large because only a short audio sample is decoded.
+    """
+    reference = Path(reference)
+    destination = Path(destination)
+    if reference.resolve() == destination.resolve():
+        raise ValueError("Reference conversion output must not replace the original recording")
+    suffix = reference.suffix.lower()
+    if suffix not in (".wav", ".mp3", ".flac", ".ogg", ".m4a", ".mp4"):
+        raise ValueError("Reference audio must be WAV, MP3, MP4, FLAC, OGG or M4A.")
+    if not reference.is_file():
+        raise ValueError("Reference recording does not exist")
+    size = reference.stat().st_size
+    maximum = 4 * 1024 * 1024 * 1024 if suffix == ".mp4" else 80 * 1024 * 1024
+    if size < 1000 or size > maximum:
+        raise ValueError("Reference recording must be at least 1 KB; "
+                         "audio is limited to 80 MB and MP4 to 4 GB")
+    if cancelled():
+        raise InterruptedError("Voice reference conversion cancelled")
     import imageio_ffmpeg
-    progress(.1, "Preparing reference audio · maximum 20 seconds")
-    _run([imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-loglevel", "error",
-          "-nostdin", "-y", "-i", str(reference), "-t", "20", "-ac", "1",
-          "-ar", "24000", "-sample_fmt", "s16", str(destination)],
-         progress, cancelled, timeout=120)
-    if not destination.is_file() or destination.stat().st_size < 24000:
-        raise ValueError("Reference recording needs at least half a second of speech")
+    progress(.1, "Extracting first audio track · maximum 20 seconds · CPU only")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        _run([imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-loglevel", "error",
+              "-nostdin", "-y", "-i", str(reference), "-map", "0:a:0",
+              "-vn", "-sn", "-dn", "-t", "20", "-ac", "1",
+              "-ar", "24000", "-c:a", "pcm_s16le", "-f", "wav",
+              str(destination)],
+             progress, cancelled, timeout=180)
+        if cancelled():
+            raise InterruptedError("Voice reference conversion cancelled")
+        if not destination.is_file() or destination.stat().st_size < 24000:
+            raise ValueError("Reference recording needs at least half a second of audible speech")
+    except Exception:
+        destination.unlink(missing_ok=True)
+        raise
 
 def run_engine(kind: str, text: str, reference: Path, target: Path, speed: float,
                progress: Progress, cancelled: Callable[[], bool],

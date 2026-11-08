@@ -186,6 +186,12 @@ class Job(QThread):
                     wav.unlink(missing_ok=True)
                     raise
                 self.success.emit(("generate", str(wav)))
+            elif self.kind == "actor_profile":
+                profile = self.params["library"].add_profile(
+                    self.params["name"], self.params["recording"],
+                    self.params["engine"], self.params["base_voice"],
+                    self.update.emit, self.isInterruptionRequested)
+                self.success.emit(("actor_profile", profile.id, profile.name))
             elif self.kind == "render_project":
                 result = render_dialogue(
                     self.params["library"], self.params["script"],
@@ -400,7 +406,7 @@ class Studio(QMainWindow):
         self.ref_name = self._label("No reference recording selected")
         self.ref_name.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         advanced_layout.addWidget(self.ref_name)
-        pick_audio = QPushButton("Choose WAV / MP3 reference…")
+        pick_audio = QPushButton("Choose MP3 / MP4 / WAV reference…")
         pick_audio.setObjectName("quiet")
         pick_audio.clicked.connect(self._choose_reference)
         advanced_layout.addWidget(pick_audio)
@@ -544,7 +550,7 @@ class Studio(QMainWindow):
         profiles.addWidget(self.actor_base_voice)
         self.actor_reference_label = self._label("No reference audio chosen")
         profiles.addWidget(self.actor_reference_label)
-        select_reference = QPushButton("Choose voice reference (WAV / MP3 / FLAC / OGG / M4A)")
+        select_reference = QPushButton("Choose voice reference (MP3 / MP4 / WAV / FLAC / OGG / M4A)")
         select_reference.clicked.connect(self._actor_choose_reference)
         profiles.addWidget(select_reference)
         add_profile = QPushButton("Save cloned voice profile")
@@ -703,7 +709,7 @@ class Studio(QMainWindow):
     def _actor_choose_reference(self) -> None:
         name, _ = QFileDialog.getOpenFileName(
             self, "Choose a voice sample", str(self._voice_dir),
-            "Voice recordings (*.wav *.mp3 *.flac *.ogg *.m4a)")
+            "Voice recordings (*.wav *.mp3 *.mp4 *.flac *.ogg *.m4a)")
         if name:
             self.actor_reference = Path(name)
             self.actor_reference_label.setText(name)
@@ -714,17 +720,15 @@ class Studio(QMainWindow):
         if self.actor_reference is None:
             QMessageBox.warning(self, "Reference required", "Choose a voice recording first.")
             return
-        try:
-            profile = self.actor_library.add_profile(
-                self.actor_profile_name.text(), self.actor_reference,
-                self.actor_profile_engine.currentData(), self.actor_base_voice.currentData())
-            self.actor_reference = None
-            self.actor_reference_label.setText("Reference recording copied into local profile library")
-            self.actor_profile_name.clear()
-            self._actor_refresh()
-            self.actor_status.setText(f"Saved local voice profile: {profile.name}")
-        except Exception as error:
-            QMessageBox.warning(self, "Voice profile not saved", str(error))
+        # MP4 decoding can take time. Use the same cancellable worker as speech
+        # synthesis so a large recording never blocks the Qt event loop.
+        self.actor_status.setText(
+            "Importing local voice reference · MP4 audio is extracted to a short WAV")
+        self._begin(
+            "actor_profile", library=self.actor_library,
+            name=self.actor_profile_name.text(), recording=self.actor_reference,
+            engine=self.actor_profile_engine.currentData(),
+            base_voice=self.actor_base_voice.currentData())
 
     def _actor_remove_profile(self) -> None:
         if self.actor_library is None or self.worker is not None:
@@ -1068,7 +1072,7 @@ class Studio(QMainWindow):
     def _choose_reference(self):
         filename, _ = QFileDialog.getOpenFileName(
             self, "Select a voice reference recording",
-            str(self._voice_dir), "Audio Files (*.wav *.mp3 *.flac *.ogg *.m4a)")
+            str(self._voice_dir), "Voice recordings (*.wav *.mp3 *.mp4 *.flac *.ogg *.m4a)")
         if filename:
             self._reference_audio = Path(filename)
             self.ref_name.setText(filename)
@@ -1109,7 +1113,7 @@ class Studio(QMainWindow):
             if not self._reference_audio or not self._reference_audio.is_file():
                 QMessageBox.information(
                     self, "Choose a reference recording",
-                    "Select a WAV or MP3 voice reference from the reference-audio controls.")
+                    "Select an MP3, MP4 or WAV voice reference from the reference-audio controls.")
                 return
             if kind == "openvoice":
                 base_key = self.base_voice.currentData()
@@ -1195,6 +1199,14 @@ class Studio(QMainWindow):
             self._status(f"Kokoro .pt imported as {Path(result[1]).stem}; original unchanged.")
         elif result == "dependencies":
             self._status("Python runtime dependencies installed.")
+        elif isinstance(result, tuple) and result[0] == "actor_profile":
+            self.actor_reference = None
+            self.actor_reference_label.setText(
+                "Reference saved locally; original MP3/MP4/WAV recording unchanged")
+            self.actor_profile_name.clear()
+            self._actor_refresh()
+            self.actor_status.setText(f"Reusable voice profile saved: {result[2]}")
+            self._status(f"Local voice reference ready for cloning: {result[2]}")
         elif isinstance(result, tuple) and result[0] == "render_project":
             # Project outputs must survive GUI close. Preview uses a separate
             # disposable cache copy, as in the original single-voice studio.
@@ -1236,6 +1248,8 @@ class Studio(QMainWindow):
         self._status(error)
         if self.worker is not None and self.worker.kind == "render_project":
             self.actor_status.setText("Render failed: " + error)
+        if self.worker is not None and self.worker.kind == "actor_profile":
+            self.actor_status.setText("Voice reference import failed: " + error)
         if "cancelled" not in error.lower():
             QMessageBox.warning(self, "TTV task failed", error)
 

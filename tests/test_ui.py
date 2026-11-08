@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import os
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -74,6 +76,30 @@ class PlaybackUiTests(unittest.TestCase):
         self.assertEqual(self.studio.text.toPlainText(), "Original narrator text")
         self.assertEqual(self.studio.actor_script.toPlainText(),
                          "Host: Character dialogue")
+
+    def test_both_studios_accept_mp4_and_mp3_voice_references(self):
+        selected = str(Path.home() / "recorded-speaking-voice.mp4")
+        with patch("main.QFileDialog.getOpenFileName",
+                   return_value=(selected, "")) as chooser:
+            self.studio._choose_reference()
+            self.assertEqual(self.studio._reference_audio, Path(selected))
+            self.assertIn("*.mp4", chooser.call_args.args[3])
+            self.assertIn("*.mp3", chooser.call_args.args[3])
+            self.studio._actor_choose_reference()
+            self.assertEqual(self.studio.actor_reference, Path(selected))
+            self.assertIn("*.mp4", chooser.call_args.args[3])
+            self.assertIn("*.mp3", chooser.call_args.args[3])
+
+    def test_character_profile_import_uses_background_job(self):
+        if self.studio.actor_library is None:
+            self.skipTest("Character library is unavailable in test environment")
+        self.studio.actor_reference = Path.home() / "voice.mp4"
+        self.studio.actor_profile_name.setText("Narrator")
+        with patch.object(self.studio, "_begin") as start:
+            self.studio._actor_add_profile()
+        start.assert_called_once()
+        self.assertEqual(start.call_args.args[0], "actor_profile")
+        self.assertEqual(start.call_args.kwargs["recording"].suffix, ".mp4")
 
     def test_chatterbox_and_openvoice_are_listed(self):
         self.studio.search.setText("chatterbox")

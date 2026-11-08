@@ -219,8 +219,18 @@ Write each new turn as `Character Name: spoken words`; continuation lines
 remain assigned to the same actor. TTV produces separate WAV files for every
 turn, a combined WAV and MP3, speaker-labelled SRT subtitles, and a JSON
 timeline manifest. Each render goes into a new folder without overwriting
-earlier work. Reference recordings are copied to app-managed storage without
-altering the originals.
+earlier work. Reference recordings stay local, and originals are never modified.
+
+**MP3 and MP4 voice cloning references:** Select a recording in either
+Voiceover Studio or Character Actor Studio. TTV accepts MP3, MP4, WAV, FLAC,
+OGG and M4A. For MP4 videos it extracts the **first audio stream** into
+a short (up to 20-second) 24 kHz mono WAV via bundled CPU FFmpeg, without
+copying the video or uploading anything online. MP3 and other existing
+audio reference files remain supported. MP4 must contain an audio stream
+with speech; videos without audio are rejected. In Character Actor Studio,
+the extracted clip is saved as a persistent local voice profile and can be
+assigned to any named actor. Voice profiles use reference conditioning, not
+model retraining.
 
 **[Complete Character Actor Studio guide](docs/CHARACTER_STUDIO.md)** explains
 profile creation, script grammar, scene exports, local storage, character
