@@ -51,12 +51,72 @@ def _environment() -> dict:
     return env
 
 
+_HF_COMPAT = '''"""Compatibility shim written by the TTV image engine.
+
+diffusers 0.35.1 imports is_offline_mode from the top level of huggingface_hub,
+but the huggingface_hub pinned for transformers 4.44.2 does not export it there.
+sitecustomize is imported automatically for every interpreter that loads
+site-packages, so defining the missing function here fixes the engine for both
+the source build and the frozen EXE without changing a version pin.
+"""
+import os
+
+_TRUE = {"1", "true", "yes", "on"}
+
+
+def _install():
+    try:
+        import huggingface_hub
+    except Exception:
+        return
+    if hasattr(huggingface_hub, "is_offline_mode"):
+        return
+
+    def is_offline_mode():
+        for name in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE"):
+            value = os.environ.get(name)
+            if value and str(value).strip().lower() in _TRUE:
+                return True
+        return False
+
+    huggingface_hub.is_offline_mode = is_offline_mode
+    utils = getattr(huggingface_hub, "utils", None)
+    if utils is not None and not hasattr(utils, "is_offline_mode"):
+        utils.is_offline_mode = is_offline_mode
+
+
+_install()
+'''
+
+
+def _ensure_hf_compat() -> None:
+    """Keep the huggingface_hub/diffusers import shim present in the engine venv."""
+    site = image_python().parent.parent / "Lib" / "site-packages"
+    if not site.is_dir():
+        return
+    target = site / "sitecustomize.py"
+    try:
+        if target.is_file() and "is_offline_mode" in target.read_text(encoding="utf-8", errors="replace"):
+            return
+        target.write_text(_HF_COMPAT, encoding="utf-8")
+    except OSError:
+        pass
+
+
 def _worker(mode: str, request: dict, progress, cancelled) -> None:
     from optional_engines import _run
+    _ensure_hf_compat()
     root = image_home()
     (root / "jobs").mkdir(parents=True, exist_ok=True)
-    script = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "image_worker.py"
     with tempfile.TemporaryDirectory(prefix="image-", dir=root / "jobs") as temp:
+        # Copy the worker out of the frozen bundle before running it. A PyInstaller
+        # onefile puts _MEIPASS on sys.path[0], so a worker executed from there
+        # imports the *bundled* transformers instead of the engine venv's, and the
+        # bundled 5.x transformers cannot run against the venv's huggingface_hub.
+        # Running it from the job directory keeps every import inside the engine venv.
+        bundled = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "image_worker.py"
+        script = Path(temp) / "image_worker.py"
+        script.write_text(bundled.read_text(encoding="utf-8"), encoding="utf-8")
         job = Path(temp) / "request.json"
         job.write_text(json.dumps(request), encoding="utf-8")
         env = _environment()
