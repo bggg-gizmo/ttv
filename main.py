@@ -243,6 +243,15 @@ class Job(QThread):
                                timeout=1800, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
                 self.update.emit(1, "Runtime dependencies installed")
                 self.success.emit("dependencies")
+            elif self.kind == "voice_dataset":
+                from voice_training import prepare_dataset
+                report = prepare_dataset(self.params["folder"], self.params["out"],
+                                         speaker=self.params["speaker"],
+                                         transcribe_with=self.params.get("transcribe"),
+                                         progress=self.update.emit,
+                                         cancelled=self.isInterruptionRequested)
+                self.success.emit(("voice_dataset", report["segments"], report["minutes"],
+                                   report["advice"], str(self.params["out"])))
             elif self.kind == "voice_import":
                 from voice_import import import_folder
                 report = import_folder(self.params["library"], self.params["folder"],
@@ -693,6 +702,10 @@ class Studio(QMainWindow):
         import_folder_button.setObjectName("secondary")
         import_folder_button.clicked.connect(self._actor_import_folder)
         profiles.addWidget(import_folder_button)
+        dataset_button = QPushButton("Prepare voice training dataset…")
+        dataset_button.setObjectName("secondary")
+        dataset_button.clicked.connect(self._actor_prepare_dataset)
+        profiles.addWidget(dataset_button)
         layout.addWidget(self._panel(profiles))
 
         actors = QVBoxLayout()
@@ -1244,6 +1257,37 @@ class Studio(QMainWindow):
             base_voice=self.actor_base_voice.currentData(),
             reference_start=self.actor_reference_start.value(),
             reference_duration=self.actor_reference_duration.value())
+
+    def _actor_prepare_dataset(self) -> None:
+        """Turn long recordings into a training-ready corpus and report honestly on it."""
+        if self.worker is not None:
+            QMessageBox.information(self, "Task running", "Wait for or cancel the active task first.")
+            return
+        folder = QFileDialog.getExistingDirectory(
+            self, "Choose one speaker's recordings",
+            str(Path.home() / "Desktop" / "TextToVoice" / "voices" / "voicetraining"))
+        if not folder:
+            return
+        speaker, accepted = QInputDialog.getText(
+            self, "Speaker name", "Name this training corpus after the speaker:",
+            text=Path(folder).name)
+        if not accepted or not speaker.strip():
+            return
+        from voice_training import TRAINABLE_MINUTES
+        if QMessageBox.question(
+                self, "Prepare a training dataset?",
+                f"Split every recording in\n{Path(folder).name}\n\ninto 2–15 second mono 22.05 kHz "
+                f"WAVs named for '{speaker.strip()}', plus a metadata.csv and a report.\n\n"
+                f"Fine-tuning needs about {TRAINABLE_MINUTES:.0f} minutes of this one speaker with "
+                f"transcripts; the report will say what is still missing. Originals are never modified.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.Yes) != QMessageBox.StandardButton.Yes:
+            return
+        slug = "".join(char if char.isalnum() else "-" for char in speaker.strip().lower()).strip("-")
+        out = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "BGGremlinGroup" / "TTV" / "training" / (slug or "speaker")
+        self.actor_status.setText(f"Preparing training dataset for {speaker.strip()}…")
+        self._begin("voice_dataset", folder=Path(folder), out=out, speaker=speaker.strip(),
+                    transcribe=None)
 
     def _actor_import_folder(self) -> None:
         """Import every recording in a folder as a reusable cloned-voice profile."""
@@ -1798,6 +1842,13 @@ class Studio(QMainWindow):
             self._actor_refresh()
             self.actor_status.setText(f"Reusable voice profile saved: {result[2]}")
             self._status(f"Local voice reference ready for cloning: {result[2]}")
+        elif isinstance(result, tuple) and result[0] == "voice_dataset":
+            self.actor_status.setText(
+                f"Training dataset ready: {result[1]} segments, {result[2]} min → {result[4]}")
+            self._status(f"Dataset: {result[1]} segments, {result[2]} min")
+            QMessageBox.information(self, "Training dataset prepared",
+                                    f"{result[1]} segments · {result[2]} minutes\n\n"
+                                    f"{result[3]}\n\nWritten to:\n{result[4]}")
         elif isinstance(result, tuple) and result[0] == "voice_import":
             self._actor_refresh()
             self.actor_status.setText(
