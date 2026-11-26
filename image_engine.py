@@ -89,7 +89,7 @@ def install_image_engine(progress, cancelled) -> None:
     _run([str(uv), "pip", "install", "--python", str(image_python()),
           "diffusers==0.35.1", "transformers==4.44.2", "accelerate==1.10.1",
           "huggingface-hub==0.34.4", "safetensors==0.5.3", "numpy==1.26.4",
-          "Pillow==11.3.0", "peft==0.17.1"], progress, cancelled, env, timeout=3600)
+          "Pillow==11.3.0", "peft==0.17.1", "httpx==0.28.1"], progress, cancelled, env, timeout=3600)
     progress(.4, "Preparing the local DreamShaper 8 model")
     _worker("prepare", {"model_id": MODEL_ID, "revision": MODEL_REVISION,
                         "model_dir": str(root / "model")}, progress, cancelled)
