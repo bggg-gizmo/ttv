@@ -454,6 +454,7 @@ def install_engine(kind: str, progress: Progress, cancelled: Callable[[], bool],
 
 def _engine_environment(kind: str) -> dict:
     env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
     if getattr(sys, "frozen", False):
         env["HF_HUB_OFFLINE"] = "1"
         env["TRANSFORMERS_OFFLINE"] = "1"
@@ -495,7 +496,8 @@ def _worker_command(kind: str, command: str, request: Path) -> list[str]:
 
 
 def normalise_reference(reference: Path, destination: Path, progress: Progress,
-                        cancelled: Callable[[], bool]) -> None:
+                        cancelled: Callable[[], bool], *, min_seconds: float = 0.5,
+                        start_seconds: float = 0.0, duration_seconds: float = 20.0) -> None:
     """Extract only the first audio stream to a 20-second mono 24 kHz WAV.
 
     MP4 video is never processed as frames or copied into the profile library.
@@ -504,6 +506,10 @@ def normalise_reference(reference: Path, destination: Path, progress: Progress,
     """
     reference = Path(reference)
     destination = Path(destination)
+    import math
+    if (not math.isfinite(start_seconds) or not math.isfinite(duration_seconds)
+            or not 0 <= start_seconds <= 86400 or not .5 <= duration_seconds <= 20):
+        raise ValueError("Choose a valid reference start time and a 0.5–20 second excerpt")
     if reference.resolve() == destination.resolve():
         raise ValueError("Reference conversion output must not replace the original recording")
     suffix = reference.suffix.lower()
@@ -519,31 +525,37 @@ def normalise_reference(reference: Path, destination: Path, progress: Progress,
     if cancelled():
         raise InterruptedError("Voice reference conversion cancelled")
     import imageio_ffmpeg
-    progress(.1, "Extracting first audio track · maximum 20 seconds · CPU only")
+    progress(.1, f"Preparing reference · start {start_seconds:g}s · length {duration_seconds:g}s")
     destination.parent.mkdir(parents=True, exist_ok=True)
     try:
         _run([imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-loglevel", "error",
-              "-nostdin", "-y", "-i", str(reference), "-map", "0:a:0",
-              "-vn", "-sn", "-dn", "-t", "20", "-ac", "1",
+              "-nostdin", "-y", "-ss", str(start_seconds), "-i", str(reference), "-map", "0:a:0",
+              "-vn", "-sn", "-dn", "-t", str(duration_seconds), "-ac", "1",
               "-ar", "24000", "-c:a", "pcm_s16le", "-f", "wav",
               str(destination)],
              progress, cancelled, timeout=180)
         if cancelled():
             raise InterruptedError("Voice reference conversion cancelled")
-        if not destination.is_file() or destination.stat().st_size < 24000:
-            raise ValueError("Reference recording needs at least half a second of audible speech")
+        import wave
+        with wave.open(str(destination), "rb") as audio:
+            duration = audio.getnframes() / audio.getframerate()
+        if duration <= min_seconds:
+            raise ValueError(f"Reference recording needs more than {min_seconds:g} seconds of speech")
     except Exception:
         destination.unlink(missing_ok=True)
         raise
 
 def run_engine(kind: str, text: str, reference: Path, target: Path, speed: float,
                progress: Progress, cancelled: Callable[[], bool],
-               base_audio: Path | None = None) -> None:
+               base_audio: Path | None = None, reference_start: float = 0,
+               reference_duration: float = 20) -> None:
     if not engine_ready(kind):
         raise RuntimeError(f"{kind} is not installed; run run_windows.cmd to prepare all CPU engines, or use the voice engine installer.")
     with tempfile.TemporaryDirectory(prefix="ttv-voice-ref-") as d:
         prepared = Path(d) / "reference.wav"
-        normalise_reference(reference, prepared, progress, cancelled)
+        normalise_reference(reference, prepared, progress, cancelled,
+                            min_seconds=5.0 if kind == "chatterbox" else 0.5,
+                            start_seconds=reference_start, duration_seconds=reference_duration)
         payload = {"kind": kind, "text": text, "reference": str(prepared),
                    "output": str(target), "speed": speed,
                    "base_audio": str(base_audio) if base_audio else None,
@@ -554,7 +566,7 @@ def run_engine(kind: str, text: str, reference: Path, target: Path, speed: float
         request = Path(d) / "request.json"
         request.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         _run(_worker_command(kind, "generate", request),
-             progress, cancelled, _engine_environment(kind), timeout=7200)
+             progress, cancelled, _engine_environment(kind), timeout=7 * 86400)
     if not target.is_file() or target.stat().st_size < 5000:
         raise RuntimeError(f"{kind} did not create a usable WAV file")
 

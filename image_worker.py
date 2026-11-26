@@ -1,0 +1,215 @@
+"""CPU-only local image-to-image worker; invoked by Image Studio's isolated Python."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import secrets
+import subprocess
+import sys
+
+
+def report(message):
+    print("TTV_PROGRESS " + message, flush=True)
+
+
+def load_pipeline(model_dir, editing=True):
+    import torch
+    from diffusers import StableDiffusionImg2ImgPipeline, StableDiffusionPipeline
+    assert torch.version.cuda is None, "A CPU-only PyTorch build is required"
+    torch.set_num_threads(4)
+    report("Loading DreamShaper 8 locally on CPU")
+    pipeline_class = StableDiffusionImg2ImgPipeline if editing else StableDiffusionPipeline
+    variant = {"variant": "fp16"} if (Path(model_dir) / "unet/diffusion_pytorch_model.fp16.safetensors").is_file() else {}
+    pipeline = pipeline_class.from_pretrained(
+        model_dir, torch_dtype=torch.float32, **variant, use_safetensors=True,
+        local_files_only=True, safety_checker=None, feature_extractor=None,
+        requires_safety_checker=False, low_cpu_mem_usage=True,
+    ).to("cpu")
+    pipeline.enable_attention_slicing("max")
+    pipeline.enable_vae_slicing()
+    pipeline.enable_vae_tiling()
+    pipeline.set_progress_bar_config(disable=True)
+    return pipeline
+
+
+def render(request, pipeline=None):
+    from PIL import Image, ImageOps
+    import torch
+    source = Path(request["source"]) if request.get("source") else None
+    output = Path(request["output"])
+    if output.exists() or output.with_suffix(".json").exists() or (source and output.resolve() == source.resolve()):
+        raise ValueError("Output must be a new file")
+    edge = int(request.get("max_edge", 512))
+    if source:
+        with Image.open(source) as opened:
+            if opened.width * opened.height > 60_000_000:
+                raise ValueError("Source image exceeds 60 million pixels")
+            image = ImageOps.exif_transpose(opened).convert("RGB")
+        image.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+        width, height = max(64, image.width // 8 * 8), max(64, image.height // 8 * 8)
+        image = image.resize((width, height), Image.Resampling.LANCZOS)
+        inputs = {"image": image, "strength": float(request.get("strength", .35))}
+    else:
+        width = int(request.get("width") or edge)
+        height = int(request.get("height") or edge)
+        inputs = {"width": width, "height": height}
+    seed = int(request.get("seed", -1))
+    seed = secrets.randbelow(2**31) if seed < 0 else seed
+    pipe = pipeline or load_pipeline(request["model_dir"], editing=bool(source))
+    if request.get("lora"):
+        from safetensors.torch import load_file
+        report("Loading local SD 1.5 LoRA adapter")
+        pipe.load_lora_weights(load_file(request["lora"], device="cpu"), adapter_name="local")
+        pipe.set_adapters("local", adapter_weights=float(request.get("lora_scale", 1.)))
+    def step_callback(pipe, step, timestep, callback_kwargs):
+        report(f"Generating image · denoising step {step + 1}")
+        return callback_kwargs
+    result = pipe(prompt=request["prompt"], negative_prompt=request.get("negative", ""),
+        **inputs,
+        num_inference_steps=int(request.get("steps", 20)),
+        guidance_scale=float(request.get("guidance", 7)),
+        generator=torch.Generator(device="cpu").manual_seed(seed),
+        callback_on_step_end=step_callback).images[0]
+    partial = output.with_name(output.name + ".partial")
+    try:
+        result.save(partial, format="PNG")
+        if output.exists():
+            raise FileExistsError("The output filename is already in use")
+        partial.replace(output)
+    finally:
+        partial.unlink(missing_ok=True)
+    settings = {key: value for key, value in request.items() if key not in ("source", "model_dir")}
+    settings.update({"seed": seed, "width": width, "height": height,
+                     "model": request["model_dir"], "device": "cpu",
+                     "mode": "image-to-image" if source else "text-to-image"})
+    output.with_suffix(".json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    report(f"Saved image · seed {seed}")
+
+
+def _decode_latents(pipe, latents):
+    """Turn a captured latent back into a viewable frame (one VAE decode per step)."""
+    import torch
+    with torch.no_grad():
+        tensor = pipe.vae.decode(latents / pipe.vae.config.scaling_factor, return_dict=False)[0]
+        return pipe.image_processor.postprocess(tensor, output_type="pil")[0]
+
+
+def write_gif(frames, path, fps):
+    from PIL import Image
+    if not frames:
+        raise ValueError("No frames were produced")
+    delay = max(20, int(1000 / max(1, int(fps))))
+    first, rest = frames[0].convert("RGB"), [frame.convert("RGB") for frame in frames[1:]]
+    first.save(path, format="GIF", save_all=True, append_images=rest, duration=delay,
+               loop=0, optimize=False, disposal=2)
+
+
+def render_unremembering(request, pipeline=None):
+    """Render an image, keep every denoising step, and replay them backwards into noise."""
+    from PIL import Image, ImageOps
+    import torch
+    source = Path(request["source"]) if request.get("source") else None
+    gif, final_png = Path(request["gif"]), Path(request["output"])
+    frames_dir = Path(request["frames_dir"])
+    if gif.exists() or final_png.exists() or gif.with_suffix(".json").exists():
+        raise ValueError("Output must be a new file")
+    if gif.suffix.lower() != ".gif":
+        raise ValueError("Unremembering sequences are saved as GIF")
+    edge = int(request.get("max_edge", 512))
+    steps = int(request.get("steps", 20))
+    seed = int(request.get("seed", -1))
+    seed = secrets.randbelow(2**31) if seed < 0 else seed
+    pipe = pipeline or load_pipeline(request["model_dir"], editing=bool(source))
+    captured: list = []
+
+    def step_callback(_pipe, step, _timestep, kwargs):
+        captured.append(kwargs["latents"].detach().clone())
+        report(f"Captured denoising step {step + 1} of {steps}")
+        return kwargs
+
+    if source:
+        with Image.open(source) as opened:
+            if opened.width * opened.height > 60_000_000:
+                raise ValueError("Source image exceeds 60 million pixels")
+            image = ImageOps.exif_transpose(opened).convert("RGB")
+        image.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+        width, height = max(64, image.width // 8 * 8), max(64, image.height // 8 * 8)
+        image = image.resize((width, height), Image.Resampling.LANCZOS)
+        inputs = {"image": image, "strength": float(request.get("strength", .5))}
+    else:
+        width = int(request.get("width") or edge)
+        height = int(request.get("height") or edge)
+        inputs = {"width": width, "height": height}
+    if request.get("lora"):
+        from safetensors.torch import load_file
+        report("Loading local SD 1.5 LoRA adapter")
+        pipe.load_lora_weights(load_file(request["lora"], device="cpu"), adapter_name="local")
+        pipe.set_adapters("local", adapter_weights=float(request.get("lora_scale", 1.)))
+    result = pipe(prompt=request["prompt"], negative_prompt=request.get("negative", ""), **inputs,
+        num_inference_steps=steps, guidance_scale=float(request.get("guidance", 7)),
+        generator=torch.Generator(device="cpu").manual_seed(seed),
+        callback_on_step_end=step_callback).images[0]
+    final_png.parent.mkdir(parents=True, exist_ok=True)
+    result.save(final_png, format="PNG")
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    ordered = list(reversed(captured[:-1])) if len(captured) > 1 else []
+    frames, total = [result], len(ordered)
+    for index, latents in enumerate(ordered):
+        report(f"Unremembering frame {index + 2} of {total + 1}")
+        frame = _decode_latents(pipe, latents)
+        frame.save(frames_dir / f"frame_{index + 1:03d}.png", format="PNG")
+        frames.append(frame)
+    write_gif(frames, gif, request.get("fps", 8))
+    mp4 = None
+    ffmpeg = request.get("ffmpeg")
+    if ffmpeg and Path(ffmpeg).is_file() and len(frames) > 1:
+        mp4 = gif.with_suffix(".mp4")
+        command = [str(ffmpeg), "-y", "-loglevel", "error", "-framerate", str(int(request.get("fps", 8))),
+                   "-i", str(frames_dir / "frame_%03d.png"), "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+                   "-pix_fmt", "yuv420p", str(mp4)]
+        if subprocess.run(command, capture_output=True).returncode != 0:
+            mp4 = None
+    settings = {key: value for key, value in request.items() if key not in ("source", "model_dir", "ffmpeg")}
+    settings.update({"seed": seed, "width": width, "height": height, "frames": len(frames),
+                     "model": request["model_dir"], "device": "cpu", "mode": "unremembering-photograph",
+                     "gif": str(gif), "mp4": str(mp4) if mp4 else None})
+    gif.with_suffix(".json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    report(f"Saved {len(frames)}-frame unremembering GIF · seed {seed}")
+
+
+def prepare(request):
+    from huggingface_hub import snapshot_download
+    from PIL import Image
+    root = Path(request["model_dir"])
+    report("Downloading pinned DreamShaper 8 weights")
+    snapshot_download(repo_id=request["model_id"], revision=request["revision"], local_dir=root,
+        allow_patterns=["model_index.json", "README.md", "unet/config.json",
+            "unet/diffusion_pytorch_model.fp16.safetensors", "vae/config.json",
+            "vae/diffusion_pytorch_model.fp16.safetensors", "text_encoder/config.json",
+            "text_encoder/model.fp16.safetensors", "tokenizer/*", "scheduler/*"], max_workers=2)
+    os.environ.update({"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
+    report("Testing real image-to-image inference offline")
+    sample = root.parent / "image-smoke-input.png"
+    output = root.parent / "image-smoke-output.png"
+    Image.linear_gradient("L").resize((256, 256)).convert("RGB").save(sample)
+    output.unlink(missing_ok=True)
+    output.with_suffix(".json").unlink(missing_ok=True)
+    render({"source": str(sample), "output": str(output), "model_dir": str(root),
+        "prompt": "a small watercolor landscape with green hills and a blue sky",
+        "negative": "", "steps": 4, "strength": .75, "guidance": 6, "seed": 42, "max_edge": 384})
+    with Image.open(output) as result:
+        result.verify()
+    report("Real CPU image-to-image verification passed")
+
+
+if __name__ == "__main__":
+    request = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+    if sys.argv[1] == "prepare":
+        prepare(request)
+    elif sys.argv[1] == "generate":
+        render(request)
+    elif sys.argv[1] == "unremember":
+        render_unremembering(request)
+    else:
+        raise SystemExit("Unknown image worker command")

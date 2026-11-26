@@ -23,12 +23,39 @@ def verify(output: Path) -> int:
     })
     try:
         import torch
+        import sys
         from optional_engines import engine_ready, run_engine
         from ttv_core import CATALOGUE, VOICE_BY_KEY, ready, synthesize, export_audio
         from ttv_core import bundled_voice_directory
 
         if torch.cuda.is_available():
             raise RuntimeError("Unexpected CUDA runtime; CPU-only package required")
+        # Instantiate the real packaged interface without showing a window or
+        # changing the user's saved settings.
+        from PySide6.QtWidgets import QApplication, QTabWidget
+        studio_class = getattr(sys.modules.get("__main__"), "Studio", None)
+        if studio_class is not None:
+            previous = {key: os.environ.get(key) for key in ("APPDATA", "LOCALAPPDATA")}
+            with tempfile.TemporaryDirectory(prefix="ttv-ui-check-") as ui_temp:
+                try:
+                    os.environ.update({"APPDATA": ui_temp, "LOCALAPPDATA": ui_temp})
+                    qt = QApplication.instance() or QApplication([])
+                    window = studio_class()
+                    tabs = window.findChild(QTabWidget, "studioTabs")
+                    if tabs is None:
+                        tabs = window.findChild(QTabWidget)
+                    names = [tabs.tabText(i) for i in range(tabs.count())] if tabs else []
+                    if names != ["Voiceover Studio", "Character Actor Studio", "Avatar Studio", "Image Studio"]:
+                        raise RuntimeError("Packaged studio tabs are incomplete: " + str(names))
+                    result["interface"] = names
+                    window.deleteLater()
+                    qt.processEvents()
+                finally:
+                    for key, value in previous.items():
+                        if value is None:
+                            os.environ.pop(key, None)
+                        else:
+                            os.environ[key] = value
         root = bundled_voice_directory()
         missing = [voice.name for voice in CATALOGUE if not ready(voice, root)]
         if missing:

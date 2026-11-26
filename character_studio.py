@@ -181,12 +181,13 @@ class ActorLibrary:
 
     def add_profile(self, name: str, recording: Path, engine: str,
                     base_voice: str = "bf_emma", progress: Progress | None = None,
-                    cancelled: Cancelled | None = None) -> VoiceProfile:
+                    cancelled: Cancelled | None = None, *, start_seconds: float = 0,
+                    duration_seconds: float = 20) -> VoiceProfile:
         """Save a reusable local voice reference without altering the recording.
 
         MP4 imports extract up to 20 seconds of the first audio track into a
         small mono WAV; the video is never copied into the profile library.
-        Existing WAV/MP3/FLAC/OGG/M4A imports retain their original bytes.
+        Untrimmed audio imports retain their bytes; selected excerpts use WAV.
         """
         name = _display_name(name, "Voice profile")
         if engine not in CLONING_ENGINES:
@@ -213,18 +214,20 @@ class ActorLibrary:
         identifier = uuid.uuid4().hex
         # Storing only a 20-second WAV extracted from video prevents duplicated
         # multi-gigabyte files and keeps the existing profile schema compatible.
-        managed_suffix = ".wav" if suffix == ".mp4" else suffix
+        excerpt = suffix == ".mp4" or start_seconds != 0 or duration_seconds != 20
+        managed_suffix = ".wav" if excerpt else suffix
         profile = VoiceProfile(identifier, name, engine, identifier + managed_suffix,
                                base_voice)
         self.references.mkdir(parents=True, exist_ok=True)
         dest = self.profile_reference(profile)
         temporary = dest.with_name(dest.name + ".partial")
         try:
-            if suffix == ".mp4":
+            if excerpt:
                 from optional_engines import normalise_reference
                 notify(0.05, "Extracting the MP4 audio track for voice cloning")
                 normalise_reference(recording, temporary, notify, interrupted,
-                                    min_seconds=5.0 if engine == "chatterbox" else 0.5)
+                                    min_seconds=5.0 if engine == "chatterbox" else 0.5,
+                                    start_seconds=start_seconds, duration_seconds=duration_seconds)
             else:
                 notify(0.1, "Copying reference audio to your local profile library")
                 with recording.open("rb") as src, temporary.open("xb") as target:
