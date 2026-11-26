@@ -1,0 +1,115 @@
+"""Attach tests: do the Image Studio dropdowns actually reach the engine request?
+
+These instantiate the real panel offscreen, set the combos the way a user would,
+then intercept the job the panel tries to start. A dropdown that is visible but
+not wired shows up here as a missing style suffix or a square size.
+"""
+from __future__ import annotations
+
+import os
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+try:
+    from PySide6.QtWidgets import QApplication, QWidget
+except Exception:  # pragma: no cover - Qt is a runtime dependency of the app
+    QApplication = None
+
+
+@unittest.skipIf(QApplication is None, "PySide6 is not available")
+class ImagePanelWiringTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def make_panel(self):
+        from image_panel import ImageStudio
+        # The panel parents itself to this widget; keep a live reference or Qt
+        # destroys the C++ objects the moment it is collected.
+        self._parent = QWidget()
+        panel = ImageStudio(self._parent)
+        self._panel = panel
+        return panel
+
+    def capture_job(self, panel, mode="text"):
+        """Run generate() with the dialogs stubbed and return the queued settings."""
+        captured = {}
+
+        def fake_start(job):
+            captured["mode"] = getattr(job, "mode", "generate")
+            captured["settings"] = dict(job.settings or {})
+            captured["job"] = job
+
+        class Stop(Exception):
+            pass
+
+        def stop_start(job):
+            fake_start(job)
+            raise Stop
+
+        panel.start_job = stop_start
+        panel.prompt.setPlainText("a lighthouse in fog")
+        with patch("image_panel.image_ready", return_value=True), \
+             patch("image_panel.QFileDialog.getSaveFileName",
+                   return_value=(str(Path(os.environ.get("TEMP", ".")) / "wiring-test.png"), "")):
+            panel.mode.setCurrentIndex(max(0, panel.mode.findData(mode)))
+            panel.mode_changed()
+            try:
+                panel.generate()
+            except Stop:
+                pass
+        return captured
+
+    def test_style_colour_shot_reach_the_prompt(self):
+        panel = self.make_panel()
+        panel.style_pick.setCurrentIndex(panel.style_pick.findData("Cinematic"))
+        panel.mix_pick.setCurrentIndex(panel.mix_pick.findData("Watercolor"))
+        panel.shot_pick.setCurrentIndex(panel.shot_pick.findData("low-angle"))
+        panel.color_pick.setCurrentIndex(panel.color_pick.findData("neon"))
+        panel.effect_pick.setCurrentIndex(panel.effect_pick.findData("bokeh"))
+        captured = self.capture_job(panel)
+        prompt = captured["settings"]["prompt"]
+        self.assertTrue(prompt.startswith("a lighthouse in fog, low-angle shot"), prompt)
+        self.assertIn("neon colour palette", prompt)
+        self.assertIn("bokeh background", prompt)
+        self.assertIn("cinematic photograph", prompt)
+        self.assertIn("watercolour painting", prompt)
+
+    def test_shape_reaches_width_and_height(self):
+        panel = self.make_panel()
+        panel.shape_pick.setCurrentIndex(panel.shape_pick.findData("Portrait 512x768"))
+        captured = self.capture_job(panel)
+        self.assertEqual((captured["settings"]["width"], captured["settings"]["height"]), (512, 768))
+
+    def test_landscape_and_square_shapes(self):
+        panel = self.make_panel()
+        for label, expected in (("Landscape 768x512", (768, 512)), ("Square 512x512", (512, 512))):
+            panel.shape_pick.setCurrentIndex(panel.shape_pick.findData(label))
+            captured = self.capture_job(panel)
+            self.assertEqual((captured["settings"]["width"], captured["settings"]["height"]), expected)
+
+    def test_unremember_mode_uses_the_gif_path_and_sane_defaults(self):
+        panel = self.make_panel()
+        panel.mode.setCurrentIndex(panel.mode.findData("unremember"))
+        panel.mode_changed()
+        self.assertGreaterEqual(panel.steps.value(), 10, "unremembering needs dense steps")
+        self.assertLessEqual(panel.fps.value(), 4, "playback must be slow enough to read")
+        self.assertIn("unremembering", panel.render.text().lower())
+
+    def test_presets_apply_steps_fps_and_size(self):
+        panel = self.make_panel()
+        panel.apply_preset(384, 40, 3)
+        self.assertEqual(panel.steps.value(), 40)
+        self.assertEqual(panel.fps.value(), 3)
+        self.assertEqual(panel.size.currentData(), 384)
+        panel.apply_preset(256, 6)
+        self.assertEqual(panel.steps.value(), 6)
+
+
+if __name__ == "__main__":
+    unittest.main()
