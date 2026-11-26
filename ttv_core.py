@@ -343,7 +343,6 @@ def synthesize(voice: Voice, voice_dir: Path, text: str, speed: float,
         progress(0.05, f"Loading Kokoro · {voice.name}")
         synthesizer = Kokoro(str(model), str(located[1][1]))
         chunks = split_text(text)
-        pieces = []
         style = voice.key
         accent_id = voice.key
         if voice.engine == "Kokoro PT":
@@ -354,17 +353,21 @@ def synthesize(voice: Voice, voice_dir: Path, text: str, speed: float,
                 raise ValueError("Imported Kokoro style has invalid dimensions")
         language = "en-gb" if accent_id.startswith(("bf_", "bm_")) else "en-us"
         rate = 24000
-        for index, chunk in enumerate(chunks):
-            if cancelled():
-                raise InterruptedError("Generation cancelled")
-            samples, rate = synthesizer.create(chunk, voice=style,
-                                               speed=float(speed), lang=language)
-            pieces.append(np.asarray(samples, dtype=np.float32))
-            if index < len(chunks) - 1:
-                pieces.append(np.zeros(int(rate * 0.12), dtype=np.float32))
-            progress(0.1 + 0.85 * (index + 1) / len(chunks),
-                     f"Narrating segment {index + 1} of {len(chunks)}")
-        sf.write(str(wav_path), np.concatenate(pieces), rate, subtype="PCM_16")
+        with sf.SoundFile(str(wav_path), "w", samplerate=rate, channels=1,
+                          subtype="PCM_16") as recording:
+            for index, chunk in enumerate(chunks):
+                if cancelled():
+                    raise InterruptedError("Generation cancelled")
+                samples, actual_rate = synthesizer.create(chunk, voice=style,
+                                                   speed=float(speed), lang=language)
+                if actual_rate != rate:
+                    raise RuntimeError("Speech engine changed its sample rate")
+                recording.write(np.asarray(samples, dtype=np.float32))
+                if index < len(chunks) - 1:
+                    recording.write(np.zeros(int(rate * 0.12), dtype=np.float32))
+                recording.flush()
+                progress(0.1 + 0.85 * (index + 1) / len(chunks),
+                         f"Narrating segment {index + 1} of {len(chunks)}")
     else:
         from piper import PiperVoice, SynthesisConfig
         progress(0.08, f"Loading Piper · {voice.name}")

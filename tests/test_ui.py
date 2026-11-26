@@ -64,10 +64,11 @@ class PlaybackUiTests(unittest.TestCase):
     def test_actor_studio_is_additive_and_preserves_original_tab(self):
         tabs = self.studio.findChild(QTabWidget, "studioTabs")
         self.assertIsNotNone(tabs)
-        self.assertEqual(tabs.count(), 3)
+        self.assertEqual(tabs.count(), 4)
         self.assertEqual(tabs.tabText(0), "Voiceover Studio")
         self.assertEqual(tabs.tabText(1), "Character Actor Studio")
         self.assertEqual(tabs.tabText(2), "Avatar Studio")
+        self.assertEqual(tabs.tabText(3), "Image Studio")
         self.assertIsNotNone(self.studio.text)
         self.assertIsNotNone(self.studio.actor_script)
         self.assertIsNotNone(self.studio.actor_profile_name)
@@ -132,7 +133,7 @@ class PlaybackUiTests(unittest.TestCase):
         self.assertIsNotNone(self.studio.avatar_preview)
         self.assertIsNotNone(self.studio.avatar_render_button)
         self.assertIsNotNone(self.studio.avatar_style)
-        self.assertEqual(self.studio.avatar_style.currentData(), "neural512")
+        self.assertEqual(self.studio.avatar_style.currentData(), "neural256")
         self.assertIsNotNone(self.studio.actor_script)
         self.assertIsNotNone(self.studio.text)
 
@@ -162,7 +163,7 @@ class PlaybackUiTests(unittest.TestCase):
             params = start.call_args.kwargs
             self.assertEqual(params["audio"], voice)
             self.assertEqual(params["photo"], self.studio.avatar_library.photo_path(avatar))
-            self.assertEqual(params["style"], "neural512")
+            self.assertEqual(params["style"], "neural256")
             self.assertEqual(params["resolution"], 512)
 
     def test_chatterbox_and_openvoice_are_listed(self):

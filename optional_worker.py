@@ -86,19 +86,20 @@ def chatterbox_generate(request: dict) -> None:
     lines = _chunks(request["text"])
     if not lines:
         raise ValueError("Narration text is empty")
-    pieces = []
     sr = int(model.sr)
-    for n, part in enumerate(lines):
-        report(f"Chatterbox Nano: segment {n + 1} of {len(lines)}")
-        audio = model.generate(part, audio_prompt_path=request["reference"])
-        array = audio.detach().cpu().numpy().reshape(-1).astype(np.float32)
-        speed = float(request.get("speed", 1))
-        if not 0.99 <= speed <= 1.01:
-            array = librosa.effects.time_stretch(array, rate=speed).astype(np.float32)
-        pieces.append(array)
-        if n != len(lines) - 1:
-            pieces.append(np.zeros(int(sr * 0.12), dtype=np.float32))
-    sf.write(request["output"], np.concatenate(pieces), sr, subtype="PCM_16")
+    with sf.SoundFile(request["output"], "w", samplerate=sr, channels=1,
+                      subtype="PCM_16") as recording:
+        for n, part in enumerate(lines):
+            report(f"Chatterbox Nano: segment {n + 1} of {len(lines)}")
+            audio = model.generate(part, audio_prompt_path=request["reference"])
+            array = audio.detach().cpu().numpy().reshape(-1).astype(np.float32)
+            speed = float(request.get("speed", 1))
+            if not 0.99 <= speed <= 1.01:
+                array = librosa.effects.time_stretch(array, rate=speed).astype(np.float32)
+            recording.write(array)
+            if n != len(lines) - 1:
+                recording.write(np.zeros(int(sr * 0.12), dtype=np.float32))
+            recording.flush()
     report("Chatterbox Nano narration complete")
 
 
@@ -152,10 +153,30 @@ def openvoice_generate(request: dict) -> None:
         sf.write(str(source_clip), source, source_sr)
         source_embedding = converter.extract_se(str(source_clip))
         target_embedding = converter.extract_se(str(request["reference"]))
-        report("Converting source speech to reference voice")
-        converter.convert(audio_src_path=str(base), src_se=source_embedding,
-                          tgt_se=target_embedding,
-                          output_path=request["output"], message="@MyShell")
+        # Convert bounded sections with one loaded model instead of building
+        # a whole audiobook's spectrogram and waveform in memory.
+        import tempfile
+        from contextlib import ExitStack
+        with tempfile.TemporaryDirectory(prefix="ttv-convert-", dir=Path(request["output"]).parent) as temp, ExitStack() as stack:
+            reader = stack.enter_context(sf.SoundFile(str(base)))
+            writer = None
+            block_size = reader.samplerate * 12
+            count = (reader.frames + block_size - 1) // block_size
+            for index in range(count):
+                report(f"Converting reference voice: section {index + 1}/{count}")
+                block = reader.read(block_size, dtype="float32", always_2d=True).mean(axis=1)
+                clip, converted = Path(temp) / "input.wav", Path(temp) / "converted.wav"
+                sf.write(str(clip), block, reader.samplerate)
+                converter.convert(audio_src_path=str(clip), src_se=source_embedding,
+                                  tgt_se=target_embedding, output_path=str(converted), message="@MyShell")
+                samples, rate = sf.read(str(converted), dtype="float32", always_2d=True)
+                if writer is None:
+                    writer = stack.enter_context(sf.SoundFile(request["output"], "w", samplerate=rate,
+                                                              channels=samples.shape[1], subtype="PCM_16"))
+                if writer.samplerate != rate:
+                    raise RuntimeError("Voice converter changed its sample rate")
+                writer.write(samples)
+                writer.flush()
     finally:
         source_clip.unlink(missing_ok=True)
     report("OpenVoice V2 voice conversion complete")

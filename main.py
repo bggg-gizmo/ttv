@@ -28,7 +28,7 @@ from ttv_core import (
     rescan_voice_library, speaker_options, synthesize,
 )
 from optional_engines import (
-    engine_ready, import_kokoro_pt, install_engine, pt_style_environment, run_engine,
+    engine_ready, import_kokoro_pt, install_engine, pt_style_environment, run_engine, normalise_reference,
 )
 from ttv_core import imported_voice_catalogue, imported_style_root
 from character_studio import ActorLibrary, parse_dialogue, render_dialogue
@@ -36,6 +36,7 @@ from avatar_studio import AvatarLibrary, portrait_image, render_avatar
 from neural_avatar import install_neural_avatar, neural_ready
 from voice_discovery import choose_voice_source
 from optional_worker import SUPPORTED_NANO_TAGS
+from image_panel import ImageStudio
 
 ADVANCED = [
     Voice("chatterbox_nano", "Nano · Reference voice", "Chatterbox", "English",
@@ -48,7 +49,7 @@ UI_VOICE_BY_KEY = {v.key: v for v in ALL_UI_VOICES}
 ENGINE_IDS = {"Chatterbox": "chatterbox", "OpenVoice": "openvoice"}
 
 
-APP_TITLE = "TTV | BG Gremlin Group"
+APP_TITLE = "TTV · Text to Various | BG Gremlin Group"
 PURPLE = "#A96AFF"
 CSS = """
 QWidget { color: #F1ECFA; font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; }
@@ -177,7 +178,9 @@ class Job(QThread):
                             run_engine(kind, self.params["text"],
                                        self.params["reference"], wav, self.params["speed"],
                                        lambda p, s: self.update.emit(0.3 + p * 0.7, s),
-                                       self.isInterruptionRequested, base_audio=base)
+                                       self.isInterruptionRequested, base_audio=base,
+                                       reference_start=self.params.get("reference_start", 0),
+                                       reference_duration=self.params.get("reference_duration", 20))
                         finally:
                             if base:
                                 base.unlink(missing_ok=True)
@@ -190,11 +193,23 @@ class Job(QThread):
                     wav.unlink(missing_ok=True)
                     raise
                 self.success.emit(("generate", str(wav)))
+            elif self.kind == "reference_preview":
+                wav = new_preview_path()
+                try:
+                    normalise_reference(self.params["reference"], wav, self.update.emit,
+                        self.isInterruptionRequested, start_seconds=self.params["start"],
+                        duration_seconds=self.params["duration"])
+                except Exception:
+                    wav.unlink(missing_ok=True)
+                    raise
+                self.success.emit(("reference_preview", str(wav)))
             elif self.kind == "actor_profile":
                 profile = self.params["library"].add_profile(
                     self.params["name"], self.params["recording"],
                     self.params["engine"], self.params["base_voice"],
-                    self.update.emit, self.isInterruptionRequested)
+                    self.update.emit, self.isInterruptionRequested,
+                    start_seconds=self.params.get("reference_start", 0),
+                    duration_seconds=self.params.get("reference_duration", 20))
                 self.success.emit(("actor_profile", profile.id, profile.name))
             elif self.kind == "neural_install":
                 install_neural_avatar(self.update.emit, self.isInterruptionRequested)
@@ -228,6 +243,22 @@ class Job(QThread):
                                timeout=1800, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
                 self.update.emit(1, "Runtime dependencies installed")
                 self.success.emit("dependencies")
+            elif self.kind == "voice_import":
+                from voice_import import import_folder
+                report = import_folder(self.params["library"], self.params["folder"],
+                                       engine=self.params["engine"],
+                                       base_voice=self.params["base_voice"],
+                                       catalog_csv=self.params.get("catalog"),
+                                       progress=self.update.emit,
+                                       cancelled=self.isInterruptionRequested)
+                self.success.emit(("voice_import", len(report["imported"]),
+                                   len(report["skipped"]), len(report["failed"])))
+            elif self.kind == "voice_cards":
+                from voice_cards import cards_from_folder, find_ffmpeg
+                cards = cards_from_folder(self.params["folder"], self.params["out"],
+                                          ffmpeg=find_ffmpeg(), progress=self.update.emit,
+                                          cancelled=self.isInterruptionRequested)
+                self.success.emit(("voice_cards", len(cards), str(self.params["out"])))
             else:
                 raise ValueError(f"Unknown task: {self.kind}")
         except InterruptedError as exc:
@@ -475,6 +506,19 @@ class Studio(QMainWindow):
         pick_audio.setObjectName("quiet")
         pick_audio.clicked.connect(self._choose_reference)
         advanced_layout.addWidget(pick_audio)
+        self.reference_start = QDoubleSpinBox()
+        self.reference_start.setRange(0, 86400)
+        self.reference_start.setSuffix(" s")
+        self.reference_duration = QDoubleSpinBox()
+        self.reference_duration.setRange(6, 20)
+        self.reference_duration.setValue(15)
+        self.reference_duration.setSuffix(" s")
+        advanced_layout.addWidget(self._label("Reference start / excerpt length"))
+        advanced_layout.addWidget(self.reference_start)
+        advanced_layout.addWidget(self.reference_duration)
+        preview_reference = QPushButton("Preview selected reference excerpt")
+        preview_reference.clicked.connect(self._preview_reference)
+        advanced_layout.addWidget(preview_reference)
         self.base_label = self._label("OPENVOICE BASE NARRATOR", "eyebrow")
         advanced_layout.addWidget(self.base_label)
         self.base_voice = QComboBox()
@@ -484,8 +528,8 @@ class Studio(QMainWindow):
         self.base_voice.setCurrentIndex(max(0, self.base_voice.findData("bf_emma")))
         advanced_layout.addWidget(self.base_voice)
         self.advanced_tip = self._label(
-            "Use a clean 5–20 second recording of a voice you are authorised to clone. "
-            "The reference stays local.")
+            "For Chatterbox, choose 6–20 seconds of one speaker without music or another voice. "
+            "Use the start control to skip an interviewer or introduction, then preview the excerpt.")
         advanced_layout.addWidget(self.advanced_tip)
         self.advanced_settings.setVisible(False)
         choices.addWidget(self.advanced_settings)
@@ -577,6 +621,8 @@ class Studio(QMainWindow):
         tabs.addTab(area, "Voiceover Studio")
         tabs.addTab(self._build_actor_tab(), "Character Actor Studio")
         tabs.addTab(self._build_avatar_tab(), "Avatar Studio")
+        self.image_studio = ImageStudio(self)
+        tabs.addTab(self.image_studio, "Image Studio")
         outer.addWidget(tabs, stretch=1)
 
 
@@ -619,6 +665,16 @@ class Studio(QMainWindow):
         select_reference = QPushButton("Choose voice reference (MP3 / MP4 / WAV / FLAC / OGG / M4A)")
         select_reference.clicked.connect(self._actor_choose_reference)
         profiles.addWidget(select_reference)
+        self.actor_reference_start = QDoubleSpinBox()
+        self.actor_reference_start.setRange(0, 86400)
+        self.actor_reference_start.setSuffix(" s")
+        self.actor_reference_duration = QDoubleSpinBox()
+        self.actor_reference_duration.setRange(6, 20)
+        self.actor_reference_duration.setValue(20)
+        self.actor_reference_duration.setSuffix(" s")
+        profiles.addWidget(self._label("Reference start / excerpt length"))
+        profiles.addWidget(self.actor_reference_start)
+        profiles.addWidget(self.actor_reference_duration)
         add_profile = QPushButton("Save cloned voice profile")
         add_profile.setObjectName("secondary")
         add_profile.clicked.connect(self._actor_add_profile)
@@ -629,6 +685,14 @@ class Studio(QMainWindow):
         remove_profile = QPushButton("Delete selected profile copy")
         remove_profile.clicked.connect(self._actor_remove_profile)
         profiles.addWidget(remove_profile)
+        export_cards = QPushButton("Export voice model cards…")
+        export_cards.setObjectName("secondary")
+        export_cards.clicked.connect(self._actor_export_cards)
+        profiles.addWidget(export_cards)
+        import_folder_button = QPushButton("Import a whole voice folder…")
+        import_folder_button.setObjectName("secondary")
+        import_folder_button.clicked.connect(self._actor_import_folder)
+        profiles.addWidget(import_folder_button)
         layout.addWidget(self._panel(profiles))
 
         actors = QVBoxLayout()
@@ -749,9 +813,9 @@ class Studio(QMainWindow):
         layout.addWidget(self._label("Make your own photo speak", "heading"))
         layout.addWidget(self._label(
             "Create a neural talking-head video from your own photo and cloned "
-            "TTV voice. The default uses SadTalker on CPU for lip expressions, "
+            "TTV voice. SadTalker runs on CPU for lip expressions, "
             "head movement and blinking. Use the lightweight option only as "
-            "an explicit fallback. No GPU or cloud service is required."))
+            "an explicit fallback, or image + narration for long-form MP4. No GPU or cloud service is required."))
 
         controls = QHBoxLayout()
         controls.setSpacing(16)
@@ -796,6 +860,8 @@ class Studio(QMainWindow):
             "Lightweight mouth-only photo animation · fallback", "photo")
         self.avatar_style.addItem(
             "Illustrated photo animation · fallback", "illustrated")
+        self.avatar_style.addItem("Image + narration · fast long-form MP4", "still")
+        self.avatar_style.setCurrentIndex(1)
         self.avatar_style.currentIndexChanged.connect(self._avatar_selected)
         right.addWidget(self.avatar_style)
         self.avatar_neural_status = self._label(
@@ -809,7 +875,7 @@ class Studio(QMainWindow):
             lambda: self._begin("neural_install"))
         right.addWidget(self.avatar_install_neural_button)
         right.addWidget(self._label(
-            "Default neural mode predicts eye blinks, face expressions "
+            "Neural mode predicts eye blinks, face expressions "
             "and head motion from the audio. 512px inference is slower; "
             "the 256px option uses less memory."))
         right.addWidget(self._label(
@@ -856,7 +922,7 @@ class Studio(QMainWindow):
         right.addWidget(self._label(
             "Neural mode animates your face from the voice recording using "
             "an isolated CPU neural model. Longer scenes render sequentially "
-            "in short sections to control memory. The original photo and "
+            "in short sections to control memory. Interrupted neural jobs resume when you retry the same output and settings. Up to 12 hours of audio is supported; neural animation can take days on CPU. The original photo and "
             "audio never leave your PC."))
         self.avatar_render_button = QPushButton("Render my talking photo · MP4")
         self.avatar_render_button.setObjectName("primary")
@@ -1175,7 +1241,65 @@ class Studio(QMainWindow):
             "actor_profile", library=self.actor_library,
             name=self.actor_profile_name.text(), recording=self.actor_reference,
             engine=self.actor_profile_engine.currentData(),
-            base_voice=self.actor_base_voice.currentData())
+            base_voice=self.actor_base_voice.currentData(),
+            reference_start=self.actor_reference_start.value(),
+            reference_duration=self.actor_reference_duration.value())
+
+    def _actor_import_folder(self) -> None:
+        """Import every recording in a folder as a reusable cloned-voice profile."""
+        if self.worker is not None:
+            QMessageBox.information(self, "Task running", "Wait for or cancel the active task first.")
+            return
+        candidate = Path.home() / "Desktop" / "TextToVoice" / "voices" / "voicetraining"
+        folder = QFileDialog.getExistingDirectory(self, "Choose a folder of reference recordings",
+                                                  str(candidate if candidate.is_dir() else Path.home()))
+        if not folder:
+            return
+        folder_path = Path(folder)
+        catalog = None
+        for candidate_csv in sorted(folder_path.glob("*.csv")):
+            try:
+                header = candidate_csv.read_text(encoding="utf-8-sig").splitlines()[:1]
+            except OSError:
+                continue
+            if header and "speaker" in header[0].lower():
+                catalog = candidate_csv
+                break
+        engine = self.actor_profile_engine.currentData() or "chatterbox"
+        if QMessageBox.question(
+                self, "Import this voice folder?",
+                f"Every recording in\n{folder_path}\n\nbecomes a reusable voice profile "
+                f"(18-second mono excerpts in the app library). Original files are never moved "
+                f"or modified. Names come from "
+                f"{catalog.name if catalog else 'the filenames'}.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.Yes) != QMessageBox.StandardButton.Yes:
+            return
+        self.actor_status.setText(f"Importing voices from {folder_path.name}…")
+        self._begin("voice_import", library=self.actor_library, folder=folder_path, engine=engine,
+                    base_voice=self.actor_base_voice.currentData() or "bf_emma", catalog=catalog)
+
+    def _actor_export_cards(self) -> None:
+        """Write portable model cards for every voice in a training folder."""
+        if self.worker is not None:
+            QMessageBox.information(self, "Task running", "Wait for or cancel the active task first.")
+            return
+        from voice_cards import default_card_root
+        candidate = Path.home() / "Desktop" / "TextToVoice" / "voices" / "voicetraining"
+        folder = QFileDialog.getExistingDirectory(self, "Choose a voice training folder",
+                                                  str(candidate if candidate.is_dir() else Path.home()))
+        if not folder:
+            return
+        out = default_card_root()
+        out.mkdir(parents=True, exist_ok=True)
+        if QMessageBox.question(self, "Build voice model cards?",
+                f"Read the recordings in\n{folder}\n\nand write cards into\n{out}\n\n"
+                "Recordings are read, never moved or modified.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.Yes) != QMessageBox.StandardButton.Yes:
+            return
+        self.actor_status.setText(f"Building voice model cards into {out}")
+        self._begin("voice_cards", folder=Path(folder), out=out)
 
     def _actor_remove_profile(self) -> None:
         if self.actor_library is None or self.worker is not None:
@@ -1456,6 +1580,9 @@ class Studio(QMainWindow):
         self.cancel_button.setEnabled(self.worker is not None)
 
     def _begin(self, kind: str, **params):
+        if getattr(self, "image_studio", None) is not None and self.image_studio.job is not None:
+            QMessageBox.information(self, "Image task running", "Wait for or cancel the image task first.")
+            return
         if self.worker is not None:
             return
         self.player.stop()
@@ -1529,6 +1656,7 @@ class Studio(QMainWindow):
             str(self._voice_dir), "Voice recordings (*.wav *.mp3 *.mp4 *.flac *.ogg *.m4a)")
         if filename:
             self._reference_audio = Path(filename)
+            self.reference_start.setValue(0)
             self.ref_name.setText(filename)
 
     def _download(self):
@@ -1578,7 +1706,9 @@ class Studio(QMainWindow):
             self._begin("generate", voice=voice, directory=self._voice_dir,
                         text=self.text.toPlainText(), speed=self.speed.value(),
                         speaker_id=None, reference=self._reference_audio,
-                        base_voice=self.base_voice.currentData())
+                        base_voice=self.base_voice.currentData(),
+                        reference_start=self.reference_start.value(),
+                        reference_duration=self.reference_duration.value())
             return
         if not ready(voice, self._voice_dir):
             files = model_files(voice, self._voice_dir)
@@ -1607,6 +1737,13 @@ class Studio(QMainWindow):
                         and self.player.position() >= self._media_duration - 30)):
                 self.player.setPosition(0)
             self.player.play()
+
+    def _preview_reference(self):
+        if not self._reference_audio or not self._reference_audio.is_file():
+            QMessageBox.information(self, "Reference required", "Choose a reference recording first.")
+            return
+        self._begin("reference_preview", reference=self._reference_audio,
+                    start=self.reference_start.value(), duration=self.reference_duration.value())
 
     def _export(self):
         if not self.preview or not self.preview.is_file():
@@ -1661,6 +1798,14 @@ class Studio(QMainWindow):
             self._actor_refresh()
             self.actor_status.setText(f"Reusable voice profile saved: {result[2]}")
             self._status(f"Local voice reference ready for cloning: {result[2]}")
+        elif isinstance(result, tuple) and result[0] == "voice_import":
+            self._actor_refresh()
+            self.actor_status.setText(
+                f"Voice folder imported: {result[1]} new profiles, {result[2]} skipped, {result[3]} failed")
+            self._status(f"{result[1]} voice profiles added to the local voice list")
+        elif isinstance(result, tuple) and result[0] == "voice_cards":
+            self.actor_status.setText(f"Voice model cards written: {result[1]} → {result[2]}")
+            self._status(f"{result[1]} voice cards written to {result[2]}")
         elif isinstance(result, tuple) and result[0] == "neural_install":
             self.avatar_neural_status.setText("Neural model status: installed and ready")
             self.avatar_status.setText("Neural talking-head CPU models installed and verified")
@@ -1691,13 +1836,15 @@ class Studio(QMainWindow):
             self.actor_progress_bar.setValue(100)
             self.actor_status.setText(f"Rendered complete vlog dialogue to {result[1]}")
             self._status(f"Rendered character dialogue: {result[1]}")
-        elif isinstance(result, tuple) and result[0] == "generate":
+        elif isinstance(result, tuple) and result[0] in ("generate", "reference_preview"):
             old = self.preview
             self.preview = Path(result[1])
             self.player.setSource(QUrl.fromLocalFile(str(self.preview)))
             self.playback_bar.setValue(0)
             self.play_button.setText("▶  Play")
-            self._status("Voiceover generated. Play it or export as MP3/WAV.")
+            self._status("Reference excerpt ready. Press Play to check the speaker."
+                         if result[0] == "reference_preview" else
+                         "Voiceover generated. Play it or export as MP3/WAV.")
             if old and old != self.preview:
                 try:
                     old.unlink(missing_ok=True)
@@ -1765,6 +1912,10 @@ class Studio(QMainWindow):
             self._begin("dependencies")
 
     def closeEvent(self, event):
+        if getattr(self, "image_studio", None) is not None and self.image_studio.job is not None:
+            event.ignore()
+            QMessageBox.information(self, "Image task running", "Cancel or wait for the image task before closing.")
+            return
         if self.worker and self.worker.isRunning():
             event.ignore()
             QMessageBox.information(self, "Task still running",
@@ -1824,6 +1975,11 @@ if __name__ == "__main__":
         _restore_worker_stdio()
         sys.argv = [sys.argv[0], *sys.argv[2:]]
         from optional_worker import main as worker_main
-        worker_main()
+        try:
+            worker_main()
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            raise SystemExit(1)
     else:
         raise SystemExit(main())

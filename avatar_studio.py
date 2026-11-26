@@ -26,10 +26,10 @@ from typing import Callable
 
 PHOTO_TYPES = frozenset({".png", ".jpg", ".jpeg", ".webp", ".bmp"})
 AUDIO_TYPES = frozenset({".wav", ".mp3", ".flac", ".ogg", ".m4a", ".mp4"})
-STYLES = frozenset({"neural512", "neural256", "photo", "illustrated"})
+STYLES = frozenset({"neural512", "neural256", "photo", "illustrated", "still"})
 MAX_PHOTO_BYTES = 40 * 1024 * 1024
 MAX_AUDIO_BYTES = 2 * 1024 * 1024 * 1024
-MAX_DURATION_SECONDS = 30 * 60
+MAX_DURATION_SECONDS = 12 * 60 * 60
 SCHEMA = 1
 Progress = Callable[[float, str], None]
 Cancelled = Callable[[], bool]
@@ -221,21 +221,20 @@ def audio_envelope(wav: Path, frames_per_second: int) -> list[float]:
         if source.getnchannels() != 1 or source.getsampwidth() != 2:
             raise ValueError("Avatar renderer requires mono 16-bit audio")
         sample_rate = source.getframerate()
-        samples = np.frombuffer(source.readframes(source.getnframes()),
-                                dtype="<i2").astype(np.float32) / 32768.0
-    if samples.size == 0:
-        raise ValueError("Audio contains no samples")
-    nframes = math.ceil(samples.size * frames_per_second / sample_rate)
-    if nframes <= 0 or nframes > MAX_DURATION_SECONDS * frames_per_second:
-        raise ValueError("Avatar audio duration is outside the 30-minute limit")
-    energy = np.empty(nframes, dtype=np.float32)
-    # Audio windows centered on each output frame. A 32 ms window is sufficient
-    # for a responsive envelope while avoiding hard frame-to-frame flicker.
-    radius = max(1, round(sample_rate * 0.016))
-    for i in range(nframes):
-        center = round((i + 0.5) * sample_rate / frames_per_second)
-        segment = samples[max(0, center - radius):min(len(samples), center + radius)]
-        energy[i] = float(np.sqrt(np.mean(segment * segment))) if len(segment) else 0.0
+        total = source.getnframes()
+        nframes = math.ceil(total * frames_per_second / sample_rate)
+        if nframes <= 0 or nframes > MAX_DURATION_SECONDS * frames_per_second:
+            raise ValueError("Avatar audio must contain samples and last at most 12 hours")
+        energy = np.empty(nframes, dtype=np.float32)
+        # Read one small window per frame rather than hours of PCM into RAM.
+        radius = max(1, round(sample_rate * 0.016))
+        for i in range(nframes):
+            center = round((i + 0.5) * sample_rate / frames_per_second)
+            start, end = max(0, center - radius), min(total, center + radius)
+            source.setpos(min(start, total))
+            segment = np.frombuffer(source.readframes(max(0, end - start)),
+                                    dtype="<i2").astype(np.float32) / 32768.0
+            energy[i] = float(np.sqrt(np.mean(segment * segment))) if len(segment) else 0.0
     floor = float(np.percentile(energy, 17))
     top = float(np.percentile(energy, 92))
     if top <= max(0.002, floor * 1.2):
@@ -385,7 +384,29 @@ def render_avatar(photo: Path, audio: Path, destination: Path, *,
         with wave.open(str(audio_wav), "rb") as reader:
             duration = reader.getnframes() / reader.getframerate()
         if not .2 < duration <= MAX_DURATION_SECONDS:
-            raise ValueError("Avatar audio must last 0.2 seconds to 30 minutes")
+            raise ValueError("Avatar audio must last 0.2 seconds to 12 hours")
+        if style == "still":
+            from neural_avatar import _run_checked, _environment
+            image = workspace / "image.png"
+            portrait_image(photo, resolution, "photo").save(image, "PNG")
+            report(.1, "Encoding image and full narration as MP4 on CPU")
+            _run_checked([
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+                "-loop", "1", "-framerate", str(fps), "-i", str(image),
+                "-i", str(audio_wav), "-map", "0:v:0", "-map", "1:a:0",
+                "-c:v", "libx264", "-tune", "stillimage", "-preset", "veryfast",
+                "-threads", "2", "-crf", "23", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "160k", "-t", str(duration),
+                "-movflags", "+faststart", "-f", "mp4", str(output),
+            ], workspace, _environment(), report, stopped, timeout=86400,
+                stage="Encoding narrated image MP4")
+            if stopped():
+                raise InterruptedError("Video render cancelled")
+            if destination.exists():
+                raise FileExistsError(f"Video export already exists: {destination}")
+            os.replace(output, destination)
+            report(1., f"Narrated image video saved: {destination}")
+            return destination
         envelope = audio_envelope(audio_wav, fps)
         if stopped():
             raise InterruptedError("Avatar render cancelled")

@@ -151,22 +151,39 @@ echo First launch may take longer as bundled models are extracted...
 
 set "ICON_ARGS="
 if exist "assets\app.ico" set "ICON_ARGS=--icon=assets\app.ico"
+set "PYTHONPATH=%CD%\bundle\full\openvoice_code;%PYTHONPATH%"
+rem Prevent unrelated apps' ICU and runtime DLLs on PATH from entering the EXE.
+set "PATH=%CD%\.venv\Scripts;%SystemRoot%\System32;%SystemRoot%"
 ".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onefile --windowed ^
  --name "BGGremlin-TTV" ^
  --add-data "assets;assets" ^
  --add-data "bundle\voices;voices" ^
  --add-data "optional_worker.py;." ^
+ --add-data "image_worker.py;." ^
  --add-data "bundle\full;offline" ^
- --collect-all "torch" ^
+ --paths "bundle\full\openvoice_code" ^
+ --collect-all "openvoice" ^
+ --copy-metadata "torch" ^
  --collect-all "torchaudio" ^
  --collect-all "chatterbox" ^
  --collect-all "perth" ^
- --collect-all "transformers" ^
- --collect-all "diffusers" ^
+ --collect-data "transformers" ^
+ --copy-metadata "transformers" ^
+ --hidden-import "transformers.models.auto.tokenization_auto" ^
+ --hidden-import "transformers.models.gpt2.tokenization_gpt2" ^
+ --hidden-import "transformers.models.gpt2.modeling_gpt2" ^
+ --hidden-import "transformers.models.gpt2.configuration_gpt2" ^
+ --hidden-import "transformers.models.llama.modeling_llama" ^
+ --hidden-import "transformers.models.llama.configuration_llama" ^
+ --hidden-import "transformers.generation.utils" ^
+ --collect-data "diffusers" ^
+ --recursive-copy-metadata "diffusers" ^
  --collect-all "s3tokenizer" ^
  --collect-all "safetensors" ^
  --collect-all "librosa" ^
  --collect-all "eng_to_ipa" ^
+ --collect-all "inflect" ^
+ --collect-all "typeguard" ^
  --collect-all "cn2an" ^
  --collect-all "pypinyin" ^
  --collect-all "jieba" ^

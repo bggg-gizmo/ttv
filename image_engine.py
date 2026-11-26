@@ -1,0 +1,203 @@
+"""Local CPU image-to-image runtime, isolated from the voice engines."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+MODEL_ID = "Lykon/dreamshaper-8"
+MODEL_REVISION = "a7e52b98680b1ba8ff7bce97c7f9f2e2e5337917"
+MODEL_URL = "https://huggingface.co/Lykon/dreamshaper-8"
+
+
+def image_home() -> Path:
+    from optional_engines import engine_home
+    return engine_home() / "image-studio"
+
+
+def image_python() -> Path:
+    return image_home() / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
+def image_ready() -> bool:
+    root = image_home()
+    return (image_python().is_file() and (root / ".ready-v1").is_file()
+            and (root / "model/unet/diffusion_pytorch_model.fp16.safetensors").is_file()
+            and (root / "model/text_encoder/model.fp16.safetensors").is_file()
+            and (root / "model/vae/diffusion_pytorch_model.fp16.safetensors").is_file())
+
+
+def _peft_ok() -> bool:
+    """diffusers 0.35.1 refuses to import below peft 0.17, so the pin must match the wheel."""
+    site = image_python().parent.parent / "Lib/site-packages"
+    return bool(list(site.glob("peft-0.17.*.dist-info")) or list(site.glob("peft-0.1[89]*.dist-info"))
+                or list(site.glob("peft-0.[2-9]*.dist-info")))
+
+
+def _environment() -> dict:
+    env = os.environ.copy()
+    root = image_home()
+    env.update({"CUDA_VISIBLE_DEVICES": "-1", "OMP_NUM_THREADS": "4", "MKL_NUM_THREADS": "4",
+                "TOKENIZERS_PARALLELISM": "false", "PYTHONUNBUFFERED": "1",
+                "HF_HOME": str(root / "download-cache"),
+                "UV_PYTHON_INSTALL_DIR": str(root.parent / "tools/python"),
+                "UV_CACHE_DIR": str(root.parent / "tools/uv-cache"), "UV_NO_PROGRESS": "1"})
+    windows = Path(env.get("SystemRoot", "C:/Windows"))
+    env["PATH"] = os.pathsep.join((str(image_python().parent), str(windows / "System32"), str(windows)))
+    env["PYTHONFAULTHANDLER"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    return env
+
+
+def _worker(mode: str, request: dict, progress, cancelled) -> None:
+    from optional_engines import _run
+    root = image_home()
+    (root / "jobs").mkdir(parents=True, exist_ok=True)
+    script = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "image_worker.py"
+    with tempfile.TemporaryDirectory(prefix="image-", dir=root / "jobs") as temp:
+        job = Path(temp) / "request.json"
+        job.write_text(json.dumps(request), encoding="utf-8")
+        env = _environment()
+        if mode != "prepare":
+            env.update({"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
+        _run([str(image_python()), "-u", str(script), mode, str(job)], progress,
+             cancelled, env, timeout=7200)
+
+
+def install_image_engine(progress, cancelled) -> None:
+    from optional_engines import _uv, _run
+    if image_ready():
+        if not _peft_ok():
+            _run([str(_uv(progress, cancelled)), "pip", "install", "--python", str(image_python()),
+                  "peft==0.17.1"], progress, cancelled, _environment(), timeout=1800)
+        progress(1.0, "Local image model is ready")
+        return
+    root = image_home()
+    root.mkdir(parents=True, exist_ok=True)
+    uv = _uv(progress, cancelled)
+    env = _environment()
+    progress(.02, "Preparing isolated Python 3.11 for image editing")
+    _run([str(uv), "python", "install", "3.11"], progress, cancelled, env, timeout=1800)
+    if not image_python().is_file():
+        _run([str(uv), "venv", "--python", "3.11", str(root / "venv")], progress, cancelled, env)
+    progress(.10, "Installing CPU-only image inference libraries")
+    _run([str(uv), "pip", "install", "--python", str(image_python()), "--index-url",
+          "https://download.pytorch.org/whl/cpu", "torch==2.6.0"], progress, cancelled, env,
+         timeout=3600)
+    _run([str(uv), "pip", "install", "--python", str(image_python()),
+          "diffusers==0.35.1", "transformers==4.44.2", "accelerate==1.10.1",
+          "huggingface-hub==0.34.4", "safetensors==0.5.3", "numpy==1.26.4",
+          "Pillow==11.3.0", "peft==0.17.1"], progress, cancelled, env, timeout=3600)
+    progress(.4, "Preparing the local DreamShaper 8 model")
+    _worker("prepare", {"model_id": MODEL_ID, "revision": MODEL_REVISION,
+                        "model_dir": str(root / "model")}, progress, cancelled)
+    (root / ".ready-v1").write_text(json.dumps({"model": MODEL_ID, "revision": MODEL_REVISION,
+        "device": "cpu", "smoke_test": "real image-to-image passed", "optional_safety_checker": False}),
+        encoding="utf-8")
+    progress(1.0, "Image model installed and tested on CPU")
+
+
+def _ffmpeg() -> Path | None:
+    """Reuse a bundled FFmpeg (the avatar engine ships one) instead of downloading another."""
+    from optional_engines import engine_home
+    for candidate in (engine_home() / "sadtalker" / "tools" / "ffmpeg.exe",
+                      engine_home() / "sadtalker" / "ffmpeg" / "bin" / "ffmpeg.exe",
+                      engine_home() / "tools" / "ffmpeg.exe"):
+        if candidate.is_file():
+            return candidate
+    import shutil
+    found = shutil.which("ffmpeg")
+    return Path(found) if found else None
+
+
+def unremember_image(source: Path | None, gif: Path, prompt: str, negative: str, strength: float,
+                     steps: int, guidance: float, seed: int, max_edge: int, fps: int, progress,
+                     cancelled, *, model_dir: Path | None = None, lora: Path | None = None,
+                     lora_scale: float = 1.) -> None:
+    """Render once, keep every denoising step, and save the reversed sequence as a GIF."""
+    if not image_ready():
+        raise RuntimeError("Install the local image model first")
+    gif = Path(gif)
+    if gif.exists() or gif.with_suffix(".json").exists() or gif.with_suffix(".mp4").exists():
+        raise ValueError("Choose a new output filename")
+    if gif.suffix.lower() != ".gif":
+        raise ValueError("Save the unremembering sequence as GIF")
+    if source is not None and not Path(source).is_file():
+        raise ValueError("Choose an existing source image")
+    if not prompt.strip():
+        raise ValueError("Describe the image you want")
+    if not 2 <= steps <= 60 or not 1 <= guidance <= 15 or not 2 <= fps <= 30:
+        raise ValueError("Frames, guidance or playback speed are outside the supported range")
+    if max_edge not in (256, 384, 512, 768) or seed < -1 or seed > 2**31 - 1:
+        raise ValueError("Invalid image size or seed")
+    if model_dir and not (Path(model_dir) / "model_index.json").is_file():
+        raise ValueError("Choose a local SD 1.5 Diffusers model folder with model_index.json")
+    if lora and (not Path(lora).is_file() or Path(lora).suffix.lower() != ".safetensors"):
+        raise ValueError("Choose a local SD 1.5 LoRA .safetensors file")
+    gif.parent.mkdir(parents=True, exist_ok=True)
+    ffmpeg = _ffmpeg()
+    _worker("unremember", {"source": str(source) if source else None, "gif": str(gif),
+        "output": str(gif.with_name(gif.stem + ".png")),
+        "frames_dir": str(gif.with_name(gif.stem + "-frames")),
+        "prompt": prompt, "negative": negative, "strength": strength, "steps": steps,
+        "guidance": guidance, "seed": seed, "max_edge": max_edge, "fps": fps,
+        "ffmpeg": str(ffmpeg) if ffmpeg else None,
+        "model_dir": str(model_dir or image_home() / "model"),
+        "lora": str(lora) if lora else None, "lora_scale": lora_scale}, progress, cancelled)
+    if not gif.is_file() or gif.stat().st_size < 100:
+        raise RuntimeError("The image engine did not produce a GIF")
+
+
+def _check_size(width: int | None, height: int | None) -> tuple[int | None, int | None]:
+    """Aspect presets must stay inside what a 4-core CPU can actually render."""
+    if width is None and height is None:
+        return None, None
+    width, height = int(width or 512), int(height or 512)
+    for value in (width, height):
+        if not 64 <= value <= 1024 or value % 8:
+            raise ValueError("Image size must be 64–1024 px and a multiple of 8")
+    if width * height > 786_432:
+        raise ValueError("Image area is too large for CPU inference (max 786,432 px)")
+    return width, height
+
+
+def generate_image(source: Path | None, output: Path, prompt: str, negative: str, strength: float,
+                   steps: int, guidance: float, seed: int, max_edge: int, progress, cancelled,
+                   *, model_dir: Path | None = None, lora: Path | None = None,
+                   lora_scale: float = 1., width: int | None = None,
+                   height: int | None = None) -> None:
+    if not image_ready():
+        raise RuntimeError("Install the local image model first")
+    source, output = Path(source) if source is not None else None, Path(output)
+    if source is not None and not source.is_file():
+        raise ValueError("Choose an existing source image")
+    if output.exists() or output.with_suffix(".json").exists() or (source and source.resolve() == output.resolve()):
+        raise ValueError("Choose a new output filename")
+    if output.suffix.lower() != ".png":
+        raise ValueError("Save edited images as PNG")
+    if not prompt.strip():
+        raise ValueError("Describe the edit you want")
+    if not .1 <= strength <= .95 or not 4 <= steps <= 60 or not 1 <= guidance <= 15:
+        raise ValueError("Image settings are outside the supported range")
+    width, height = _check_size(width, height)
+    if width is None and max_edge not in (256, 384, 512, 768):
+        raise ValueError("Invalid image size or seed")
+    if seed < -1 or seed > 2**31 - 1:
+        raise ValueError("Invalid image size or seed")
+    if model_dir and not (Path(model_dir) / "model_index.json").is_file():
+        raise ValueError("Choose a local SD 1.5 Diffusers model folder with model_index.json")
+    if lora and (not Path(lora).is_file() or Path(lora).suffix.lower() != ".safetensors"):
+        raise ValueError("Choose a local SD 1.5 LoRA .safetensors file")
+    if not 0 <= lora_scale <= 2:
+        raise ValueError("LoRA weight must be between 0 and 2")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    _worker("generate", {"source": str(source) if source else None, "output": str(output),
+        "prompt": prompt, "negative": negative, "strength": strength, "steps": steps,
+        "guidance": guidance, "seed": seed, "max_edge": max_edge,
+        "width": width, "height": height,
+        "model_dir": str(model_dir or image_home() / "model"),
+        "lora": str(lora) if lora else None, "lora_scale": lora_scale}, progress, cancelled)
+    if not output.is_file() or output.stat().st_size < 100:
+        raise RuntimeError("The image engine did not produce an output")

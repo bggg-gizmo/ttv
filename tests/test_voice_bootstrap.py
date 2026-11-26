@@ -31,7 +31,8 @@ class VoicePathDiscoveryTests(unittest.TestCase):
              patch.dict(os.environ, {"TTV_VOICE_SOURCE": ""}):
             self.assertEqual(voice_discovery.choose_voice_source(), existing)
             self.assertEqual(default_voice_directory(), existing)
-            self.assertNotIn("mrtoo", str(voice_discovery.choose_voice_source()))
+            self.assertEqual(voice_discovery.choose_voice_source().relative_to(self.root),
+                             Path("Desktop/TextToVoice/voices"))
 
     def test_onedrive_desktop_is_reused_when_normal_desktop_is_absent(self):
         existing = self.root / "OneDrive" / "Desktop" / "TextToVoice" / "voices"
@@ -216,7 +217,8 @@ class BootstrapSafetyTests(unittest.TestCase):
     def test_windows_cmd_runs_bootstrap_even_with_existing_python_env(self):
         script = (Path(__file__).resolve().parents[1] / "run_windows.cmd").read_text(
             encoding="utf-8")
-        self.assertIn("if not errorlevel 1 goto prepare_voices", script)
+        self.assertIn("if not errorlevel 1 goto source_selftest", script)
+        self.assertIn(':source_selftest', script)
         self.assertIn("bootstrap_voices.py", script)
         self.assertIn("TTV_SKIP_VOICE_BOOTSTRAP", script)
         self.assertIn('if defined TTV_VOICE_SOURCE (', script)

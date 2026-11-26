@@ -111,6 +111,30 @@ class ReferenceMediaTests(unittest.TestCase):
         self.assertEqual(library.profile_reference(profile).read_bytes(),
                          recording.read_bytes())
 
+    def test_short_reference_is_rejected_without_leaving_partial_audio(self):
+        output = self.root / "too-short.wav"
+        with self.assertRaisesRegex(ValueError, "more than 7 seconds"):
+            normalise_reference(self.speech, output, lambda *_: None,
+                                lambda: False, min_seconds=7.0)
+        self.assertFalse(output.exists())
+        self.assertTrue(self.speech.is_file())
+
+    def test_selected_reference_excerpt_has_the_requested_duration(self):
+        original = self.speech.read_bytes()
+        output = self.root / "selected-excerpt.wav"
+        normalise_reference(self.speech, output, lambda *_: None, lambda: False,
+                            start_seconds=1.25, duration_seconds=2.5)
+        with wave.open(str(output), "rb") as audio:
+            self.assertAlmostEqual(audio.getnframes() / audio.getframerate(), 2.5, places=2)
+        self.assertEqual(self.speech.read_bytes(), original)
+
+    def test_invalid_reference_range_is_rejected_before_encoding(self):
+        output = self.root / "invalid.wav"
+        with self.assertRaises(ValueError):
+            normalise_reference(self.speech, output, lambda *_: None, lambda: False,
+                                start_seconds=-2, duration_seconds=10)
+        self.assertFalse(output.exists())
+
     def test_mp4_without_audio_stream_is_rejected_without_saving_profile(self):
         recording = self.make_mp4(self.root / "silent-video.mp4", with_audio=False)
         library = ActorLibrary(self.root / "no-audio-library")

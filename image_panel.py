@@ -1,0 +1,318 @@
+"""Image Studio controls for local still-image editing."""
+from pathlib import Path
+from datetime import datetime
+
+from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtGui import QPixmap
+from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
+    QFileDialog, QTextEdit, QLineEdit, QDoubleSpinBox, QSpinBox, QComboBox, QProgressBar,
+    QMessageBox, QScrollArea)
+
+from image_engine import image_ready, install_image_engine, generate_image, unremember_image
+
+
+class ImageJob(QThread):
+    update = Signal(float, str)
+    success = Signal(str)
+    failure = Signal(str)
+
+    def __init__(self, settings=None, mode="generate"):
+        super().__init__()
+        self.settings = settings
+        self.mode = mode
+
+    def run(self):
+        try:
+            if self.settings is None:
+                install_image_engine(self.update.emit, self.isInterruptionRequested)
+                self.success.emit("")
+            elif self.mode == "unremember":
+                unremember_image(**self.settings, progress=self.update.emit,
+                                 cancelled=self.isInterruptionRequested)
+                self.success.emit(str(self.settings["gif"]))
+            else:
+                generate_image(**self.settings, progress=self.update.emit,
+                               cancelled=self.isInterruptionRequested)
+                self.success.emit(str(self.settings["output"]))
+        except Exception as error:
+            self.failure.emit(str(error))
+
+
+class ImageStudio(QScrollArea):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWidgetResizable(True)
+        self.source = None
+        self.job = None
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(24, 24, 24, 24)
+        title = QLabel("Image Studio")
+        title.setObjectName("heading")
+        layout.addWidget(title)
+        note = QLabel("Create images from text or edit an image locally on CPU. Use DreamShaper 8 or a local SD 1.5 Diffusers folder, with an optional SD 1.5 LoRA. Lower change strength preserves more of a source image.")
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        self.status = QLabel("Local CPU model: " + ("ready" if image_ready() else "setup required"))
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.install = QPushButton("Install / repair local image model")
+        self.install.clicked.connect(self.install_model)
+        layout.addWidget(self.install)
+        self.mode = QComboBox()
+        self.mode.addItem("Text → image", "text")
+        self.mode.addItem("Image → image", "edit")
+        self.mode.addItem("Unremembering photograph", "unremember")
+        layout.addWidget(self.mode)
+        from style_library import ART_STYLES, MIX_STYLES, SHOT_TYPES, COLORS, EFFECTS, SHAPES
+        style_row = QHBoxLayout()
+        def _pick(label, entries, placeholder):
+            box = QComboBox()
+            box.addItem(placeholder, "")
+            for entry in entries:
+                box.addItem(entry.name if hasattr(entry, "name") else entry[0],
+                            entry.name if hasattr(entry, "name") else entry[0])
+            group = QVBoxLayout()
+            group.addWidget(QLabel(label))
+            group.addWidget(box)
+            style_row.addLayout(group)
+            return box
+        self.shot_pick = _pick("Shot", SHOT_TYPES, "No shot")
+        self.color_pick = _pick("Colour", COLORS, "No colour")
+        self.effect_pick = _pick("Effect", EFFECTS, "No effect")
+        self.style_pick = _pick("Art style", ART_STYLES, "No style")
+        self.mix_pick = _pick("Style mixing", MIX_STYLES, "Not mix")
+        self.shape_pick = _pick("Shape", SHAPES, "Square 512x512")
+        layout.addLayout(style_row)
+        from ttv_core import read_settings
+        saved = read_settings()
+        self.model_dir = QLineEdit(saved.get("image_model_dir", ""))
+        self.model_dir.setPlaceholderText("Bundled DreamShaper 8 (or select a local SD 1.5 Diffusers folder)")
+        model_pick = QPushButton("Choose model folder…")
+        model_pick.clicked.connect(lambda: self.choose_asset(self.model_dir, True))
+        model_row = QHBoxLayout()
+        model_row.addWidget(self.model_dir, 1)
+        model_row.addWidget(model_pick)
+        layout.addLayout(model_row)
+        self.lora = QLineEdit(saved.get("image_lora", ""))
+        self.lora.setPlaceholderText("Optional local SD 1.5 LoRA .safetensors")
+        lora_pick = QPushButton("Choose LoRA…")
+        lora_pick.clicked.connect(lambda: self.choose_asset(self.lora, False))
+        self.lora_scale = QDoubleSpinBox()
+        self.lora_scale.setRange(0, 2)
+        self.lora_scale.setSingleStep(.1)
+        self.lora_scale.setValue(1.)
+        lora_row = QHBoxLayout()
+        lora_row.addWidget(self.lora, 1)
+        lora_row.addWidget(lora_pick)
+        lora_row.addWidget(QLabel("Weight"))
+        lora_row.addWidget(self.lora_scale)
+        layout.addLayout(lora_row)
+        self.pick = QPushButton("Choose source image…")
+        self.pick.clicked.connect(self.choose_source)
+        layout.addWidget(self.pick)
+        self.filename = QLabel("No source image selected")
+        layout.addWidget(self.filename)
+        self.preview = QLabel()
+        self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.preview.setMinimumHeight(260)
+        layout.addWidget(self.preview)
+        layout.addWidget(QLabel("Describe the result you want"))
+        self.prompt = QTextEdit()
+        self.prompt.setPlaceholderText("For example: turn this portrait into a watercolor illustration")
+        self.prompt.setMaximumHeight(110)
+        layout.addWidget(self.prompt)
+        self.negative = QLineEdit()
+        self.negative.setPlaceholderText("Optional negative prompt")
+        layout.addWidget(self.negative)
+        controls = QHBoxLayout()
+        self.strength = QDoubleSpinBox()
+        self.strength.setRange(.1, .95)
+        self.strength.setSingleStep(.05)
+        self.strength.setValue(.35)
+        self.steps = QSpinBox()
+        self.steps.setRange(4, 60)
+        self.steps.setValue(20)
+        self.guidance = QDoubleSpinBox()
+        self.guidance.setRange(1, 15)
+        self.guidance.setValue(7)
+        self.seed = QSpinBox()
+        self.seed.setRange(-1, 2**31 - 1)
+        self.seed.setSpecialValueText("Random")
+        self.seed.setValue(-1)
+        self.size = QComboBox()
+        for label, edge in (("256 · fastest",256),("384 · quick",384),("512 · standard",512),("768 · detailed",768)):
+            self.size.addItem(label,edge)
+        self.size.setCurrentIndex(2)
+        self.fps = QSpinBox()
+        self.fps.setRange(2, 30)
+        self.fps.setValue(8)
+        for label, widget in (("Change strength",self.strength),("Steps",self.steps),
+                              ("Guidance",self.guidance),("Seed",self.seed),("Max edge",self.size),
+                              ("GIF fps",self.fps)):
+            group = QVBoxLayout()
+            group.addWidget(QLabel(label))
+            group.addWidget(widget)
+            controls.addLayout(group)
+        layout.addLayout(controls)
+        presets = QHBoxLayout()
+        for label, edge, step_count, preset_fps in (("Draft · 256 / 6 steps", 256, 6, None),
+                                                    ("Final · 512 / 20 steps", 512, 20, None),
+                                                    ("Forget a face · 384 / 40 steps", 384, 40, 3)):
+            button = QPushButton(label)
+            button.setObjectName("secondary")
+            button.clicked.connect(lambda _=False, e=edge, s=step_count, f=preset_fps:
+                                   self.apply_preset(e, s, f))
+            presets.addWidget(button)
+        layout.addLayout(presets)
+        self.render = QPushButton("Generate image…")
+        self.render.clicked.connect(self.generate)
+        layout.addWidget(self.render)
+        self.progress = QProgressBar()
+        layout.addWidget(self.progress)
+        self.cancel = QPushButton("Cancel image task")
+        self.cancel.setEnabled(False)
+        self.cancel.clicked.connect(lambda: self.job.requestInterruption() if self.job else None)
+        layout.addWidget(self.cancel)
+        layout.addWidget(QLabel("Model: DreamShaper 8 · OpenRAIL-M · local inference · PNG export"))
+        layout.addStretch()
+        self.setWidget(content)
+        self.mode.currentIndexChanged.connect(self.mode_changed)
+        self.mode_changed()
+
+    def apply_preset(self, edge, steps, fps=None):
+        index = self.size.findData(edge)
+        if index >= 0:
+            self.size.setCurrentIndex(index)
+        self.steps.setValue(steps)
+        if fps is not None:
+            self.fps.setValue(fps)
+        self.status.setText(f"Preset applied: {edge} px · {steps} steps"
+                            + (f" · {fps} fps" if fps is not None else ""))
+
+    def mode_changed(self):
+        mode = self.mode.currentData()
+        shows_source = mode in ("edit", "unremember")
+        self.pick.setVisible(shows_source)
+        self.filename.setVisible(shows_source)
+        self.strength.setEnabled(mode == "edit")
+        self.fps.setEnabled(mode == "unremember")
+        if mode == "unremember":
+            # One frame per denoising step, so few steps read as corruption: keep it dense and slow.
+            if self.steps.value() < 10:
+                self.steps.setValue(20)
+            if self.fps.value() > 4:
+                self.fps.setValue(3)
+        self.render.setText("Generate unremembering GIF…" if mode == "unremember" else "Generate image…")
+
+    def choose_asset(self, field, folder):
+        if folder:
+            name = QFileDialog.getExistingDirectory(self, "Choose local SD 1.5 Diffusers folder", field.text())
+        else:
+            name, _ = QFileDialog.getOpenFileName(self, "Choose local SD 1.5 LoRA", field.text(),
+                                                 "LoRA (*.safetensors)")
+        if name:
+            field.setText(name)
+
+    def choose_source(self):
+        name, _ = QFileDialog.getOpenFileName(self, "Choose source image", "",
+            "Images (*.png *.jpg *.jpeg *.webp *.bmp)")
+        if name:
+            self.source = Path(name)
+            self.filename.setText(name)
+            self.show_preview(self.source)
+
+    def show_preview(self, path):
+        pixmap = QPixmap(str(path))
+        self.preview.setPixmap(pixmap.scaled(560, 350, Qt.AspectRatioMode.KeepAspectRatio,
+                                             Qt.TransformationMode.SmoothTransformation))
+
+    def install_model(self):
+        if self.job is None:
+            self.start_job(ImageJob())
+
+    def generate(self):
+        if self.job is not None:
+            return
+        if not image_ready():
+            QMessageBox.information(self, "Image setup required", "Install the local image model first.")
+            return
+        mode = self.mode.currentData()
+        editing = mode in ("edit", "unremember")
+        needs_source = mode == "edit"
+        if (needs_source and self.source is None) or not self.prompt.toPlainText().strip():
+            QMessageBox.information(self, "Image prompt required", "Enter a prompt; image editing also needs a source image.")
+            return
+        from ttv_core import read_settings, save_settings
+        from style_library import compose, shape
+        settings = {key: value for key, value in read_settings().items()}
+        picked = {"shot": self.shot_pick.currentData(), "color": self.color_pick.currentData(),
+                  "effect": self.effect_pick.currentData(), "style": self.style_pick.currentData(),
+                  "mix": self.mix_pick.currentData()}
+        composed = compose(self.prompt.toPlainText(), picked["style"], picked["mix"],
+                           picked["shot"], picked["color"], picked["effect"])
+        width, height = shape(self.shape_pick.currentData()) or (None, None)
+        shared = {"source": self.source if editing else None,
+                  "prompt": composed, "negative": self.negative.text(),
+                  "strength": self.strength.value(), "steps": self.steps.value(),
+                  "guidance": self.guidance.value(), "seed": self.seed.value(),
+                  "max_edge": self.size.currentData(), "width": width, "height": height,
+                  "model_dir": Path(self.model_dir.text().strip()) if self.model_dir.text().strip() else None,
+                  "lora": Path(self.lora.text().strip()) if self.lora.text().strip() else None,
+                  "lora_scale": self.lora_scale.value()}
+        if mode == "unremember":
+            default = "TTV-unremember-" + datetime.now().strftime("%Y%m%d-%H%M%S") + ".gif"
+            name, _ = QFileDialog.getSaveFileName(self, "Save unremembering GIF",
+                str(Path.home()/"Pictures"/default), "GIF (*.gif)")
+            if name:
+                settings.update({"image_model_dir": self.model_dir.text().strip(),
+                                 "image_lora": self.lora.text().strip()})
+                save_settings(settings)
+                self.start_job(ImageJob(shared | {"gif": Path(name), "fps": self.fps.value()},
+                                        mode="unremember"))
+            return
+        default = "TTV-image-" + datetime.now().strftime("%Y%m%d-%H%M%S") + ".png"
+        name, _ = QFileDialog.getSaveFileName(self, "Save image", str(Path.home()/"Pictures"/default), "PNG (*.png)")
+        if name:
+            settings.update({"image_model_dir": self.model_dir.text().strip(),
+                             "image_lora": self.lora.text().strip()})
+            save_settings(settings)
+            self.start_job(ImageJob(shared | {"output": Path(name)}))
+
+    def start_job(self, job):
+        owner = self.window()
+        if getattr(owner, "worker", None) is not None:
+            QMessageBox.information(self, "Voice or avatar task running", "Wait for or cancel the active task first.")
+            job.deleteLater()
+            return
+        self.job = job
+        self.install.setEnabled(False)
+        self.render.setEnabled(False)
+        self.pick.setEnabled(False)
+        self.cancel.setEnabled(True)
+        self.progress.setRange(0,0)
+        job.update.connect(lambda p,m:self.status.setText(m))
+        job.success.connect(self.completed)
+        job.failure.connect(self.failed)
+        job.finished.connect(self.released)
+        job.start()
+
+    def completed(self, output):
+        self.status.setText("Image saved: " + output if output else "Local image model installed and CPU-tested")
+        if output:
+            self.show_preview(output)
+
+    def failed(self, message):
+        self.status.setText(message)
+        QMessageBox.warning(self,"Image task failed",message)
+
+    def released(self):
+        job, self.job = self.job, None
+        if job:
+            job.deleteLater()
+        self.install.setEnabled(True)
+        self.render.setEnabled(True)
+        self.pick.setEnabled(True)
+        self.cancel.setEnabled(False)
+        self.progress.setRange(0,100)
+        self.progress.setValue(100 if image_ready() else 0)

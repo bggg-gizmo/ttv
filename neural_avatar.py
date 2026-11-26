@@ -74,13 +74,13 @@ MODEL_ASSETS = (
         "gfpgan/weights/alignment_WFLW_4HG.pth",
         FACEXLIB_RELEASE + "/alignment_WFLW_4HG.pth",
         193_670_248,
-        "1fdf127271fbeccb6408221b642eead8557bfa37cfa57fc46c07abfb5222d4f3",
+        "bbfd137307a4c7debd5c283b9b0ce539466cee417ac0a155e184d857f9f2899c",
     ),
     VerifiedModel(
         "gfpgan/weights/detection_Resnet50_Final.pth",
         FACEXLIB_RELEASE + "/detection_Resnet50_Final.pth",
         109_497_761,
-        "22081f8f3c7e7b6d1e43c5b8b6038f4989063544eb1c40a5a30f14d7b233a0b8",
+        "6d1de9c2944f2ccddca5f5e010ea5ae64a39845a86311af6fdf30841b0a5a16d",
     ),
 )
 
@@ -93,7 +93,7 @@ ENGINE_PACKAGES = (
     "imageio==2.19.3", "imageio-ffmpeg==0.4.7",
     "face_alignment==1.3.5", "kornia==0.6.8", "tqdm",
     "yacs==0.1.8", "PyYAML==6.0.1", "joblib==1.1.0",
-    "scikit-image==0.19.3", "basicsr==1.4.2",
+    "scikit-image==0.19.3", "lmdb==1.4.1", "basicsr==1.4.2",
     "facexlib==0.3.0", "gfpgan==1.3.8",
     "safetensors==0.4.5", "setuptools<81",
 )
@@ -304,7 +304,11 @@ def _environment() -> dict:
     env["HF_HUB_OFFLINE"] = "1"
     env["TRANSFORMERS_OFFLINE"] = "1"
     ffmpeg_dir = root / "tools"
-    env["PATH"] = str(ffmpeg_dir) + os.pathsep + env.get("PATH", "")
+    windows = Path(env.get("SystemRoot", "C:/Windows"))
+    env["PATH"] = os.pathsep.join((str(ffmpeg_dir), str(neural_python().parent),
+                                   str(windows / "System32"), str(windows)))
+    env["PYTHONFAULTHANDLER"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
     return env
 
 
@@ -426,7 +430,7 @@ def _verify_real_inference(progress: Progress, cancelled: Cancelled) -> None:
         progress(.95, "Checking actual 256px neural inference using official sample assets")
         _run_checked([
             imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-loglevel", "error",
-            "-nostdin", "-y", "-i", str(recording), "-t", "2.6",
+            "-nostdin", "-y", "-i", str(recording), "-t", "0.64",
             "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le",
             "-f", "wav", str(sample),
         ], code, _environment(), progress, cancelled, timeout=120,
@@ -544,8 +548,8 @@ def _normalize_audio(audio: Path, out: Path, progress: Progress, cancelled: Canc
     import wave
     with wave.open(str(out), "rb") as wav:
         duration = wav.getnframes() / wav.getframerate()
-    if duration < .5 or duration > 1800:
-        raise ValueError("Neural avatar audio must last 0.5 seconds to 30 minutes")
+    if duration < .5 or duration > 12 * 3600:
+        raise ValueError("Neural avatar audio must last 0.5 seconds to 12 hours")
     return duration
 
 
@@ -631,61 +635,106 @@ def render_neural_avatar(
             "automatically install/repair the CPU talking-head engine.")
     _check_cancel(stopped)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="ttv-neural-", dir=destination.parent) as temp:
-        work = Path(temp)
-        prepared_photo = work / "portrait.png"
-        prepared_audio = work / "narration.wav"
-        _prepare_photo(photo, prepared_photo)
-        duration = _normalize_audio(audio, prepared_audio, report, stopped)
-        # Eight-second clips avoid keeping a full-vlog frame tensor in RAM.
-        # Whole video is assembled after the neural model workers have exited.
-        segment_duration = 8.0
-        count = math.ceil(duration / segment_duration)
-        clips: list[Path] = []
-        for index in range(count):
-            _check_cancel(stopped)
-            start = index * segment_duration
-            length = min(segment_duration, duration - start)
-            segment = work / f"segment_{index:04d}"
-            wav = _segment_audio(prepared_audio, segment, start, length, stopped)
-            result_dir = segment / "result"
-            result_dir.mkdir(parents=True)
-            report(.04 + .82 * (index / count),
-                   f"Neural face/head/eye animation: section {index + 1} of {count}")
-            cmd = [
-                str(neural_python()), "-u",
-                str(neural_home() / "code" / "inference.py"),
-                "--driven_audio", str(wav),
-                "--source_image", str(prepared_photo),
-                "--result_dir", str(result_dir),
-                "--checkpoint_dir", str(neural_home() / "code" / "checkpoints"),
-                "--cpu", "--size", str(size), "--batch_size", "1",
-                "--preprocess", "crop",
-                "--pose_style", "0", "--expression_scale", "1.0",
-            ]
-            _run_checked(
-                cmd, neural_home() / "code", _environment(),
-                lambda fraction, message, index=index: report(
-                    .04 + .82 * (index / count),
-                    f"Neural section {index + 1}/{count}: {message[-150:]}"),
-                stopped, timeout=7200,
-                stage=f"Neural face animation {index + 1}/{count}")
-            files = sorted(result_dir.glob("*.mp4"))
-            if not files:
-                raise RuntimeError(
-                    "SadTalker neural inference completed without a rendered MP4. "
-                    "Check that a front-facing human face is detectable.")
-            clips.append(files[-1])
-            report(.04 + .82 * ((index + 1) / count),
-                   f"Rendered neural section {index + 1}/{count}")
-        output = work / "neural-result.mp4"
-        report(.88, "Combining realistic head motion, lip-sync and your voice")
-        _merge_video(clips, prepared_audio, output, duration, resolution, fps, stopped, report)
-        if not output.is_file() or output.stat().st_size < 10_000:
-            raise RuntimeError("Neural renderer created no usable MP4")
+    work = destination.with_name(destination.name + ".ttv-render")
+    signature = {"version": 2, "photo_sha256": _sha256(photo), "audio_sha256": _sha256(audio),
+                 "size": size, "resolution": resolution, "fps": fps, "segment_seconds": 8}
+    manifest = work / "job.json"
+    if work.exists():
+        try:
+            previous = json.loads(manifest.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            raise ValueError("The render folder is not a resumable TTV job. Choose another output filename.")
+        if previous != signature:
+            raise ValueError("Inputs or settings changed since the interrupted render. Choose another output filename.")
+        report(.01, "Resuming saved neural sections")
+    else:
+        work.mkdir()
+        manifest.write_text(json.dumps(signature, indent=2), encoding="utf-8")
+    prepared_photo = work / "portrait.png"
+    prepared_audio = work / "narration.wav"
+    _prepare_photo(photo, prepared_photo)
+    duration = _normalize_audio(audio, prepared_audio, report, stopped)
+    # Eight-second clips avoid keeping a full-vlog frame tensor in RAM.
+    # Whole video is assembled after the neural model workers have exited.
+    segment_duration = 8.0
+    count = math.ceil(duration / segment_duration)
+    clips: list[Path] = []
+    for index in range(count):
         _check_cancel(stopped)
-        if destination.exists():
-            raise FileExistsError(f"Neural avatar output already exists: {destination}")
-        os.replace(output, destination)
-        report(1.0, f"Neural talking-head video saved: {destination}")
-        return destination
+        start = index * segment_duration
+        length = min(segment_duration, duration - start)
+        completed = work / f"part_{index:05d}.mp4"
+        receipt = completed.with_suffix(".json")
+        if completed.is_file() and receipt.is_file():
+            try:
+                verified = json.loads(receipt.read_text(encoding="utf-8"))
+                if completed.stat().st_size > 1000 and verified.get("sha256") == _sha256(completed):
+                    clips.append(completed)
+                    report(.04 + .82 * ((index + 1) / count),
+                           f"Reused saved neural section {index + 1}/{count}")
+                    continue
+            except (OSError, ValueError):
+                pass
+        segment = work / f"segment_{index:04d}"
+        if segment.exists():
+            if segment.resolve().parent != work.resolve():
+                raise ValueError("Invalid neural section folder")
+            shutil.rmtree(segment)
+        wav = _segment_audio(prepared_audio, segment, start, length, stopped)
+        result_dir = segment / "result"
+        result_dir.mkdir(parents=True)
+        report(.04 + .82 * (index / count),
+               f"Neural face/head/eye animation: section {index + 1} of {count}")
+        cmd = [
+            str(neural_python()), "-u",
+            str(neural_home() / "code" / "inference.py"),
+            "--driven_audio", str(wav),
+            "--source_image", str(prepared_photo),
+            "--result_dir", str(result_dir),
+            "--checkpoint_dir", str(neural_home() / "code" / "checkpoints"),
+            "--cpu", "--size", str(size), "--batch_size", "1",
+            "--preprocess", "crop",
+            "--pose_style", "0", "--expression_scale", "1.0",
+        ]
+        _run_checked(
+            cmd, neural_home() / "code", _environment(),
+            lambda fraction, message, index=index: report(
+                .04 + .82 * (index / count),
+                f"Neural section {index + 1}/{count}: {message[-150:]}"),
+            stopped, timeout=7200,
+            stage=f"Neural face animation {index + 1}/{count}")
+        files = sorted(result_dir.glob("*.mp4"))
+        if not files:
+            raise RuntimeError(
+                "SadTalker neural inference completed without a rendered MP4. "
+                "Check that a front-facing human face is detectable.")
+        # Exact section lengths prevent frame rounding and padded tail audio
+        # from accumulating lip-sync drift over hundreds of sections.
+        _run_checked([
+            imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-loglevel", "error",
+            "-nostdin", "-y", "-i", str(files[-1]), "-map", "0:v:0", "-an",
+            "-vf", "fps=25,setpts=PTS-STARTPTS", "-t", f"{length:.3f}",
+            "-c:v", "libx264", "-preset", "veryfast", "-threads", "2",
+            "-crf", "18", "-pix_fmt", "yuv420p", "-f", "mp4", str(completed),
+        ], work, _environment(), report, stopped, timeout=300,
+            stage="Saving completed neural section")
+        receipt.write_text(json.dumps({"sha256": _sha256(completed)}), encoding="utf-8")
+        clips.append(completed)
+        if segment.resolve().parent != work.resolve():
+            raise ValueError("Invalid neural section folder")
+        shutil.rmtree(segment)
+        report(.04 + .82 * ((index + 1) / count),
+               f"Rendered neural section {index + 1}/{count}")
+    output = work / "neural-result.mp4"
+    report(.88, "Combining realistic head motion, lip-sync and your voice")
+    _merge_video(clips, prepared_audio, output, duration, resolution, fps, stopped, report)
+    if not output.is_file() or output.stat().st_size < 10_000:
+        raise RuntimeError("Neural renderer created no usable MP4")
+    _check_cancel(stopped)
+    if destination.exists():
+        raise FileExistsError(f"Neural avatar output already exists: {destination}")
+    os.replace(output, destination)
+    if work.resolve().parent == destination.parent.resolve() and work.name == destination.name + ".ttv-render":
+        shutil.rmtree(work)
+    report(1.0, f"Neural talking-head video saved: {destination}")
+    return destination
