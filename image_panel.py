@@ -261,9 +261,10 @@ class ImageStudio(QScrollArea):
                   "lora": Path(self.lora.text().strip()) if self.lora.text().strip() else None,
                   "lora_scale": self.lora_scale.value()}
         if mode == "unremember":
+            from output_paths import default_target
             default = "TTV-unremember-" + datetime.now().strftime("%Y%m%d-%H%M%S") + ".gif"
             name, _ = QFileDialog.getSaveFileName(self, "Save unremembering GIF",
-                str(Path.home()/"Pictures"/default), "GIF (*.gif)")
+                str(default_target("image", default, settings.get("output_root"))), "GIF (*.gif)")
             if name:
                 settings.update({"image_model_dir": self.model_dir.text().strip(),
                                  "image_lora": self.lora.text().strip()})
@@ -271,8 +272,10 @@ class ImageStudio(QScrollArea):
                 self.start_job(ImageJob(shared | {"gif": Path(name), "fps": self.fps.value()},
                                         mode="unremember"))
             return
+        from output_paths import default_target
         default = "TTV-image-" + datetime.now().strftime("%Y%m%d-%H%M%S") + ".png"
-        name, _ = QFileDialog.getSaveFileName(self, "Save image", str(Path.home()/"Pictures"/default), "PNG (*.png)")
+        name, _ = QFileDialog.getSaveFileName(self, "Save image",
+            str(default_target("image", default, settings.get("output_root"))), "PNG (*.png)")
         if name:
             settings.update({"image_model_dir": self.model_dir.text().strip(),
                              "image_lora": self.lora.text().strip()})

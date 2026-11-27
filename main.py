@@ -1121,7 +1121,8 @@ class Studio(QMainWindow):
                 "Generate a TTV voiceover, render Character Actor dialogue, "
                 "or select an existing WAV/MP3 file first.")
             return
-        target = Path(self.config.get("last_export_dir") or Path.home() / "Documents")
+        from output_paths import output_dir
+        target = output_dir("video", self.config.get("output_root"))
         default_name = re.sub(r"[^A-Za-z0-9_-]+", "_", avatar.name).strip("_")[:48] or "avatar"
         default_output = target / f"{default_name}_{uuid.uuid4().hex[:10]}.mp4"
         selection, _ = QFileDialog.getSaveFileName(
@@ -1453,9 +1454,10 @@ class Studio(QMainWindow):
         except (ValueError, TypeError) as error:
             QMessageBox.warning(self, "Invalid dialogue", str(error))
             return
+        from output_paths import output_dir
         destination = QFileDialog.getExistingDirectory(
             self, "Choose a folder for the completed vlog voiceover",
-            str(self.config.get("last_export_dir") or Path.home() / "Documents"))
+            str(output_dir("voice", self.config.get("output_root"))))
         if not destination:
             return
         slug = re.sub(r"[^A-Za-z0-9_-]+", "_", name).strip("_")[:48] or "vlog"
@@ -1793,7 +1795,8 @@ class Studio(QMainWindow):
         if not self.preview or not self.preview.is_file():
             return
         extension = str(self.format.currentData())
-        directory = str(self.config.get("last_export_dir") or Path.home() / "Documents")
+        from output_paths import output_dir
+        directory = str(output_dir("voice", self.config.get("output_root")))
         filename = str(Path(directory) / f"BGGremlin_TTV_voiceover.{extension}")
         selected, _ = QFileDialog.getSaveFileName(
             self, "Export voiceover", filename,
@@ -1989,6 +1992,12 @@ def main() -> int:
     app.setApplicationName("BG Gremlin TTV")
     app.setOrganizationName("BG Gremlin Group")
     app.setFont(QFont("Segoe UI", 10))
+    # Output folders exist before any tab opens, beside the app for every user.
+    try:
+        from output_paths import ensure_all
+        ensure_all(read_settings().get("output_root"))
+    except Exception:
+        pass
     window = Studio()
     window.show()
     return app.exec()

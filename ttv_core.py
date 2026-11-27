@@ -142,6 +142,7 @@ def read_settings() -> dict:
         "speed": 1.0,
         "format": "mp3",
         "last_export_dir": str(Path.home() / "Documents"),
+        "output_root": "",
     }
     try:
         data = json.loads(settings_file().read_text(encoding="utf-8"))
