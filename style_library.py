@@ -19,6 +19,24 @@ class Style:
     suffix: str
     tags: tuple[str, ...] = ()
 
+    def keys(self) -> tuple[str, ...]:
+        """Words that mean this fragment is already in the prompt."""
+        if self.tags:
+            return self.tags
+        words = [word for word in __import__("re").split(r"[^a-z0-9]+", self.name.lower()) if len(word) > 3]
+        return tuple(words) or (self.name.lower(),)
+
+
+def already_present(prompt: str, item: Style) -> bool:
+    """True when the prompt already carries this look's own vocabulary.
+
+    Matching is word-boundary aware: a plain substring test would see "light"
+    inside "highlights" and silently drop a fragment the user actually asked for.
+    """
+    import re
+    text = prompt.lower()
+    return any(re.search(rf"\b{re.escape(key.lower())}\b", text) for key in item.keys())
+
 
 def _s(name: str, suffix: str, *tags: str) -> Style:
     return Style(name, suffix, tags)
@@ -180,6 +198,113 @@ EFFECTS: tuple[Style, ...] = (
     _s("silhouette", "silhouetted subject against a bright background"),
 )
 
+# --- Photographic vocabulary ------------------------------------------------
+# These are the dials that make a prompt read as a photograph rather than an
+# illustration: which camera, which film, what light, what kind of picture.
+# Fragments are written to steer SD 1.5, which responds to concrete camera and
+# film language far better than to adjectives like "photorealistic".
+PHOTO_STYLES: tuple[Style, ...] = (
+    _s("Candid snapshot", "candid snapshot, unposed, caught mid-moment, imperfect framing"),
+    _s("Documentary reportage", "documentary reportage photograph, available light, truthful colour"),
+    _s("Editorial fashion", "editorial fashion photograph, styled, controlled light, magazine spread"),
+    _s("Tabloid paparazzi", "paparazzi photograph, long lens, on-camera flash, caught off guard"),
+    _s("Family album", "family album photograph, 1990s colour print, slightly faded, flash indoors"),
+    _s("Wedding candid", "wedding candid, warm indoor light, soft background blur"),
+    _s("Passport photo", "passport photograph, flat frontal light, plain background, deadpan expression"),
+    _s("Yearbook portrait", "school yearbook portrait, blue gradient backdrop, even studio light"),
+    _s("Crime scene documentation", "crime scene documentation photograph, wide flash-lit frame, evidence markers"),
+    _s("Real estate interior", "real estate listing photograph, wide angle, bright bounced flash, tidy room"),
+    _s("Product catalogue", "product catalogue photograph, seamless white background, even lighting"),
+    _s("Food photography", "food photograph, side window light, shallow depth, styled plate"),
+    _s("Sports action", "sports action photograph, fast shutter, frozen motion, long lens"),
+    _s("Concert photography", "concert photograph, stage haze, saturated lights, high ISO grain"),
+    _s("Film still", "film still, cinematic framing, motivated lighting, 35mm grain"),
+    _s("Nightlife flash photo", "nightclub flash photograph, hard direct flash, deep black background"),
+    _s("Souvenir roadside photo", "roadside souvenir photograph, squinting into sun, casual stance, overexposed sky"),
+    _s("Security still", "security camera still, fixed high angle, visible video compression"),
+    _s("Surveillance still", "surveillance still, monochrome sensor, heavy grain, fixed frame"),
+    _s("Mugshot", "booking photograph, flat frontal flash, height chart background"),
+    _s("Polaroid keepsake", "instant keepsake photograph, soft contrast, chemical edge bleed"),
+    _s("Newspaper photo", "newspaper press photograph, half-tone print texture, black and white"),
+    _s("Music video still", "music video still, stylised colour grade, wide anamorphic frame"),
+    _s("Magazine cover", "magazine cover photograph, subject centred, headline-negative space at top"),
+)
+
+CAMERAS: tuple[Style, ...] = (
+    _s("90s Kodak disposable", "photo taken on an old 90s Kodak disposable camera, fixed wide lens, harsh on-camera flash, no edit"),
+    _s("Polaroid SX-70", "instant photograph from a Polaroid SX-70, soft low contrast, slight chemical bloom"),
+    _s("Canon AE-1 35mm", "shot on a Canon AE-1 with a 50mm f1.8, 35mm film, natural grain"),
+    _s("Contax T2", "shot on a Contax T2 compact, 38mm Zeiss lens, fine grain, sharp centre"),
+    _s("Hasselblad 500CM", "medium format Hasselblad 500CM, 80mm planar, deep tonal range"),
+    _s("Mamiya RZ67", "shot on a Mamiya RZ67 with 110mm lens, medium format, shallow focus"),
+    _s("2000s digital compact", "early 2000s digital point-and-shoot, small sensor, visible noise, slight overexposure"),
+    _s("Phone front camera", "photograph from a phone front camera, wide selfie distortion, screen grain"),
+    _s("CCTV camera", "CCTV security camera frame, wide angle, low bitrate, timestamp overlay"),
+    _s("Police evidence camera", "police evidence photograph, uniform flash, flat colour, wide room view"),
+    _s("Dashcam", "dashcam frame, windshield reflections, wide lens, daylight exposure"),
+    _s("Doorbell camera", "doorbell camera fisheye view, night infrared, harsh contrast"),
+    _s("GoPro", "GoPro action camera, ultra wide fisheye, high contrast, motion"),
+    _s("Underwater disposable", "underwater disposable camera, blue cast, edge vignette"),
+    _s("110 pocket film", "110 film pocket camera, soft lens, heavy grain, vignetting"),
+    _s("Super 8 still", "super 8 film still, warm cast, visible grain and gate weave"),
+    _s("4x5 large format", "4x5 large format sheet film, extreme detail, selective plane of focus"),
+    _s("Press flash bulb", "press camera with flash bulb, 1950s, black and white, hard falloff"),
+)
+
+FILM_STOCKS: tuple[Style, ...] = (
+    _s("Kodak Portra 400", "Kodak Portra 400, warm skin tones, soft highlight rolloff"),
+    _s("Kodak Gold 200", "Kodak Gold 200, amber cast, consumer colour film"),
+    _s("Kodak Ektar 100", "Kodak Ektar 100, saturated fine grain, vivid colour"),
+    _s("Fuji Superia 400", "Fuji Superia 400, green-cyan cast, punchy contrast"),
+    _s("CineStill 800T", "CineStill 800T, tungsten balance, red halation around highlights"),
+    _s("Ilford HP5", "Ilford HP5 Plus, black and white, visible grain, wide latitude"),
+    _s("Tri-X 400", "Kodak Tri-X 400, gritty monochrome grain, documentary contrast"),
+    _s("Expired film", "expired colour film, colour shift, mottled grain, unpredictable casts"),
+    _s("Cross-processed", "cross-processed slide film, crushed shadows, acid colour shift"),
+    _s("Kodachrome 64", "Kodachrome 64 slide film, dense reds, fine grain, 1970s colour"),
+    _s("Provia 100F", "Fujifilm Provia 100F slide film, clean saturated colour"),
+    _s("Instax", "Instax instant film, low contrast, cool pastel cast"),
+    _s("Agfa Vista", "Agfa Vista 200, eccentric colour, soft grain"),
+)
+
+LIGHTING: tuple[Style, ...] = (
+    _s("Direct on-camera flash", "direct on-camera flash, hard shadows behind subject, dark falloff"),
+    _s("Bounced flash", "bounced flash off a ceiling, even fill, soft shadow under chin"),
+    _s("Harsh midday sun", "harsh overhead midday sun, deep eye sockets, burnt highlights"),
+    _s("Golden hour backlight", "low golden hour backlight, rim light through hair, warm haze"),
+    _s("Blue hour", "blue hour twilight, even ambient light, cooling tones"),
+    _s("Overcast diffuse", "flat overcast daylight, no hard shadows, muted colour"),
+    _s("Tungsten practicals", "tungsten practical lamps, warm pools of light, dark corners"),
+    _s("Candlelight", "candlelight only, warm flickering falloff, deep shadow"),
+    _s("Neon signage", "neon signage light, coloured spill on skin, night street"),
+    _s("Sodium streetlight", "sodium streetlight, orange cast, hard top light, night"),
+    _s("Moonlight", "moonlight only, cold blue key, silver highlights"),
+    _s("Studio softbox", "large studio softbox, soft directional key, gentle fill"),
+    _s("Ring light", "ring light illumination, circular catchlights, flat even skin"),
+    _s("Hard single spot", "single hard spot from above, theatrical shadow, black surround"),
+    _s("Window light", "side window light, soft gradient across the face, indoor ambient"),
+    _s("Mixed colour temperature", "mixed colour temperature, tungsten interior against daylight window"),
+)
+
+ALL_STYLES: tuple[Style, ...] = PHOTO_STYLES + ART_STYLES
+
+
+def photo_style(name: str) -> Style | None:
+    return next((item for item in PHOTO_STYLES if item.name == name), None)
+
+
+def camera(name: str) -> Style | None:
+    return next((item for item in CAMERAS if item.name == name), None)
+
+
+def film_stock(name: str) -> Style | None:
+    return next((item for item in FILM_STOCKS if item.name == name), None)
+
+
+def lighting(name: str) -> Style | None:
+    return next((item for item in LIGHTING if item.name == name), None)
+
+
 SHAPES: tuple[tuple[str, int, int], ...] = (
     ("Portrait 512x768", 512, 768),
     ("Landscape 768x512", 768, 512),
@@ -196,20 +321,31 @@ def mix_style(name: str) -> Style | None:
 
 
 def compose(prompt: str, style_name: str = "", mix_name: str = "", shot: str = "",
-            color: str = "", effect: str = "") -> str:
-    """Prompt, then shot, colour and effect, then art style and mixing.
+            color: str = "", effect: str = "", photo_style_name: str = "",
+            camera_name: str = "", film_name: str = "", light_name: str = "") -> str:
+    """Prompt, then shot, colour, effect, photographic dials, style and mixing.
 
     The generator these names come from computes `prompt + art style + mixing`;
     its shot/colour/effect buttons edit the prompt itself, so that is where they
-    land here too.
+    land here too. The photographic dials sit just before the art style, so a
+    chosen style still has the last word on the look.
     """
     parts = [prompt.strip()]
-    extras = (
-        (next((i.suffix for i in SHOT_TYPES if i.name == shot), ""), ),
-        (next((i.suffix for i in COLORS if i.name == color), ""), ),
-        (next((i.suffix for i in EFFECTS if i.name == effect), ""), ),
+    chosen = (
+        next((i for i in SHOT_TYPES if i.name == shot), None),
+        next((i for i in COLORS if i.name == color), None),
+        next((i for i in EFFECTS if i.name == effect), None),
+        next((i for i in CAMERAS if i.name == camera_name), None),
+        next((i for i in FILM_STOCKS if i.name == film_name), None),
+        next((i for i in LIGHTING if i.name == light_name), None),
+        next((i for i in PHOTO_STYLES if i.name == photo_style_name), None),
     )
-    parts.extend(extra[0] for extra in extras if extra[0])
+    for item in chosen:
+        if item is None or not item.suffix:
+            continue
+        if already_present(prompt, item) or already_present(" ".join(parts), item):
+            continue
+        parts.append(item.suffix)
     for name, lookup in ((style_name, style), (mix_name, mix_style)):
         found = lookup(name) if name else None
         if found and found.suffix:

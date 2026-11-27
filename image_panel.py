@@ -64,9 +64,10 @@ class ImageStudio(QScrollArea):
         self.mode.addItem("Image → image", "edit")
         self.mode.addItem("Unremembering photograph", "unremember")
         layout.addWidget(self.mode)
-        from style_library import ART_STYLES, MIX_STYLES, SHOT_TYPES, COLORS, EFFECTS, SHAPES
+        from style_library import (ART_STYLES, MIX_STYLES, SHOT_TYPES, COLORS, EFFECTS, SHAPES,
+                                   PHOTO_STYLES, CAMERAS, FILM_STOCKS, LIGHTING)
         style_row = QHBoxLayout()
-        def _pick(label, entries, placeholder):
+        def _pick(label, entries, placeholder, row=None):
             box = QComboBox()
             box.addItem(placeholder, "")
             for entry in entries:
@@ -75,7 +76,7 @@ class ImageStudio(QScrollArea):
             group = QVBoxLayout()
             group.addWidget(QLabel(label))
             group.addWidget(box)
-            style_row.addLayout(group)
+            (row if row is not None else style_row).addLayout(group)
             return box
         self.shot_pick = _pick("Shot", SHOT_TYPES, "No shot")
         self.color_pick = _pick("Colour", COLORS, "No colour")
@@ -84,6 +85,15 @@ class ImageStudio(QScrollArea):
         self.mix_pick = _pick("Style mixing", MIX_STYLES, "Not mix")
         self.shape_pick = _pick("Shape", SHAPES, "Square 512x512")
         layout.addLayout(style_row)
+        # Photographic dials. Every one defaults to "none": nothing is appended to
+        # the user's prompt unless they choose it, and a choice that merely repeats
+        # words already in the prompt is dropped by compose().
+        photo_row = QHBoxLayout()
+        self.photo_pick = _pick("Photo style", PHOTO_STYLES, "No photo style", photo_row)
+        self.camera_pick = _pick("Camera", CAMERAS, "No camera", photo_row)
+        self.film_pick = _pick("Film", FILM_STOCKS, "No film", photo_row)
+        self.light_pick = _pick("Light", LIGHTING, "No lighting", photo_row)
+        layout.addLayout(photo_row)
         from ttv_core import read_settings
         saved = read_settings()
         self.model_dir = QLineEdit(saved.get("image_model_dir", ""))
@@ -155,16 +165,22 @@ class ImageStudio(QScrollArea):
             group.addWidget(widget)
             controls.addLayout(group)
         layout.addLayout(controls)
-        presets = QHBoxLayout()
-        for label, edge, step_count, preset_fps in (("Draft · 256 / 6 steps", 256, 6, None),
-                                                    ("Final · 512 / 20 steps", 512, 20, None),
-                                                    ("Forget a face · 384 / 40 steps", 384, 40, 3)):
-            button = QPushButton(label)
-            button.setObjectName("secondary")
-            button.clicked.connect(lambda _=False, e=edge, s=step_count, f=preset_fps:
-                                   self.apply_preset(e, s, f))
-            presets.addWidget(button)
-        layout.addLayout(presets)
+        looks = QHBoxLayout()
+        looks.addWidget(QLabel("Look"))
+        self.look = QComboBox()
+        # Photographic looks use DPM++ 2M Karras at a size SD 1.5 can resolve.
+        # The uncanny look is the old-model flavour on purpose: Euler Ancestral
+        # at low steps and no photo negative, which is what produced it.
+        for label, edge, step_count, preset_fps, scheduler, photo in (
+                ("Photo · 512 / 22 steps", 512, 22, None, "dpmpp2m", True),
+                ("Photo HQ · 640 / 28 steps", 640, 28, None, "dpmpp2m", True),
+                ("Uncanny · 512 / 10 steps (old SD look)", 512, 10, None, "euler_a", False),
+                ("Draft · 256 / 6 steps", 256, 6, None, "dpmpp2m", False),
+                ("Forget a face · 384 / 40 steps", 384, 40, 3, "dpmpp2m", False)):
+            self.look.addItem(label, (edge, step_count, preset_fps, scheduler, photo))
+        self.look.currentIndexChanged.connect(self.apply_look)
+        looks.addWidget(self.look, 1)
+        layout.addLayout(looks)
         self.render = QPushButton("Generate image…")
         self.render.clicked.connect(self.generate)
         layout.addWidget(self.render)
@@ -179,6 +195,16 @@ class ImageStudio(QScrollArea):
         self.setWidget(content)
         self.mode.currentIndexChanged.connect(self.mode_changed)
         self.mode_changed()
+
+    def apply_look(self, index=None):
+        data = self.look.currentData()
+        if not data:
+            return
+        edge, steps, fps, scheduler, photo = data
+        self.apply_preset(edge, steps, fps)
+        self.scheduler = scheduler
+        self.photo = bool(photo)
+        self.status.setText(f"Look: {self.look.currentText()}")
 
     def apply_preset(self, edge, steps, fps=None):
         index = self.size.findData(edge)
@@ -250,12 +276,18 @@ class ImageStudio(QScrollArea):
                   "effect": self.effect_pick.currentData(), "style": self.style_pick.currentData(),
                   "mix": self.mix_pick.currentData()}
         composed = compose(self.prompt.toPlainText(), picked["style"], picked["mix"],
-                           picked["shot"], picked["color"], picked["effect"])
+                           picked["shot"], picked["color"], picked["effect"],
+                           self.photo_pick.currentData() or "",
+                           self.camera_pick.currentData() or "",
+                           self.film_pick.currentData() or "",
+                           self.light_pick.currentData() or "")
         width, height = shape(self.shape_pick.currentData()) or (None, None)
         shared = {"source": self.source if editing else None,
                   "prompt": composed, "negative": self.negative.text(),
                   "strength": self.strength.value(), "steps": self.steps.value(),
                   "guidance": self.guidance.value(), "seed": self.seed.value(),
+                  "scheduler": getattr(self, "scheduler", "dpmpp2m"),
+                  "photo": bool(getattr(self, "photo", False)),
                   "max_edge": self.size.currentData(), "width": width, "height": height,
                   "model_dir": Path(self.model_dir.text().strip()) if self.model_dir.text().strip() else None,
                   "lora": Path(self.lora.text().strip()) if self.lora.text().strip() else None,

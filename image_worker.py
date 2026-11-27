@@ -13,6 +13,46 @@ def report(message):
     print("TTV_PROGRESS " + message, flush=True)
 
 
+# Default negatives. Photographic work needs the illustration/CGI pull suppressed,
+# but the style library depends on illustration being reachable, so the photo
+# vocabulary only applies when the request asks for it.
+QUALITY_NEGATIVE = "lowres, blurry, jpeg artifacts, deformed, extra limbs, watermark, text"
+PHOTO_NEGATIVE = ("cartoon, illustration, painting, anime, 3d render, cgi, plastic skin, "
+                  "airbrushed, doll-like, distorted face, extra limbs, watermark, text")
+
+
+def default_negative(request):
+    """The caller's own negative wins; otherwise fall back per mode."""
+    negative = (request.get("negative") or "").strip()
+    if negative:
+        return negative
+    return PHOTO_NEGATIVE if request.get("photo") else QUALITY_NEGATIVE
+
+
+def apply_scheduler(pipeline, name):
+    """Swap the sampler for one render; the loaded pipeline is reused.
+
+    dpmpp2m is the photographic default (sharp, DreamShaper 8's intended solver).
+    euler_a is kept because low-step Euler Ancestral is exactly what gives the
+    uncanny old-SD look; removing it would remove a look, not a bug.
+    """
+    name = (name or "dpmpp2m").lower()
+    try:
+        from diffusers import (DPMSolverMultistepScheduler, EulerAncestralDiscreteScheduler,
+                               EulerDiscreteScheduler)
+        base = getattr(pipeline, "_ttv_base_config", None) or dict(pipeline.scheduler.config)
+        if name in ("euler_a", "euler-ancestral", "uncanny"):
+            pipeline.scheduler = EulerAncestralDiscreteScheduler.from_config(base)
+        elif name == "euler":
+            pipeline.scheduler = EulerDiscreteScheduler.from_config(base)
+        else:
+            pipeline.scheduler = DPMSolverMultistepScheduler.from_config(
+                base, use_karras_sigmas=True, algorithm_type="dpmsolver++")
+        report(f"Sampler: {pipeline.scheduler.__class__.__name__}")
+    except Exception as error:
+        report(f"Sampler left at default ({error.__class__.__name__})")
+
+
 def load_pipeline(model_dir, editing=True):
     import torch
     from diffusers import StableDiffusionImg2ImgPipeline, StableDiffusionPipeline
@@ -28,6 +68,10 @@ def load_pipeline(model_dir, editing=True):
     ).to("cpu")
     pipeline.enable_attention_slicing("max")
     pipeline.enable_vae_slicing()
+    # Remember the checkpoint's own scheduler config so per-render swaps always
+    # start from a valid base instead of layering one solver's config on another.
+    pipeline._ttv_base_config = dict(pipeline.scheduler.config)
+    apply_scheduler(pipeline, "dpmpp2m")
     pipeline.enable_vae_tiling()
     pipeline.set_progress_bar_config(disable=True)
     return pipeline
@@ -57,6 +101,7 @@ def render(request, pipeline=None):
     seed = int(request.get("seed", -1))
     seed = secrets.randbelow(2**31) if seed < 0 else seed
     pipe = pipeline or load_pipeline(request["model_dir"], editing=bool(source))
+    apply_scheduler(pipe, request.get("scheduler"))
     if request.get("lora"):
         from safetensors.torch import load_file
         report("Loading local SD 1.5 LoRA adapter")
@@ -65,7 +110,7 @@ def render(request, pipeline=None):
     def step_callback(pipe, step, timestep, callback_kwargs):
         report(f"Generating image · denoising step {step + 1}")
         return callback_kwargs
-    result = pipe(prompt=request["prompt"], negative_prompt=request.get("negative", ""),
+    result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request),
         **inputs,
         num_inference_steps=int(request.get("steps", 20)),
         guidance_scale=float(request.get("guidance", 7)),
@@ -121,6 +166,7 @@ def render_unremembering(request, pipeline=None):
     seed = int(request.get("seed", -1))
     seed = secrets.randbelow(2**31) if seed < 0 else seed
     pipe = pipeline or load_pipeline(request["model_dir"], editing=bool(source))
+    apply_scheduler(pipe, request.get("scheduler"))
     captured: list = []
 
     def step_callback(_pipe, step, _timestep, kwargs):
@@ -146,7 +192,7 @@ def render_unremembering(request, pipeline=None):
         report("Loading local SD 1.5 LoRA adapter")
         pipe.load_lora_weights(load_file(request["lora"], device="cpu"), adapter_name="local")
         pipe.set_adapters("local", adapter_weights=float(request.get("lora_scale", 1.)))
-    result = pipe(prompt=request["prompt"], negative_prompt=request.get("negative", ""), **inputs,
+    result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request), **inputs,
         num_inference_steps=steps, guidance_scale=float(request.get("guidance", 7)),
         generator=torch.Generator(device="cpu").manual_seed(seed),
         callback_on_step_end=step_callback).images[0]

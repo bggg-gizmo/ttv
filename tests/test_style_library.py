@@ -55,6 +55,38 @@ class StyleCatalogueTests(unittest.TestCase):
         self.assertEqual(styles.shape("Landscape 768x512"), (768, 512))
         self.assertIsNone(styles.shape("nope"))
 
+    def test_photographic_vocabularies_are_populated_and_uniquely_named(self):
+        for vocabulary in (styles.PHOTO_STYLES, styles.CAMERAS, styles.FILM_STOCKS, styles.LIGHTING):
+            self.assertGreaterEqual(len(vocabulary), 10)
+            names = [item.name for item in vocabulary]
+            self.assertEqual(len(names), len(set(names)))
+            for item in vocabulary:
+                self.assertTrue(item.suffix.strip())
+        self.assertEqual(styles.ALL_STYLES, styles.PHOTO_STYLES + styles.ART_STYLES)
+
+    def test_prompt_is_untouched_when_no_dial_is_chosen(self):
+        prompt = "unexpected photograph of a woman by a lake, flash photography"
+        self.assertEqual(styles.compose(prompt), prompt)
+
+    def test_a_dial_the_prompt_already_covers_is_dropped(self):
+        prompt = "a portrait shot on an old 90s kodak disposable camera, flash photography"
+        self.assertEqual(styles.compose(prompt, camera_name="90s Kodak disposable"), prompt)
+        self.assertEqual(styles.compose(prompt, light_name="Direct on-camera flash"), prompt)
+
+    def test_a_dial_adds_exactly_what_the_prompt_does_not_say(self):
+        prompt = "a portrait in a field"
+        composed = styles.compose(prompt, light_name="Window light")
+        self.assertTrue(composed.startswith(prompt))
+        self.assertIn("side window light", composed)
+        # And never twice.
+        self.assertEqual(composed.count("side window light"), 1)
+
+    def test_matching_respects_word_boundaries(self):
+        # "highlights" contains "light"; it must not suppress the lighting dial.
+        prompt = "blonde hair with neon green highlights"
+        composed = styles.compose(prompt, light_name="Window light")
+        self.assertIn("side window light", composed)
+
 
 if __name__ == "__main__":
     unittest.main()
