@@ -132,6 +132,11 @@ class ImageStudio(QScrollArea):
         self.prompt.setPlaceholderText("For example: turn this portrait into a watercolor illustration")
         self.prompt.setMaximumHeight(110)
         layout.addWidget(self.prompt)
+        self.check_prompt = QPushButton("Check prompt…")
+        self.check_prompt.setObjectName("secondary")
+        self.check_prompt.setToolTip("Flag wording this model tends to misread. Nothing is changed unless you accept it.")
+        self.check_prompt.clicked.connect(self.review_prompt)
+        layout.addWidget(self.check_prompt)
         self.negative = QLineEdit()
         self.negative.setPlaceholderText("Optional negative prompt")
         layout.addWidget(self.negative)
@@ -195,6 +200,52 @@ class ImageStudio(QScrollArea):
         self.setWidget(content)
         self.mode.currentIndexChanged.connect(self.mode_changed)
         self.mode_changed()
+
+    def review_prompt(self):
+        """Show what the model will misread, and let the user pick fixes."""
+        import prompt_check
+        from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox
+        text = self.prompt.toPlainText()
+        findings = prompt_check.check(text)
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Prompt check")
+        dialog.setMinimumWidth(560)
+        layout = QVBoxLayout(dialog)
+        if not findings:
+            layout.addWidget(QLabel("Nothing to flag. This prompt spells out what normally gets misread."))
+        else:
+            layout.addWidget(QLabel("This model reads these loosely. Tick the ones you want added — "
+                                   "nothing is changed unless you accept it."))
+            boxes = []
+            for finding in findings:
+                box = QCheckBox(f"“{finding.found}” → {finding.replacement}")
+                box.setChecked(True)
+                box.setToolTip(finding.why)
+                layout.addWidget(box)
+                note = QLabel(finding.why)
+                note.setWordWrap(True)
+                note.setStyleSheet("color: #A99EB7; font-size: 11px; margin-left: 22px;")
+                layout.addWidget(note)
+                boxes.append((finding, box))
+            buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+            accept = buttons.addButton("Add selected", QDialogButtonBox.ButtonRole.AcceptRole)
+            layout.addWidget(buttons)
+            buttons.rejected.connect(dialog.reject)
+
+            def apply_selected():
+                chosen = [finding for finding, box in boxes if box.isChecked()]
+                if chosen:
+                    self.prompt.setPlainText(prompt_check.apply(text, chosen))
+                dialog.accept()
+
+            accept.clicked.connect(apply_selected)
+            dialog.exec()
+            return
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dialog.reject)
+        buttons.accepted.connect(dialog.reject)
+        layout.addWidget(buttons)
+        dialog.exec()
 
     def apply_look(self, index=None):
         data = self.look.currentData()

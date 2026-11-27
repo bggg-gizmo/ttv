@@ -9,6 +9,34 @@ import subprocess
 import sys
 
 
+def _available_memory_gib() -> float:
+    """Free physical memory, without adding a psutil dependency to the worker."""
+    try:
+        import ctypes
+
+        class _Memory(ctypes.Structure):
+            _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong),
+                        ("total", ctypes.c_ulonglong), ("avail", ctypes.c_ulonglong),
+                        ("total_page", ctypes.c_ulonglong), ("avail_page", ctypes.c_ulonglong),
+                        ("total_virtual", ctypes.c_ulonglong), ("avail_virtual", ctypes.c_ulonglong),
+                        ("avail_extended", ctypes.c_ulonglong)]
+
+        memory = _Memory()
+        memory.length = ctypes.sizeof(_Memory)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(memory)):
+            return memory.avail / (1024 ** 3)
+    except Exception:
+        pass
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as handle:
+            for line in handle:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) / (1024 ** 2)
+    except Exception:
+        pass
+    return 8.0
+
+
 def report(message):
     print("TTV_PROGRESS " + message, flush=True)
 
@@ -57,7 +85,11 @@ def load_pipeline(model_dir, editing=True):
     import torch
     from diffusers import StableDiffusionImg2ImgPipeline, StableDiffusionPipeline
     assert torch.version.cuda is None, "A CPU-only PyTorch build is required"
-    torch.set_num_threads(4)
+    # Use every logical core but one, so the UI thread stays responsive. The old
+    # hardcoded 4 left half of an 8-thread CPU idle during every render.
+    threads = max(2, min(7, (os.cpu_count() or 4) - 1))
+    torch.set_num_threads(threads)
+    report(f"CPU inference on {threads} threads")
     report("Loading DreamShaper 8 locally on CPU")
     pipeline_class = StableDiffusionImg2ImgPipeline if editing else StableDiffusionPipeline
     variant = {"variant": "fp16"} if (Path(model_dir) / "unet/diffusion_pytorch_model.fp16.safetensors").is_file() else {}
@@ -66,7 +98,14 @@ def load_pipeline(model_dir, editing=True):
         local_files_only=True, safety_checker=None, feature_extractor=None,
         requires_safety_checker=False, low_cpu_mem_usage=True,
     ).to("cpu")
-    pipeline.enable_attention_slicing("max")
+    # Attention slicing is a memory saver that costs speed. Keep it only on
+    # genuinely small machines; with several GB spare the default is faster.
+    available_gib = _available_memory_gib()
+    if available_gib < 6:
+        pipeline.enable_attention_slicing("max")
+        report(f"Attention slicing on (only {available_gib:.1f} GiB free)")
+    else:
+        report(f"Attention slicing off ({available_gib:.1f} GiB free)")
     pipeline.enable_vae_slicing()
     # Remember the checkpoint's own scheduler config so per-render swaps always
     # start from a valid base instead of layering one solver's config on another.
