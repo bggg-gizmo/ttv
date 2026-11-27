@@ -298,6 +298,34 @@ verified or newly released EXE. Run the local `build_windows.cmd` and
 packaged self-tests before distributing a complete all-engine build.
 GitHub Actions remain disabled.
 
+## 🖼️ Image Studio — local image generation, editing and unremembering
+
+Everything runs on the CPU through DreamShaper 8 (SD 1.5, OpenRAIL-M). No account, no cloud call, no image leaves the machine. It is slow on a 4-core laptop and it is honest about that: 512 px at 22 steps takes minutes, not seconds.
+
+**Looks**
+
+| Look | Sampler | Size | Steps | For |
+|---|---|---|---|---|
+| Photo | DPM++ 2M Karras | 512 | 22 | photographs that read as photographs |
+| Photo HQ | DPM++ 2M Karras | 640 | 28 | bigger frames when you can wait |
+| Uncanny | Euler Ancestral | 512 | 10 | the old-model waxy, slightly wrong look, kept on purpose |
+| Draft | DPM++ 2M Karras | 256 | 6 | checking composition without waiting |
+| Forget a face | DPM++ 2M Karras | 384 | 40 | unremembering sequences, one frame per step |
+
+**The dials, and the rule about them**
+
+Photo style, camera, film and lighting are appendable vocabularies — 24, 18, 13 and 16 entries, written as concrete prompt fragments because SD 1.5 follows "shot on a Canon AE-1, 50mm f1.8, 35mm film, natural grain" far more reliably than the word "photorealistic".
+
+They all default to none, and **nothing is appended that you did not choose**. `compose()` returns your prompt byte-identical when no dial is set, and a chosen dial is dropped when your own words already cover it — matching is word-boundary aware, so "highlights" in a prompt does not stop you choosing "Window light".
+
+**Prompt Check**
+
+`Check prompt…` lists wording this model tends to misread and offers a fix for each, as ticked checkboxes. It exists because of observed failures: "Saturn" draws a plain moon unless the rings are named, "flash photography" draws a smooth modern portrait unless the falloff and shadow are described, and "disposable camera" produces no grain unless grain is asked for. The prompt is only changed when you accept a suggestion.
+
+**Speed on a low-spec machine**
+
+CPUs matter more than anything else here. The worker uses every logical core but one (an earlier version hardcoded four and idled half of an 8-thread CPU), and attention slicing — a memory saver that costs speed — is only enabled when free memory is under 6 GiB. A worked example with its settings and its honest flaws lives in [`docs/examples/`](docs/examples/).
+
 ## ⚙️ Build the complete EXE yourself
 
 Want to verify the source or customise the branding? Building uses one Windows CMD script.
@@ -362,6 +390,22 @@ The models in the source directory are **reused, not relocated or deleted**. Mis
 ## 📂 Files, preferences and portability
 
 The **embedded** model bank works even if the external voice folder changes. The app also lets you select a separate voice library using **Change voice folder** in the sidebar.
+
+**Where finished work goes**
+
+Exports are written into folders beside the program, so a copy of TTV unpacked anywhere behaves the same way:
+
+```text
+IMAGE_OUT\   images, GIFs and unremembering sequences
+VOICE_OUT\   narration and vlog dialogue
+VIDEO_OUT\   avatar MP4s
+```
+
+The folders are created at startup and again on each save if they are missing, so no dialog ever points at a directory that does not exist yet. The root is the EXE's own folder when running the packaged build, the checkout when running from source, and can be overridden with an `output_root` setting or a `TTV_OUTPUT_ROOT` environment variable. Nothing is written to `Documents` or `Pictures` unless you choose it.
+
+**First run, and removing the program again**
+
+`first_run.py` lists every optional engine with its download size and installs only what you choose; the built-in Kokoro and Piper voices need no download at all. `uninstall.py` (or `BGGremlin-TTV-UNINSTALL.cmd` beside the EXE) removes the program's own storage by category with the size of each shown first. Neither ever touches the program folder, its output folders, or your own `voices` recordings.
 
 **Saved preferences**
 
