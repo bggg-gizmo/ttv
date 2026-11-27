@@ -1,0 +1,19 @@
+{
+  "output": "C:/Users/mrtoo/projects/_probe/photo-dpmpp-512.png",
+  "prompt": "unexpected photograph of a woman by a lake, her hair is golden blonde with neon green highlights, she is wearing a knit bikini, and sunbathing under saturn. saturn hangs in the sky like the moon. photo taken on an old 90s kodak disposable camera, flash photography, no edit, low res, high fidelity",
+  "negative": "",
+  "strength": 0.7,
+  "steps": 22,
+  "guidance": 7,
+  "seed": 4242,
+  "max_edge": 512,
+  "width": 512,
+  "height": 512,
+  "scheduler": "dpmpp2m",
+  "photo": true,
+  "lora": null,
+  "lora_scale": 1.0,
+  "model": "C:/Users/mrtoo/AppData/Local/BGGremlinGroup/TTV/engines/image-studio/model",
+  "device": "cpu",
+  "mode": "text-to-image"
+}
