@@ -1987,8 +1987,8 @@ class Studio(QMainWindow):
 
 def main() -> int:
     app = QApplication(sys.argv)
-    app.setStyle("Fusion")
-    app.setStyleSheet(CSS)
+    from theme import apply as apply_theme
+    apply_theme(app, CSS)
     app.setApplicationName("BG Gremlin TTV")
     app.setOrganizationName("BG Gremlin Group")
     app.setFont(QFont("Segoe UI", 10))
@@ -2000,6 +2000,12 @@ def main() -> int:
         pass
     window = Studio()
     window.show()
+    try:
+        import first_run
+        if first_run.needs_setup():
+            QTimer.singleShot(300, lambda: first_run.offer_setup(window))
+    except Exception:
+        pass
     return app.exec()
 
 def _restore_worker_stdio() -> None:
