@@ -171,7 +171,8 @@ class ImageStudio(QScrollArea):
         self.seed.setSpecialValueText("Random")
         self.seed.setValue(-1)
         self.size = QComboBox()
-        for label, edge in (("256 · fastest",256),("384 · quick",384),("512 · standard",512),("768 · detailed",768)):
+        for label, edge in (("256 · fastest",256),("384 · quick",384),("512 · standard",512),
+                            ("640 · large",640),("768 · detailed",768)):
             self.size.addItem(label,edge)
         self.size.setCurrentIndex(2)
         self.fps = QSpinBox()
@@ -200,6 +201,7 @@ class ImageStudio(QScrollArea):
                 ("Forget a face · 384 / 40 steps", 384, 40, 3, "dpmpp2m", False)):
             self.look.addItem(label, (edge, step_count, preset_fps, scheduler, photo))
         self.look.currentIndexChanged.connect(self.apply_look)
+        self.apply_look()  # the shown look must be the applied look from the first render
         looks.addWidget(self.look, 1)
         layout.addLayout(looks)
         self.render = QPushButton("Generate image…")
@@ -273,15 +275,25 @@ class ImageStudio(QScrollArea):
         self.photo = bool(photo)
         note = ""
         if scheduler == "lcm":
+            found = self.bundled_lcm_lora()
+            if not found:
+                # LCM without its adapter produces noise, so fall back to a look
+                # that works rather than rendering something unusable.
+                self.scheduler = "dpmpp2m"
+                self.guidance.setValue(7.0)
+                self.steps.setValue(12)
+                self.status.setText(
+                    f"Look: {self.look.currentText()} — LCM-LoRA is not installed, "
+                    "using DPM++ at 12 steps instead")
+                return
+            if not self.lora.text().strip():
+                self.lora.setText(str(found))
+                note = " · LCM-LoRA armed"
             # LCM wants a low classifier-free guidance; 7 makes it muddy.
             self.guidance.setValue(1.5)
-            if not self.lora.text().strip():
-                found = self.bundled_lcm_lora()
-                if found:
-                    self.lora.setText(str(found))
-                    note = " · LCM-LoRA armed"
-                else:
-                    note = " · LCM-LoRA missing: install it in the image engine folder"
+        else:
+            # Leaving LCM set guidance at 1.5, which flattens every later render.
+            self.guidance.setValue(7.0)
         self.status.setText(f"Look: {self.look.currentText()}{note}")
 
     def installed_loras(self) -> list[Path]:
