@@ -69,7 +69,8 @@ class ImageStudio(QScrollArea):
         layout.addWidget(self.mode)
         from style_library import (ART_STYLES, MIX_STYLES, SHOT_TYPES, COLORS, EFFECTS, SHAPES,
                                    PHOTO_STYLES, CAMERAS, FILM_STOCKS, LIGHTING)
-        style_row = QHBoxLayout()
+        style_row = QGridLayout()
+        style_row.setHorizontalSpacing(10)
         def _pick(label, entries, placeholder, row=None):
             box = QComboBox()
             box.addItem(placeholder, "")
@@ -79,7 +80,13 @@ class ImageStudio(QScrollArea):
             group = QVBoxLayout()
             group.addWidget(QLabel(label))
             group.addWidget(box)
-            (row if row is not None else style_row).addLayout(group)
+            target = row if row is not None else style_row
+            if isinstance(target, QGridLayout):
+                target.addLayout(group, len(getattr(target, "_ttv_cells", [])) // 3 % 2,
+                                 len(getattr(target, "_ttv_cells", [])) % 3)
+                target._ttv_cells = getattr(target, "_ttv_cells", []) + [label]
+            else:
+                target.addLayout(group)
             return box
         self.shot_pick = _pick("Shot", SHOT_TYPES, "No shot")
         self.color_pick = _pick("Colour", COLORS, "No colour")

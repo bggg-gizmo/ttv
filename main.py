@@ -1993,7 +1993,29 @@ class Studio(QMainWindow):
         self._save_preferences()
         super().closeEvent(event)
 
+def _single_instance_lock():
+    """Hold a lock so a second copy of TTV refuses to start.
+
+    Without this, launching twice leaves two programs sharing one settings file and
+    two windows competing for the same CPU, which is how three "running" instances
+    appeared while only one window was visible.
+    """
+    try:
+        from PySide6.QtCore import QLockFile
+        lock_path = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "BGGremlinGroup" / "TTV" / "ttv.lock"
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        lock = QLockFile(str(lock_path))
+        lock.setStaleLockTime(0)
+        return lock if lock.tryLock(100) else None
+    except Exception:
+        return True  # never block startup on a lock problem
+
+
 def main() -> int:
+    guard = _single_instance_lock()
+    if guard is None:
+        print("TTV is already running.")
+        return 0
     app = QApplication(sys.argv)
     from theme import apply as apply_theme
     apply_theme(app, CSS)
