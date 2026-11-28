@@ -326,19 +326,6 @@ They all default to none, and **nothing is appended that you did not choose**. `
 
 CPUs matter more than anything else here. The worker uses every logical core but one (an earlier version hardcoded four and idled half of an 8-thread CPU), and attention slicing — a memory saver that costs speed — is only enabled when free memory is under 6 GiB. A worked example with its settings and its honest flaws lives in [`docs/examples/`](docs/examples/).
 
-## 🧱 Print Studio — images you can hold
-
-Turns a rendered image into a printable STL, written into `PRINT_OUT` beside the program.
-
-| Mode | What it makes |
-|---|---|
-| **Lithophane** | thickness follows brightness, so the picture appears when held to a light. No model download, instant |
-| **Depth relief** | thickness follows estimated depth, so the subject stands out of the plaque. Uses Depth Anything V2 Small, about four seconds on CPU |
-
-Controls are width in millimetres, thin/thick thickness (or base and depth for relief), and an invert option. Every mesh is verified before it is reported as saved: if the STL has open edges the panel says so instead of claiming success, because a slicer cannot print a mesh that is not a closed solid.
-
-**What it is not:** a full 360-degree figurine. That needs a single-image-to-mesh model, and the ones that exist (TripoSR, Stable Fast 3D, TRELLIS) want a GPU or many minutes of CPU per object. Offering it as working would be a lie.
-
 ## ⚙️ Build the complete EXE yourself
 
 Want to verify the source or customise the branding? Building uses one Windows CMD script.

@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 MODULES = [
     "ttv_core", "optional_engines", "image_engine", "image_panel", "avatar_studio",
     "character_studio", "neural_avatar", "style_library", "output_paths", "prompt_check",
-    "print_studio", "first_run", "uninstall", "theme", "voice_cards", "voice_import",
+"first_run", "uninstall", "theme", "voice_cards", "voice_import",
     "voice_training", "image_worker", "optional_worker", "bootstrap_voices",
 ]
 
@@ -78,12 +78,6 @@ def check_contracts() -> list[str]:
     problems += check_signature("voice_import", "import_folder",
                                 ("library", "folder", "engine", "base_voice", "excerpt_seconds",
                                  "catalog_csv", "progress", "cancelled"))
-    problems += check_signature("print_studio", "lithophane",
-                                ("image_path", "output", "width_mm", "min_mm", "max_mm",
-                                 "invert", "max_pixels"))
-    problems += check_signature("print_studio", "depth_relief",
-                                ("image_path", "output", "width_mm", "base_mm", "depth_mm",
-                                 "samples"))
     return problems
 
 
