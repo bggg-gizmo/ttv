@@ -156,10 +156,24 @@ def read_settings() -> dict:
     return defaults
 
 def save_settings(data: dict) -> None:
+    """Write settings, merging with what is on disk.
+
+    Writing the caller's dictionary whole loses anything another part of the
+    program changed since it was read - which is how a configured output folder got
+    wiped back to empty by a window that had been open across the change.
+    """
     location = settings_file()
     location.parent.mkdir(parents=True, exist_ok=True)
+    merged: dict = {}
+    try:
+        existing = json.loads(location.read_text(encoding="utf-8"))
+        if isinstance(existing, dict):
+            merged.update(existing)
+    except (OSError, json.JSONDecodeError, ValueError):
+        pass
+    merged.update({k: v for k, v in data.items() if v != "" or k not in merged})
     temp = location.with_suffix(".tmp")
-    temp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    temp.write_text(json.dumps(merged, indent=2, ensure_ascii=False), encoding="utf-8")
     temp.replace(location)
 
 def model_files(voice: Voice, voice_dir: Path) -> list[tuple[str, Path, int]]:

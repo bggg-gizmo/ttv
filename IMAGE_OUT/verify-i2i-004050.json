@@ -1,0 +1,19 @@
+{
+  "output": "C:\\Users\\mrtoo\\Documents\\Codex\\2026-11-01\\aye\\work\\ttv\\IMAGE_OUT\\verify-i2i-004050.png",
+  "prompt": "the same scene at night, moonlight",
+  "negative": "",
+  "strength": 0.65,
+  "steps": 6,
+  "guidance": 7,
+  "seed": 4242,
+  "max_edge": 256,
+  "width": 256,
+  "height": 256,
+  "lora": null,
+  "lora_scale": 1.0,
+  "scheduler": "dpmpp2m",
+  "photo": true,
+  "model": "C:\\Users\\mrtoo\\AppData\\Local\\BGGremlinGroup\\TTV\\engines\\image-studio\\model",
+  "device": "cpu",
+  "mode": "image-to-image"
+}

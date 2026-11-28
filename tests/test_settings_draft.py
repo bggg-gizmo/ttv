@@ -51,6 +51,18 @@ class SettingsRoundTripTests(unittest.TestCase):
         for key in ("voice_dir", "voice", "speed", "format", "output_root"):
             self.assertIn(key, back)
 
+    def test_a_stale_writer_cannot_wipe_another_key(self):
+        # A window opened before a setting changed must not erase it on its next save.
+        chosen = "C:/Users/mrtoo/Desktop/TextToVoice"
+        fresh = dict(ttv_core.read_settings())
+        fresh["output_root"] = chosen
+        ttv_core.save_settings(fresh)
+        stale = dict(ttv_core.read_settings())
+        stale["output_root"] = ""
+        stale["voice"] = "bf_emma"
+        ttv_core.save_settings(stale)
+        self.assertEqual(ttv_core.read_settings()["output_root"], chosen)
+
     def test_a_corrupt_file_falls_back_to_defaults(self):
         self.settings.parent.mkdir(parents=True, exist_ok=True)
         self.settings.write_text("{not json", encoding="utf-8")

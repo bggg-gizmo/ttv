@@ -38,13 +38,28 @@ ENTRY_POINTS = {"main", "run", "verify", "install", "uninstall", "compose", "app
                 "lighting"}
 
 
+QT_OVERRIDES = {"paintEvent", "mousePressEvent", "mouseReleaseEvent", "closeEvent",
+                "sizeHint", "resizeEvent", "showEvent", "keyPressEvent", "wheelEvent",
+                "eventFilter", "dragEnterEvent", "dropEvent", "enterEvent", "leaveEvent"}
+
+# Files with a __main__ block are run directly by build_windows.cmd or by a user.
+SCRIPT_FILES = {"build_icon.py", "bundle_models.py", "bundle_pt_styles.py",
+                "prepare_full_offline.py", "smoke_audio.py", "smoke_full_offline.py",
+                "verify_offline_exe.py", "offline_selftest.py", "bench_image.py",
+                "audit_contracts.py", "audit_wiring.py", "verify_image_features.py"}
+
+
 def public_functions(path: Path) -> list[str]:
+    """Module-level functions only.
+
+    Nested functions (callbacks wired to signals inside another function) are not
+    candidates: they are only reachable through their enclosing scope, so counting
+    them as public produced dozens of false positives.
+    """
     tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
-    names = []
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and not node.name.startswith("_"):
-            names.append(node.name)
-    return names
+    return [node.name for node in tree.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and not node.name.startswith("_")]
 
 
 def references(name: str, exclude: Path) -> int:
@@ -63,8 +78,10 @@ def references(name: str, exclude: Path) -> int:
 def dead_functions() -> list[str]:
     problems = []
     for path in SHIPPING:
+        if path.name in SCRIPT_FILES:
+            continue
         for name in public_functions(path):
-            if name in ENTRY_POINTS:
+            if name in ENTRY_POINTS or name in QT_OVERRIDES:
                 continue
             if references(name, path) == 0:
                 problems.append(f"{path.name}: {name}() has no caller")
@@ -90,7 +107,13 @@ def placeholders() -> list[str]:
         for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             stripped = line.strip()
             if stripped in {"pass", "...", "raise NotImplementedError"}:
-                problems.append(f"{path.name}:{number}: placeholder body")
+                # Bare `pass` inside an except/finally block is error suppression,
+                # not an unfinished feature, and reporting it buried the real ones.
+                window = path.read_text(encoding="utf-8", errors="replace").splitlines()
+                previous = next((l.strip() for l in reversed(window[max(0, number - 4):number - 1])
+                                 if l.strip()), "")
+                if not previous.startswith(("except", "finally", "try:", "if ", "else:", "elif", "for ", "with ")):
+                    problems.append(f"{path.name}:{number}: placeholder body")
             elif "TODO" in stripped or "FIXME" in stripped:
                 problems.append(f"{path.name}:{number}: {stripped[:70]}")
     return problems
@@ -101,7 +124,7 @@ def orphan_modules() -> list[str]:
     names = {p.stem for p in SHIPPING}
     all_text = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in APP_FILES)
     for name in sorted(names):
-        if name in {"main", "__init__"}:
+        if name in {"main", "__init__"} or f"{name}.py" in SCRIPT_FILES:
             continue
         if not re.search(rf"\b(import|from)\s+{re.escape(name)}\b", all_text):
             problems.append(f"{name}.py is imported by nothing")

@@ -138,9 +138,10 @@ def main() -> int:
     log_folder = MODEL / "logs"
     logs = sorted(log_folder.glob("image-*.log")) if log_folder.is_dir() else []
     if logs:
-        tail = logs[-1].read_text(encoding="utf-8").splitlines()[-3:]
-        record("progress log records steps", any("step" in line for line in tail),
-               f"{logs[-1].name}: {tail[-1][:70] if tail else 'empty'}")
+        lines = logs[-1].read_text(encoding="utf-8").splitlines()
+        stepped = [line for line in lines if "step" in line and " of " in line]
+        record("progress log records steps", bool(stepped),
+               f"{logs[-1].name}: {len(stepped)} step lines, last {stepped[-1][:60] if stepped else 'none'}")
     else:
         record("progress log records steps", False, "no log written")
 

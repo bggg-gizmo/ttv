@@ -320,6 +320,11 @@ def mix_style(name: str) -> Style | None:
     return next((item for item in MIX_STYLES if item.name == name), None)
 
 
+def _find(vocabulary: tuple[Style, ...], name: str) -> Style | None:
+    """Look a style up by name, tolerating a name that no longer exists."""
+    return next((item for item in vocabulary if item.name == name), None) if name else None
+
+
 def compose(prompt: str, style_name: str = "", mix_name: str = "", shot: str = "",
             color: str = "", effect: str = "", photo_style_name: str = "",
             camera_name: str = "", film_name: str = "", light_name: str = "") -> str:
@@ -332,13 +337,13 @@ def compose(prompt: str, style_name: str = "", mix_name: str = "", shot: str = "
     """
     parts = [prompt.strip()]
     chosen = (
-        next((i for i in SHOT_TYPES if i.name == shot), None),
-        next((i for i in COLORS if i.name == color), None),
-        next((i for i in EFFECTS if i.name == effect), None),
-        next((i for i in CAMERAS if i.name == camera_name), None),
-        next((i for i in FILM_STOCKS if i.name == film_name), None),
-        next((i for i in LIGHTING if i.name == light_name), None),
-        next((i for i in PHOTO_STYLES if i.name == photo_style_name), None),
+        _find(SHOT_TYPES, shot),
+        _find(COLORS, color),
+        _find(EFFECTS, effect),
+        camera(camera_name),
+        film_stock(film_name),
+        lighting(light_name),
+        photo_style(photo_style_name),
     )
     for item in chosen:
         if item is None or not item.suffix:

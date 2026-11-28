@@ -1,0 +1,19 @@
+{
+  "output": "C:\\Users\\mrtoo\\Documents\\Codex\\2026-11-01\\aye\\work\\ttv\\IMAGE_OUT\\verify-turbo-003824.png",
+  "prompt": "unexpected photograph of a woman by a lake, neon green streaks through her hair, film grain",
+  "negative": "",
+  "strength": 0.7,
+  "steps": 6,
+  "guidance": 1.5,
+  "seed": 4242,
+  "max_edge": 256,
+  "width": 256,
+  "height": 256,
+  "lora": "C:\\Users\\mrtoo\\AppData\\Local\\BGGremlinGroup\\TTV\\engines\\image-studio\\lora\\lcm-sd15.safetensors",
+  "lora_scale": 1.0,
+  "scheduler": "lcm",
+  "photo": true,
+  "model": "C:\\Users\\mrtoo\\AppData\\Local\\BGGremlinGroup\\TTV\\engines\\image-studio\\model",
+  "device": "cpu",
+  "mode": "text-to-image"
+}
