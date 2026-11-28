@@ -191,6 +191,7 @@ class ImageStudio(QScrollArea):
         self.unmem_method = QComboBox()
         self.unmem_method.addItem("Remembered steps, played back", "capture")
         self.unmem_method.addItem("Fading memory · fewer steps each frame", "ladder")
+        self.unmem_method.addItem("Same photo, re-remembered wrong (chain)", "drift")
         self.unmem_method.setToolTip(
             "Remembered steps: the real denoising steps of one render, played in reverse. "
             "Fading memory: separate complete renders, each given fewer steps to remember with.")

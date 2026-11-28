@@ -238,10 +238,29 @@ def render_unremembering(request, pipeline=None):
         report("Loading local SD 1.5 LoRA adapter")
         pipe.load_lora_weights(load_file(request["lora"], device="cpu"), adapter_name="local")
         pipe.set_adapters("local", adapter_weights=float(request.get("lora_scale", 1.)))
-    result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request), **inputs,
-        num_inference_steps=steps, guidance_scale=float(request.get("guidance", 7)),
-        generator=torch.Generator(device="cpu").manual_seed(seed),
-        callback_on_step_end=step_callback).images[0]
+    if source:
+        result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request), **inputs,
+            num_inference_steps=steps, guidance_scale=float(request.get("guidance", 7)),
+            generator=torch.Generator(device="cpu").manual_seed(seed),
+            callback_on_step_end=step_callback).images[0]
+    else:
+        # Text to image: draw the photograph in full first, then re-denoise that
+        # photograph and keep those steps. Capturing a render that starts from noise
+        # gives half a sequence of noise - the memory has to exist before it can fade.
+        inputs = {"width": width, "height": height}
+        report("Drawing the photograph before it is forgotten")
+        result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request), **inputs,
+            num_inference_steps=steps, guidance_scale=float(request.get("guidance", 7)),
+            generator=torch.Generator(device="cpu").manual_seed(seed)).images[0]
+        from diffusers import StableDiffusionImg2ImgPipeline
+        recall = StableDiffusionImg2ImgPipeline.from_pipe(pipe)
+        apply_scheduler(recall, request.get("scheduler"))
+        inputs = {"image": result, "strength": float(request.get("strength") or 0.6)}
+        pipe = recall
+        result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request), **inputs,
+            num_inference_steps=steps, guidance_scale=float(request.get("guidance", 7)),
+            generator=torch.Generator(device="cpu").manual_seed(seed),
+            callback_on_step_end=step_callback).images[0]
     final_png.parent.mkdir(parents=True, exist_ok=True)
     result.save(final_png, format="PNG")
     frames_dir.mkdir(parents=True, exist_ok=True)
@@ -342,6 +361,76 @@ def render_forgetting_ladder(request, pipeline=None):
                         extra={"step_ladder": ladder, "method": "fading-memory"})
 
 
+def render_drift_chain(request, pipeline=None):
+    """The third method: one photograph, each frame rendered from the last.
+
+    The ladder re-rolls the composition because every rung starts from noise. Here
+    frame N is image-to-image of frame N-1 with a rising change strength, so the
+    picture stays the same picture while detail, symmetry and identity erode - the
+    effect of a memory being re-remembered wrong, rather than three different photos.
+    """
+    from PIL import Image, ImageOps
+    import torch
+
+    source = Path(request["source"]) if request.get("source") else None
+    gif, final_png = Path(request["gif"]), Path(request["output"])
+    frames_dir = Path(request["frames_dir"])
+    if gif.exists() or final_png.exists() or gif.with_suffix(".json").exists():
+        raise ValueError("Output must be a new file")
+
+    edge = int(request.get("max_edge", 512))
+    fps = int(request.get("fps", 8))
+    frames_wanted = max(2, int(request.get("frames", 6)))
+    base_steps = max(4, int(request.get("steps", 12)))
+    seed = int(request.get("seed", -1))
+    seed = secrets.randbelow(2**31) if seed < 0 else seed
+
+    pipe = pipeline or load_pipeline(request["model_dir"], editing=True)
+    apply_scheduler(pipe, request.get("scheduler"))
+    if request.get("lora"):
+        from safetensors.torch import load_file
+        report("Loading local SD 1.5 LoRA adapter")
+        pipe.load_lora_weights(load_file(request["lora"], device="cpu"), adapter_name="local")
+        pipe.set_adapters("local", adapter_weights=float(request.get("lora_scale", 1.)))
+
+    if source:
+        with Image.open(source) as opened:
+            image = ImageOps.exif_transpose(opened).convert("RGB")
+        image.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+        width, height = max(64, image.width // 8 * 8), max(64, image.height // 8 * 8)
+        frame = image.resize((width, height), Image.Resampling.LANCZOS)
+    else:
+        width = int(request.get("width") or edge)
+        height = int(request.get("height") or edge)
+        report("Rendering the starting photograph")
+        frame = pipe(prompt=request["prompt"], negative_prompt=default_negative(request),
+                     width=width, height=height, num_inference_steps=base_steps,
+                     guidance_scale=float(request.get("guidance", 7)),
+                     generator=torch.Generator(device="cpu").manual_seed(seed)).images[0]
+
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    final_png.parent.mkdir(parents=True, exist_ok=True)
+    frames = [frame]
+    frame.save(frames_dir / "frame_001.png", format="PNG")
+
+    # Rising change strength: each pass remembers the previous one a little less.
+    low, high = 0.12, 0.55
+    for index in range(1, frames_wanted):
+        strength = low + (high - low) * index / max(1, frames_wanted - 1)
+        report(f"Remembering less · frame {index + 1} of {frames_wanted} · strength {strength:.2f}")
+        frame = pipe(prompt=request["prompt"], negative_prompt=default_negative(request),
+                     image=frame, strength=strength,
+                     num_inference_steps=max(4, int(base_steps * strength)),
+                     guidance_scale=float(request.get("guidance", 7)),
+                     generator=torch.Generator(device="cpu").manual_seed(seed + index)).images[0]
+        frame.save(frames_dir / f"frame_{index + 1:03d}.png", format="PNG")
+        frames.append(frame)
+
+    frames[0].save(final_png, format="PNG")
+    write_gif(frames, gif, fps)
+    write_sequence_meta(request, gif, frames, width, height, seed, extra={"method": "drift-chain"})
+
+
 def write_sequence_meta(request, gif, frames, width, height, seed, extra=None):
     """Record what produced a sequence, beside the GIF, including any mp4."""
     mp4 = None
@@ -398,8 +487,11 @@ if __name__ == "__main__":
     elif sys.argv[1] == "unremember":
         # Two methods, chosen by the caller: captured denoising steps played back
         # reversed, or complete renders at descending step counts.
-        if str(request.get("method", "capture")).lower() in ("ladder", "fading-memory", "fading"):
+        method = str(request.get("method", "capture")).lower()
+        if method in ("ladder", "fading-memory", "fading"):
             render_forgetting_ladder(request)
+        elif method in ("drift", "drift-chain", "chain"):
+            render_drift_chain(request)
         else:
             render_unremembering(request)
     else:
