@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -80,6 +81,23 @@ class GeometryTests(unittest.TestCase):
     def test_a_one_pixel_high_map_is_refused(self):
         with self.assertRaises(ValueError):
             list(print_studio._triangles_for_heightmap([[1.0]], 1.0, 0.5))
+
+    @unittest.skipUnless(print_studio._depth_model() is not None,
+                         "Depth Anything V2 ONNX model is not installed")
+    def test_depth_relief_is_a_closed_solid_at_the_requested_width(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = gradient_image(Path(temp) / "grad.png", 64, 64)
+            output = Path(temp) / "relief.stl"
+            info = print_studio.depth_relief(source, output, width_mm=50, samples=40)
+            report = print_studio.mesh_stats(output)
+            self.assertTrue(report.watertight, f"{report.boundary_edges} open edges")
+            self.assertAlmostEqual(report.bounds[3] - report.bounds[0], 50, delta=1.0)
+            self.assertEqual(info["source"], "depth-anything-v2-small")
+
+    def test_depth_relief_explains_a_missing_model(self):
+        with mock.patch.object(print_studio, "_depth_model", return_value=None):
+            with self.assertRaises(FileNotFoundError):
+                print_studio.depth_map(Path("whatever.png"))
 
     def test_a_truncated_stl_is_reported_rather_than_trusted(self):
         with tempfile.TemporaryDirectory() as temp:

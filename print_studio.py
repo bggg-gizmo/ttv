@@ -18,6 +18,7 @@ and a GPU; that is deliberately not pretended here.
 """
 from __future__ import annotations
 
+import os
 import struct
 from dataclasses import dataclass
 from pathlib import Path
@@ -156,6 +157,71 @@ def relief(image_path: Path, output: Path, depth_mm: float = 6.0, base_mm: float
     count = write_stl(output, triangles)
     return {"output": str(output), "triangles": count, "samples": (cols, len(heights)),
             "width_mm": round(width_mm, 2), "depth_mm": depth_mm, "bytes": output.stat().st_size}
+
+
+def _depth_model() -> Path | None:
+    """The Depth Anything V2 Small ONNX model, if it is installed."""
+    local = Path(os.environ.get("LOCALAPPDATA") or "")
+    candidate = (local / "BGGremlinGroup" / "TTV" / "engines" / "image-studio"
+                 / "depth" / "depth-v2-small.onnx")
+    return candidate if candidate.is_file() else None
+
+
+def depth_map(image_path: Path, samples: int = 160) -> list[list[float]]:
+    """Estimate depth for an image, normalised to 0 (far) .. 1 (near).
+
+    Runs through onnxruntime rather than transformers: the Depth Anything V2
+    architecture is newer than the image engine's transformers build, and ONNX
+    avoids upgrading a pinned dependency just to read a depth map.
+    """
+    import numpy as np
+    import onnxruntime as ort
+    from PIL import Image
+
+    model = _depth_model()
+    if model is None:
+        raise FileNotFoundError("Depth model is not installed (engines/image-studio/depth)")
+
+    with Image.open(image_path) as opened:
+        image = opened.convert("RGB")
+    # DINOv2-style pre-processing: square, ImageNet normalisation, NCHW.
+    side = 518
+    image = image.resize((side, side), Image.Resampling.LANCZOS)
+    array = np.asarray(image, dtype=np.float32) / 255.0
+    mean = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+    std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+    array = (array - mean) / std
+    tensor = np.transpose(array, (2, 0, 1))[None, ...].astype(np.float32)
+
+    session = ort.InferenceSession(str(model), providers=["CPUExecutionProvider"])
+    name = session.get_inputs()[0].name
+    output = session.run(None, {name: tensor})[0]
+    depth = np.squeeze(output)
+    lo, hi = float(depth.min()), float(depth.max())
+    depth = (depth - lo) / (hi - lo) if hi > lo else np.zeros_like(depth)
+
+    # Resize to the requested sample grid so the mesh stays a sane size.
+    as_image = Image.fromarray((depth * 255).astype(np.uint8), mode="L")
+    ratio = samples / max(as_image.size)
+    as_image = as_image.resize((max(2, int(as_image.width * ratio)),
+                                max(2, int(as_image.height * ratio))),
+                               Image.Resampling.LANCZOS)
+    raw = as_image.tobytes()
+    width, height = as_image.size
+    return [[raw[y * width + x] / 255.0 for x in range(width)] for y in range(height)]
+
+
+def depth_relief(image_path: Path, output: Path, width_mm: float = 100.0,
+                 base_mm: float = 1.2, depth_mm: float = 6.0, samples: int = 160) -> dict:
+    """A relief plate driven by real estimated depth rather than brightness."""
+    grid = depth_map(image_path, samples)
+    cols = len(grid[0])
+    pixel_mm = width_mm / max(1, cols - 1)
+    heights = [[base_mm + value * depth_mm for value in row] for row in grid]
+    count = write_stl(output, _triangles_for_heightmap(heights, pixel_mm, base_mm))
+    return {"output": str(output), "triangles": count, "samples": (cols, len(grid)),
+            "width_mm": round(width_mm, 2), "depth_mm": depth_mm,
+            "bytes": output.stat().st_size, "source": "depth-anything-v2-small"}
 
 
 @dataclass(frozen=True)
