@@ -50,7 +50,7 @@ class OutputPathTests(unittest.TestCase):
     def test_ensure_all_creates_the_three_output_folders(self):
         with tempfile.TemporaryDirectory() as temp:
             made = output_paths.ensure_all(temp)
-            self.assertEqual(set(made), {"image", "video", "voice"})
+            self.assertEqual(set(made), {"image", "video", "voice", "print"})
             for folder in made.values():
                 self.assertTrue(folder.is_dir())
 

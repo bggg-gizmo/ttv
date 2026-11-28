@@ -13,7 +13,8 @@ import sys
 from pathlib import Path
 
 # kind -> folder name, in the order the tabs use them
-FOLDERS = {"image": "IMAGE_OUT", "video": "VIDEO_OUT", "voice": "VOICE_OUT"}
+FOLDERS = {"image": "IMAGE_OUT", "video": "VIDEO_OUT", "voice": "VOICE_OUT",
+           "print": "PRINT_OUT"}
 
 
 def application_root() -> Path:

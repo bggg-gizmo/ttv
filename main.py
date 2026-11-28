@@ -37,6 +37,7 @@ from neural_avatar import install_neural_avatar, neural_ready
 from voice_discovery import choose_voice_source
 from optional_worker import SUPPORTED_NANO_TAGS
 from image_panel import ImageStudio
+from print_panel import PrintStudio
 
 ADVANCED = [
     Voice("chatterbox_nano", "Nano · Reference voice", "Chatterbox", "English",
@@ -640,6 +641,8 @@ class Studio(QMainWindow):
         tabs.addTab(self._build_avatar_tab(), "Avatar Studio")
         self.image_studio = ImageStudio(self)
         tabs.addTab(self.image_studio, "Image Studio")
+        self.print_studio = PrintStudio(self)
+        tabs.addTab(self.print_studio, "Print Studio")
         outer.addWidget(tabs, stretch=1)
 
 
@@ -2005,7 +2008,8 @@ def _single_instance_lock():
         lock_path = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "BGGremlinGroup" / "TTV" / "ttv.lock"
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         lock = QLockFile(str(lock_path))
-        lock.setStaleLockTime(0)
+        # 30s, not 0: a crashed instance must not lock the program out forever.
+        lock.setStaleLockTime(30_000)
         return lock if lock.tryLock(100) else None
     except Exception:
         return True  # never block startup on a lock problem
