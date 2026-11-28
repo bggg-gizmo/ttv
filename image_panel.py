@@ -1,5 +1,6 @@
 """Image Studio controls for local still-image editing."""
 import os
+import time
 from pathlib import Path
 from datetime import datetime
 
@@ -448,12 +449,37 @@ class ImageStudio(QScrollArea):
         self.render.setEnabled(False)
         self.pick.setEnabled(False)
         self.cancel.setEnabled(True)
-        self.progress.setRange(0,0)
-        job.update.connect(lambda p,m:self.status.setText(m))
+        self.progress.setRange(0, 100)
+        self.progress.setValue(0)
+        self.job_started = time.monotonic()
+        job.update.connect(self.update_job_progress)
         job.success.connect(self.completed)
         job.failure.connect(self.failed)
         job.finished.connect(self.released)
         job.start()
+
+    def update_job_progress(self, fraction: float, message: str) -> None:
+        """Show a determinate bar with elapsed time and an estimate of what is left.
+
+        The fraction used to be discarded here, so the bar sat at whatever value it
+        had while the worker worked through every denoising step. It now follows the
+        real step count, and the estimate only appears once there is a measurement to
+        base it on rather than a guess from nothing.
+        """
+        fraction = max(0.0, min(1.0, float(fraction or 0.0)))
+        self.progress.setValue(int(fraction * 100))
+        started = getattr(self, "job_started", None)
+        if started is None:
+            self.status.setText(f"{int(fraction * 100)}% · {message}")
+            return
+        elapsed = time.monotonic() - started
+        elapsed_text = f"{int(elapsed // 60)}:{int(elapsed % 60):02d}"
+        if fraction > 0.03:
+            remaining = elapsed * (1.0 - fraction) / fraction
+            estimate = f" · ~{int(remaining // 60)}:{int(remaining % 60):02d} left"
+        else:
+            estimate = ""
+        self.status.setText(f"{int(fraction * 100)}% · {message} · {elapsed_text} elapsed{estimate}")
 
     def completed(self, output):
         self.status.setText("Image saved: " + output if output else "Local image model installed and CPU-tested")

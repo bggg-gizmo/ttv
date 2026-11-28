@@ -203,8 +203,37 @@ def _sha256(path: Path) -> str:
             digest.update(block)
     return digest.hexdigest()
 
+_UNIT = {"kib": 1/1024, "mib": 1, "gib": 1024, "kb": 0.000977, "mb": 1, "gb": 1024}
+
+
+def _fraction_from(text: str) -> float | None:
+    """Turn a worker progress line into a real fraction, or None if it has no numbers.
+
+    Without this, every line reported a constant 0.5 or 0.6, so a progress bar
+    jumped to 60% and stayed there for twenty minutes regardless of the step. The
+    patterns here are the ones the workers actually print: "step 4 of 22",
+    "12 MiB of 94 MiB", and bare percentages.
+    """
+    import re
+    match = re.search(r"(?:step|frame|part|file)\s+(\d+)\s+of\s+(\d+)", text, re.I)
+    if match:
+        done, total = int(match.group(1)), int(match.group(2))
+        return min(1.0, done / total) if total else None
+    match = re.search(r"(\d+(?:\.\d+)?)\s*(KiB|MiB|GiB|KB|MB|GB)\s+of\s+"
+                      r"(\d+(?:\.\d+)?)\s*(KiB|MiB|GiB|KB|MB|GB)", text, re.I)
+    if match:
+        done = float(match.group(1)) * _UNIT[match.group(2).lower()]
+        total = float(match.group(3)) * _UNIT[match.group(4).lower()]
+        return min(1.0, done / total) if total > 0 else None
+    match = re.search(r"(\d+(?:\.\d+)?)\s*%", text)
+    if match:
+        return min(1.0, float(match.group(1)) / 100.0)
+    return None
+
+
 def _run(cmd: list[str], progress: Progress, cancelled: Callable[[], bool],
-         environment: dict | None = None, timeout: float = 2400) -> None:
+         environment: dict | None = None, timeout: float = 2400,
+         window: tuple[float, float] = (0.0, 1.0)) -> None:
     import time
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -234,10 +263,15 @@ def _run(cmd: list[str], progress: Progress, cancelled: Callable[[], bool],
                 if msg:
                     last.append(msg)
                     last = last[-30:]
-                    if msg.startswith("TTV_PROGRESS "):
-                        progress(0.6, msg.removeprefix("TTV_PROGRESS "))
-                    elif len(msg) < 240:
-                        progress(0.5, msg)
+                    text = msg.removeprefix("TTV_PROGRESS ")
+                    fraction = _fraction_from(text) if msg else None
+                    low, high = window
+                    if fraction is None:
+                        # No numbers in the line: report the window start rather than
+                        # inventing movement that does not reflect the work done.
+                        progress(low, text)
+                    else:
+                        progress(low + (high - low) * fraction, text)
             except queue.Empty:
                 pass
         while not lines.empty():
