@@ -175,7 +175,9 @@ def _ffmpeg() -> Path | None:
 def unremember_image(source: Path | None, gif: Path, prompt: str, negative: str, strength: float,
                      steps: int, guidance: float, seed: int, max_edge: int, fps: int, progress,
                      cancelled, *, model_dir: Path | None = None, lora: Path | None = None,
-                     lora_scale: float = 1.) -> None:
+                     lora_scale: float = 1., scheduler: str = "dpmpp2m",
+                     photo: bool = False, width: int | None = None,
+                     height: int | None = None) -> None:
     """Render once, keep every denoising step, and save the reversed sequence as a GIF."""
     if not image_ready():
         raise RuntimeError("Install the local image model first")
@@ -203,9 +205,11 @@ def unremember_image(source: Path | None, gif: Path, prompt: str, negative: str,
         "frames_dir": str(gif.with_name(gif.stem + "-frames")),
         "prompt": prompt, "negative": negative, "strength": strength, "steps": steps,
         "guidance": guidance, "seed": seed, "max_edge": max_edge, "fps": fps,
+        "width": width, "height": height,
         "ffmpeg": str(ffmpeg) if ffmpeg else None,
         "model_dir": str(model_dir or image_home() / "model"),
-        "lora": str(lora) if lora else None, "lora_scale": lora_scale}, progress, cancelled)
+        "lora": str(lora) if lora else None, "lora_scale": lora_scale,
+        "scheduler": scheduler, "photo": bool(photo)}, progress, cancelled)
     if not gif.is_file() or gif.stat().st_size < 100:
         raise RuntimeError("The image engine did not produce a GIF")
 
@@ -227,7 +231,8 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
                    steps: int, guidance: float, seed: int, max_edge: int, progress, cancelled,
                    *, model_dir: Path | None = None, lora: Path | None = None,
                    lora_scale: float = 1., width: int | None = None,
-                   height: int | None = None) -> None:
+                   height: int | None = None, scheduler: str = "dpmpp2m",
+                   photo: bool = False) -> None:
     if not image_ready():
         raise RuntimeError("Install the local image model first")
     source, output = Path(source) if source is not None else None, Path(output)
@@ -258,6 +263,7 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
         "guidance": guidance, "seed": seed, "max_edge": max_edge,
         "width": width, "height": height,
         "model_dir": str(model_dir or image_home() / "model"),
-        "lora": str(lora) if lora else None, "lora_scale": lora_scale}, progress, cancelled)
+        "lora": str(lora) if lora else None, "lora_scale": lora_scale,
+        "scheduler": scheduler, "photo": bool(photo)}, progress, cancelled)
     if not output.is_file() or output.stat().st_size < 100:
         raise RuntimeError("The image engine did not produce an output")
