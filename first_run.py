@@ -36,8 +36,20 @@ class Component:
     label: str
     detail: str
     download_gib: float
+    tier: str = "core"
+    url: str = ""
+    target: str = ""
+    size_bytes: int = 0
+
+    def path(self) -> Path | None:
+        if not self.target:
+            return None
+        return data_root() / self.target
 
     def installed(self) -> bool:
+        if self.target:
+            found = self.path()
+            return bool(found and found.is_file())
         try:
             if self.key == "image":
                 from image_engine import image_ready
@@ -63,7 +75,23 @@ COMPONENTS: tuple[Component, ...] = (
               "SadTalker on CPU: turns one photo plus audio into an MP4", 3.7),
     Component("image", "Image engine (DreamShaper 8)",
               "Local SD 1.5 image generation, editing and unremembering sequences", 2.2),
+    # Add-ons. Lite keeps the whole set under 1.5 GiB; Pro adds real 3D at a cost
+    # of minutes per object, because that model has no CPU-friendly path.
+    Component("lcm", "Turbo sampling (LCM-LoRA)", "Six-step renders instead of twenty-two",
+              0.13, tier="lite",
+              url="https://huggingface.co/latent-consistency/lcm-lora-sdv1-5/resolve/main/pytorch_lora_weights.safetensors",
+              target="engines/image-studio/lora/lcm-sd15.safetensors", size_bytes=134621556),
+    Component("depth", "Depth Anything V2 Small", "Depth maps for printable relief plates",
+              0.1, tier="lite",
+              url="https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx",
+              target="engines/image-studio/depth/depth-v2-small.onnx", size_bytes=99060839),
+    Component("triposr", "TripoSR image to 3D", "Real mesh from one photo; minutes per object on CPU",
+              1.6, tier="pro",
+              url="https://huggingface.co/stabilityai/TripoSR/resolve/main/model.ckpt",
+              target="engines/image-studio/triposr/model.ckpt", size_bytes=1677246742),
 )
+
+TIERS = ("core", "lite", "pro")
 
 # Kokoro/Piper voices ship with the program itself and need no download.
 BUILT_IN = "Kokoro and Piper voices are bundled with the program and already work."
@@ -73,34 +101,96 @@ def status() -> list[tuple[Component, bool]]:
     return [(component, component.installed()) for component in COMPONENTS]
 
 
-def missing() -> list[Component]:
-    return [component for component, present in status() if not present]
+def missing(tier: str = "pro") -> list[Component]:
+    """Missing components in the requested tier (lite never includes pro add-ons)."""
+    allowed = {"core", "lite"} if tier == "lite" else set(TIERS)
+    return [component for component, present in status()
+            if not present and component.tier in allowed]
 
 
 def download_total(components: list[Component] | None = None) -> float:
     return round(sum(component.download_gib for component in (components if components is not None else missing())), 1)
 
 
-def summary_text() -> str:
+def summary_text(tier: str = "pro") -> str:
     rows = status()
     ready = sum(1 for _c, present in rows if present)
-    lines = [f"{ready} of {len(rows)} optional engines are installed.", ""]
-    for component, present in rows:
-        mark = "ready    " if present else "missing  "
-        lines.append(f"  {mark} {component.label}  (~{component.download_gib:.1f} GiB)")
-        if not present:
-            lines.append(f"           {component.detail}")
-    still_missing = [c for c, present in rows if not present]
+    lines = [f"{ready} of {len(rows)} components are installed.", ""]
+    for group in TIERS:
+        items = [(component, present) for component, present in rows if component.tier == group]
+        if not items:
+            continue
+        lines.append(group.upper())
+        for component, present in items:
+            mark = "ready  " if present else "missing"
+            lines.append(f"  {mark}  {component.label}  (~{component.download_gib:.2f} GiB)")
+            if not present:
+                lines.append(f"           {component.detail}")
+    still_missing = [c for c, present in rows if not present and (tier != "lite" or c.tier != "pro")]
     if still_missing:
-        lines += ["", f"Installing everything missing needs about {download_total(still_missing):.1f} GiB of downloads."]
+        lines += ["", f"Installing everything missing for the {tier} set needs about "
+                      f"{download_total(still_missing):.2f} GiB of downloads."]
     lines += ["", BUILT_IN]
     return "\n".join(lines)
 
 
-def install_missing(progress=None, cancelled=None) -> dict:
+def _download(url: str, target: Path, notify, cancelled, expected: int = 0,
+              attempts: int = 6) -> None:
+    """Fetch a file with resume and verification.
+
+    Transfers on this class of connection truncate: a single stream returned 1.04 GB
+    of a 1.60 GB checkpoint and onnxruntime then failed to even open the file. Each
+    attempt resumes from what is already on disk and the result is size-checked, so
+    a short file is retried instead of being installed.
+    """
+    import urllib.request
+    target.parent.mkdir(parents=True, exist_ok=True)
+    partial = target.with_suffix(target.suffix + ".part")
+    for attempt in range(1, attempts + 1):
+        have = partial.stat().st_size if partial.is_file() else 0
+        if expected and have >= expected:
+            break
+        request = urllib.request.Request(url)
+        if have:
+            request.add_header("Range", f"bytes={have}-")
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                mode = "ab" if have and response.status == 206 else "wb"
+                if mode == "wb":
+                    have = 0
+                total = int(response.headers.get("Content-Length") or 0) + have
+                with open(partial, mode) as handle:
+                    while True:
+                        if cancelled():
+                            partial.unlink(missing_ok=True)
+                            raise InterruptedError("Setup cancelled")
+                        chunk = response.read(1024 * 256)
+                        if not chunk:
+                            break
+                        handle.write(chunk)
+                        have += len(chunk)
+                        if total:
+                            notify(min(1.0, have / total),
+                                   f"{target.name} {have // 1048576} MiB of {total // 1048576} MiB")
+        except InterruptedError:
+            raise
+        except Exception as error:
+            notify(0.0, f"{target.name}: {error.__class__.__name__}, retrying")
+            continue
+        size = partial.stat().st_size if partial.is_file() else 0
+        if not expected or size >= expected:
+            partial.replace(target)
+            return
+    size = partial.stat().st_size if partial.is_file() else 0
+    if expected and size < expected:
+        raise IOError(f"{target.name} incomplete: {size} of {expected} bytes after {attempts} attempts")
+    partial.replace(target)
+
+
+def install_missing(progress=None, cancelled=None, tier: str = "pro") -> dict:
     """Install every missing engine in order. Returns what happened per component."""
     report = {"installed": [], "skipped": [], "failed": []}
-    todo = missing()
+    todo = missing(tier)
     if not todo:
         return report
     notify = progress or (lambda _p, _m: None)
@@ -114,7 +204,13 @@ def install_missing(progress=None, cancelled=None) -> dict:
             notify(min(1.0, _base + max(0.0, min(1.0, fraction)) / _n), f"{component.label}: {message}")
 
         try:
-            if component.key == "image":
+            if component.url:
+                target = component.path()
+                if target is None:
+                    raise ValueError(f"{component.label} has no install path")
+                _download(component.url, target, component_progress, stop,
+                          expected=component.size_bytes)
+            elif component.key == "image":
                 from image_engine import install_image_engine
                 install_image_engine(component_progress, stop)
             elif component.key == "sadtalker":
@@ -176,7 +272,7 @@ def offer_setup(parent=None) -> bool:
     except Exception:
         pass
 
-    todo = missing()
+    todo = missing(arguments.tier)
     if not todo:
         mark_complete()
         return False
@@ -254,12 +350,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--status", action="store_true", help="report what is installed")
     parser.add_argument("--install", action="store_true", help="install everything missing")
     parser.add_argument("--yes", action="store_true", help="install without the confirmation prompt")
+    parser.add_argument("--tier", default="pro", choices=list(TIERS),
+                        help="lite keeps add-ons under 1.5 GiB; pro adds real 3D")
     arguments = parser.parse_args(argv)
     if arguments.status or not arguments.install:
-        print(summary_text())
+        print(summary_text(arguments.tier))
         if not arguments.install:
             return 0
-    todo = missing()
+    todo = missing(arguments.tier)
     if not todo:
         print("Everything optional is already installed.")
         mark_complete()
@@ -270,7 +368,7 @@ def main(argv: list[str] | None = None) -> int:
         if answer not in {"y", "yes"}:
             print("Nothing was installed.")
             return 1
-    report = install_missing(progress=lambda p, m: print(f"{p * 100:5.1f}% {m}"))
+    report = install_missing(progress=lambda p, m: print(f"{p * 100:5.1f}% {m}"), tier=arguments.tier)
     print(f"\ninstalled: {len(report['installed'])}  failed: {len(report['failed'])}")
     for label, error in report["failed"]:
         print(f"  FAILED {label}: {error[:200]}")

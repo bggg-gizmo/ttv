@@ -32,19 +32,41 @@ class FirstRunTests(unittest.TestCase):
         self.assertNotIn("piper", keys)
         self.assertIn("Kokoro and Piper", first_run.BUILT_IN)
 
-    def test_summary_reports_the_engine_count_and_states_the_download(self):
+    def test_summary_reports_the_component_count_and_states_the_download(self):
+        total = len(first_run.COMPONENTS)
         with mock.patch.object(first_run.Component, "installed", return_value=False):
             text = first_run.summary_text()
-        self.assertIn("0 of 4", text)
+        self.assertIn(f"0 of {total}", text)
         self.assertIn("missing", text)
         self.assertIn("GiB of downloads", text)
 
     def test_summary_when_everything_is_present_offers_no_download(self):
+        total = len(first_run.COMPONENTS)
         with mock.patch.object(first_run.Component, "installed", return_value=True):
             text = first_run.summary_text()
-        self.assertIn("4 of 4", text)
+        self.assertIn(f"{total} of {total}", text)
         self.assertNotIn("missing", text)
         self.assertNotIn("GiB of downloads", text)
+
+    def test_lite_tier_excludes_pro_addons(self):
+        with mock.patch.object(first_run.Component, "installed", return_value=False):
+            lite = {component.key for component in first_run.missing(tier="lite")}
+            pro = {component.key for component in first_run.missing(tier="pro")}
+        self.assertIn("lcm", lite)
+        self.assertIn("depth", lite)
+        self.assertNotIn("triposr", lite)
+        self.assertIn("triposr", pro)
+
+    def test_lite_addons_fit_the_stated_budget(self):
+        lite = [c for c in first_run.COMPONENTS if c.tier == "lite"]
+        total = sum(component.download_gib for component in lite)
+        self.assertLess(total, 1.5, f"lite add-ons are {total:.2f} GiB")
+
+    def test_components_with_a_url_state_an_exact_byte_size(self):
+        for component in first_run.COMPONENTS:
+            if component.url:
+                self.assertGreater(component.size_bytes, 0, component.key)
+                self.assertTrue(component.target)
 
     def test_install_missing_does_nothing_when_nothing_is_missing(self):
         with mock.patch.object(first_run.Component, "installed", return_value=True):

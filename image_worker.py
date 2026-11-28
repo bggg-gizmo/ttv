@@ -73,6 +73,11 @@ def apply_scheduler(pipeline, name):
             pipeline.scheduler = EulerAncestralDiscreteScheduler.from_config(base)
         elif name == "euler":
             pipeline.scheduler = EulerDiscreteScheduler.from_config(base)
+        elif name in ("lcm", "turbo"):
+            # Latent Consistency: a few steps instead of twenty, at the cost of
+            # fine detail. Requires the LCM-LoRA adapter and a low guidance scale.
+            from diffusers import LCMScheduler
+            pipeline.scheduler = LCMScheduler.from_config(base)
         else:
             pipeline.scheduler = DPMSolverMultistepScheduler.from_config(
                 base, use_karras_sigmas=True, algorithm_type="dpmsolver++")

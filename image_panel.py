@@ -1,4 +1,5 @@
 """Image Studio controls for local still-image editing."""
+import os
 from pathlib import Path
 from datetime import datetime
 
@@ -118,6 +119,20 @@ class ImageStudio(QScrollArea):
         lora_row.addWidget(QLabel("Weight"))
         lora_row.addWidget(self.lora_scale)
         layout.addLayout(lora_row)
+        # Every adapter sitting in the engine's lora folder, so a downloaded LoRA
+        # is one click away instead of a trip through a file dialog.
+        adapters = self.installed_loras()
+        if adapters:
+            adapter_row = QHBoxLayout()
+            adapter_row.addWidget(QLabel("Installed adapters"))
+            self.adapter_pick = QComboBox()
+            self.adapter_pick.addItem("Choose an adapter…", "")
+            for path in adapters:
+                self.adapter_pick.addItem(path.stem, str(path))
+            self.adapter_pick.currentIndexChanged.connect(
+                lambda: self.lora.setText(self.adapter_pick.currentData() or self.lora.text()))
+            adapter_row.addWidget(self.adapter_pick, 1)
+            layout.addLayout(adapter_row)
         self.pick = QPushButton("Choose source image…")
         self.pick.clicked.connect(self.choose_source)
         layout.addWidget(self.pick)
@@ -177,6 +192,7 @@ class ImageStudio(QScrollArea):
         # The uncanny look is the old-model flavour on purpose: Euler Ancestral
         # at low steps and no photo negative, which is what produced it.
         for label, edge, step_count, preset_fps, scheduler, photo in (
+                ("Turbo · 512 / 6 steps (LCM-LoRA)", 512, 6, None, "lcm", True),
                 ("Photo · 512 / 22 steps", 512, 22, None, "dpmpp2m", True),
                 ("Photo HQ · 640 / 28 steps", 640, 28, None, "dpmpp2m", True),
                 ("Uncanny · 512 / 10 steps (old SD look)", 512, 10, None, "euler_a", False),
@@ -255,7 +271,51 @@ class ImageStudio(QScrollArea):
         self.apply_preset(edge, steps, fps)
         self.scheduler = scheduler
         self.photo = bool(photo)
-        self.status.setText(f"Look: {self.look.currentText()}")
+        note = ""
+        if scheduler == "lcm":
+            # LCM wants a low classifier-free guidance; 7 makes it muddy.
+            self.guidance.setValue(1.5)
+            if not self.lora.text().strip():
+                found = self.bundled_lcm_lora()
+                if found:
+                    self.lora.setText(str(found))
+                    note = " · LCM-LoRA armed"
+                else:
+                    note = " · LCM-LoRA missing: install it in the image engine folder"
+        self.status.setText(f"Look: {self.look.currentText()}{note}")
+
+    def installed_loras(self) -> list[Path]:
+        """Adapters present in the image engine's lora folder."""
+        folders = []
+        try:
+            import image_engine
+            home = getattr(image_engine, "engine_home", None)
+            if callable(home):
+                folders.append(Path(str(home("image-studio"))) / "lora")
+        except Exception:
+            pass
+        local = Path(os.environ.get("LOCALAPPDATA") or "")
+        folders.append(local / "BGGremlinGroup" / "TTV" / "engines" / "image-studio" / "lora")
+        found: list[Path] = []
+        for folder in folders:
+            if folder.is_dir():
+                found.extend(sorted(path for path in folder.glob("*.safetensors") if path.is_file()))
+        return found
+
+    def bundled_lcm_lora(self) -> Path | None:
+        """The LCM adapter that makes the Turbo look work, if it is installed."""
+        candidates = []
+        try:
+            import image_engine
+            home = getattr(image_engine, "engine_home", None)
+            if callable(home):
+                candidates.append(Path(str(home("image-studio"))) / "lora" / "lcm-sd15.safetensors")
+        except Exception:
+            pass
+        local = Path(os.environ.get("LOCALAPPDATA") or "")
+        candidates.append(local / "BGGremlinGroup" / "TTV" / "engines" / "image-studio"
+                          / "lora" / "lcm-sd15.safetensors")
+        return next((path for path in candidates if path.is_file()), None)
 
     def apply_preset(self, edge, steps, fps=None):
         index = self.size.findData(edge)
