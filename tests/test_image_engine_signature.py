@@ -42,6 +42,18 @@ class EngineSignatureTests(unittest.TestCase):
         missing = [key for key in keys if not accepts(image_engine.unremember_image, key)]
         self.assertEqual(missing, [], f"unremember_image() would fail on {missing}")
 
+    def test_unremember_accepts_a_method_and_frames(self):
+        parameters = inspect.signature(image_engine.unremember_image).parameters
+        self.assertIn("method", parameters)
+        self.assertIn("frames", parameters)
+        self.assertEqual(parameters["method"].default, "capture")
+        self.assertEqual(parameters["frames"].default, 8)
+
+    def test_the_worker_offers_both_unremembering_methods(self):
+        import image_worker
+        for name in ("render_unremembering", "render_forgetting_ladder"):
+            self.assertTrue(callable(getattr(image_worker, name, None)), name)
+
     def test_sampler_default_is_the_photographic_one(self):
         parameters = inspect.signature(image_engine.generate_image).parameters
         self.assertEqual(parameters["scheduler"].default, "dpmpp2m")

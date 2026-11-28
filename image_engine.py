@@ -213,7 +213,8 @@ def unremember_image(source: Path | None, gif: Path, prompt: str, negative: str,
                      cancelled, *, model_dir: Path | None = None, lora: Path | None = None,
                      lora_scale: float = 1., scheduler: str = "dpmpp2m",
                      photo: bool = False, width: int | None = None,
-                     height: int | None = None) -> None:
+                     height: int | None = None, frames: int = 8,
+                     method: str = "capture") -> None:
     """Render once, keep every denoising step, and save the reversed sequence as a GIF."""
     if not image_ready():
         raise RuntimeError("Install the local image model first")
@@ -241,7 +242,7 @@ def unremember_image(source: Path | None, gif: Path, prompt: str, negative: str,
         "frames_dir": str(gif.with_name(gif.stem + "-frames")),
         "prompt": prompt, "negative": negative, "strength": strength, "steps": steps,
         "guidance": guidance, "seed": seed, "max_edge": max_edge, "fps": fps,
-        "width": width, "height": height,
+        "width": width, "height": height, "frames": frames, "method": method,
         "ffmpeg": str(ffmpeg) if ffmpeg else None,
         "model_dir": str(model_dir or image_home() / "model"),
         "lora": str(lora) if lora else None, "lora_scale": lora_scale,

@@ -270,6 +270,100 @@ def render_unremembering(request, pipeline=None):
     report(f"Saved {len(frames)}-frame unremembering GIF · seed {seed}")
 
 
+def render_forgetting_ladder(request, pipeline=None):
+    """The second unremembering method: complete renders at descending step counts.
+
+    Same seed each pass, so the scene stays put; what changes is how many steps the
+    model had to work with. The sharpest memory comes first and the faintest last,
+    which reads as a face being remembered less and less rather than a dissolve.
+    """
+    from PIL import Image, ImageOps
+    import torch
+
+    source = Path(request["source"]) if request.get("source") else None
+    gif, final_png = Path(request["gif"]), Path(request["output"])
+    frames_dir = Path(request["frames_dir"])
+    if gif.exists() or final_png.exists() or gif.with_suffix(".json").exists():
+        raise ValueError("Output must be a new file")
+    if gif.suffix.lower() != ".gif":
+        raise ValueError("Unremembering sequences are saved as GIF")
+
+    edge = int(request.get("max_edge", 512))
+    fps = int(request.get("fps", 8))
+    top_steps = max(4, int(request.get("steps", 20)))
+    frames_wanted = max(2, int(request.get("frames", 8)))
+    seed = int(request.get("seed", -1))
+    seed = secrets.randbelow(2**31) if seed < 0 else seed
+
+    floor = 4
+    if top_steps <= floor + 1:
+        ladder = [top_steps, floor]
+    else:
+        span = top_steps - floor
+        ladder = sorted({max(floor, round(top_steps - span * index / max(1, frames_wanted - 1)))
+                         for index in range(frames_wanted)}, reverse=True)
+
+    pipe = pipeline or load_pipeline(request["model_dir"], editing=bool(source))
+    apply_scheduler(pipe, request.get("scheduler"))
+    if request.get("lora"):
+        from safetensors.torch import load_file
+        report("Loading local SD 1.5 LoRA adapter")
+        pipe.load_lora_weights(load_file(request["lora"], device="cpu"), adapter_name="local")
+        pipe.set_adapters("local", adapter_weights=float(request.get("lora_scale", 1.)))
+
+    if source:
+        with Image.open(source) as opened:
+            image = ImageOps.exif_transpose(opened).convert("RGB")
+        image.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+        width, height = max(64, image.width // 8 * 8), max(64, image.height // 8 * 8)
+        image = image.resize((width, height), Image.Resampling.LANCZOS)
+        inputs = {"image": image, "strength": float(request.get("strength", .5))}
+    else:
+        width = int(request.get("width") or edge)
+        height = int(request.get("height") or edge)
+        inputs = {"width": width, "height": height}
+
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    final_png.parent.mkdir(parents=True, exist_ok=True)
+    frames = []
+    for index, step_count in enumerate(ladder):
+        report(f"Fading memory · {step_count} steps · frame {index + 1} of {len(ladder)}")
+        result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request),
+                      **inputs, num_inference_steps=step_count,
+                      guidance_scale=float(request.get("guidance", 7)),
+                      generator=torch.Generator(device="cpu").manual_seed(seed)).images[0]
+        result.save(frames_dir / f"frame_{index + 1:03d}.png", format="PNG")
+        frames.append(result)
+    if not frames:
+        raise RuntimeError("No frames were produced")
+    frames[0].save(final_png, format="PNG")
+    write_gif(frames, gif, fps)
+    write_sequence_meta(request, gif, frames, width, height, seed,
+                        extra={"step_ladder": ladder, "method": "fading-memory"})
+
+
+def write_sequence_meta(request, gif, frames, width, height, seed, extra=None):
+    """Record what produced a sequence, beside the GIF, including any mp4."""
+    mp4 = None
+    ffmpeg = request.get("ffmpeg")
+    if ffmpeg and Path(ffmpeg).is_file() and len(frames) > 1:
+        mp4 = gif.with_suffix(".mp4")
+        command = [str(ffmpeg), "-y", "-loglevel", "error", "-framerate", str(int(request.get("fps", 8))),
+                   "-i", str(Path(request["frames_dir"]) / "frame_%03d.png"),
+                   "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-pix_fmt", "yuv420p", str(mp4)]
+        if subprocess.run(command, capture_output=True).returncode != 0:
+            mp4 = None
+    settings = {key: value for key, value in request.items()
+                if key not in ("source", "model_dir", "ffmpeg")}
+    settings.update({"seed": seed, "width": width, "height": height, "frames": len(frames),
+                     "model": request["model_dir"], "device": "cpu",
+                     "mode": "unremembering-photograph", "gif": str(gif),
+                     "mp4": str(mp4) if mp4 else None})
+    settings.update(extra or {})
+    gif.with_suffix(".json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    report(f"Saved {len(frames)}-frame unremembering GIF · seed {seed}")
+
+
 def prepare(request):
     from huggingface_hub import snapshot_download
     from PIL import Image
@@ -302,6 +396,11 @@ if __name__ == "__main__":
     elif sys.argv[1] == "generate":
         render(request)
     elif sys.argv[1] == "unremember":
-        render_unremembering(request)
+        # Two methods, chosen by the caller: captured denoising steps played back
+        # reversed, or complete renders at descending step counts.
+        if str(request.get("method", "capture")).lower() in ("ladder", "fading-memory", "fading"):
+            render_forgetting_ladder(request)
+        else:
+            render_unremembering(request)
     else:
         raise SystemExit("Unknown image worker command")

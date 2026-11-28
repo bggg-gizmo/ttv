@@ -188,12 +188,19 @@ class ImageStudio(QScrollArea):
         self.fps = QSpinBox()
         self.fps.setRange(2, 30)
         self.fps.setValue(8)
+        self.unmem_method = QComboBox()
+        self.unmem_method.addItem("Remembered steps, played back", "capture")
+        self.unmem_method.addItem("Fading memory · fewer steps each frame", "ladder")
+        self.unmem_method.setToolTip(
+            "Remembered steps: the real denoising steps of one render, played in reverse. "
+            "Fading memory: separate complete renders, each given fewer steps to remember with.")
         for position, (label, widget) in enumerate((("Change strength", self.strength),
                                                     ("Steps", self.steps),
                                                     ("Guidance", self.guidance),
                                                     ("Seed", self.seed),
                                                     ("Max edge", self.size),
-                                                    ("GIF fps", self.fps))):
+                                                    ("GIF fps", self.fps),
+                                                    ("Unremembering", self.unmem_method))):
             group = QVBoxLayout()
             group.addWidget(QLabel(label))
             group.addWidget(widget)
@@ -388,6 +395,7 @@ class ImageStudio(QScrollArea):
         self.filename.setVisible(shows_source)
         self.strength.setEnabled(mode == "edit")
         self.fps.setEnabled(mode == "unremember")
+        self.unmem_method.setVisible(mode == "unremember")
         if mode == "unremember":
             # One frame per denoising step, so few steps read as corruption: keep it dense and slow.
             if self.steps.value() < 10:
@@ -452,6 +460,7 @@ class ImageStudio(QScrollArea):
                   "strength": self.strength.value(), "steps": self.steps.value(),
                   "guidance": self.guidance.value(), "seed": self.seed.value(),
                   "scheduler": getattr(self, "scheduler", "dpmpp2m"),
+                  "method": self.unmem_method.currentData() or "capture",
                   "photo": bool(getattr(self, "photo", False)),
                   "max_edge": self.size.currentData(), "width": width, "height": height,
                   "model_dir": Path(self.model_dir.text().strip()) if self.model_dir.text().strip() else None,
