@@ -48,6 +48,23 @@ class FirstRunTests(unittest.TestCase):
         self.assertNotIn("missing", text)
         self.assertNotIn("GiB of downloads", text)
 
+    def test_a_missing_pro_addon_never_triggers_the_setup_dialog(self):
+        def installed(component):
+            return component.tier != "pro"
+
+        with tempfile.TemporaryDirectory() as temp:
+            settings = Path(temp) / "settings.json"
+            with mock.patch.object(first_run, "settings_path", return_value=settings),                  mock.patch.object(first_run.Component, "installed",
+                                   autospec=True, side_effect=installed):
+                self.assertFalse(first_run.needs_setup(),
+                                 "a missing pro add-on must not nag on every launch")
+
+    def test_a_missing_core_engine_does_trigger_the_setup_dialog(self):
+        with tempfile.TemporaryDirectory() as temp:
+            settings = Path(temp) / "settings.json"
+            with mock.patch.object(first_run, "settings_path", return_value=settings),                  mock.patch.object(first_run.Component, "installed", return_value=False):
+                self.assertTrue(first_run.needs_setup())
+
     def test_lite_tier_excludes_pro_addons(self):
         with mock.patch.object(first_run.Component, "installed", return_value=False):
             lite = {component.key for component in first_run.missing(tier="lite")}

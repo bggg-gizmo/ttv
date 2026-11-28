@@ -231,14 +231,20 @@ def install_missing(progress=None, cancelled=None, tier: str = "pro") -> dict:
 
 
 def needs_setup() -> bool:
-    """True only on a genuinely fresh install where something optional is missing."""
+    """True when something the program needs to be useful is missing.
+
+    Pro add-ons are deliberately excluded: TripoSR is 1.6 GB and has no CPU-friendly
+    path, so a user who has not opted in must not be shown the setup dialog on every
+    launch for the rest of the program's life. Core and lite are what the dialog is
+    for.
+    """
     if settings_path().is_file():
         try:
             if json.loads(settings_path().read_text(encoding="utf-8")).get(SETUP_FLAG):
                 return False
         except Exception:
             pass
-    return bool(missing())
+    return any(not present for component, present in status() if component.tier != "pro")
 
 
 def mark_complete() -> None:
