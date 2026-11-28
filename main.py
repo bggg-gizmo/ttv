@@ -37,6 +37,7 @@ from neural_avatar import install_neural_avatar, neural_ready
 from voice_discovery import choose_voice_source
 from optional_worker import SUPPORTED_NANO_TAGS
 from image_panel import ImageStudio
+from print_panel import PrintStudio
 
 ADVANCED = [
     Voice("chatterbox_nano", "Nano · Reference voice", "Chatterbox", "English",
@@ -640,6 +641,8 @@ class Studio(QMainWindow):
         tabs.addTab(self._build_avatar_tab(), "Avatar Studio")
         self.image_studio = ImageStudio(self)
         tabs.addTab(self.image_studio, "Image Studio")
+        self.print_studio = PrintStudio(self)
+        tabs.addTab(self.print_studio, "Print Studio")
         outer.addWidget(tabs, stretch=1)
 
 
