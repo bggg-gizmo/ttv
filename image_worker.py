@@ -146,13 +146,15 @@ def render(request, pipeline=None):
     seed = secrets.randbelow(2**31) if seed < 0 else seed
     pipe = pipeline or load_pipeline(request["model_dir"], editing=bool(source))
     apply_scheduler(pipe, request.get("scheduler"))
+    # The callback names the total so the UI can compute a real fraction.
+    total = int(request.get("steps", 20))
     if request.get("lora"):
         from safetensors.torch import load_file
         report("Loading local SD 1.5 LoRA adapter")
         pipe.load_lora_weights(load_file(request["lora"], device="cpu"), adapter_name="local")
         pipe.set_adapters("local", adapter_weights=float(request.get("lora_scale", 1.)))
     def step_callback(pipe, step, timestep, callback_kwargs):
-        report(f"Generating image · denoising step {step + 1}")
+        report(f"Generating image · denoising step {step + 1} of {total}")
         return callback_kwargs
     result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request),
         **inputs,
