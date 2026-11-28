@@ -103,6 +103,30 @@ def _ensure_hf_compat() -> None:
         pass
 
 
+def progress_tee(log_path: Path, progress=None):
+    """Wrap a progress callback so each update is also appended to a log file.
+
+    The GUI job swallows the worker's output, which leaves nothing to inspect while
+    a render is in progress: no step count, no seed, no way to tell a slow step from
+    a stuck process. Writing the same lines to a dated log makes progress observable
+    without changing anything the UI shows.
+    """
+    newline = chr(10)
+
+    def report(fraction: float, message: str) -> None:
+        try:
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            from datetime import datetime as _dt
+            line = f"{_dt.now():%Y-%m-%d %H:%M:%S} {float(fraction):.3f} {message}" + newline
+            with open(log_path, "a", encoding="utf-8") as handle:
+                handle.write(line)
+        except OSError:
+            pass
+        if progress is not None:
+            progress(fraction, message)
+    return report
+
+
 def _worker(mode: str, request: dict, progress, cancelled) -> None:
     from optional_engines import _run
     _ensure_hf_compat()
@@ -122,7 +146,11 @@ def _worker(mode: str, request: dict, progress, cancelled) -> None:
         env = _environment()
         if mode != "prepare":
             env.update({"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
-        _run([str(image_python()), "-u", str(script), mode, str(job)], progress,
+        from datetime import datetime as _dt
+        log_path = root / "logs" / f"image-{_dt.now():%Y%m%d}.log"
+        tee = progress_tee(log_path, progress)
+        tee(0.0, f"{mode}: {request.get('prompt', '')[:160]}")
+        _run([str(image_python()), "-u", str(script), mode, str(job)], tee,
              cancelled, env, timeout=7200)
 
 
