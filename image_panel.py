@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QFileDialog, QTextEdit, QLineEdit, QDoubleSpinBox, QSpinBox, QComboBox, QProgressBar,
+    QGridLayout,
     QMessageBox, QScrollArea)
 
 from image_engine import image_ready, install_image_engine, generate_image, unremember_image
@@ -156,7 +157,8 @@ class ImageStudio(QScrollArea):
         self.negative = QLineEdit()
         self.negative.setPlaceholderText("Optional negative prompt")
         layout.addWidget(self.negative)
-        controls = QHBoxLayout()
+        controls = QGridLayout()
+        controls.setHorizontalSpacing(10)
         self.strength = QDoubleSpinBox()
         self.strength.setRange(.1, .95)
         self.strength.setSingleStep(.05)
@@ -179,13 +181,17 @@ class ImageStudio(QScrollArea):
         self.fps = QSpinBox()
         self.fps.setRange(2, 30)
         self.fps.setValue(8)
-        for label, widget in (("Change strength",self.strength),("Steps",self.steps),
-                              ("Guidance",self.guidance),("Seed",self.seed),("Max edge",self.size),
-                              ("GIF fps",self.fps)):
+        for position, (label, widget) in enumerate((("Change strength", self.strength),
+                                                    ("Steps", self.steps),
+                                                    ("Guidance", self.guidance),
+                                                    ("Seed", self.seed),
+                                                    ("Max edge", self.size),
+                                                    ("GIF fps", self.fps))):
             group = QVBoxLayout()
             group.addWidget(QLabel(label))
             group.addWidget(widget)
-            controls.addLayout(group)
+            # Two rows of three: a single row clipped "GIF fps" off the right edge.
+            controls.addLayout(group, position // 3, position % 3)
         layout.addLayout(controls)
         looks = QHBoxLayout()
         looks.addWidget(QLabel("Look"))
@@ -219,6 +225,34 @@ class ImageStudio(QScrollArea):
         self.setWidget(content)
         self.mode.currentIndexChanged.connect(self.mode_changed)
         self.mode_changed()
+        self.restore_draft(saved)
+
+    def restore_draft(self, saved: dict) -> None:
+        """Bring back the prompt and negative text from the last session.
+
+        Restarting the program used to lose whatever had been typed, which cost real
+        work when a restart happened mid-session.
+        """
+        try:
+            self.prompt.setPlainText(saved.get("image_prompt", "") or "")
+            self.negative.setText(saved.get("image_negative", "") or "")
+            if saved.get("image_look"):
+                index = self.look.findText(saved["image_look"])
+                if index >= 0:
+                    self.look.setCurrentIndex(index)
+        except Exception:
+            pass
+
+    def save_draft(self) -> None:
+        from ttv_core import read_settings, save_settings
+        try:
+            settings = dict(read_settings())
+            settings.update({"image_prompt": self.prompt.toPlainText(),
+                             "image_negative": self.negative.text(),
+                             "image_look": self.look.currentText()})
+            save_settings(settings)
+        except Exception:
+            pass
 
     def review_prompt(self):
         """Show what the model will misread, and let the user pick fixes."""
@@ -445,6 +479,7 @@ class ImageStudio(QScrollArea):
             job.deleteLater()
             return
         self.job = job
+        self.save_draft()
         self.install.setEnabled(False)
         self.render.setEnabled(False)
         self.pick.setEnabled(False)

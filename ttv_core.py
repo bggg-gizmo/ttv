@@ -147,7 +147,10 @@ def read_settings() -> dict:
     try:
         data = json.loads(settings_file().read_text(encoding="utf-8"))
         if isinstance(data, dict):
-            defaults.update({k: v for k, v in data.items() if k in defaults})
+            # Keep every key the program wrote, not only the ones known here. The
+            # old whitelist silently discarded image drafts, look selection and the
+            # setup flag, so they never survived a restart.
+            defaults.update(data)
     except (OSError, json.JSONDecodeError, ValueError):
         pass
     return defaults

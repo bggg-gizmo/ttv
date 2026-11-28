@@ -143,6 +143,14 @@ def _worker(mode: str, request: dict, progress, cancelled) -> None:
         script.write_text(bundled.read_text(encoding="utf-8"), encoding="utf-8")
         job = Path(temp) / "request.json"
         job.write_text(json.dumps(request), encoding="utf-8")
+        # The job directory is temporary, so a failure leaves nothing to inspect.
+        # Archive the request where it survives, next to the progress log.
+        try:
+            archive = root / "jobs" / "last-request.json"
+            archive.parent.mkdir(parents=True, exist_ok=True)
+            archive.write_text(json.dumps(request, indent=2), encoding="utf-8")
+        except OSError:
+            pass
         env = _environment()
         if mode != "prepare":
             env.update({"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})

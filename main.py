@@ -86,6 +86,14 @@ QProgressBar::chunk { background: #AD70F5; border-radius: 5px; }
 QCheckBox { spacing: 10px; color: #D7CDE4; }
 QCheckBox::indicator { height: 15px; width: 15px; border: 1px solid #8163A4; border-radius: 4px; background: #181022; }
 QCheckBox::indicator:checked { background: #9451D7; }
+QTabBar::tab { background: #171121; color: #A99EB7; padding: 7px 14px; border: 1px solid #2A2038; border-bottom: none; border-top-left-radius: 6px; border-top-right-radius: 6px; margin-right: 3px; }
+QTabBar::tab:selected { background: #241A33; color: #F1ECFA; border-color: #4B375F; }
+QTabBar::tab:hover { color: #D9C2FF; }
+QTabWidget::pane { border: 1px solid #2A2038; border-radius: 6px; top: -1px; }
+QScrollBar:horizontal { background: #171121; height: 9px; border: none; }
+QScrollBar::handle:horizontal { background: #59416B; border-radius: 4px; min-width: 26px; }
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0px; }
+QHeaderView::section { background: #1E152C; color: #F1ECFA; border: none; padding: 4px; }
 QScrollBar:vertical { background: #171121; width: 9px; border: none; }
 QScrollBar::handle:vertical { background: #59416B; border-radius: 4px; min-height: 26px; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
