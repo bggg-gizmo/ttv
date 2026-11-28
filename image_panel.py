@@ -188,6 +188,14 @@ class ImageStudio(QScrollArea):
         self.fps = QSpinBox()
         self.fps.setRange(2, 30)
         self.fps.setValue(8)
+        self.unmem_depth = QSpinBox()
+        self.unmem_depth.setRange(10, 95)
+        self.unmem_depth.setValue(50)
+        self.unmem_depth.setSuffix(" %")
+        self.unmem_depth.setToolTip(
+            "How far back into the render the unremembering goes. Lower keeps only the "
+            "steps where the face still exists, so the whole sequence is the photo "
+            "fading rather than the end of it being flat noise.")
         self.unmem_method = QComboBox()
         self.unmem_method.addItem("Remembered steps, played back", "capture")
         self.unmem_method.addItem("Fading memory · fewer steps each frame", "ladder")
@@ -201,7 +209,8 @@ class ImageStudio(QScrollArea):
                                                     ("Seed", self.seed),
                                                     ("Max edge", self.size),
                                                     ("GIF fps", self.fps),
-                                                    ("Unremembering", self.unmem_method))):
+                                                    ("Unremembering", self.unmem_method),
+                                                    ("Forget depth", self.unmem_depth))):
             group = QVBoxLayout()
             group.addWidget(QLabel(label))
             group.addWidget(widget)
@@ -397,6 +406,7 @@ class ImageStudio(QScrollArea):
         self.strength.setEnabled(mode == "edit")
         self.fps.setEnabled(mode == "unremember")
         self.unmem_method.setVisible(mode == "unremember")
+        self.unmem_depth.setEnabled(mode == "unremember")
         if mode == "unremember":
             # One frame per denoising step, so few steps read as corruption: keep it dense and slow.
             if self.steps.value() < 10:
@@ -462,6 +472,7 @@ class ImageStudio(QScrollArea):
                   "guidance": self.guidance.value(), "seed": self.seed.value(),
                   "scheduler": getattr(self, "scheduler", "dpmpp2m"),
                   "method": self.unmem_method.currentData() or "capture",
+                  "depth": self.unmem_depth.value() / 100,
                   "photo": bool(getattr(self, "photo", False)),
                   "max_edge": self.size.currentData(), "width": width, "height": height,
                   "model_dir": Path(self.model_dir.text().strip()) if self.model_dir.text().strip() else None,

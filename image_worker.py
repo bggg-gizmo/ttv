@@ -238,33 +238,23 @@ def render_unremembering(request, pipeline=None):
         report("Loading local SD 1.5 LoRA adapter")
         pipe.load_lora_weights(load_file(request["lora"], device="cpu"), adapter_name="local")
         pipe.set_adapters("local", adapter_weights=float(request.get("lora_scale", 1.)))
-    if source:
-        result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request), **inputs,
-            num_inference_steps=steps, guidance_scale=float(request.get("guidance", 7)),
-            generator=torch.Generator(device="cpu").manual_seed(seed),
-            callback_on_step_end=step_callback).images[0]
-    else:
-        # Text to image: draw the photograph in full first, then re-denoise that
-        # photograph and keep those steps. Capturing a render that starts from noise
-        # gives half a sequence of noise - the memory has to exist before it can fade.
-        inputs = {"width": width, "height": height}
-        report("Drawing the photograph before it is forgotten")
-        result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request), **inputs,
-            num_inference_steps=steps, guidance_scale=float(request.get("guidance", 7)),
-            generator=torch.Generator(device="cpu").manual_seed(seed)).images[0]
-        from diffusers import StableDiffusionImg2ImgPipeline
-        recall = StableDiffusionImg2ImgPipeline.from_pipe(pipe)
-        apply_scheduler(recall, request.get("scheduler"))
-        inputs = {"image": result, "strength": float(request.get("strength") or 0.6)}
-        pipe = recall
-        result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request), **inputs,
-            num_inference_steps=steps, guidance_scale=float(request.get("guidance", 7)),
-            generator=torch.Generator(device="cpu").manual_seed(seed),
-            callback_on_step_end=step_callback).images[0]
+    # One render, no second pass. Its own denoising trace is the memory; img2img was
+    # the wrong tool because it redraws the picture and the picture drifts.
+    result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request), **inputs,
+        num_inference_steps=steps, guidance_scale=float(request.get("guidance", 7)),
+        generator=torch.Generator(device="cpu").manual_seed(seed),
+        callback_on_step_end=step_callback).images[0]
     final_png.parent.mkdir(parents=True, exist_ok=True)
     result.save(final_png, format="PNG")
     frames_dir.mkdir(parents=True, exist_ok=True)
-    ordered = list(reversed(captured[:-1])) if len(captured) > 1 else []
+    # Reversed, the earliest steps are unborn noise, which is what made the sequence
+    # read as shards. depth picks how far back into the trace to go: the steps where
+    # the picture exists, so the whole GIF is the photograph losing its grip.
+    depth = float(request.get("depth") or 0.5)
+    depth = min(0.95, max(0.1, depth))
+    keep = max(2, int(round(len(captured) * depth))) if captured else 0
+    trace = captured[-keep:] if keep else []
+    ordered = list(reversed(trace[:-1])) if len(trace) > 1 else []
     frames, total = [result], len(ordered)
     for index, latents in enumerate(ordered):
         report(f"Unremembering frame {index + 2} of {total + 1}")
@@ -283,6 +273,7 @@ def render_unremembering(request, pipeline=None):
             mp4 = None
     settings = {key: value for key, value in request.items() if key not in ("source", "model_dir", "ffmpeg")}
     settings.update({"seed": seed, "width": width, "height": height, "frames": len(frames),
+                     "trace_depth": depth, "steps_captured": len(captured),
                      "model": request["model_dir"], "device": "cpu", "mode": "unremembering-photograph",
                      "gif": str(gif), "mp4": str(mp4) if mp4 else None})
     gif.with_suffix(".json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
@@ -385,7 +376,10 @@ def render_drift_chain(request, pipeline=None):
     seed = int(request.get("seed", -1))
     seed = secrets.randbelow(2**31) if seed < 0 else seed
 
-    pipe = pipeline or load_pipeline(request["model_dir"], editing=True)
+    if source:
+        pipe = pipeline or load_pipeline(request["model_dir"], editing=True)
+    else:
+        pipe = pipeline or load_pipeline(request["model_dir"], editing=False)
     apply_scheduler(pipe, request.get("scheduler"))
     if request.get("lora"):
         from safetensors.torch import load_file
@@ -407,6 +401,13 @@ def render_drift_chain(request, pipeline=None):
                      width=width, height=height, num_inference_steps=base_steps,
                      guidance_scale=float(request.get("guidance", 7)),
                      generator=torch.Generator(device="cpu").manual_seed(seed)).images[0]
+        # The chain needs the editing pipeline, built from the same components so the
+        # LoRA and sampler carry over; handing a frame to the wrong pipeline class is
+        # what made this method fail outright.
+        from diffusers import StableDiffusionImg2ImgPipeline
+        pipe = StableDiffusionImg2ImgPipeline.from_pipe(pipe)
+        apply_scheduler(pipe, request.get("scheduler"))
+    frame = frame.convert("RGB")
 
     frames_dir.mkdir(parents=True, exist_ok=True)
     final_png.parent.mkdir(parents=True, exist_ok=True)
