@@ -33,14 +33,42 @@ def output_root(configured: str | os.PathLike | None = None) -> Path:
     return application_root()
 
 
+def writable(folder: Path) -> bool:
+    """True when this folder can actually be written to, not merely created."""
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        probe = folder / ".ttv-write-test"
+        probe.write_bytes(b"")
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+
+
+def fallback_root() -> Path:
+    """Where outputs go when the program's own folder is read-only.
+
+    A copy unpacked into Program Files cannot create IMAGE_OUT beside itself, and
+    failing at save time would break every export without explaining why. The
+    per-user application folder is always writable.
+    """
+    import os
+    local = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share")
+    return local / "BGGremlinGroup" / "TTV" / "outputs"
+
+
 def output_dir(kind: str, configured: str | os.PathLike | None = None) -> Path:
     """Return the folder for one output kind, creating it if it does not exist."""
     folder_name = FOLDERS.get(kind)
     if folder_name is None:
         raise ValueError(f"Unknown output kind: {kind}")
     folder = output_root(configured) / folder_name
-    folder.mkdir(parents=True, exist_ok=True)
-    return folder
+    if writable(folder):
+        return folder
+    alternative = fallback_root() / folder_name
+    if writable(alternative):
+        return alternative
+    raise OSError(f"No writable output folder for {kind}: tried {folder} and {alternative}")
 
 
 def default_target(kind: str, filename: str, configured: str | os.PathLike | None = None) -> Path:

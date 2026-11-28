@@ -61,6 +61,23 @@ class OutputPathTests(unittest.TestCase):
             self.assertEqual(target.name, "clip.mp4")
             self.assertTrue(target.parent.is_dir())
 
+    def test_a_read_only_program_folder_falls_back_to_the_user_folder(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as temp:
+            fallback = Path(temp) / "fallback"
+            with mock.patch.object(output_paths, "writable", side_effect=[False, True]),                  mock.patch.object(output_paths, "fallback_root", return_value=fallback):
+                folder = output_paths.output_dir("image", temp)
+            # writable() is mocked here, so the path is what is under test, not
+            # whether a directory was physically created by the mock.
+            self.assertEqual(folder, fallback / "IMAGE_OUT")
+
+    def test_both_folders_unwritable_is_reported_not_silent(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as temp:
+            with mock.patch.object(output_paths, "writable", return_value=False):
+                with self.assertRaises(OSError):
+                    output_paths.output_dir("voice", temp)
+
     def test_unknown_kind_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaises(ValueError):
