@@ -471,8 +471,6 @@ class ImageStudio(QScrollArea):
                   "strength": self.strength.value(), "steps": self.steps.value(),
                   "guidance": self.guidance.value(), "seed": self.seed.value(),
                   "scheduler": getattr(self, "scheduler", "dpmpp2m"),
-                  "method": self.unmem_method.currentData() or "capture",
-                  "depth": self.unmem_depth.value() / 100,
                   "photo": bool(getattr(self, "photo", False)),
                   "max_edge": self.size.currentData(), "width": width, "height": height,
                   "model_dir": Path(self.model_dir.text().strip()) if self.model_dir.text().strip() else None,
@@ -487,7 +485,9 @@ class ImageStudio(QScrollArea):
                 settings.update({"image_model_dir": self.model_dir.text().strip(),
                                  "image_lora": self.lora.text().strip()})
                 save_settings(settings)
-                self.start_job(ImageJob(shared | {"gif": Path(name), "fps": self.fps.value()},
+                self.start_job(ImageJob(shared | {"gif": Path(name), "fps": self.fps.value(),
+                                                 "method": self.unmem_method.currentData() or "capture",
+                                                 "depth": self.unmem_depth.value() / 100},
                                         mode="unremember"))
             return
         from output_paths import default_target
