@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (QDialog, QFormLayout, QHBoxLayout, QLabel, QLineE
                                QVBoxLayout)
 
 from phone_server import PhoneDoor, hash_passphrase, new_passphrase
-from phone_ssh import SshDoor
+from phone_ssh import SshDoor, host_key
 
 MESH_RANGE = re.compile(r"^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.")
 
@@ -106,6 +106,12 @@ class PhoneAccessDialog(QDialog):
         self.copy_button.clicked.connect(self._copy_command)
         command_row.addWidget(self.copy_button)
         layout.addLayout(command_row)
+
+        self.host_label = QLabel("SSH host key: " + host_key(self.root).get_fingerprint())
+        self.host_label.setWordWrap(True)
+        self.host_label.setStyleSheet("font-size:12px;")
+        self.host_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        layout.addWidget(self.host_label)
 
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)

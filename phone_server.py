@@ -302,6 +302,18 @@ class PhoneDoor:
                     self._json(200, {"ok": True, "port": door.port, "bind": door.bind,
                                      "free_gib": round(usage.free / 2**30, 2)})
                     return
+                if path == "/ca.crt":
+                    # Public key material: no secret here, and the phone needs it
+                    # before it can trust anything else this server says.
+                    try:
+                        body = (door.base / "certs" / "ca.crt").read_bytes()
+                    except OSError:
+                        self._log(HTTPStatus.NOT_FOUND)
+                        self._json(404, {"detail": "No certificate yet."})
+                        return
+                    self._log(HTTPStatus.OK, action="ca")
+                    self._send(200, body, "application/x-x509-ca-cert")
+                    return
                 if path in ("/", "/index.html"):
                     if door.authenticated(self.headers):
                         self._log(HTTPStatus.OK)
