@@ -37,7 +37,7 @@ from neural_avatar import install_neural_avatar, neural_ready
 from voice_discovery import choose_voice_source
 from optional_worker import SUPPORTED_NANO_TAGS
 from image_panel import ImageStudio
-from phone_panel import PhoneAccessDialog
+from phone_panel import PhoneAccessController, PhoneAccessDialog
 from print_panel import PrintStudio
 
 ADVANCED = [
@@ -330,6 +330,9 @@ class Studio(QMainWindow):
                 self._voice_dir = found
         self.preview: Path | None = None
         self.worker: Job | None = None
+        # Phone access is OFF until the sidebar toggle is used, and it is stopped when
+        # the window closes, so a closed app never leaves a listener behind.
+        self.phone = PhoneAccessController()
         self._reference_audio: Path | None = None
         self.actor_reference: Path | None = None
         self.actor_project_id: str | None = None
@@ -429,7 +432,15 @@ class Studio(QMainWindow):
         import_pt.setObjectName("quiet")
         import_pt.clicked.connect(self._choose_pt_import)
         side.addWidget(import_pt)
-        phone = QPushButton("Phone access…")
+        side.addWidget(self._label("PHONE ACCESS", "eyebrow"))
+        self.phone_status = self._label(self.phone.status())
+        self.phone_status.setWordWrap(True)
+        side.addWidget(self.phone_status)
+        self.phone_toggle = QPushButton("Turn phone access on")
+        self.phone_toggle.setObjectName("quiet")
+        self.phone_toggle.clicked.connect(self._toggle_phone_access)
+        side.addWidget(self.phone_toggle)
+        phone = QPushButton("Phone access settings…")
         phone.setObjectName("quiet")
         phone.clicked.connect(self._open_phone_access)
         side.addWidget(phone)
@@ -1561,9 +1572,26 @@ class Studio(QMainWindow):
         except OSError as exc:
             self._status(f"Could not save settings: {exc}")
 
+    def _toggle_phone_access(self):
+        if self.phone.is_on:
+            self.phone.stop()
+        else:
+            ok, detail = self.phone.start()
+            if not ok:
+                QMessageBox.warning(self, "Phone access", detail)
+                self._refresh_phone_status()
+                return
+        self._refresh_phone_status()
+
+    def _refresh_phone_status(self):
+        self.phone_status.setText(self.phone.status())
+        self.phone_toggle.setText("Turn phone access off" if self.phone.is_on
+                                  else "Turn phone access on")
+
     def _open_phone_access(self):
-        dialog = PhoneAccessDialog(self)
+        dialog = PhoneAccessDialog(self.phone, self)
         dialog.exec()
+        self._refresh_phone_status()
 
     def _change_directory(self):
         selected = QFileDialog.getExistingDirectory(self, "Choose your voice library", str(self._voice_dir))
@@ -1995,6 +2023,8 @@ class Studio(QMainWindow):
             QMessageBox.information(self, "Task still running",
                                     "Cancel or wait for the active task before closing.")
             return
+        if getattr(self, "phone", None) is not None:
+            self.phone.stop()
         self.player.stop()
         self.player.setSource(QUrl())
         if self.preview:

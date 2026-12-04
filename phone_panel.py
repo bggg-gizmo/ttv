@@ -1,9 +1,17 @@
-"""Phone access panel: turns the door on, hands out the passphrase, shows the log.
+"""Phone access: one controller owns the lifecycle, a panel configures it.
 
-The panel owns nothing security-critical. It stores the passphrase record (scrypt), a
-port and an address, and it starts and stops the two modules that do the work:
-phone_server (HTTPS door on loopback) and phone_ssh (60-second SSH window that opens
-only when the passphrase is accepted).
+Rules this implements, taken from the operator's instructions:
+
+* **Off at launch.** The controller is created with the window and opens nothing until
+  the sidebar toggle is used. No listener exists after TTV starts.
+* **Closing TTV stops it.** The main window calls stop() on close, so nothing is left
+  listening behind a closed app.
+* Closing the settings dialog does not stop the door - only the toggle or the app
+  closing does - so it can be configured and left running.
+* The web door binds the mesh address: that is the surface meant to be reachable, and
+  it is a padlocked HTTPS page. The SSH listener exists only for sixty seconds after a
+  passphrase is accepted, and only for the address that authenticated.
+* The passphrase is stretched with scrypt, never hashed with SHA-256, never in clear.
 """
 from __future__ import annotations
 
@@ -47,17 +55,130 @@ def detect_mesh_address() -> str:
     return ""
 
 
-class PhoneAccessDialog(QDialog):
-    def __init__(self, parent=None) -> None:
-        super().__init__(parent)
-        self.setWindowTitle("Phone access")
-        self.setMinimumWidth(560)
-        self.root = phone_root()
+class PhoneAccessController:
+    """Owns the door and the SSH window. Silent until asked to start."""
+
+    def __init__(self, root: Path | None = None) -> None:
+        self.root = root or phone_root()
         self.settings_path = self.root / "settings.json"
-        self.settings = self._load_settings()
+        self.settings: dict = self._load()
         self.door: PhoneDoor | None = None
         self.ssh: SshDoor | None = None
-        self._phrase: str = ""
+
+    def _load(self) -> dict:
+        try:
+            return json.loads(self.settings_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return {}
+
+    def save(self) -> None:
+        self.settings_path.write_text(json.dumps(self.settings, indent=2), encoding="utf-8")
+
+    def update(self, **fields) -> None:
+        self.settings.update(fields)
+        self.save()
+
+    @property
+    def port(self) -> int:
+        return int(self.settings.get("port", 8765))
+
+    @property
+    def ssh_port(self) -> int:
+        return int(self.settings.get("ssh_port", 2222))
+
+    @property
+    def mesh(self) -> str:
+        return str(self.settings.get("ssh_bind") or "").strip()
+
+    @property
+    def is_on(self) -> bool:
+        return self.door is not None
+
+    def set_passphrase(self, phrase: str) -> None:
+        self.settings["passphrase"] = hash_passphrase(phrase)
+        self.save()
+
+    def new_passphrase(self) -> str:
+        phrase = new_passphrase(9)
+        self.set_passphrase(phrase)
+        return phrase
+
+    @property
+    def has_passphrase(self) -> bool:
+        return bool(self.settings.get("passphrase"))
+
+    def start(self) -> tuple[bool, str]:
+        """Open the door. Returns (ok, url or reason)."""
+        if self.door is not None:
+            return True, self.url
+        if not self.has_passphrase:
+            return False, "Create a passphrase first — the door will not open without one."
+        if not self.mesh:
+            return False, "No Meshnet address. Turn Nord Meshnet on, or type the address."
+        try:
+            self.door = PhoneDoor(self.root, self.settings["passphrase"], port=self.port,
+                                  bind=self.mesh, on_unlock=self._unlocked)
+            self.door.start()
+        except Exception as error:                      # noqa: BLE001 - reported to caller
+            self.door = None
+            return False, f"{type(error).__name__}: {error}"
+        return True, self.url
+
+    def _unlocked(self, address: str) -> dict:
+        """The door accepted a passphrase: reveal SSH for that address only."""
+        if self.ssh is None:
+            self.ssh = SshDoor(self.root, bind=self.mesh, port=self.ssh_port,
+                               forward_target=("127.0.0.1", self.port),
+                               username="ttv", ttl=60)
+        return self.ssh.open(client_ip=address)
+
+    def stop(self) -> None:
+        if self.ssh is not None:
+            self.ssh.close(reason="toggled off")
+            self.ssh = None
+        if self.door is not None:
+            self.door.stop()
+            self.door = None
+
+    @property
+    def url(self) -> str:
+        return f"https://{self.mesh}:{self.port}" if self.mesh else "-"
+
+    def command_line(self) -> str:
+        return (f"ssh -p {self.ssh_port} -N -L {self.port}:127.0.0.1:{self.port} "
+                f"ttv@{self.mesh}")
+
+    def status(self) -> str:
+        if self.door is None:
+            return "Off — nothing is listening"
+        remaining = self.ssh.remaining() if self.ssh else 0
+        window = f"SSH open {remaining}s" if remaining else "SSH closed"
+        line = f"On · {self.url} · {window}"
+        if self.ssh is not None and self.ssh.firewall and not self.ssh.firewall[0]:
+            line += " · firewall rule missing"
+        return line
+
+    def log_tail(self, count: int = 14) -> str:
+        lines: list[str] = []
+        if self.door is not None:
+            lines += self.door.log.tail(count)
+        path = self.root / "logs" / "phone-ssh.log"
+        if self.ssh is not None and path.exists():
+            lines += path.read_text(encoding="utf-8").splitlines()[-6:]
+        return "\n".join(lines)
+
+    def host_fingerprint(self) -> str:
+        return host_key(self.root).get_fingerprint()
+
+
+class PhoneAccessDialog(QDialog):
+    """Setup and status. Closing it never stops the door."""
+
+    def __init__(self, controller: PhoneAccessController, parent=None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle("Phone access")
+        self.setMinimumWidth(600)
+        self.control = controller
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 18, 20, 18)
@@ -66,23 +187,22 @@ class PhoneAccessDialog(QDialog):
         title = QLabel("Phone access")
         title.setStyleSheet("font-size:17px;font-weight:600;")
         layout.addWidget(title)
-        self.summary = QLabel("Off. Nothing is listening.")
+
+        self.summary = QLabel(controller.status())
         self.summary.setWordWrap(True)
         layout.addWidget(self.summary)
 
         form = QFormLayout()
-        self.bind_edit = QLineEdit(self.settings.get("ssh_bind") or detect_mesh_address())
+        self.bind_edit = QLineEdit(controller.mesh or detect_mesh_address())
         self.bind_edit.setPlaceholderText("mesh address, e.g. 100.103.241.231")
         form.addRow("Mesh address", self.bind_edit)
-
         self.port_spin = QSpinBox()
         self.port_spin.setRange(1024, 65535)
-        self.port_spin.setValue(int(self.settings.get("port", 8765)))
+        self.port_spin.setValue(controller.port)
         form.addRow("Web port", self.port_spin)
-
         self.ssh_spin = QSpinBox()
         self.ssh_spin.setRange(1024, 65535)
-        self.ssh_spin.setValue(int(self.settings.get("ssh_port", 2222)))
+        self.ssh_spin.setValue(controller.ssh_port)
         form.addRow("SSH port", self.ssh_spin)
         layout.addLayout(form)
 
@@ -90,10 +210,10 @@ class PhoneAccessDialog(QDialog):
         self.phrase_label = QLabel("Passphrase: hidden")
         self.phrase_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         phrase_row.addWidget(self.phrase_label, 1)
-        self.phrase_button = QPushButton("New passphrase")
-        self.phrase_button.setObjectName("quiet")
-        self.phrase_button.clicked.connect(self._new_phrase)
-        phrase_row.addWidget(self.phrase_button)
+        new_button = QPushButton("New passphrase")
+        new_button.setObjectName("quiet")
+        new_button.clicked.connect(self._new_phrase)
+        phrase_row.addWidget(new_button)
         layout.addLayout(phrase_row)
 
         command_row = QHBoxLayout()
@@ -101,13 +221,13 @@ class PhoneAccessDialog(QDialog):
         self.command.setReadOnly(True)
         self.command.setPlaceholderText("the ssh command appears once the door is on")
         command_row.addWidget(self.command, 1)
-        self.copy_button = QPushButton("Copy")
-        self.copy_button.setObjectName("quiet")
-        self.copy_button.clicked.connect(self._copy_command)
-        command_row.addWidget(self.copy_button)
+        copy = QPushButton("Copy")
+        copy.setObjectName("quiet")
+        copy.clicked.connect(self._copy_command)
+        command_row.addWidget(copy)
         layout.addLayout(command_row)
 
-        self.host_label = QLabel("SSH host key: " + host_key(self.root).get_fingerprint())
+        self.host_label = QLabel("SSH host key: " + controller.host_fingerprint())
         self.host_label.setWordWrap(True)
         self.host_label.setStyleSheet("font-size:12px;")
         self.host_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -115,133 +235,56 @@ class PhoneAccessDialog(QDialog):
 
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
-        self.log.setMinimumHeight(150)
+        self.log.setMinimumHeight(140)
         layout.addWidget(self.log)
 
         buttons = QHBoxLayout()
-        self.start_button = QPushButton("Start phone access")
-        self.start_button.clicked.connect(self._toggle)
-        buttons.addWidget(self.start_button)
+        self.toggle_button = QPushButton("Turn phone access off" if controller.is_on
+                                         else "Turn phone access on")
+        self.toggle_button.clicked.connect(self._toggle)
+        buttons.addWidget(self.toggle_button)
         buttons.addStretch()
         close = QPushButton("Close")
         close.setObjectName("quiet")
-        close.clicked.connect(self.reject)
+        close.clicked.connect(self.accept)
         buttons.addWidget(close)
         layout.addLayout(buttons)
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._refresh)
-        self.timer.start(1500)
+        self.timer.start(1200)
         self._refresh()
 
-    # ---- settings -----------------------------------------------------------
-    def _load_settings(self) -> dict:
-        try:
-            return json.loads(self.settings_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            return {}
+    def _apply_fields(self) -> None:
+        self.control.update(ssh_bind=self.bind_edit.text().strip(),
+                            port=self.port_spin.value(),
+                            ssh_port=self.ssh_spin.value())
 
-    def _save_settings(self) -> None:
-        self.settings.update({"port": self.port_spin.value(),
-                              "ssh_port": self.ssh_spin.value(),
-                              "ssh_bind": self.bind_edit.text().strip()})
-        self.settings_path.write_text(json.dumps(self.settings, indent=2), encoding="utf-8")
-
-    # ---- passphrase ---------------------------------------------------------
     def _new_phrase(self) -> None:
-        phrase = new_passphrase(9)
-        self.settings["passphrase"] = hash_passphrase(phrase)
-        self._save_settings()
-        self._phrase = phrase
+        self._apply_fields()
+        phrase = self.control.new_passphrase()
         self.phrase_label.setText(f"Passphrase: {phrase}   (shown once — write it down)")
         QGuiApplication.clipboard().setText(phrase)
 
-    def _current_record(self) -> str:
-        if self._phrase:
-            return hash_passphrase(self._phrase) if not self.settings.get("passphrase") \
-                else self.settings["passphrase"]
-        return self.settings.get("passphrase", "")
-
-    # ---- door lifecycle -----------------------------------------------------
     def _toggle(self) -> None:
-        if self.door is None:
-            self._start()
+        if self.control.is_on:
+            self.control.stop()
+            self.toggle_button.setText("Turn phone access on")
+            self._refresh()
+            return
+        self._apply_fields()
+        ok, detail = self.control.start()
+        if ok:
+            self.toggle_button.setText("Turn phone access off")
         else:
-            self._stop()
-
-    def _start(self) -> None:
-        record = self._current_record()
-        if not record:
-            QMessageBox.information(self, "Passphrase needed",
-                                    "Create a passphrase first — the door will not open without one.")
-            return
-        mesh = self.bind_edit.text().strip()
-        if not mesh:
-            QMessageBox.information(self, "Mesh address needed",
-                                    "Enter the Meshnet address of this PC (Nord Meshnet must be on).")
-            return
-        self._save_settings()
-        try:
-            self.door = PhoneDoor(self.root, record, port=self.port_spin.value(),
-                                  bind="127.0.0.1", on_unlock=self._unlocked)
-            self.door.start()
-        except Exception as error:                      # noqa: BLE001 - shown to the user
-            self.door = None
-            QMessageBox.warning(self, "Could not start", f"{type(error).__name__}: {error}")
-            return
-        self.start_button.setText("Stop phone access")
+            QMessageBox.warning(self, "Could not start", detail)
         self._refresh()
 
-    def _unlocked(self, address: str) -> dict:
-        """Called by the door the moment a passphrase is accepted."""
-        mesh = self.bind_edit.text().strip()
-        if self.ssh is None:
-            self.ssh = SshDoor(self.root, bind=mesh, port=self.ssh_spin.value(),
-                               forward_target=("127.0.0.1", self.port_spin.value()),
-                               username="ttv", ttl=60)
-        return self.ssh.open(client_ip=address)
-
-    def _stop(self) -> None:
-        if self.ssh is not None:
-            self.ssh.close(reason="door stopped")
-            self.ssh = None
-        if self.door is not None:
-            self.door.stop()
-            self.door = None
-        self.start_button.setText("Start phone access")
-        self._refresh()
-
-    # ---- display ------------------------------------------------------------
     def _refresh(self) -> None:
-        if self.door is None:
-            self.summary.setText("Off. Nothing is listening.")
-            self.command.clear()
-            self.log.setPlainText("")
-            return
-        port = self.door.port
-        mesh = self.bind_edit.text().strip()
-        self.command.setText(f"ssh -p {self.ssh_spin.value()} -N -L {port}:127.0.0.1:{port} "
-                             f"ttv@{mesh}")
-        remaining = self.ssh.remaining() if self.ssh else 0
-        state = (f"On. https://127.0.0.1:{port} local only. "
-                 f"SSH window: {'open, ' + str(remaining) + 's left' if remaining else 'closed'}.")
-        if self.ssh is not None and self.ssh.firewall and not self.ssh.firewall[0]:
-            state += " Firewall rule not added (needs one admin approval)."
-        self.summary.setText(state)
-        lines = self.door.log.tail(12)
-        if self.ssh is not None:
-            lines += self.ssh.log.path.read_text(encoding="utf-8").splitlines()[-6:] \
-                if self.ssh.log.path.exists() else []
-        self.log.setPlainText("\n".join(lines))
+        self.summary.setText(self.control.status())
+        self.command.setText(self.control.command_line() if self.control.is_on else "")
+        self.log.setPlainText(self.control.log_tail())
 
     def _copy_command(self) -> None:
         if self.command.text():
             QGuiApplication.clipboard().setText(self.command.text())
-
-    def closeEvent(self, event) -> None:      # noqa: N802 - Qt naming
-        self._stop()
-        super().closeEvent(event)
-
-    def done(self, result: int) -> None:      # noqa: D401 - Qt override
-        self._stop()
-        super().done(result)
