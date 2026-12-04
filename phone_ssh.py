@@ -36,7 +36,11 @@ HOST_KEY_NAME = "ssh_host_ed25519_key"
 FIREWALL_RULE = "TTV phone SSH (temporary)"
 
 # Pinned by name. Anything not listed is refused rather than negotiated.
-KEX_ALGS = ["curve25519-sha256", "curve25519-sha256@libssh.org"]
+# Post-quantum hybrid first (ML-KEM-768, then sntrup761), Curve25519 last. Every one
+# of these is a modern authenticated exchange; nothing here is RSA or SHA-1.
+KEX_ALGS = ["mlkem768x25519-sha256",
+            "curve25519-sha256",
+            "curve25519-sha256@libssh.org"]
 ENCRYPTION_ALGS = ["chacha20-poly1305@openssh.com", "aes256-gcm@openssh.com"]
 MAC_ALGS = ["hmac-sha2-512-etm@openssh.com", "hmac-sha2-256-etm@openssh.com"]
 

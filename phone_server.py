@@ -25,7 +25,7 @@ import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 ATTEMPTS_ALLOWED = 2          # the second failure is final for that address
 LOCKOUT_SECONDS = 15 * 60     # long enough that guessing is pointless
@@ -72,8 +72,34 @@ door: loopback only, HTTPS, passphrase checked in constant time, two attempts th
 <p><code>GET /api/health</code> answers only with a valid token.</p></body></html>"""
 
 
-def hash_passphrase(text: str) -> str:
-    return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
+# The operator's position is that SHA-256 is not to be relied on, so a passphrase is
+# stretched with scrypt (memory-hard, salted) rather than hashed once. The stored value
+# is "scrypt$n$r$p$<salt>$<digest>"; a plain digest can still be verified so an older
+# stored value keeps working.
+SCRYPT = dict(n=2 ** 14, r=8, p=1, dklen=32)
+
+
+def hash_passphrase(text: str, salt: bytes | None = None) -> str:
+    salt = salt or secrets.token_bytes(16)
+    digest = hashlib.scrypt(text.strip().encode("utf-8"), salt=salt, **SCRYPT)
+    return (f"scrypt${SCRYPT['n']}${SCRYPT['r']}${SCRYPT['p']}$"
+            f"{salt.hex()}${digest.hex()}")
+
+
+def verify_passphrase(text: str, stored: str) -> bool:
+    """Constant-time check against a scrypt record, or a legacy plain digest."""
+    if not stored:
+        return False
+    if stored.startswith("scrypt$"):
+        try:
+            _, n, r, p, salt_hex, digest_hex = stored.split("$")
+            digest = hashlib.scrypt(text.strip().encode("utf-8"),
+                                    salt=bytes.fromhex(salt_hex),
+                                    n=int(n), r=int(r), p=int(p), dklen=32)
+        except (ValueError, TypeError):
+            return False
+        return hmac.compare_digest(digest.hex(), digest_hex)
+    return hmac.compare_digest(hashlib.sha256(text.strip().encode("utf-8")).hexdigest(), stored)
 
 
 def new_passphrase(length: int = 9) -> str:
@@ -149,7 +175,8 @@ class PhoneDoor:
     """The server plus its state: attempts, lockouts, live tokens."""
 
     def __init__(self, base: Path, digest: str, *, port: int = 8765,
-                 bind: str = "127.0.0.1", log_name: str = "phone-access.log") -> None:
+                 bind: str = "127.0.0.1", log_name: str = "phone-access.log",
+                 on_unlock: "Callable[[str], dict] | None" = None) -> None:
         self.base = base
         self.digest = digest
         self.port = port
@@ -161,6 +188,7 @@ class PhoneDoor:
         self._lock = threading.Lock()
         self._server: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
+        self.on_unlock = on_unlock
         self.crt, self.key = ensure_certificate(base / "certs")
 
     # ---- attempt accounting -------------------------------------------------
@@ -303,11 +331,20 @@ class PhoneDoor:
                     self._json(200, {"ok": True})
                     return
                 offered = str(self._body().get("passphrase", ""))
-                if hmac.compare_digest(hash_passphrase(offered), door.digest):
+                if verify_passphrase(offered, door.digest):
                     door.clear_failures(addr)
                     token = door.issue_token()
                     self._log(HTTPStatus.OK, action="unlock")
-                    self._json(200, {"token": token, "expires_hours": TOKEN_HOURS})
+                    payload = {"token": token, "expires_hours": TOKEN_HOURS}
+                    if door.on_unlock is not None:
+                        # The unlock is what reveals the SSH door, and only for this
+                        # address; whatever it reports is handed back to the phone.
+                        try:
+                            payload["ssh"] = door.on_unlock(addr)
+                        except Exception as error:      # noqa: BLE001 - reported
+                            payload["ssh"] = {"opened": False,
+                                              "detail": f"{type(error).__name__}: {error}"}
+                    self._json(200, payload)
                     return
                 locked_now = door.record_failure(addr)
                 self._log(

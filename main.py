@@ -37,6 +37,7 @@ from neural_avatar import install_neural_avatar, neural_ready
 from voice_discovery import choose_voice_source
 from optional_worker import SUPPORTED_NANO_TAGS
 from image_panel import ImageStudio
+from phone_panel import PhoneAccessDialog
 from print_panel import PrintStudio
 
 ADVANCED = [
@@ -428,6 +429,10 @@ class Studio(QMainWindow):
         import_pt.setObjectName("quiet")
         import_pt.clicked.connect(self._choose_pt_import)
         side.addWidget(import_pt)
+        phone = QPushButton("Phone access…")
+        phone.setObjectName("quiet")
+        phone.clicked.connect(self._open_phone_access)
+        side.addWidget(phone)
         side.addStretch()
         side.addWidget(self._label("MODEL SOURCES", "eyebrow"))
         side.addWidget(self._label("Kokoro, Piper, Chatterbox, OpenVoice and neural Avatar Studio.\nExisting voice assets reused; CMD prepares all missing CPU engines."))
@@ -1555,6 +1560,10 @@ class Studio(QMainWindow):
             save_settings(self.config)
         except OSError as exc:
             self._status(f"Could not save settings: {exc}")
+
+    def _open_phone_access(self):
+        dialog = PhoneAccessDialog(self)
+        dialog.exec()
 
     def _change_directory(self):
         selected = QFileDialog.getExistingDirectory(self, "Choose your voice library", str(self._voice_dir))
