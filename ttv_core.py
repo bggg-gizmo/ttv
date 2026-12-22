@@ -344,6 +344,9 @@ def split_text(text: str, max_chars: int = 260) -> list[str]:
         chunks.append(current)
     return chunks
 
+from render_guard import serialized
+
+@serialized
 def synthesize(voice: Voice, voice_dir: Path, text: str, speed: float,
                wav_path: Path, speaker_id: int | None, progress: Progress,
                cancelled: Callable[[], bool]) -> None:

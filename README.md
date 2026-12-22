@@ -1,3 +1,17 @@
+# TTV · Text to Various
+
+Windows CPU creative studio: speech/cloning, long MP3/WAV and MP4, image generation and editing, persona chat, memes, GIFs and print tools. The reference machine is an Intel i5-1035G1 with 16 GB RAM and integrated graphics; CUDA is not required. CPU image and animated-avatar renders take time.
+
+The current portable build is a **directory distribution**, with `Start-TTV.cmd`, `app/BGGremlin-TTV.exe`, `_internal`, and `app/engines`. Keep these together. The application, HTTP backend, isolated image/avatar Python runtimes and installed models run from the USB; no system Python is needed. Temporary files and private per-user profiles live under `data/` on the USB. Drive letters are resolved at launch. Do not unplug the drive during a render.
+
+Open **Web / Phone Studio** for image batches of 1–6, nine style-control groups, image-to-persona generation, editable character cards and local GGUF chat, meme/GIF editors, narration and MP4 exports. The Images page selects installed Diffusers pipelines and compatible SD 1.5 LoRAs. Models supports downloads and native import of local GGUF/Diffusers folders. InstructPix2Pix is a separate instruction-editing model and requires a source image. Perchance opens the actual online generator/chat; its service is separate from local inference.
+
+For access from another network, pair the PC and phone with **Tailscale**, then use **Enable private phone link through Tailscale**. This configures private HTTPS Serve to the loopback backend, never public Funnel. Sign-in and an actual mobile-data connection test require the owner. Each peer pairs their own devices and creates their own access phrase. The desktop app must remain running on the PC. No account, network address, certificate, password, reference voice or conversation is baked into the distributable.
+
+Source regression: **236 tests passed** on the reference PC. Actual Qwen 0.5B/1.5B replies and persona generation/chat have passed CPU inference. Follow [delivery status](docs/DELIVERY_PLAN.md) and the portable package's `verification` reports for actual packaged/model export checks; a staged build is not a verified release. GitHub Actions remain disabled. Weights are downloaded from pinned publisher revisions with SHA-256 verification and are not committed to Git. Preserve publisher licenses when redistributing model packs. No guarantee is made that a model has no built-in content limitations; the app supports compatible local model imports.
+
+The documentation below also describes the existing voice-first workflow and legacy one-file build.
+
 <div align="center">
 
 <img src="assets/readme-banner.svg" alt="BG Gremlin Group TTV — purple-and-black Text to Voice studio" width="100%">
@@ -83,7 +97,7 @@ installations. The optional installer buttons inside Voiceover Studio remain
 available for repair/retry.
 
 For the original setup, this detects
-`C:\Users\mrtoo\Desktop\TextToVoice\voices` using the current user profile,
+`C:\Users\ExampleUser\Desktop\TextToVoice\voices` using the current user profile,
 but **that literal account name is not built into the application**.
 Other users get the equivalent folder in their own Windows profile.
 

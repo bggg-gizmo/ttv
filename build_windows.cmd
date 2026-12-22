@@ -157,6 +157,9 @@ set "PATH=%CD%\.venv\Scripts;%SystemRoot%\System32;%SystemRoot%"
 ".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onefile --windowed ^
  --name "BGGremlin-TTV" ^
  --add-data "assets;assets" ^
+ --add-data "webstudio;webstudio" ^
+ --collect-all "asyncssh" ^
+ --collect-all "cryptography" ^
  --add-data "bundle\voices;voices" ^
  --add-data "optional_worker.py;." ^
  --add-data "image_worker.py;." ^

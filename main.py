@@ -12,6 +12,9 @@ import sys
 import uuid
 from pathlib import Path
 
+from portable_state import configure as configure_portable_storage
+configure_portable_storage()
+
 from PySide6.QtCore import Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap, QLinearGradient
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
@@ -37,6 +40,7 @@ from neural_avatar import install_neural_avatar, neural_ready
 from voice_discovery import choose_voice_source
 from optional_worker import SUPPORTED_NANO_TAGS
 from image_panel import ImageStudio
+from web_panel import WebStudioPanel
 from phone_panel import PhoneAccessController, PhoneAccessDialog
 from print_panel import PrintStudio
 
@@ -411,7 +415,7 @@ class Studio(QMainWindow):
         logo.setFixedHeight(184)
         side.addWidget(logo)
         side.addWidget(self._label("BG GREMLIN GROUP", "eyebrow"))
-        side.addWidget(self._label("TEXT TO VOICE", "title"))
+        side.addWidget(self._label("TEXT TO VARIOUS", "title"))
         side.addWidget(self._label("Local CPU narration and avatar studio.\nFirst launch prepares missing models."))
         side.addSpacing(12)
         side.addWidget(self._label("VOICE LIBRARY", "eyebrow"))
@@ -659,6 +663,8 @@ class Studio(QMainWindow):
         tabs.addTab(self.image_studio, "Image Studio")
         self.print_studio = PrintStudio(self)
         tabs.addTab(self.print_studio, "Print Studio")
+        self.web_studio = WebStudioPanel(self)
+        tabs.addTab(self.web_studio, "Web / Phone Studio")
         outer.addWidget(tabs, stretch=1)
 
 
@@ -2014,6 +2020,10 @@ class Studio(QMainWindow):
             self._begin("dependencies")
 
     def closeEvent(self, event):
+        if getattr(self,"web_studio",None) is not None and self.web_studio.task is not None:
+            event.ignore()
+            QMessageBox.information(self,"Setup running","Wait for model import or remote setup to finish before closing.")
+            return
         if getattr(self, "image_studio", None) is not None and self.image_studio.job is not None:
             event.ignore()
             QMessageBox.information(self, "Image task running", "Cancel or wait for the image task before closing.")
@@ -2073,6 +2083,8 @@ def main() -> int:
         pass
     window = Studio()
     window.show()
+    if "--open-web" in sys.argv:
+        QTimer.singleShot(500, lambda: window.web_studio.open("images"))
     try:
         import first_run
         if first_run.needs_setup():
@@ -2106,6 +2118,9 @@ def _restore_worker_stdio() -> None:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "--ttv-studio-check":
+        from studio_verification import verify as verify_studio
+        raise SystemExit(verify_studio(Path(sys.argv[2]), serve="--serve" in sys.argv))
     if len(sys.argv) > 2 and sys.argv[1] == "--ttv-self-test":
         from offline_selftest import verify
         raise SystemExit(verify(Path(sys.argv[2])))

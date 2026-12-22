@@ -18,6 +18,8 @@ import hashlib
 import hmac
 import json
 import secrets
+from http.cookies import SimpleCookie
+from studio_http import StudioHandlerMixin
 import ssl
 import subprocess
 import threading
@@ -47,8 +49,11 @@ LOGIN_PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
  .err{color:#E06A6A;font-size:13px;margin-top:10px;min-height:18px}
 </style></head><body><div class="box">
 <h1>TTV · Text to Various</h1><p>BG Gremlin Group — enter the passphrase to continue.</p>
-<input id="p" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="passphrase">
-<button id="go">Unlock</button><div class="err" id="e"></div>
+<input id="p" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="passphrase">
+<button id="go">Unlock</button>
+<p style="margin-top:16px"><a href="/ca.crt" style="color:#B782FF">Install this device's certificate</a><br>
+<span style="color:#6B6075;font-size:12px">Downloads the CA. Install it as a CA certificate, then reload — the warning stops.</span></p>
+<div class="err" id="e"></div>
 </div><script>
 const go = async () => {
   const e = document.getElementById("e"); e.textContent = "";
@@ -129,46 +134,51 @@ class AccessLog:
         return lines[-count:]
 
 
-def ensure_certificate(directory: Path) -> tuple[Path, Path]:
-    """Create a local CA and a localhost server certificate, once.
-
-    The phone trusts the CA, so a re-issued server certificate later (different
-    address, different port) is accepted without touching the phone.
-    """
+def ensure_certificate(directory: Path, extra: str | None = None) -> tuple[Path, Path]:
+    """Issue a per-install certificate for the actual bound address, keeping its CA."""
+    import datetime
+    import ipaddress
+    from cryptography import x509
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ed25519
+    from cryptography.x509.oid import NameOID
     directory.mkdir(parents=True, exist_ok=True)
     ca_key, ca_crt = directory / "ca.key", directory / "ca.crt"
     key, crt = directory / "server.key", directory / "server.crt"
-    if ca_crt.exists() and crt.exists() and key.exists():
-        return crt, key
-
-    def run(*args: str) -> None:
-        result = subprocess.run(args, capture_output=True, text=True)
-        if result.returncode != 0:
-            raise RuntimeError(f"openssl failed: {result.stderr.strip()[:400]}")
-
-    if not ca_key.exists():
-        run("openssl", "req", "-x509", "-newkey", "ed25519", "-nodes",
-            "-keyout", str(ca_key), "-out", str(ca_crt), "-days", "3650",
-            "-subj", "/CN=TTV Local CA",
-            "-addext", "basicConstraints=critical,CA:TRUE",
-            "-addext", "keyUsage=critical,keyCertSign,cRLSign")
-
-    csr = directory / "server.csr"
-    run("openssl", "req", "-new", "-newkey", "ed25519", "-nodes",
-        "-keyout", str(key), "-out", str(csr), "-subj", "/CN=localhost")
-    ext = directory / "server.ext"
-    ext.write_text(
-        "basicConstraints=critical,CA:FALSE\n"
-        "keyUsage=critical,digitalSignature\n"
-        "extendedKeyUsage=serverAuth\n"
-        "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:100.103.241.231\n",
-        encoding="utf-8")
-    run("openssl", "x509", "-req", "-in", str(csr), "-CA", str(ca_crt),
-        "-CAkey", str(ca_key), "-CAcreateserial", "-out", str(crt),
-        "-days", "825", "-extfile", str(ext))
-    csr.unlink(missing_ok=True)
-    ext.unlink(missing_ok=True)
-    return crt, key
+    addresses = {"127.0.0.1"}
+    if extra: addresses.add(str(ipaddress.ip_address(extra)))
+    if crt.is_file() and key.is_file() and ca_crt.is_file():
+        try:
+            current = x509.load_pem_x509_certificate(crt.read_bytes())
+            sans = current.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
+            if addresses.issubset({str(a) for a in sans.get_values_for_type(x509.IPAddress)}):
+                return crt, key
+        except (ValueError, x509.ExtensionNotFound):
+            pass
+    now = datetime.datetime.now(datetime.timezone.utc)
+    if ca_key.is_file() and ca_crt.is_file():
+        signing = serialization.load_pem_private_key(ca_key.read_bytes(), password=None)
+        ca = x509.load_pem_x509_certificate(ca_crt.read_bytes())
+    else:
+        signing = ed25519.Ed25519PrivateKey.generate()
+        name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "TTV private device CA")])
+        ca = (x509.CertificateBuilder().subject_name(name).issuer_name(name)
+              .public_key(signing.public_key()).serial_number(x509.random_serial_number())
+              .not_valid_before(now-datetime.timedelta(minutes=5)).not_valid_after(now+datetime.timedelta(days=3650))
+              .add_extension(x509.BasicConstraints(ca=True,path_length=0),critical=True).sign(signing,algorithm=None))
+        ca_key.write_bytes(signing.private_bytes(serialization.Encoding.PEM,serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
+        ca_crt.write_bytes(ca.public_bytes(serialization.Encoding.PEM))
+    private=ed25519.Ed25519PrivateKey.generate()
+    leaf=(x509.CertificateBuilder().subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME,"TTV private studio")]))
+          .issuer_name(ca.subject).public_key(private.public_key()).serial_number(x509.random_serial_number())
+          .not_valid_before(now-datetime.timedelta(minutes=5)).not_valid_after(now+datetime.timedelta(days=365))
+          .add_extension(x509.BasicConstraints(ca=False,path_length=None),critical=True)
+          .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]+[x509.IPAddress(ipaddress.ip_address(a)) for a in sorted(addresses)]),critical=False)
+          .add_extension(x509.ExtendedKeyUsage([x509.oid.ExtendedKeyUsageOID.SERVER_AUTH]),critical=False)
+          .sign(signing,algorithm=None))
+    key.write_bytes(private.private_bytes(serialization.Encoding.PEM,serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
+    crt.write_bytes(leaf.public_bytes(serialization.Encoding.PEM))
+    return crt,key
 
 
 class PhoneDoor:
@@ -176,7 +186,7 @@ class PhoneDoor:
 
     def __init__(self, base: Path, digest: str, *, port: int = 8765,
                  bind: str = "127.0.0.1", log_name: str = "phone-access.log",
-                 on_unlock: "Callable[[str], dict] | None" = None) -> None:
+                 on_unlock: "Callable[[str], dict] | None" = None, tls: bool = True) -> None:
         self.base = base
         self.digest = digest
         self.port = port
@@ -189,7 +199,9 @@ class PhoneDoor:
         self._server: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
         self.on_unlock = on_unlock
-        self.crt, self.key = ensure_certificate(base / "certs")
+        self.tls = tls
+        self.service = None
+        self.crt, self.key = ensure_certificate(base / "certs", bind if bind != "127.0.0.1" else None) if tls else (None, None)
 
     # ---- attempt accounting -------------------------------------------------
     def locked(self, addr: str) -> float:
@@ -234,11 +246,17 @@ class PhoneDoor:
 
     def authenticated(self, headers) -> bool:
         token = (headers.get("X-TTV-Token") or "").strip()
+        if not token:
+            cookie = SimpleCookie()
+            try: cookie.load(headers.get("Cookie", ""))
+            except Exception: return False
+            if "TTVSession" in cookie: token = cookie["TTVSession"].value
         return bool(token) and self.token_valid(token)
 
     # ---- server -------------------------------------------------------------
     def _make_handler(door: "PhoneDoor"):
-        class Handler(BaseHTTPRequestHandler):
+        class Handler(StudioHandlerMixin, BaseHTTPRequestHandler):
+            ttv_door = door
             server_version = "TTV"
             sys_version = ""
 
@@ -255,7 +273,12 @@ class PhoneDoor:
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header("Referrer-Policy", "no-referrer")
                 self.send_header("Content-Security-Policy",
-                                 "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'")
+                                 "default-src 'self'; connect-src 'self'; img-src 'self' blob: data: https://i.imgflip.com; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src https://perchance.org https://*.perchance.org; frame-ancestors 'none'; base-uri 'none'")
+                if status == 200 and self.path == "/unlock" and ctype == "application/json":
+                    token = json.loads(body).get("token")
+                    if token:
+                        secure = "; Secure" if door.tls or self.headers.get("X-Forwarded-Proto") == "https" else ""
+                        self.send_header("Set-Cookie", f"TTVSession={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200{secure}")
                 for name, value in (extra or {}).items():
                     self.send_header(name, value)
                 self.end_headers()
@@ -275,7 +298,7 @@ class PhoneDoor:
                     length = int(self.headers.get("Content-Length") or 0)
                 except ValueError:
                     return {}
-                if length <= 0 or length > 4096:
+                if length <= 0 or length > 1048576:
                     return {}
                 try:
                     return json.loads(self.rfile.read(length).decode("utf-8"))
@@ -283,7 +306,7 @@ class PhoneDoor:
                     return {}
 
             # -- routes
-            def do_GET(self) -> None:
+            def _legacy_GET(self) -> None:
                 path = (self.path or "/").split("?", 1)[0]
                 addr = self.client_address[0]
                 if door.locked(addr) > 0:
@@ -325,7 +348,7 @@ class PhoneDoor:
                 self._log(HTTPStatus.NOT_FOUND)
                 self._json(404, {"detail": "Not found."})
 
-            def do_POST(self) -> None:
+            def _legacy_POST(self) -> None:
                 path = (self.path or "/").split("?", 1)[0]
                 addr = self.client_address[0]
                 if path not in ("/unlock", "/lock"):
@@ -372,24 +395,33 @@ class PhoneDoor:
         return Handler
 
     def start(self) -> str:
+        import ipaddress
+        address = ipaddress.ip_address(self.bind)
+        if address.is_unspecified or (not self.tls and not address.is_loopback):
+            raise ValueError("Plain HTTP is permitted only on loopback; remote access requires HTTPS")
+        from studio_service import StudioService
+        self.service = StudioService(self.base / "studio")
         handler = self._make_handler()
         server = ThreadingHTTPServer((self.bind, self.port), handler)
         # A port of 0 asks the OS for a free one; report the one we actually hold.
         self.port = server.server_address[1]
         server.daemon_threads = True
-        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        context.minimum_version = ssl.TLSVersion.TLSv1_2
-        context.load_cert_chain(certfile=str(self.crt), keyfile=str(self.key))
-        server.socket = context.wrap_socket(server.socket, server_side=True)
+        if self.tls:
+            context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
+            context.load_cert_chain(certfile=str(self.crt), keyfile=str(self.key))
+            server.socket = context.wrap_socket(server.socket, server_side=True)
         self._server = server
         self._thread = threading.Thread(target=server.serve_forever, daemon=True,
                                         name="ttv-phone-door")
         self._thread.start()
         self.log.write(addr="-", method="-", path="-", status=0, event="listening",
                        bind=self.bind, port=self.port)
-        return f"https://{self.bind}:{self.port}"
+        return f"{'https' if self.tls else 'http'}://{self.bind}:{self.port}"
 
     def stop(self) -> None:
+        if self.service is not None:
+            self.service.close()
         if self._server is not None:
             self._server.shutdown()
             self._server.server_close()

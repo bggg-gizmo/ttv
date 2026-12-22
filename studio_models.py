@@ -1,0 +1,175 @@
+"""CPU model installs with pinned revisions, size checks and verified downloads.
+
+Model weights and runtime executables stay outside Git. Portable distributions
+set TTV_ENGINE_ROOT; normal installations use the current user's AppData.
+"""
+from __future__ import annotations
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import urllib.request
+import zipfile
+
+GIB = 1024 ** 3
+MODELS = {
+    "dreamshaper-8": dict(name="DreamShaper 8", kind="image", family="sd15", gib=2.,
+        repo="Lykon/dreamshaper-8", revision="a7e52b98680b1ba8ff7bce97c7f9f2e2e5337917"),
+    "instruct-pix2pix": dict(name="InstructPix2Pix · instruction image editing", kind="image", family="pix2pix", gib=2.,
+        repo="timbrooks/instruct-pix2pix", revision="31519b5cb02a7fd89b906d88731cd4d6a7bbf88d"),
+    "sd-turbo": dict(name="SD Turbo · fast 1–4 step generation", kind="image", family="sd2-turbo", gib=2.5,
+        repo="stabilityai/sd-turbo", revision="b261bac6fd2cf515557d5d0707481eafa0485ec2"),
+    "qwen-05b": dict(name="Qwen 2.5 0.5B · fastest chat", kind="chat", family="gguf", gib=.46,
+        repo="Qwen/Qwen2.5-0.5B-Instruct-GGUF", revision="9217f5db79a29953eb74d5343926648285ec7e67",
+        file="qwen2.5-0.5b-instruct-q4_k_m.gguf"),
+    "qwen-15b": dict(name="Qwen 2.5 1.5B · better personas", kind="chat", family="gguf", gib=1.05,
+        repo="Qwen/Qwen2.5-1.5B-Instruct-GGUF", revision="91cad51170dc346986eccefdc2dd33a9da36ead9",
+        file="qwen2.5-1.5b-instruct-q4_k_m.gguf"),
+    "hyper-sd15": dict(name="Hyper SD 1.5 · 4-step LoRA", kind="lora", family="sd15", gib=.251,
+        repo="ByteDance/Hyper-SD", revision="bc08d970a87c74c71209491d64e3525845698863",
+        file="Hyper-SD15-4steps-lora.safetensors"),
+}
+LLAMA_TAG = "b13595"
+LLAMA_SHA = "0694c67b00dde53f8db856474cae4b45ae7619bb25dbec16a10dabc540c98a7f"
+
+
+def engines() -> Path:
+    from optional_engines import engine_home
+    return engine_home()
+
+
+def model_path(identifier: str) -> Path:
+    item = MODELS[identifier]
+    if identifier == "dreamshaper-8":
+        return engines() / "image-studio/model"
+    if item["kind"] == "chat":
+        return engines() / "gguf/models" / item["file"]
+    if item["kind"] == "lora":
+        return engines() / "image-studio/lora" / item["file"]
+    return engines() / "image-studio/models" / identifier
+
+
+def installed(identifier: str) -> bool:
+    p = model_path(identifier)
+    if MODELS[identifier]["kind"] == "image":
+        return ((p / "model_index.json").is_file() and
+                any((p / "unet").glob("*.safetensors")) and
+                any((p / "text_encoder").glob("*.safetensors")) and
+                any((p / "vae").glob("*.safetensors")))
+    return p.is_file() and p.stat().st_size > 1_000_000
+
+
+def catalogue() -> list[dict]:
+    return [dict(id=k, **v, installed=installed(k)) for k,v in MODELS.items()]
+
+
+def digest(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(4 * 1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def json_url(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent":"TTV-model-manager"}), timeout=60) as r:
+        return json.load(r)
+
+
+def download(url, target, size=0, sha=None, progress=lambda *_:None, cancelled=lambda:False):
+    target = Path(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_file() and (not size or target.stat().st_size == size) and (not sha or digest(target) == sha):
+        return
+    partial = target.with_name(target.name + ".download")
+    start = partial.stat().st_size if partial.exists() else 0
+    req = urllib.request.Request(url, headers={"User-Agent":"TTV-model-manager", **({"Range":f"bytes={start}-"} if start else {})})
+    with urllib.request.urlopen(req, timeout=120) as response:
+        if response.status != 206:
+            start = 0
+        total = size or start + int(response.headers.get("Content-Length",0))
+        with partial.open("ab" if start else "wb") as output:
+            done = start
+            for block in iter(lambda: response.read(1024 * 1024), b""):
+                if cancelled():
+                    raise InterruptedError("Model download cancelled; retry resumes it")
+                output.write(block)
+                done += len(block)
+                progress(done / max(1,total), f"{target.name}: {done / GIB:.2f}/{total / GIB:.2f} GiB")
+    if size and partial.stat().st_size != size:
+        raise RuntimeError("Incomplete model download; retry to resume")
+    if sha and digest(partial) != sha:
+        partial.unlink()
+        raise RuntimeError("Model checksum did not match the publisher's manifest")
+    partial.replace(target)
+
+
+def install(identifier, progress=lambda *_:None, cancelled=lambda:False):
+    item = MODELS[identifier]
+    target = model_path(identifier)
+    parent = target if item["kind"] == "image" else target.parent
+    parent.mkdir(parents=True, exist_ok=True)
+    data = json_url(f"https://huggingface.co/api/models/{item['repo']}/revision/{item['revision']}?blobs=true")
+    files = data["siblings"]
+    if item.get("file"):
+        files = [f for f in files if f["rfilename"] == item["file"]]
+    else:
+        names = {f["rfilename"] for f in files}
+        wanted = {"model_index.json", "README.md", "LICENSE", "LICENSE.md"}
+        for folder,stem in (("unet","diffusion_pytorch_model"),("vae","diffusion_pytorch_model"),("text_encoder","model")):
+            preferred = f"{folder}/{stem}.fp16.safetensors"
+            wanted.add(preferred if preferred in names else f"{folder}/{stem}.safetensors")
+        files = [f for f in files if f["rfilename"] in wanted or
+                 (f["rfilename"].split("/")[0] in ("tokenizer","scheduler","unet","vae","text_encoder")
+                  and f["rfilename"].endswith((".json",".txt")))]
+    needed = sum(f.get("size",0) for f in files if not (target if item.get("file") else target/f["rfilename"]).exists())
+    if shutil.disk_usage(parent).free < needed + 2 * GIB:
+        raise RuntimeError(f"Free {(needed / GIB + 2):.1f} GiB on this drive before installing {item['name']}; 2 GiB is reserved for outputs.")
+    for index,f in enumerate(files):
+        path = target if item.get("file") else target / f["rfilename"]
+        url = f"https://huggingface.co/{item['repo']}/resolve/{item['revision']}/{f['rfilename']}"
+        download(url,path,f.get("size",0),f.get("lfs",{}).get("sha256"),
+                 lambda fraction,message:progress((index+fraction)/max(1,len(files)),message),cancelled)
+    if not installed(identifier):
+        raise RuntimeError("Model files are incomplete")
+    if item["kind"] == "image":
+        (target / ".ttv-model.json").write_text(json.dumps(dict(id=identifier,**item)),encoding="utf-8")
+    progress(1.,item["name"] + " installed")
+    return target
+
+
+def llama_server() -> Path:
+    return engines() / "gguf/runtime/llama-server.exe"
+
+
+def install_chat_runtime(progress=lambda *_:None,cancelled=lambda:False):
+    if llama_server().is_file():
+        return
+    root = llama_server().parent
+    root.mkdir(parents=True,exist_ok=True)
+    package = root.parent / "llama-cpu.zip"
+    download(f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_TAG}/llama-{LLAMA_TAG}-bin-win-cpu-x64.zip",
+             package,27749718,LLAMA_SHA,progress,cancelled)
+    with zipfile.ZipFile(package) as archive:
+        for info in archive.infolist():
+            if info.is_dir():
+                continue
+            destination = root / Path(info.filename).name
+            if destination.suffix.lower() in (".exe",".dll",".txt",".md"):
+                with archive.open(info) as source, destination.open("wb") as output:
+                    shutil.copyfileobj(source,output)
+    if not llama_server().is_file():
+        raise RuntimeError("The CPU runtime did not contain llama-server.exe")
+    package.unlink()
+
+
+if __name__ == "__main__":
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("models",nargs="*")
+    args=parser.parse_args()
+    for name in args.models:
+        install(name,lambda _,s:print(s,flush=True))
+    if any(MODELS[n]["kind"] == "chat" for n in args.models):
+        install_chat_runtime(lambda _,s:print(s,flush=True))

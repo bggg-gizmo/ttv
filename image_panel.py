@@ -67,6 +67,13 @@ class ImageStudio(QScrollArea):
         self.mode.addItem("Image → image", "edit")
         self.mode.addItem("Unremembering photograph", "unremember")
         layout.addWidget(self.mode)
+        batch_row = QHBoxLayout()
+        batch_row.addWidget(QLabel("Images per batch"))
+        self.batch_count = QSpinBox()
+        self.batch_count.setRange(1, 6)
+        batch_row.addWidget(self.batch_count)
+        batch_row.addStretch()
+        layout.addLayout(batch_row)
         from style_library import (ART_STYLES, MIX_STYLES, SHOT_TYPES, COLORS, EFFECTS, SHAPES,
                                    PHOTO_STYLES, CAMERAS, FILM_STOCKS, LIGHTING)
         style_row = QGridLayout()
@@ -238,6 +245,10 @@ class ImageStudio(QScrollArea):
         self.render = QPushButton("Generate image…")
         self.render.clicked.connect(self.generate)
         layout.addWidget(self.render)
+        self.persona_button = QPushButton("Use this image · persona / chat")
+        self.persona_button.setEnabled(False)
+        self.persona_button.clicked.connect(lambda: self.window().web_studio.open("personas", getattr(self,"last_output",None)))
+        layout.addWidget(self.persona_button)
         self.progress = QProgressBar()
         layout.addWidget(self.progress)
         self.cancel = QPushButton("Cancel image task")
@@ -345,13 +356,15 @@ class ImageStudio(QScrollArea):
                     f"Look: {self.look.currentText()} — LCM-LoRA is not installed, "
                     "using DPM++ at 12 steps instead")
                 return
-            if not self.lora.text().strip():
-                self.lora.setText(str(found))
-                note = " · LCM-LoRA armed"
+            self.lora.setText(str(found))
+            note = " · LCM-LoRA armed"
             # LCM wants a low classifier-free guidance; 7 makes it muddy.
             self.guidance.setValue(1.5)
         else:
             # Leaving LCM set guidance at 1.5, which flattens every later render.
+            lcm = self.bundled_lcm_lora()
+            if lcm and self.lora.text().strip() == str(lcm):
+                self.lora.clear()
             self.guidance.setValue(7.0)
         self.status.setText(f"Look: {self.look.currentText()}{note}")
 
@@ -466,12 +479,15 @@ class ImageStudio(QScrollArea):
                            self.film_pick.currentData() or "",
                            self.light_pick.currentData() or "")
         width, height = shape(self.shape_pick.currentData()) or (None, None)
+        from style_library import style as lookup_style
+        chosen_style = lookup_style(picked["style"])
+        photographic = ("photo" in chosen_style.tags) if chosen_style else bool(getattr(self, "photo", False))
         shared = {"source": self.source if editing else None,
                   "prompt": composed, "negative": self.negative.text(),
                   "strength": self.strength.value(), "steps": self.steps.value(),
                   "guidance": self.guidance.value(), "seed": self.seed.value(),
                   "scheduler": getattr(self, "scheduler", "dpmpp2m"),
-                  "photo": bool(getattr(self, "photo", False)),
+                  "photo": photographic,
                   "max_edge": self.size.currentData(), "width": width, "height": height,
                   "model_dir": Path(self.model_dir.text().strip()) if self.model_dir.text().strip() else None,
                   "lora": Path(self.lora.text().strip()) if self.lora.text().strip() else None,
@@ -498,7 +514,7 @@ class ImageStudio(QScrollArea):
             settings.update({"image_model_dir": self.model_dir.text().strip(),
                              "image_lora": self.lora.text().strip()})
             save_settings(settings)
-            self.start_job(ImageJob(shared | {"output": Path(name)}))
+            self.start_job(ImageJob(shared | {"output": Path(name), "count": self.batch_count.value()}))
 
     def start_job(self, job):
         owner = self.window()
@@ -547,6 +563,8 @@ class ImageStudio(QScrollArea):
     def completed(self, output):
         self.status.setText("Image saved: " + output if output else "Local image model installed and CPU-tested")
         if output:
+            self.last_output = Path(output)
+            self.persona_button.setEnabled(self.last_output.suffix.lower() != ".gif")
             self.show_preview(output)
 
     def failed(self, message):

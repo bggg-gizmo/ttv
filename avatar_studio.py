@@ -317,6 +317,9 @@ class PhotoMouthRenderer:
         return new_image.tobytes()
 
 
+from render_guard import serialized
+
+@serialized
 def render_avatar(photo: Path, audio: Path, destination: Path, *,
                   mouth_x: float = 0.5, mouth_y: float = 0.68,
                   mouth_width: float = 0.19, intensity: float = 1.0,

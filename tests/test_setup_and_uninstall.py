@@ -105,6 +105,9 @@ class FirstRunTests(unittest.TestCase):
 
         with mock.patch.object(first_run.Component, "installed", return_value=False), \
              mock.patch("optional_engines.install_engine", fake_install), \
+             mock.patch("image_engine.install_image_engine"), \
+             mock.patch("neural_avatar.install_neural_avatar"), \
+             mock.patch.object(first_run, "_download"), \
              mock.patch.object(first_run, "mark_complete"):
             report = first_run.install_missing()
         self.assertTrue(calls)

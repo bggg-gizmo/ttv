@@ -88,15 +88,19 @@ def apply_scheduler(pipeline, name):
 
 def load_pipeline(model_dir, editing=True):
     import torch
-    from diffusers import StableDiffusionImg2ImgPipeline, StableDiffusionPipeline
+    from diffusers import StableDiffusionImg2ImgPipeline, StableDiffusionPipeline, StableDiffusionInstructPix2PixPipeline
     assert torch.version.cuda is None, "A CPU-only PyTorch build is required"
     # Use every logical core but one, so the UI thread stays responsive. The old
     # hardcoded 4 left half of an 8-thread CPU idle during every render.
     threads = max(2, min(7, (os.cpu_count() or 4) - 1))
     torch.set_num_threads(threads)
     report(f"CPU inference on {threads} threads")
-    report("Loading DreamShaper 8 locally on CPU")
-    pipeline_class = StableDiffusionImg2ImgPipeline if editing else StableDiffusionPipeline
+    report(f"Loading {Path(model_dir).name} locally on CPU")
+    config = json.loads((Path(model_dir) / "model_index.json").read_text(encoding="utf-8"))
+    instruct = config.get("_class_name") == "StableDiffusionInstructPix2PixPipeline"
+    if instruct and not editing:
+        raise ValueError("InstructPix2Pix needs a source image. Select Image → image.")
+    pipeline_class = StableDiffusionInstructPix2PixPipeline if instruct else (StableDiffusionImg2ImgPipeline if editing else StableDiffusionPipeline)
     variant = {"variant": "fp16"} if (Path(model_dir) / "unet/diffusion_pytorch_model.fp16.safetensors").is_file() else {}
     pipeline = pipeline_class.from_pretrained(
         model_dir, torch_dtype=torch.float32, **variant, use_safetensors=True,
@@ -121,6 +125,19 @@ def load_pipeline(model_dir, editing=True):
     return pipeline
 
 
+def prepare_source(source, edge, width=None, height=None):
+    from PIL import Image, ImageOps
+    with Image.open(source) as opened:
+        if opened.width * opened.height > 60_000_000:
+            raise ValueError("Source image exceeds 60 million pixels")
+        image = ImageOps.exif_transpose(opened).convert("RGB")
+    if width and height:
+        return ImageOps.fit(image, (int(width), int(height)), Image.Resampling.LANCZOS)
+    scale = min(1., edge / max(image.size))
+    size = tuple(max(64, int(d * scale) // 8 * 8) for d in image.size)
+    return image.resize(size, Image.Resampling.LANCZOS)
+
+
 def render(request, pipeline=None):
     from PIL import Image, ImageOps
     import torch
@@ -130,13 +147,8 @@ def render(request, pipeline=None):
         raise ValueError("Output must be a new file")
     edge = int(request.get("max_edge", 512))
     if source:
-        with Image.open(source) as opened:
-            if opened.width * opened.height > 60_000_000:
-                raise ValueError("Source image exceeds 60 million pixels")
-            image = ImageOps.exif_transpose(opened).convert("RGB")
-        image.thumbnail((edge, edge), Image.Resampling.LANCZOS)
-        width, height = max(64, image.width // 8 * 8), max(64, image.height // 8 * 8)
-        image = image.resize((width, height), Image.Resampling.LANCZOS)
+        image = prepare_source(source, edge, request.get("width"), request.get("height"))
+        width, height = image.size
         inputs = {"image": image, "strength": float(request.get("strength", .35))}
     else:
         width = int(request.get("width") or edge)
@@ -145,23 +157,40 @@ def render(request, pipeline=None):
     seed = int(request.get("seed", -1))
     seed = secrets.randbelow(2**31) if seed < 0 else seed
     pipe = pipeline or load_pipeline(request["model_dir"], editing=bool(source))
+    instruct = pipe.__class__.__name__ == "StableDiffusionInstructPix2PixPipeline"
+    if instruct:
+        if not source:
+            raise ValueError("InstructPix2Pix requires a source image")
+        inputs.pop("strength", None)
+        inputs["image_guidance_scale"] = float(request.get("image_guidance", 1.5))
     apply_scheduler(pipe, request.get("scheduler"))
     # The callback names the total so the UI can compute a real fraction.
-    total = int(request.get("steps", 20))
-    if request.get("lora"):
+    steps = int(request.get("steps", 20))
+    strength = float(request.get("strength", .35))
+    if source and not instruct:
+        import math
+        steps = max(steps, math.ceil(1 / strength))
+    total = max(1, int(steps * strength)) if source and not instruct else steps
+    if request.get("lora") and getattr(pipe, "_ttv_lora", None) != request["lora"]:
         from safetensors.torch import load_file
         report("Loading local SD 1.5 LoRA adapter")
         pipe.load_lora_weights(load_file(request["lora"], device="cpu"), adapter_name="local")
         pipe.set_adapters("local", adapter_weights=float(request.get("lora_scale", 1.)))
+        pipe._ttv_lora = request["lora"]
     def step_callback(pipe, step, timestep, callback_kwargs):
-        report(f"Generating image · denoising step {step + 1} of {total}")
+        batch_index = int(request.get("_batch_index", 0))
+        batch_count = int(request.get("_batch_count", 1))
+        report(f"Generating image {batch_index + 1}/{batch_count} · denoising step {batch_index * total + step + 1} of {batch_count * total}")
         return callback_kwargs
+    import inspect
+    modern = "callback_on_step_end" in inspect.signature(pipe.__call__).parameters
+    callbacks = {"callback_on_step_end": step_callback} if modern else {"callback": lambda step,t,latents: step_callback(pipe,step,t,{}) , "callback_steps": 1}
     result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request),
         **inputs,
-        num_inference_steps=int(request.get("steps", 20)),
+        num_inference_steps=steps,
         guidance_scale=float(request.get("guidance", 7)),
         generator=torch.Generator(device="cpu").manual_seed(seed),
-        callback_on_step_end=step_callback).images[0]
+        **callbacks).images[0]
     partial = output.with_name(output.name + ".partial")
     try:
         result.save(partial, format="PNG")
@@ -172,10 +201,28 @@ def render(request, pipeline=None):
         partial.unlink(missing_ok=True)
     settings = {key: value for key, value in request.items() if key not in ("source", "model_dir")}
     settings.update({"seed": seed, "width": width, "height": height,
+                     "effective_steps": total, "steps": steps,
                      "model": request["model_dir"], "device": "cpu",
                      "mode": "image-to-image" if source else "text-to-image"})
     output.with_suffix(".json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
     report(f"Saved image · seed {seed}")
+
+
+def render_batch(request):
+    count = int(request.get("count", 1))
+    if not 1 <= count <= 6:
+        raise ValueError("Choose 1–6 images")
+    first = Path(request["output"])
+    outputs = [first if i == 0 else first.with_name(f"{first.stem}-{i+1:02d}.png") for i in range(count)]
+    if any(p.exists() or p.with_suffix(".json").exists() for p in outputs):
+        raise FileExistsError("A batch output filename is already in use")
+    pipeline = load_pipeline(request["model_dir"], editing=bool(request.get("source")))
+    seed = int(request.get("seed", -1))
+    seed = secrets.randbelow(2**31 - count) if seed < 0 else seed
+    for i, path in enumerate(outputs):
+        report(f"Batch image {i+1} of {count}")
+        render(dict(request, output=str(path), seed=(seed+i) % (2**31), _batch_index=i, _batch_count=count), pipeline)
+    report(f"Saved all {count} images")
 
 
 def _decode_latents(pipe, latents):
@@ -484,7 +531,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "prepare":
         prepare(request)
     elif sys.argv[1] == "generate":
-        render(request)
+        render_batch(request)
     elif sys.argv[1] == "unremember":
         # Two methods, chosen by the caller: captured denoising steps played back
         # reversed, or complete renders at descending step counts.

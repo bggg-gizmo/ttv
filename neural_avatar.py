@@ -105,6 +105,9 @@ def neural_home() -> Path:
 
 
 def neural_python() -> Path:
+    portable = neural_home() / "python" / "python.exe"
+    if portable.is_file():
+        return portable
     suffix = "Scripts/python.exe" if sys.platform == "win32" else "bin/python"
     return neural_home() / "venv" / suffix
 

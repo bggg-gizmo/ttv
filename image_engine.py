@@ -18,6 +18,9 @@ def image_home() -> Path:
 
 
 def image_python() -> Path:
+    portable = image_home() / "python" / "python.exe"
+    if portable.is_file():
+        return portable
     return image_home() / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
@@ -127,6 +130,9 @@ def progress_tee(log_path: Path, progress=None):
     return report
 
 
+from render_guard import serialized
+
+@serialized
 def _worker(mode: str, request: dict, progress, cancelled) -> None:
     from optional_engines import _run
     _ensure_hf_compat()
@@ -269,7 +275,9 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
                    *, model_dir: Path | None = None, lora: Path | None = None,
                    lora_scale: float = 1., width: int | None = None,
                    height: int | None = None, scheduler: str = "dpmpp2m",
-                   photo: bool = False) -> None:
+                   photo: bool = False, image_guidance: float = 1.5, count: int = 1) -> None:
+    if not 1 <= count <= 6:
+        raise ValueError("Choose 1–6 images")
     if not image_ready():
         raise RuntimeError("Install the local image model first")
     source, output = Path(source) if source is not None else None, Path(output)
@@ -284,7 +292,7 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
     if not .1 <= strength <= .95 or not 4 <= steps <= 60 or not 1 <= guidance <= 15:
         raise ValueError("Image settings are outside the supported range")
     width, height = _check_size(width, height)
-    if width is None and max_edge not in (256, 384, 512, 768):
+    if width is None and max_edge not in (256, 384, 512, 640, 768):
         raise ValueError("Invalid image size or seed")
     if seed < -1 or seed > 2**31 - 1:
         raise ValueError("Invalid image size or seed")
@@ -301,6 +309,7 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
         "width": width, "height": height,
         "model_dir": str(model_dir or image_home() / "model"),
         "lora": str(lora) if lora else None, "lora_scale": lora_scale,
-        "scheduler": scheduler, "photo": bool(photo)}, progress, cancelled)
+        "scheduler": scheduler, "photo": bool(photo), "image_guidance": image_guidance,
+        "count": count}, progress, cancelled)
     if not output.is_file() or output.stat().st_size < 100:
         raise RuntimeError("The image engine did not produce an output")

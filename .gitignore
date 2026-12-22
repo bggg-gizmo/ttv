@@ -36,3 +36,13 @@ renders/
 *.m4a
 *.flac
 *.ogg
+
+# Portable state, model packs and local validation evidence
+data/
+engines/
+verification/
+_build/
+*.gguf
+*.7z
+*.zip
+*.z[0-9][0-9]

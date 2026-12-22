@@ -45,7 +45,7 @@ def verify(output: Path) -> int:
                     if tabs is None:
                         tabs = window.findChild(QTabWidget)
                     names = [tabs.tabText(i) for i in range(tabs.count())] if tabs else []
-                    if names != ["Voiceover Studio", "Character Actor Studio", "Avatar Studio", "Image Studio"]:
+                    if names != ["Voiceover Studio", "Character Actor Studio", "Avatar Studio", "Image Studio", "Print Studio", "Web / Phone Studio"]:
                         raise RuntimeError("Packaged studio tabs are incomplete: " + str(names))
                     result["interface"] = names
                     window.deleteLater()

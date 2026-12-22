@@ -52,6 +52,11 @@ def _bundled_engine_ready(kind: str) -> bool:
 
 
 def engine_home() -> Path:
+    if os.environ.get("TTV_ENGINE_ROOT"):
+        return Path(os.environ["TTV_ENGINE_ROOT"])
+    portable = Path(sys.executable).resolve().parent / "engines"
+    if getattr(sys, "frozen", False) and portable.is_dir():
+        return portable
     return Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share") / "BGGremlinGroup" / "TTV" / "engines"
 
 def python_for(kind: str) -> Path:
@@ -579,6 +584,9 @@ def normalise_reference(reference: Path, destination: Path, progress: Progress,
         destination.unlink(missing_ok=True)
         raise
 
+from render_guard import serialized
+
+@serialized
 def run_engine(kind: str, text: str, reference: Path, target: Path, speed: float,
                progress: Progress, cancelled: Callable[[], bool],
                base_audio: Path | None = None, reference_start: float = 0,

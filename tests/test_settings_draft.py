@@ -53,7 +53,7 @@ class SettingsRoundTripTests(unittest.TestCase):
 
     def test_a_stale_writer_cannot_wipe_another_key(self):
         # A window opened before a setting changed must not erase it on its next save.
-        chosen = "C:/Users/mrtoo/Desktop/TextToVoice"
+        chosen = "C:/Users/ExampleUser/Desktop/TextToVoice"
         fresh = dict(ttv_core.read_settings())
         fresh["output_root"] = chosen
         ttv_core.save_settings(fresh)

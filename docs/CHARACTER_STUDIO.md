@@ -240,7 +240,7 @@ On Windows, TTV searches these paths for each user, in order:
 4. `%USERPROFILE%\Documents\TextToVoice\voices`
 5. A `voices` directory alongside the repository source
 
-Thus `C:\Users\mrtoo\Desktop\TextToVoice\voices` works on the original PC,
+Thus `C:\Users\ExampleUser\Desktop\TextToVoice\voices` works on the original PC,
 but isn't hardcoded for anyone else. The script checks existing Kokoro
 `.onnx`/`.bin` and matched Piper `.onnx`/`.onnx.json` pairs before downloading
 anything. An `OpenVoice-main` checkout or `chatterbox-master` checkout is

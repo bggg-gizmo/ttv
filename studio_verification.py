@@ -1,0 +1,91 @@
+"""Checks performed inside the packaged application, not a source interpreter."""
+from __future__ import annotations
+import http.cookiejar
+import io
+import json
+from pathlib import Path
+import secrets
+import time
+import traceback
+import urllib.request
+
+
+def verify(destination, serve=False):
+    destination = Path(destination)
+    destination.mkdir(parents=True, exist_ok=True)
+    report = {"ok": False, "checks": [], "external_phone_connection_verified": False}
+    door = None
+    try:
+        from PySide6.QtWidgets import QApplication, QTabWidget
+        from main import Studio
+        app = QApplication.instance() or QApplication([])
+        window = Studio()
+        tabs = window.findChild(QTabWidget, "studioTabs")
+        report["tabs"] = [tabs.tabText(i) for i in range(tabs.count())]
+        assert len(report["tabs"]) == 6
+        window.close()
+        report["checks"].append("All six packaged Qt studios loaded")
+
+        from phone_server import PhoneDoor, hash_passphrase
+        from PIL import Image
+        from media_studio import render_gif
+        phrase = secrets.token_urlsafe(24)
+        door = PhoneDoor(destination / "test-server", hash_passphrase(phrase), port=0, tls=False)
+        url = door.start()
+        client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+        def call(path, body=None):
+            request = urllib.request.Request(url+path, data=json.dumps(body).encode() if body is not None else None,
+                                             headers={"Content-Type": "application/json"})
+            return client.open(request, timeout=30)
+        with call("/unlock", {"passphrase": phrase}) as response:
+            assert response.status == 200
+        for path in ("/", "/studio.js", "/studio.css", "/api/catalogue"):
+            with call(path) as response:
+                assert response.status == 200 and response.read()
+        report["checks"].append("Packaged backend served authenticated HTML, JavaScript, CSS and catalogue")
+        frames = []
+        for color in ("navy", "orange", "green"):
+            data = io.BytesIO()
+            Image.new("RGB", (160, 120), color).save(data, "PNG")
+            request = urllib.request.Request(url+"/api/upload", data.getvalue(), headers={"X-Filename": "sample.png"})
+            with client.open(request, timeout=30) as response:
+                frames.append(json.load(response))
+        with call("/api/jobs", {"kind": "meme", "source": frames[0]["id"], "settings": {"width": 320, "texts": [{"text": "USB BACKEND WORKS", "x": .5, "y": .1, "w": .94, "size": 24}]}}) as response:
+            job = json.load(response)
+        for _ in range(100):
+            with call("/api/jobs/"+job["id"]) as response:
+                job = json.load(response)
+            if job["status"] not in ("running", "queued"):
+                break
+            time.sleep(.1)
+        assert job["status"] == "complete", job
+        with call(job["result"]["assets"][0]["url"]) as response:
+            (destination / "packaged-meme.png").write_bytes(response.read())
+        render_gif([door.service.resolve(a["id"]) for a in frames], destination / "packaged-animation.gif", {"width": 160, "delay": 100, "pingpong": True})
+        report["checks"].append("Actual uploads, queued meme PNG and animated GIF exports")
+        import studio_models
+        report["models"] = [{"id": m["id"], "installed": m["installed"]} for m in studio_models.catalogue()]
+        from image_engine import image_python
+        from neural_avatar import neural_python
+        import subprocess
+        for interpreter, packages in ((image_python(), "import torch,diffusers,transformers,peft;print(torch.__version__,diffusers.__version__)"),
+                                      (neural_python(), "import torch,cv2,scipy;print(torch.__version__)")):
+            result = subprocess.run([str(interpreter), "-B", "-c", packages], capture_output=True, text=True, timeout=180,
+                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            if result.returncode:
+                raise RuntimeError(interpreter.name+": "+result.stderr[-3000:])
+            report["checks"].append("Relocated CPU backend loaded: "+result.stdout.strip())
+        report["ok"] = True
+        if serve:
+            (destination / "browser-test-access.json").write_text(json.dumps({"url": url, "phrase": phrase}), encoding="utf-8")
+            (destination / "packaged-studio-verification.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+            while not (destination / "stop-server").exists():
+                time.sleep(.5)
+    except Exception:
+        report["error"] = traceback.format_exc()
+    finally:
+        if door:
+            door.stop()
+        (destination / "packaged-studio-verification.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return 0 if report["ok"] else 1

@@ -132,6 +132,20 @@ class PhoneAccessController:
                                username="ttv", ttl=60)
         return self.ssh.open(client_ip=address)
 
+    def start_local(self) -> tuple[bool, str]:
+        """Loopback-only desktop endpoint; HTTPS remote publishing is separate."""
+        if self.door is not None:
+            return True,self.url
+        if not self.has_passphrase:
+            return False,"Create an access phrase first"
+        try:
+            self.door=PhoneDoor(self.root,self.settings["passphrase"],port=self.port,bind="127.0.0.1",tls=False)
+            self.door.start()
+            return True,self.url
+        except Exception as error:
+            self.door=None
+            return False,str(error)
+
     def stop(self) -> None:
         if self.ssh is not None:
             self.ssh.close(reason="toggled off")
@@ -142,6 +156,8 @@ class PhoneAccessController:
 
     @property
     def url(self) -> str:
+        if self.door is not None:
+            return f"{'https' if self.door.tls else 'http'}://{self.door.bind}:{self.door.port}"
         return f"https://{self.mesh}:{self.port}" if self.mesh else "-"
 
     def command_line(self) -> str:
@@ -194,7 +210,7 @@ class PhoneAccessDialog(QDialog):
 
         form = QFormLayout()
         self.bind_edit = QLineEdit(controller.mesh or detect_mesh_address())
-        self.bind_edit.setPlaceholderText("mesh address, e.g. 100.103.241.231")
+        self.bind_edit.setPlaceholderText("mesh address, e.g. 100.64.0.2")
         form.addRow("Mesh address", self.bind_edit)
         self.port_spin = QSpinBox()
         self.port_spin.setRange(1024, 65535)
