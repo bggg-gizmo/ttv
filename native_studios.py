@@ -1,0 +1,559 @@
+"""Native desktop creative tools. No browser or phone listener is needed."""
+from __future__ import annotations
+import json
+from pathlib import Path
+import time
+import uuid
+import html
+import re
+from PySide6.QtCore import Qt,QThread,QTimer,Signal,QUrl,QRectF
+from PySide6.QtGui import QDesktopServices,QImage,QPixmap,QPainter,QPen,QColor,QMovie
+from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QLabel,QPushButton,
+    QProgressBar,QPlainTextEdit,QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QCheckBox,QFileDialog,
+    QMessageBox,QScrollArea,QListWidget,QListWidgetItem,QSplitter,QGroupBox,QDialog,QColorDialog,QTextBrowser)
+
+
+TAB_NAMES=["Voiceover Studio","Character Actor Studio","Avatar Studio","Image Studio","Print Studio",
+           "Voice Cloning","Image to Image","Unremembering","GGUF Chat","Personas","Meme Maker",
+           "GIF Maker","Models","Outputs","Phone Access"]
+
+
+def button(text,action,layout):
+    result=QPushButton(text);result.clicked.connect(action);layout.addWidget(result);return result
+
+
+def spin(low,high,value,decimals=False):
+    result=QDoubleSpinBox() if decimals else QSpinBox();result.setRange(low,high);result.setValue(value)
+    return result
+
+
+class LocalTask(QThread):
+    update=Signal(float,str);done=Signal(object);failed=Signal(str)
+    def __init__(self,action):super().__init__();self.action=action
+    def run(self):
+        try:self.done.emit(self.action(self.update.emit,self.isInterruptionRequested))
+        except Exception as error:self.failed.emit(f"{type(error).__name__}: {error}")
+
+
+class NativePane(QWidget):
+    def __init__(self,owner,title,description=""):
+        super().__init__(owner);self.owner=owner;self.service=owner.local_studio
+        self.job_id=None;self.task=None;self.event_count=0;self.completed_action=None;self.started=0
+        outer=QVBoxLayout(self)
+        scroll=QScrollArea();scroll.setWidgetResizable(True);content=QWidget();self.body=QVBoxLayout(content)
+        heading=QLabel(title);heading.setObjectName("heading");self.body.addWidget(heading)
+        if description:
+            note=QLabel(description);note.setWordWrap(True);self.body.addWidget(note)
+        scroll.setWidget(content);outer.addWidget(scroll,1)
+        self.status=QLabel("Ready · offline desktop workflow");self.status.setWordWrap(True)
+        self.status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse);outer.addWidget(self.status)
+        self.progress=QProgressBar();self.progress.setRange(0,100);self.progress.setFormat("%p% done");self.progress.setValue(0)
+        outer.addWidget(self.progress)
+        row=QHBoxLayout();self.activity=QLabel("○ Idle");row.addWidget(self.activity)
+        self.cancel_button=button("Cancel",self.cancel,row);self.cancel_button.setEnabled(False)
+        button("Open output folder",self.open_output,row);outer.addLayout(row)
+        self.log=QPlainTextEdit();self.log.setReadOnly(True);self.log.setMaximumHeight(130);outer.addWidget(self.log)
+        self.timer=QTimer(self);self.timer.timeout.connect(self.poll);self.timer.start(350);self.pulse=False
+    @property
+    def active(self):return self.job_id is not None or self.task is not None
+    def report(self,fraction,message):
+        self.progress.setValue(round(max(0.,min(1.,fraction))*100))
+        elapsed=time.monotonic()-self.started if self.started else 0
+        estimate=""
+        if .03<fraction<1 and self.job_id and self.service.job(self.job_id)["kind"] not in ("chat","persona"):
+            remaining=elapsed*(1-fraction)/fraction;estimate=f" · ~{int(remaining//60)}:{int(remaining%60):02d} left"
+        self.status.setText(f"{self.progress.value()}% · {message} · {int(elapsed//60)}:{int(elapsed%60):02d} elapsed{estimate}")
+        self.log.appendPlainText(message)
+    def watch(self,request,on_done=None):
+        if self.active:raise ValueError("Wait for or cancel this tab's current task")
+        self.started=time.monotonic();self.progress.setValue(0);self.log.clear();self.event_count=0
+        self.completed_action=on_done;self.job_id=self.service.submit(request)["id"];self.cancel_button.setEnabled(True);self.progress.setProperty("ttvActive",True)
+    def run_local(self,action,on_done=None):
+        if self.active:raise ValueError("Wait for or cancel this tab's current task")
+        self.started=time.monotonic();self.log.clear();self.progress.setValue(0);self.cancel_button.setEnabled(True)
+        self.task=LocalTask(action);self.task.update.connect(self.report)
+        self.progress.setProperty("ttvActive",True)
+        self.task.done.connect(lambda result:self.local_done(result,on_done));self.task.failed.connect(self.error)
+        self.task.finished.connect(self.release_task);self.task.start()
+    def release_task(self):
+        task,self.task=self.task,None
+        if task:task.deleteLater()
+        self.cancel_button.setEnabled(False)
+        self.progress.setProperty("ttvActive",False)
+    def local_done(self,result,callback):
+        self.report(1.,str(result) if isinstance(result,str) else "Finished")
+        if callback:callback(result)
+    def error(self,message):self.status.setText(message);self.log.appendPlainText(message)
+    def cancel(self):
+        if self.job_id:self.service.cancel(self.job_id)
+        if self.task:self.task.requestInterruption()
+    def poll(self):
+        self.pulse=not self.pulse
+        if self.active:
+            self.activity.setText("● Working" if self.pulse else "◉ Working")
+        else:self.activity.setText("○ Idle")
+        if not self.job_id:return
+        job=self.service.job(self.job_id)
+        events=job.get("events",[])
+        for _,fraction,message in events[self.event_count:]:self.report(fraction,message)
+        self.event_count=len(events)
+        if job["status"] in ("queued","running"):
+            if not events:self.status.setText("0% · "+job["message"])
+            return
+        callback=self.completed_action;self.job_id=None;self.cancel_button.setEnabled(False);self.progress.setProperty("ttvActive",False)
+        if job["status"]=="complete":
+            self.report(1.,"Complete")
+            result=job.get("result") or {}
+            paths=[str(self.service.resolve(a["id"])) for a in result.get("assets",[])]
+            if paths:self.status.setText("100% · Saved:\n"+"\n".join(paths));self.log.appendPlainText("Saved:\n"+"\n".join(paths))
+            if callback:callback(result)
+        else:self.error(job["message"])
+    def open_output(self):
+        from output_paths import output_root,ensure_all
+        from ttv_core import read_settings
+        chosen=read_settings().get("output_root");ensure_all(chosen)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(output_root(chosen))))
+    def import_paths(self,paths,callback):
+        paths=list(paths)
+        def action(progress,cancelled):
+            return [self.service.import_file(path,lambda f,m,i=i:progress((i+f)/len(paths),m),cancelled) for i,path in enumerate(paths)]
+        self.run_local(action,callback)
+
+
+class ChatPane(NativePane):
+    def __init__(self,owner,persona=False):
+        self.persona=persona;self.card=None
+        super().__init__(owner,"Personas" if persona else "GGUF Chat",
+            "Choose a local model, start a conversation and type. Images and phone access are optional.")
+        row=QHBoxLayout();self.saved=QComboBox();row.addWidget(self.saved,1)
+        button("New persona" if persona else "New chat",self.new,row);button("Refresh models",self.refresh_models,row);self.body.addLayout(row)
+        self.models=QComboBox();self.models.setAccessibleName("GGUF model");self.body.addWidget(self.models)
+        self.routing=QCheckBox("Route tasks to suitable installed models (coding specialist for websites/code)");self.routing.setChecked(True);self.body.addWidget(self.routing)
+        self.unrestricted=QCheckBox("Use uncensored models for automatic handoffs");self.unrestricted.setChecked(True);self.body.addWidget(self.unrestricted)
+        self.name=QLineEdit();self.name.setPlaceholderText("Conversation / character name");self.body.addWidget(self.name)
+        self.system=QPlainTextEdit();self.system.setPlaceholderText("System prompt" if not persona else "Character appearance, personality, backstory and scenario")
+        self.system.setMaximumHeight(130);self.body.addWidget(self.system)
+        self.persona_fields={}
+        if persona:
+            form=QFormLayout()
+            for key,label in (("personality","Personality"),("scenario","Scenario"),("first_mes","First message"),("mes_example","Dialogue examples")):
+                field=QPlainTextEdit();field.setMaximumHeight(80);self.persona_fields[key]=field;form.addRow(label,field)
+            self.body.addLayout(form)
+            row=QHBoxLayout();button("Generate character from description",self.generate_persona,row)
+            button("Choose portrait (optional)",self.pick_portrait,row);self.body.addLayout(row)
+        memory=QGroupBox("Conversation memory and context");form=QFormLayout(memory)
+        self.memory=QPlainTextEdit();self.memory.setPlaceholderText("Pin facts that must remain in context");self.memory.setMaximumHeight(90);form.addRow("Pinned memory",self.memory)
+        self.summary=QPlainTextEdit();self.summary.setMaximumHeight(80);form.addRow("Rolling memory (editable)",self.summary)
+        self.context=spin(1024,16384,8192);self.context.setSingleStep(1024);form.addRow("Context tokens",self.context)
+        self.reply=spin(32,4096,2048);form.addRow("Maximum reply tokens",self.reply)
+        self.temperature=spin(0,2,.75,True);self.temperature.setSingleStep(.05);form.addRow("Temperature",self.temperature)
+        self.auto_memory=QCheckBox("Automatically summarize older turns while retaining the complete saved history");self.auto_memory.setChecked(True);form.addRow(self.auto_memory)
+        self.body.addWidget(memory)
+        row=QHBoxLayout();button("Choose my avatar…",self.pick_user_avatar,row);button("Save generated code…",self.save_code,row);button("Continue reply",self.continue_reply,row);self.body.addLayout(row)
+        self.history=QTextBrowser();self.history.setOpenExternalLinks(False);self.history.setMinimumHeight(300)
+        self.history.setStyleSheet("QTextBrowser {background:#313338;color:#dbdee1;border:0;padding:12px;}")
+        self.body.addWidget(self.history,1)
+        self.message=QPlainTextEdit();self.message.setPlaceholderText("Your message");self.message.setMaximumHeight(100);self.body.addWidget(self.message)
+        row=QHBoxLayout();self.role=QComboBox();self.role.addItems(["Me","Narrator"]);row.addWidget(self.role)
+        button("Send",self.send,row);button("Save character / chat",self.save,row);button("Export conversation",self.export,row);button("Import conversation",self.import_chat,row)
+        self.body.addLayout(row);self.saved.currentIndexChanged.connect(self.load_selected)
+        self.refresh_models();self.refresh_saved()
+        if self.saved.count():self.load_selected()
+        else:self.new()
+    def refresh_models(self):
+        previous=self.models.currentData();self.models.clear()
+        models=[m for m in self.service.catalogue()["models"] if m["kind"]=="chat" and m["installed"]]
+        models.sort(key=lambda m:(not m.get("unrestricted",False),m["name"]))
+        for model in models:self.models.addItem(model["name"],model["id"])
+        found=self.models.findData(previous)
+        if found>=0:self.models.setCurrentIndex(found)
+    def refresh_saved(self):
+        selected=self.card.get("id") if self.card else None;self.saved.blockSignals(True);self.saved.clear()
+        for card in self.service.library.list():
+            if (card.get("mode")=="chat")!=self.persona:self.saved.addItem(card["name"],card["id"])
+        index=self.saved.findData(selected)
+        if index>=0:self.saved.setCurrentIndex(index)
+        self.saved.blockSignals(False)
+    def new(self):
+        self.card=self.service.library.save(dict(name="New persona" if self.persona else "New chat",mode="persona" if self.persona else "chat",messages=[]))
+        self.refresh_saved();self.show_card()
+    def show_card(self):
+        if not self.card:return
+        c=self.card;self.name.setText(c["name"])
+        self.routing.setChecked(c.get("routing",True));self.unrestricted.setChecked(c.get("unrestricted_only",True))
+        if self.persona:
+            self.system.setPlainText(c.get("description",""))
+            for key,field in self.persona_fields.items():field.setPlainText(c.get(key,""))
+        else:self.system.setPlainText(c.get("system_prompt","You are a capable conversational assistant. Maintain continuity with the conversation."))
+        self.memory.setPlainText(c.get("memory",""));self.summary.setPlainText(c.get("summary",""));self.context.setValue(c.get("context_tokens",8192))
+        self.reply.setValue(c.get("max_tokens",2048));self.temperature.setValue(c.get("temperature",.75));self.auto_memory.setChecked(c.get("auto_memory",True))
+        if c.get("model") and self.models.findData(c["model"])>=0:self.models.setCurrentIndex(self.models.findData(c["model"]))
+        rows=[]
+        for m in c.get("messages",[]):
+            user=m["role"]=="user";avatar=c.get("user_avatar" if user else "image","");picture=""
+            try:
+                if avatar:picture=QUrl.fromLocalFile(str(self.service.resolve(avatar))).toString()
+            except (OSError,ValueError):pass
+            icon=f'<img src="{html.escape(picture,quote=True)}" width="42" height="42">' if picture else '<span style="font-size:26px;color:#b17bff">●</span>'
+            content=html.escape(m["content"]).replace("\n","<br>")
+            sender="You" if user else m.get("sender",c["name"])
+            model="" if user or not m.get("model") else " · "+m["model"]
+            rows.append(f'<tr><td width="52" valign="top">{icon}</td><td><b style="color:#ffffff">{html.escape(sender)}</b><small>{html.escape(model)}</small><br>{content}</td></tr><tr><td height="12"></td></tr>')
+        self.history.setHtml('<table width="100%" cellspacing="6">'+"".join(rows)+'</table>')
+        self.history.verticalScrollBar().setValue(self.history.verticalScrollBar().maximum())
+        info=c.get("context_info",{})
+        if info:self.status.setText(f"Context: {info.get('tokens',0)}/{info.get('limit',8192)} tokens · all {len(c.get('messages',[]))} messages saved")
+    def load_selected(self):
+        if self.saved.currentData():self.card=self.service.library.get(self.saved.currentData());self.show_card()
+    def save(self):
+        if not self.card:self.new()
+        c=dict(self.card,name=self.name.text() or "New chat",memory=self.memory.toPlainText(),summary=self.summary.toPlainText(),
+            context_tokens=self.context.value(),max_tokens=self.reply.value(),temperature=self.temperature.value(),auto_memory=self.auto_memory.isChecked(),model=self.models.currentData() or "",routing=self.routing.isChecked(),unrestricted_only=self.unrestricted.isChecked())
+        if self.persona:
+            c["description"]=self.system.toPlainText()
+            for key,field in self.persona_fields.items():c[key]=field.toPlainText()
+        else:c["system_prompt"]=self.system.toPlainText()
+        self.card=self.service.library.save(c);self.refresh_saved();return self.card
+    def send(self):
+        try:
+            if not self.models.currentData():raise ValueError("Install or import a GGUF in Models first")
+            text=self.message.toPlainText()
+            if not text.strip():return
+            self.save();self.watch(dict(kind="chat",persona=self.card["id"],text=text,model=self.models.currentData(),role="user" if self.role.currentIndex()==0 else "narrator"),self.chat_done)
+            self.message.clear()
+        except Exception as error:self.error(str(error))
+    def chat_done(self,card):
+        self.card=card;self.refresh_saved();self.show_card();self.export()
+    def generate_persona(self):
+        try:
+            if not self.models.currentData():raise ValueError("Install or import a GGUF in Models first")
+            self.watch(dict(kind="persona",context=self.system.toPlainText(),instructions="Create the character described above.",model=self.models.currentData()),self.chat_done)
+        except Exception as error:self.error(str(error))
+    def pick_portrait(self):
+        path,_=QFileDialog.getOpenFileName(self,"Optional character portrait","","Images (*.png *.jpg *.jpeg *.webp)")
+        if path:self.use_image(Path(path))
+    def use_image(self,path):
+        self.import_paths([path],lambda assets:self.set_portrait(assets[0]))
+    def set_portrait(self,asset):
+        self.save();self.card["image"]=asset["id"];self.card=self.service.library.save(self.card)
+        self.show_card()
+        self.status.setText("Portrait attached. Describe the character or generate it; chat remains available without a portrait.")
+    def pick_user_avatar(self):
+        path,_=QFileDialog.getOpenFileName(self,"Choose my chat avatar","","Images (*.png *.jpg *.jpeg *.webp)")
+        if path:self.import_paths([path],self.set_user_avatar)
+    def set_user_avatar(self,assets):
+        self.save();self.card["user_avatar"]=assets[0]["id"];self.card=self.service.library.save(self.card);self.show_card()
+    def continue_reply(self):
+        self.message.setPlainText("Continue your previous response exactly where it ended. Preserve the code or story context; do not restart or repeat completed content.");self.send()
+    def save_code(self):
+        from output_paths import output_dir
+        from ttv_core import read_settings
+        answers=[m["content"] for m in self.card.get("messages",[]) if m["role"]=="assistant"] if self.card else []
+        blocks=re.findall(r"```([A-Za-z0-9_-]*)\s*\n(.*?)```","\n".join(answers),re.S)
+        if not blocks:self.error("No fenced code blocks in this conversation yet");return
+        folder=output_dir("chat",read_settings().get("output_root"))/("website-"+self.card["id"][:8]);folder.mkdir(exist_ok=True)
+        extensions={"html":"html","css":"css","javascript":"js","js":"js","python":"py","json":"json","":"txt"}
+        for i,(language,code) in enumerate(blocks,1):
+            extension=extensions.get(language.lower(),"txt");name="index.html" if extension=="html" and not (folder/"index.html").exists() else f"code-{i}.{extension}"
+            (folder/name).write_text(code,encoding="utf-8")
+        self.status.setText("Code saved: "+str(folder));self.log.appendPlainText(self.status.text())
+    def export(self):
+        from output_paths import default_target
+        from ttv_core import read_settings
+        self.save();target=default_target("chat",f"TTV-chat-{self.card['id'][:8]}.json",read_settings().get("output_root"))
+        target.write_text(json.dumps(self.card,ensure_ascii=False,indent=2),encoding="utf-8");self.status.setText("Saved: "+str(target))
+        text=target.with_suffix(".txt");text.write_text(self.history.toPlainText(),encoding="utf-8")
+    def import_chat(self):
+        path,_=QFileDialog.getOpenFileName(self,"Import character / conversation","","JSON (*.json)")
+        if not path:return
+        try:
+            card=json.loads(Path(path).read_text(encoding="utf-8"));card.pop("id",None)
+            card["mode"]="persona" if self.persona else "chat";self.card=self.service.library.save(card);self.refresh_saved();self.show_card()
+        except Exception as error:self.error(str(error))
+
+
+class ModelsPane(NativePane):
+    def __init__(self,owner):
+        super().__init__(owner,"Models and tensors","Install CPU model packs or import GGUF, SD 1.5 safetensors checkpoints, LoRAs, embeddings and complete Diffusers pipelines.")
+        self.list=QListWidget();self.list.setMinimumHeight(280);self.body.addWidget(self.list)
+        row=QHBoxLayout();button("Refresh",self.refresh,row);button("Install selected model",self.install,row)
+        button("Import model / tensor file…",self.import_file,row);button("Import pipeline folder…",self.import_folder,row);self.body.addLayout(row)
+        self.refresh()
+    def refresh(self):
+        self.list.clear()
+        for model in self.service.catalogue()["models"]:
+            item=QListWidgetItem(f"{'Installed' if model['installed'] else 'Available'} · {model['name']} · {model['gib']} GiB")
+            item.setData(Qt.ItemDataRole.UserRole,model);self.list.addItem(item)
+    def install(self):
+        item=self.list.currentItem()
+        if not item:return
+        model=item.data(Qt.ItemDataRole.UserRole)
+        try:self.watch(dict(kind="install",model=model["id"]),lambda _:self.changed())
+        except Exception as error:self.error(str(error))
+    def changed(self):
+        self.refresh()
+        if hasattr(self.owner,"refresh_local_models"):self.owner.refresh_local_models()
+    def import_path(self,path):
+        from model_library import import_model
+        try:self.run_local(lambda progress,cancelled:import_model(path,progress,cancelled),lambda _:self.changed())
+        except Exception as error:self.error(str(error))
+    def import_file(self):
+        path,_=QFileDialog.getOpenFileName(self,"Import GGUF / checkpoint / LoRA / embedding","","Models (*.gguf *.safetensors)")
+        if path:self.import_path(Path(path))
+    def import_folder(self):
+        path=QFileDialog.getExistingDirectory(self,"Choose complete Diffusers pipeline")
+        if path:self.import_path(Path(path))
+
+
+class OutputsPane(NativePane):
+    def __init__(self,owner):
+        super().__init__(owner,"Outputs","Finished files are saved here. Choose a different folder or open a result directly.")
+        self.folder=QLineEdit();self.folder.setReadOnly(True);self.body.addWidget(self.folder)
+        row=QHBoxLayout();button("Choose output folder…",self.choose,row);button("Use portable default",self.default,row);button("Refresh files",self.refresh,row);self.body.addLayout(row)
+        self.files=QListWidget();self.files.setMinimumHeight(280);self.files.itemDoubleClicked.connect(self.open_file);self.body.addWidget(self.files)
+        button("Open selected file",self.open_file,self.body);self.refresh()
+    def refresh(self):
+        from output_paths import ensure_all,output_root
+        from ttv_core import read_settings
+        try:
+            configured=read_settings().get("output_root");ensure_all(configured);root=output_root(configured)
+            self.folder.setText(str(root));self.files.clear()
+            paths=sorted((p for p in root.rglob("*") if p.is_file()),key=lambda p:p.stat().st_mtime,reverse=True)[:500]
+            for path in paths:
+                item=QListWidgetItem(str(path.relative_to(root)));item.setData(Qt.ItemDataRole.UserRole,str(path));self.files.addItem(item)
+            self.status.setText(f"{len(paths)} recent files · {root}")
+        except Exception as error:self.error(str(error))
+    def choose(self):
+        path=QFileDialog.getExistingDirectory(self,"Choose where finished files are saved")
+        if path:self.set_folder(path)
+    def default(self):self.set_folder("")
+    def set_folder(self,path):
+        from output_paths import ensure_all
+        from ttv_core import read_settings,save_settings
+        try:
+            ensure_all(path);settings=read_settings();settings["output_root"]=path;save_settings(settings);self.refresh()
+        except Exception as error:self.error(str(error))
+    def open_file(self,*_):
+        item=self.files.currentItem()
+        if item:QDesktopServices.openUrl(QUrl.fromLocalFile(item.data(Qt.ItemDataRole.UserRole)))
+
+
+class MemeCanvas(QLabel):
+    changed=Signal()
+    def __init__(self,editor):
+        super().__init__();self.editor=editor;self.setMinimumSize(280,280);self.setAlignment(Qt.AlignmentFlag.AlignCenter);self.drag=None
+    def point(self,event):
+        pix=self.pixmap()
+        if not pix:return None
+        scale=min(self.width()/pix.width(),self.height()/pix.height())
+        w,h=pix.width()*scale,pix.height()*scale
+        return (max(0,min(1,(event.position().x()-(self.width()-w)/2)/w)),max(0,min(1,(event.position().y()-(self.height()-h)/2)/h)))
+    def mousePressEvent(self,event):
+        point=self.point(event)
+        if point is None:return
+        if self.editor.draw.isChecked():
+            stroke=dict(points=[point],color=self.editor.color,size=4);self.editor.drawings.append(stroke);self.drag=("draw",stroke)
+        else:
+            for image in reversed(self.editor.images):
+                if image["x"]<=point[0]<=image["x"]+image["w"] and image["y"]<=point[1]<=image["y"]+image["h"]:
+                    self.drag=("resize" if point[0]>image["x"]+image["w"]-.05 else "image",image);return
+            i=self.editor.layers.currentRow()
+            if i>=0:
+                layer=self.editor.texts[i];layer.update(x=point[0],y=point[1],anchor="top");self.drag=("text",layer)
+        self.editor.preview()
+    def mouseMoveEvent(self,event):
+        point=self.point(event)
+        if not self.drag or point is None:return
+        mode,layer=self.drag
+        if mode=="draw":layer["points"].append(point)
+        elif mode=="resize":layer.update(w=max(.03,point[0]-layer["x"]),h=max(.03,point[1]-layer["y"]))
+        else:layer.update(x=point[0],y=point[1])
+        self.editor.preview()
+    def mouseReleaseEvent(self,event):self.drag=None
+    def paintEvent(self,event):
+        pix=self.pixmap()
+        if not pix:return super().paintEvent(event)
+        scale=min(self.width()/pix.width(),self.height()/pix.height());w,h=pix.width()*scale,pix.height()*scale
+        painter=QPainter(self);painter.drawPixmap(QRectF((self.width()-w)/2,(self.height()-h)/2,w,h),pix,QRectF(pix.rect()))
+
+
+class MemePane(NativePane):
+    def __init__(self,owner):
+        super().__init__(owner,"Meme Maker","1. Choose a photo or local template. 2. Edit captions and layers. 3. Generate PNG or JPEG. Drag captions/images; drag an image's right edge to resize it.")
+        self.source=None;self.texts=[];self.images=[];self.drawings=[];self.color="#ffffff";self.outline="#000000";self.loading=False
+        row=QHBoxLayout();button("Choose image…",self.choose,row);self.templates=QComboBox();row.addWidget(self.templates)
+        for identifier,name in (("blank","Blank square"),("two-panel","Two panels"),("four-panel","Four panels"),("portrait","Portrait poster"),("comparison","Side by side"),("caption-bar","Caption strip")):self.templates.addItem(name,identifier)
+        button("Use local template",self.use_template,row);self.body.addLayout(row)
+        split=QSplitter();self.canvas=MemeCanvas(self);split.addWidget(self.canvas);controls=QWidget();form=QFormLayout(controls)
+        self.layers=QListWidget();self.layers.setMaximumHeight(110);form.addRow("Text layers",self.layers)
+        row=QHBoxLayout();button("Add text",self.add_text,row);button("Remove text",self.remove_text,row);form.addRow(row)
+        self.caption=QPlainTextEdit();self.caption.setMaximumHeight(100);form.addRow("Caption",self.caption)
+        self.font=QComboBox();self.font.addItems(["impact","arial","serif"]);form.addRow("Font",self.font)
+        self.font_size=spin(8,200,48);form.addRow("Text size",self.font_size)
+        row=QHBoxLayout();button("Text colour",self.choose_color,row);button("Outline colour",self.choose_outline,row);form.addRow(row)
+        self.stroke=spin(0,12,3);form.addRow("Outline width",self.stroke)
+        self.upper=QCheckBox("ALL CAPS");self.upper.setChecked(True);form.addRow(self.upper)
+        self.width=spin(64,2000,600);form.addRow("Output width",self.width)
+        self.rotation=QComboBox();self.rotation.addItems(["0","90","180","270"]);form.addRow("Rotation",self.rotation)
+        self.flip=QCheckBox("Flip horizontal");self.gray=QCheckBox("Black and white");form.addRow(self.flip);form.addRow(self.gray)
+        self.crop={}
+        for key,label,value in (("x","Crop left %",0),("y","Crop top %",0),("w","Crop width %",100),("h","Crop height %",100)):
+            field=spin(0 if key in ("x","y") else 1,100,value);self.crop[key]=field;form.addRow(label,field);field.valueChanged.connect(self.preview)
+        row=QHBoxLayout();button("Add image layer…",self.overlay,row);button("Clear image layers",self.clear_images,row);form.addRow(row)
+        self.draw=QCheckBox("Draw on canvas");form.addRow(self.draw);button("Clear drawing",self.clear_draw,form)
+        self.format=QComboBox();self.format.addItems(["PNG","JPEG"]);form.addRow("Save format",self.format)
+        split.addWidget(controls);self.body.addWidget(split)
+        button("Generate meme",self.generate,self.body)
+        self.layers.currentRowChanged.connect(self.select_layer);self.caption.textChanged.connect(self.update_layer)
+        for control in (self.font,self.rotation):control.currentIndexChanged.connect(self.update_layer)
+        for control in (self.font_size,self.stroke,self.width):control.valueChanged.connect(self.update_layer)
+        for control in (self.upper,self.flip,self.gray):control.toggled.connect(self.update_layer)
+    def set_source(self,asset):
+        self.source=asset;self.texts=[dict(text="TOP TEXT",x=.5,y=.04,w=.94,size=48,font="impact",color="#ffffff",outline="#000000",stroke=3,uppercase=True),
+            dict(text="BOTTOM TEXT",x=.5,y=.97,w=.94,size=48,font="impact",color="#ffffff",outline="#000000",stroke=3,uppercase=True,anchor="bottom")]
+        self.images=[];self.drawings=[];self.refresh_layers();self.preview()
+    def choose(self):
+        path,_=QFileDialog.getOpenFileName(self,"Choose meme image","","Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)")
+        if path:self.import_paths([path],lambda a:self.set_source(a[0]))
+    def use_template(self):
+        try:self.set_source(self.service.template(self.templates.currentData()))
+        except Exception as error:self.error(str(error))
+    def refresh_layers(self):
+        self.layers.clear();self.layers.addItems([t["text"][:35] or "Text" for t in self.texts]);self.layers.setCurrentRow(len(self.texts)-1)
+    def add_text(self):
+        self.texts.append(dict(text="YOUR TEXT",x=.5,y=.4,w=.9,size=48,font="impact",color=self.color,outline=self.outline,stroke=3,uppercase=True));self.refresh_layers();self.preview()
+    def remove_text(self):
+        i=self.layers.currentRow()
+        if i>=0:self.texts.pop(i);self.refresh_layers();self.preview()
+    def select_layer(self,index):
+        if not 0<=index<len(self.texts):return
+        self.loading=True;t=self.texts[index];self.caption.setPlainText(t["text"]);self.font.setCurrentText(t.get("font","impact"));self.font_size.setValue(t["size"])
+        self.stroke.setValue(t.get("stroke",3));self.upper.setChecked(t.get("uppercase",True));self.color=t.get("color","#ffffff");self.outline=t.get("outline","#000000");self.loading=False
+    def update_layer(self,*_):
+        if self.loading:return
+        i=self.layers.currentRow()
+        if 0<=i<len(self.texts):
+            self.texts[i].update(text=self.caption.toPlainText(),font=self.font.currentText(),size=self.font_size.value(),stroke=self.stroke.value(),uppercase=self.upper.isChecked(),color=self.color,outline=self.outline)
+            self.layers.item(i).setText(self.texts[i]["text"][:35] or "Text")
+        self.preview()
+    def choose_color(self):
+        color=QColorDialog.getColor(QColor(self.color),self)
+        if color.isValid():self.color=color.name();self.update_layer()
+    def choose_outline(self):
+        color=QColorDialog.getColor(QColor(self.outline),self)
+        if color.isValid():self.outline=color.name();self.update_layer()
+    def overlay(self):
+        path,_=QFileDialog.getOpenFileName(self,"Choose image layer","","Images (*.png *.jpg *.jpeg *.webp)")
+        if path:self.import_paths([path],lambda a:self.add_overlay(a[0]))
+    def add_overlay(self,asset):self.images.append(dict(asset=asset["id"],x=.1,y=.1,w=.25,h=.25));self.preview()
+    def clear_images(self):self.images=[];self.preview()
+    def clear_draw(self):self.drawings=[];self.preview()
+    def settings(self):return dict(texts=self.texts,images=self.images,drawings=self.drawings,width=self.width.value(),rotate=int(self.rotation.currentText()),flip=self.flip.isChecked(),grayscale=self.gray.isChecked(),crop={k:f.value()/100 for k,f in self.crop.items()})
+    def preview(self,*_):
+        if not self.source:return
+        try:
+            from media_studio import edit_frame,open_image
+            image=edit_frame(open_image(self.service.resolve(self.source["id"])),self.settings(),self.service.resolve).convert("RGBA")
+            qimage=QImage(image.tobytes(),image.width,image.height,QImage.Format.Format_RGBA8888).copy()
+            self.canvas.setPixmap(QPixmap.fromImage(qimage).scaled(600,600,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
+        except Exception as error:self.error(str(error))
+    def generate(self):
+        try:
+            if not self.source:raise ValueError("Choose an image or local template first")
+            self.watch(dict(kind="meme",source=self.source["id"],settings=self.settings(),format="jpg" if self.format.currentText()=="JPEG" else "png"))
+        except Exception as error:self.error(str(error))
+
+
+class GifPane(NativePane):
+    def __init__(self,owner):
+        super().__init__(owner,"GIF Maker","Choose images or a video, arrange frames and timing, then generate an animated GIF locally.")
+        self.video=None;self.layers_settings={};self.layer_editor=None;self.movie=None
+        row=QHBoxLayout();button("Add images…",self.add_images,row);button("Choose video…",self.add_video,row);button("Edit captions, overlays, drawing and crop…",self.edit_layers,row);self.body.addLayout(row)
+        self.frames=QListWidget();self.frames.setMinimumHeight(140);self.body.addWidget(self.frames)
+        row=QHBoxLayout();button("Move up",lambda:self.move(-1),row);button("Move down",lambda:self.move(1),row);button("Remove frame",self.remove,row)
+        self.delay=spin(20,10000,200);row.addWidget(QLabel("Selected frame ms"));row.addWidget(self.delay);button("Apply delay",self.set_delay,row);self.body.addLayout(row)
+        form=QFormLayout();self.controls={}
+        for key,label,lo,hi,value,decimal in (("start","Clip start seconds",0,99999,0,True),("end","Clip end seconds",.1,99999,5,True),("width","Output width",64,960,480,False),
+              ("fps","Maximum FPS",1,30,12,False),("speed","Speed multiplier",.1,4,1,True),("loop","Play count (0=forever)",0,65535,0,False)):
+            control=spin(lo,hi,value,decimal);self.controls[key]=control;form.addRow(label,control)
+        self.caption=QLineEdit();form.addRow("Top caption",self.caption)
+        self.caption_start=spin(0,120,0,True);self.caption_end=spin(0,120,120,True);form.addRow("Caption start",self.caption_start);form.addRow("Caption end",self.caption_end)
+        self.checks={}
+        for key,label in (("reverse","Reverse"),("pingpong","Forward then backward"),("flip","Flip horizontal"),("grayscale","Black and white"),("dither","Dithering")):
+            c=QCheckBox(label);c.setChecked(key=="dither");self.checks[key]=c;form.addRow(c)
+        self.rotation=QComboBox();self.rotation.addItems(["0","90","180","270"]);form.addRow("Rotation",self.rotation)
+        self.body.addLayout(form);button("Generate GIF",self.generate,self.body)
+        self.preview_label=QLabel();self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter);self.body.addWidget(self.preview_label)
+    def add_images(self):
+        paths,_=QFileDialog.getOpenFileNames(self,"Choose GIF frames","","Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)")
+        if paths:self.import_paths(paths,self.received)
+    def received(self,assets):
+        self.video=None
+        for asset in assets:
+            item=QListWidgetItem(asset.get("original_name",asset["name"])+" · 200 ms");item.setData(Qt.ItemDataRole.UserRole,dict(asset=asset["id"],delay=200));self.frames.addItem(item)
+    def add_video(self):
+        path,_=QFileDialog.getOpenFileName(self,"Choose video for GIF","","Videos (*.mp4 *.mov *.webm)")
+        if path:self.import_paths([path],lambda a:self.set_video(a[0]))
+    def set_video(self,asset):self.video=asset;self.frames.clear();self.status.setText("Video selected: "+asset.get("original_name",asset["name"]))
+    def move(self,direction):
+        index=self.frames.currentRow();target=index+direction
+        if index>=0 and 0<=target<self.frames.count():item=self.frames.takeItem(index);self.frames.insertItem(target,item);self.frames.setCurrentRow(target)
+    def remove(self):
+        if self.frames.currentRow()>=0:self.frames.takeItem(self.frames.currentRow())
+    def set_delay(self):
+        item=self.frames.currentItem()
+        if item:
+            value=item.data(Qt.ItemDataRole.UserRole);value["delay"]=self.delay.value();item.setData(Qt.ItemDataRole.UserRole,value);item.setText(item.text().split(" · ")[0]+f" · {self.delay.value()} ms")
+    def edit_layers(self):
+        if self.video:
+            def extract(progress,cancelled):
+                import subprocess,imageio_ffmpeg
+                root=self.service.root/"previews";root.mkdir(exist_ok=True);path=root/(uuid.uuid4().hex+".png")
+                progress(.1,"Reading selected video frame")
+                subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),"-hide_banner","-loglevel","error","-nostdin","-ss",str(self.controls["start"].value()),"-i",str(self.service.resolve(self.video["id"])),"-frames:v","1","-vf","scale=600:-2",str(path)],check=True,capture_output=True,timeout=60,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+                return self.service.register(path)
+            self.run_local(extract,self.show_layer_editor);return
+        if not self.frames.count():self.error("Add a frame first");return
+        self.show_layer_editor(self.service.public_asset(self.frames.item(0).data(Qt.ItemDataRole.UserRole)["asset"]))
+    def show_layer_editor(self,asset):
+        dialog=QDialog(self);dialog.setWindowTitle("GIF layer editor");dialog.resize(1040,820);layout=QVBoxLayout(dialog)
+        editor=MemePane(self.owner);self.layer_editor=editor;editor.set_source(asset)
+        if self.layers_settings:
+            editor.texts=self.layers_settings.get("texts",[]);editor.images=self.layers_settings.get("images",[]);editor.drawings=self.layers_settings.get("drawings",[]);editor.refresh_layers();editor.preview()
+        layout.addWidget(editor);button("Apply layers to GIF",dialog.accept,layout)
+        if dialog.exec()==QDialog.DialogCode.Accepted:self.layers_settings=editor.settings()
+        editor.cancel();self.layer_editor=None
+    def generate(self):
+        try:
+            settings=dict(self.layers_settings,**{k:c.value() for k,c in self.controls.items()},**{k:c.isChecked() for k,c in self.checks.items()},rotate=int(self.rotation.currentText()))
+            texts=list(settings.get("texts",[]))
+            if self.caption.text():texts.append(dict(text=self.caption.text(),x=.5,y=.04,w=.94,size=40,font="impact",color="#ffffff",outline="#000000",stroke=3,uppercase=True))
+            settings["texts"]=[dict(t,start=self.caption_start.value(),end=self.caption_end.value()) for t in texts]
+            frames=[self.frames.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.frames.count())]
+            sources=[self.video["id"]] if self.video else [f["asset"] for f in frames]
+            settings.update(source_mode="video" if self.video else "images",delays=[f["delay"] for f in frames])
+            self.watch(dict(kind="gif",sources=sources,settings=settings),self.finished_gif)
+        except Exception as error:self.error(str(error))
+    def finished_gif(self,result):
+        if self.movie is not None:self.movie.stop();self.movie.setFileName("")
+        path=self.service.resolve(result["assets"][0]["id"]);self.movie=QMovie(str(path));self.movie.setScaledSize(self.preview_label.size());self.preview_label.setMovie(self.movie);self.movie.start()
+
+
+class ClonePane(NativePane):
+    def __init__(self,owner):
+        super().__init__(owner,"Voice Cloning","Choose a clean reference recording, enter narration, then render MP3 and WAV. Chatterbox is the default.")
+        self.reference=None;self.engine=QComboBox();self.engine.addItems(["chatterbox","openvoice"]);self.body.addWidget(self.engine)
+        button("Choose voice reference…",self.choose,self.body);self.reference_label=QLabel("No reference selected");self.body.addWidget(self.reference_label)
+        self.text=QPlainTextEdit();self.text.setPlaceholderText("Narration, including long-form speech");self.text.setMinimumHeight(220);self.body.addWidget(self.text)
+        form=QFormLayout();self.speed=spin(.5,2,1,True);self.start=spin(0,99999,0,True);self.duration=spin(6,20,15,True)
+        form.addRow("Speech speed",self.speed);form.addRow("Reference start seconds",self.start);form.addRow("Reference duration seconds",self.duration);self.body.addLayout(form)
+        button("Clone and render MP3 + WAV",self.generate,self.body)
+    def choose(self):
+        path,_=QFileDialog.getOpenFileName(self,"Choose voice recording","","Recordings (*.wav *.mp3 *.m4a *.flac *.ogg *.mp4 *.mov *.webm)")
+        if path:self.import_paths([path],self.received)
+    def received(self,assets):self.reference=assets[0]["id"];self.reference_label.setText(assets[0].get("original_name",assets[0]["name"]))
+    def generate(self):
+        try:
+            if not self.reference:raise ValueError("Choose a reference recording first")
+            self.watch(dict(kind="voice",voice=self.engine.currentText(),reference=self.reference,text=self.text.toPlainText(),speed=self.speed.value(),reference_start=self.start.value(),reference_duration=self.duration.value()))
+        except Exception as error:self.error(str(error))

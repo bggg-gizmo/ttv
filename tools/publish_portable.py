@@ -1,0 +1,178 @@
+"""Create multipart USB archives and upload them to a draft GitHub release.
+
+Credentials come from git's configured helper and are never printed or saved.
+Only explicit public application components are archived, never user data.
+"""
+import argparse
+import datetime
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+
+REPO = "bggg-gizmo/ttv"
+PART_BYTES = 1750 * 1024 * 1024
+
+
+def sha(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(4*1024*1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def prepare(root, name, sources, exclude=()):
+    release = root / "release-files"
+    release.mkdir(exist_ok=True)
+    archive = release / (name+".zip")
+    if not archive.exists():
+        partial = archive.with_suffix(".zip.partial")
+        with zipfile.ZipFile(partial, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1, allowZip64=True, strict_timestamps=False) as zipped:
+            for source in sources:
+                paths = sorted(source.rglob("*")) if source.is_dir() else [source]
+                for path in paths:
+                    rel = path.relative_to(root)
+                    if not path.is_file() or any(str(rel).replace("\\", "/").startswith(prefix) for prefix in exclude):
+                        continue
+                    if any(p in {"__pycache__", "jobs", "logs", ".cache"} for p in rel.parts) or path.suffix in {".pyc", ".pyo"}:
+                        continue
+                    zipped.write(path, str(rel).replace("\\", "/"))
+        partial.replace(archive)
+    parts = []
+    if archive.stat().st_size > PART_BYTES:
+        with archive.open("rb") as source:
+            number = 1
+            while True:
+                first = source.read(min(4*1024*1024, PART_BYTES))
+                if not first:
+                    break
+                target = archive.with_name(archive.name+f".part{number:02d}")
+                with target.open("wb") as destination:
+                    destination.write(first)
+                    remaining = PART_BYTES-len(first)
+                    while remaining:
+                        block = source.read(min(4*1024*1024, remaining))
+                        if not block:
+                            break
+                        destination.write(block)
+                        remaining -= len(block)
+                parts.append(target)
+                number += 1
+    else:
+        parts.append(archive)
+    manifest = {"name": name, "archive": archive.name, "archive_sha256": sha(archive),
+                "parts": [{"name": p.name, "bytes": p.stat().st_size, "sha256": sha(p)} for p in parts]}
+    manifest_path = release / (name+".json")
+    manifest_path.write_text(json.dumps(manifest, indent=2))
+    print("Prepared", name, archive.stat().st_size, "bytes", len(parts), "part(s)", flush=True)
+    return [*parts, manifest_path]
+
+
+class Publisher:
+    def __init__(self, root, commit):
+        env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="Never")
+        result = subprocess.run(["git", "credential", "fill"], input="protocol=https\nhost=github.com\n\n", capture_output=True, text=True, env=env, check=True)
+        credential = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
+        self.token = credential.get("password")
+        if not self.token:
+            raise RuntimeError("GitHub credential helper did not return a credential")
+        self.state_path = root / "_build/release-state.json"
+        self.state_path.parent.mkdir(exist_ok=True)
+        if self.state_path.exists():
+            self.release = json.loads(self.state_path.read_text())
+        else:
+            tag = "ttv-usb-cpu-"+datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d")
+            self.release = self.api("POST", f"/repos/{REPO}/releases", {
+                "tag_name": tag, "target_commitish": commit, "name": "TTV Text to Various · CPU USB edition", "draft": True,
+                "body": "Portable Windows CPU application, embedded local backend, offline voice engines and model/runtime packs. Extract all components into the same folder with Restore-TTV.ps1. No system Python or CUDA required. Private phone access needs the owner's own Tailscale pairing. See the included verification report for actual baseline-PC checks; mobile-data access is owner-verified. GitHub Actions remain disabled."})
+            self.state_path.write_text(json.dumps(self.release, indent=2))
+        print("Draft release:", self.release["html_url"], flush=True)
+
+    def api(self, method, path, data=None):
+        request = urllib.request.Request("https://api.github.com"+path,
+                    json.dumps(data).encode() if data is not None else None, method=method,
+                    headers={"Authorization": "Bearer "+self.token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "TTV-portable-publisher"})
+        with urllib.request.urlopen(request, timeout=90) as response:
+            if response.status == 204:
+                return None
+            return json.load(response)
+
+    def upload(self, path):
+        assets = self.api("GET", f"/repos/{REPO}/releases/{self.release['id']}/assets?per_page=100")
+        existing = next((item for item in assets if item["name"] == path.name), None)
+        if existing:
+            if existing["size"] == path.stat().st_size and existing.get("state") == "uploaded":
+                print("Already uploaded", path.name, flush=True)
+                return
+            self.api("DELETE", f"/repos/{REPO}/releases/assets/{existing['id']}")
+        size = path.stat().st_size
+        for attempt in range(3):
+            try:
+                connection = http.client.HTTPSConnection("uploads.github.com", timeout=300, blocksize=1024*1024)
+                with path.open("rb") as stream:
+                    connection.request("POST", f"/repos/{REPO}/releases/{self.release['id']}/assets?name="+urllib.parse.quote(path.name), stream,
+                      {"Authorization": "Bearer "+self.token, "Content-Type": "application/octet-stream", "Content-Length": str(size), "User-Agent": "TTV-portable-publisher"})
+                    response = connection.getresponse()
+                    payload = response.read()
+                    if response.status != 201:
+                        raise RuntimeError(f"Asset upload HTTP {response.status}: "+payload.decode(errors="replace")[:300])
+                    item = json.loads(payload)
+                    if item["size"] != size:
+                        raise RuntimeError("Uploaded asset size mismatch")
+                    remote = item.get("digest")
+                    if remote and remote != "sha256:"+sha(path):
+                        raise RuntimeError("Uploaded asset checksum mismatch")
+                print("Uploaded", path.name, size, "bytes", flush=True)
+                return
+            except Exception as error:
+                if attempt == 2:
+                    raise
+                print("Retrying upload:", path.name, type(error).__name__, flush=True)
+                time.sleep(2)
+            finally:
+                connection.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--commit", required=True)
+    parser.add_argument("--component", choices=("native", "image-backend", "avatar-backend", "gguf", "image-model", "application"), required=True)
+    parser.add_argument("--model")
+    parser.add_argument("--upload", action="store_true")
+    args = parser.parse_args()
+    root = args.root.resolve()
+    exclude = ()
+    if args.component == "native":
+        sources = [root/"app/_internal"]
+        exclude = ("app/_internal/webstudio", "app/_internal/image_worker.py")
+    elif args.component == "image-backend":
+        sources = [root/"app/engines/image-studio/python", root/"app/engines/image-studio/.ready-v1"]
+    elif args.component == "avatar-backend":
+        sources = [root/"app/engines/sadtalker"]
+    elif args.component == "gguf":
+        sources = [root/"app/engines/gguf"]
+    elif args.component == "image-model":
+        if args.model == "dreamshaper-8":
+            sources = [root/"app/engines/image-studio/model", root/"app/engines/image-studio/lora"]
+        else:
+            sources = [root/"app/engines/image-studio/models"/args.model]
+    else:
+        sources = [root/"app/BGGremlin-TTV.exe", root/"app/build-manifest.json", root/"app/_internal/webstudio", root/"app/_internal/image_worker.py", root/"Start-TTV.cmd", root/"Setup-Phone.cmd", root/"READ-ME.txt", root/"installers"]
+    if any(not source.exists() for source in sources):
+        raise FileNotFoundError("A component is not fully staged")
+    name = "TTV-"+args.component+("-"+args.model if args.model else "")
+    files = prepare(root, name, sources, exclude)
+    if args.upload:
+        publisher = Publisher(root, args.commit)
+        for file in files:
+            publisher.upload(file)

@@ -22,7 +22,9 @@ def verify(destination, serve=False):
         window = Studio()
         tabs = window.findChild(QTabWidget, "studioTabs")
         report["tabs"] = [tabs.tabText(i) for i in range(tabs.count())]
-        assert len(report["tabs"]) == 6
+        from native_studios import TAB_NAMES
+        assert report["tabs"] == TAB_NAMES
+        assert not window.phone.is_on
         window.close()
         report["checks"].append("All six packaged Qt studios loaded")
 

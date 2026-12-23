@@ -115,8 +115,12 @@ def progress_tee(log_path: Path, progress=None):
     without changing anything the UI shows.
     """
     newline = chr(10)
+    highest = 0.0
 
     def report(fraction: float, message: str) -> None:
+        nonlocal highest
+        highest = max(highest, min(1., float(fraction)))
+        fraction = highest
         try:
             log_path.parent.mkdir(parents=True, exist_ok=True)
             from datetime import datetime as _dt
@@ -164,8 +168,20 @@ def _worker(mode: str, request: dict, progress, cancelled) -> None:
         log_path = root / "logs" / f"image-{_dt.now():%Y%m%d}.log"
         tee = progress_tee(log_path, progress)
         tee(0.0, f"{mode}: {request.get('prompt', '')[:160]}")
-        _run([str(image_python()), "-u", str(script), mode, str(job)], tee,
+        def worker_progress(fraction, message):
+            if mode != "prepare":
+                if "denoising step" in message:
+                    fraction = .15 + .8 * fraction
+                elif "Loading pipeline components" in message:
+                    fraction *= .15
+                elif "Saved all" in message:
+                    fraction = 1.
+                else:
+                    fraction = 0.
+            tee(fraction, message)
+        _run([str(image_python()), "-u", str(script), mode, str(job)], worker_progress,
              cancelled, env, timeout=7200)
+        tee(1., "Image task finished")
 
 
 def install_image_engine(progress, cancelled) -> None:
@@ -275,7 +291,7 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
                    *, model_dir: Path | None = None, lora: Path | None = None,
                    lora_scale: float = 1., width: int | None = None,
                    height: int | None = None, scheduler: str = "dpmpp2m",
-                   photo: bool = False, image_guidance: float = 1.5, count: int = 1) -> None:
+                   photo: bool = False, image_guidance: float = 1.5, count: int = 1, embeddings: list | None = None) -> None:
     if not 1 <= count <= 6:
         raise ValueError("Choose 1–6 images")
     if not image_ready():
@@ -310,6 +326,6 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
         "model_dir": str(model_dir or image_home() / "model"),
         "lora": str(lora) if lora else None, "lora_scale": lora_scale,
         "scheduler": scheduler, "photo": bool(photo), "image_guidance": image_guidance,
-        "count": count}, progress, cancelled)
+        "count": count,"embeddings": embeddings or []}, progress, cancelled)
     if not output.is_file() or output.stat().st_size < 100:
         raise RuntimeError("The image engine did not produce an output")

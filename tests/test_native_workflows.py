@@ -1,0 +1,71 @@
+"""Actual native/offline exports and durable conversation/routing boundaries."""
+import os
+os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
+import json
+from pathlib import Path
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+from PIL import Image
+from PySide6.QtWidgets import QApplication
+from persona_chat import PersonaLibrary,fit_context
+from model_router import choose
+
+
+class NativeWorkflows(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.root=Path(self.temp.name)
+        self.environment=patch.dict(os.environ,{"APPDATA":str(self.root/"settings"),"LOCALAPPDATA":str(self.root/"local"),"TTV_OUTPUT_ROOT":str(self.root/"OUTPUTS"),"TTV_ENGINE_ROOT":str(self.root/"engines")})
+        self.environment.start();self.addCleanup(self.environment.stop)
+        from main import Studio
+        with patch("socket.socket.bind",side_effect=AssertionError("Native startup must not bind a listener")):
+            self.window=Studio()
+        self.addCleanup(self.window.close)
+    def wait(self,panel):
+        deadline=time.monotonic()+20
+        while panel.active and time.monotonic()<deadline:self.app.processEvents();time.sleep(.02)
+        self.assertFalse(panel.active,panel.status.text())
+        self.assertFalse(self.window.phone.is_on)
+    def test_all_native_tabs_exist_and_phone_is_off(self):
+        from native_studios import TAB_NAMES
+        self.assertEqual([self.window.studio_tabs.tabText(i) for i in range(self.window.studio_tabs.count())],TAB_NAMES)
+        self.assertFalse(self.window.phone.is_on)
+        self.assertEqual(self.window.chat_studio.card["mode"],"chat")
+        self.assertFalse(self.window.chat_studio.card.get("image"))
+    def test_meme_and_animated_gif_save_to_visible_folders_without_server(self):
+        meme=self.window.meme_studio;meme.use_template();meme.caption.setPlainText("NATIVE EXPORT")
+        meme.generate();self.wait(meme)
+        files=list((self.root/"OUTPUTS/MEME_OUT").glob("*.png"));self.assertEqual(len(files),1)
+        with Image.open(files[0]) as image:self.assertEqual(image.size,(600,600))
+        self.assertIn(str(files[0]).casefold(),meme.status.text().casefold());self.assertEqual(meme.progress.value(),100)
+        self.assertIn("%p%",meme.progress.format());self.assertFalse(meme.progress.property("ttvActive"))
+        gif=self.window.gif_studio
+        gif.received([meme.source,self.window.local_studio.gallery()[0]]);gif.generate();self.wait(gif)
+        outputs=list((self.root/"OUTPUTS/GIF_OUT").glob("*.gif"));self.assertEqual(len(outputs),1)
+        with Image.open(outputs[0]) as image:self.assertGreaterEqual(image.n_frames,2)
+    def test_avatar_and_fifteen_exchanges_survive_card_edits(self):
+        library=self.window.local_studio.library
+        card=library.save(dict(name="Rowan",mode="persona",image="a"*32,user_avatar="b"*32,routing=False,auto_memory=False))
+        received=[]
+        def reply(messages,*args,**kwargs):received.append(messages);return "Remembered reply"
+        with patch("persona_chat.complete",side_effect=reply):
+            for i in range(15):card=library.chat(card["id"],f"Remember fact {i}","selected",lambda *_:None,lambda:False)
+        self.assertEqual(len(card["messages"]),30)
+        self.assertIn("Remember fact 0",str(received[-1]))
+        library.save(dict(id=card["id"],name="Renamed"));stored=library.get(card["id"])
+        self.assertEqual(len(stored["messages"]),30);self.assertEqual(stored["user_avatar"],"b"*32)
+    def test_context_preserves_memory_and_latest_turn_without_mutating_history(self):
+        messages=[dict(role="system",content="PINNED FACT"),*[dict(role="user" if i%2==0 else "assistant",content="x"*80) for i in range(12)]]
+        fitted,info=fit_context(messages,lambda ms:sum(len(m["content"]) for m in ms),600,100)
+        self.assertEqual(fitted[0]["content"],"PINNED FACT");self.assertIsNotNone(info["omitted_messages"])
+        self.assertEqual(len(messages),13);self.assertEqual(fitted[-1],messages[-1])
+    def test_coding_handoff_uses_installed_specialist_and_can_be_disabled(self):
+        models=[dict(id="roleplay",name="Roleplay",kind="chat",installed=True,unrestricted=True,capabilities=["chat"],priority=20),
+                dict(id="coder",name="Coder",kind="chat",installed=True,unrestricted=True,capabilities=["code"],priority=30)]
+        result=choose("Build a website with HTML and CSS","roleplay",models)
+        self.assertEqual(result["model"],"coder");self.assertTrue(result["changed"])
+        self.assertEqual(choose("Build a website","roleplay",models,enabled=False)["model"],"roleplay")
+        models[1]["installed"]=False;self.assertEqual(choose("Build a website","roleplay",models)["model"],"roleplay")

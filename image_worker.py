@@ -157,6 +157,11 @@ def render(request, pipeline=None):
     seed = int(request.get("seed", -1))
     seed = secrets.randbelow(2**31) if seed < 0 else seed
     pipe = pipeline or load_pipeline(request["model_dir"], editing=bool(source))
+    if request.get("embeddings") and not getattr(pipe,"_ttv_embeddings",False):
+        for embedding in request["embeddings"]:
+            report("Loading textual inversion "+embedding["token"])
+            pipe.load_textual_inversion(embedding["file"],token=embedding["token"],local_files_only=True)
+        pipe._ttv_embeddings=True
     instruct = pipe.__class__.__name__ == "StableDiffusionInstructPix2PixPipeline"
     if instruct:
         if not source:
@@ -501,6 +506,19 @@ def write_sequence_meta(request, gif, frames, width, height, seed, extra=None):
     report(f"Saved {len(frames)}-frame unremembering GIF · seed {seed}")
 
 
+def import_checkpoint(request):
+    import torch
+    from diffusers import StableDiffusionPipeline
+    target=Path(request["model_dir"])
+    if target.exists():raise FileExistsError("A pipeline with this name already exists")
+    report("Reading local safetensors checkpoint and bundled pipeline configuration")
+    pipe=StableDiffusionPipeline.from_single_file(request["checkpoint"],config=request["config_dir"],
+            local_files_only=True,torch_dtype=torch.float16,use_safetensors=True,safety_checker=None,requires_safety_checker=False)
+    report("Saving self-contained Diffusers pipeline")
+    pipe.save_pretrained(target,safe_serialization=True,variant="fp16")
+    report("Safetensors pipeline import complete")
+
+
 def prepare(request):
     from huggingface_hub import snapshot_download
     from PIL import Image
@@ -530,6 +548,8 @@ if __name__ == "__main__":
     request = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
     if sys.argv[1] == "prepare":
         prepare(request)
+    elif sys.argv[1] == "import-checkpoint":
+        import_checkpoint(request)
     elif sys.argv[1] == "generate":
         render_batch(request)
     elif sys.argv[1] == "unremember":

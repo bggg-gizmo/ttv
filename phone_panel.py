@@ -9,8 +9,7 @@ Rules this implements, taken from the operator's instructions:
 * Closing the settings dialog does not stop the door - only the toggle or the app
   closing does - so it can be configured and left running.
 * The web door binds the mesh address: that is the surface meant to be reachable, and
-  it is a padlocked HTTPS page. The SSH listener exists only for sixty seconds after a
-  passphrase is accepted, and only for the address that authenticated.
+  it is a padlocked HTTPS page. Phone access exposes only TTV creative jobs and managed media.
 * The passphrase is stretched with scrypt, never hashed with SHA-256, never in clear.
 """
 from __future__ import annotations
@@ -28,7 +27,6 @@ from PySide6.QtWidgets import (QDialog, QFormLayout, QHBoxLayout, QLabel, QLineE
                                QVBoxLayout)
 
 from phone_server import PhoneDoor, hash_passphrase, new_passphrase
-from phone_ssh import SshDoor, host_key
 
 MESH_RANGE = re.compile(r"^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.")
 
@@ -56,14 +54,15 @@ def detect_mesh_address() -> str:
 
 
 class PhoneAccessController:
-    """Owns the door and the SSH window. Silent until asked to start."""
+    """Owns the creative-studio web door. Silent until asked to start."""
 
-    def __init__(self, root: Path | None = None) -> None:
+    def __init__(self, root: Path | None = None, service=None) -> None:
         self.root = root or phone_root()
         self.settings_path = self.root / "settings.json"
         self.settings: dict = self._load()
         self.door: PhoneDoor | None = None
-        self.ssh: SshDoor | None = None
+        self.proxy_process = None
+        self.service = service
 
     def _load(self) -> dict:
         try:
@@ -96,10 +95,14 @@ class PhoneAccessController:
 
     def set_passphrase(self, phrase: str) -> None:
         self.settings["passphrase"] = hash_passphrase(phrase)
+        if self.door is not None:
+            with self.door._lock:
+                self.door.digest=self.settings["passphrase"]
+                self.door._tokens.clear()
         self.save()
 
     def new_passphrase(self) -> str:
-        phrase = new_passphrase(9)
+        phrase = new_passphrase(20)
         self.set_passphrase(phrase)
         return phrase
 
@@ -117,20 +120,12 @@ class PhoneAccessController:
             return False, "No Meshnet address. Turn Nord Meshnet on, or type the address."
         try:
             self.door = PhoneDoor(self.root, self.settings["passphrase"], port=self.port,
-                                  bind=self.mesh, on_unlock=self._unlocked)
+                                  bind=self.mesh, service=self.service)
             self.door.start()
         except Exception as error:                      # noqa: BLE001 - reported to caller
             self.door = None
             return False, f"{type(error).__name__}: {error}"
         return True, self.url
-
-    def _unlocked(self, address: str) -> dict:
-        """The door accepted a passphrase: reveal SSH for that address only."""
-        if self.ssh is None:
-            self.ssh = SshDoor(self.root, bind=self.mesh, port=self.ssh_port,
-                               forward_target=("127.0.0.1", self.port),
-                               username="ttv", ttl=60)
-        return self.ssh.open(client_ip=address)
 
     def start_local(self) -> tuple[bool, str]:
         """Loopback-only desktop endpoint; HTTPS remote publishing is separate."""
@@ -139,7 +134,7 @@ class PhoneAccessController:
         if not self.has_passphrase:
             return False,"Create an access phrase first"
         try:
-            self.door=PhoneDoor(self.root,self.settings["passphrase"],port=self.port,bind="127.0.0.1",tls=False)
+            self.door=PhoneDoor(self.root,self.settings["passphrase"],port=self.port,bind="127.0.0.1",tls=False,service=self.service)
             self.door.start()
             return True,self.url
         except Exception as error:
@@ -147,9 +142,11 @@ class PhoneAccessController:
             return False,str(error)
 
     def stop(self) -> None:
-        if self.ssh is not None:
-            self.ssh.close(reason="toggled off")
-            self.ssh = None
+        if self.proxy_process is not None:
+            self.proxy_process.terminate()
+            try:self.proxy_process.wait(timeout=3)
+            except subprocess.TimeoutExpired:self.proxy_process.kill()
+            self.proxy_process = None
         if self.door is not None:
             self.door.stop()
             self.door = None
@@ -161,30 +158,16 @@ class PhoneAccessController:
         return f"https://{self.mesh}:{self.port}" if self.mesh else "-"
 
     def command_line(self) -> str:
-        return (f"ssh -p {self.ssh_port} -N -L {self.port}:127.0.0.1:{self.port} "
-                f"ttv@{self.mesh}")
+        return self.settings.get("phone_url") or self.url
 
     def status(self) -> str:
-        if self.door is None:
-            return "Off — nothing is listening"
-        remaining = self.ssh.remaining() if self.ssh else 0
-        window = f"SSH open {remaining}s" if remaining else "SSH closed"
-        line = f"On · {self.url} · {window}"
-        if self.ssh is not None and self.ssh.firewall and not self.ssh.firewall[0]:
-            line += " · firewall rule missing"
-        return line
+        return "Off — nothing is listening" if self.door is None else f"On · {self.url} · TTV media only"
 
     def log_tail(self, count: int = 14) -> str:
         lines: list[str] = []
         if self.door is not None:
             lines += self.door.log.tail(count)
-        path = self.root / "logs" / "phone-ssh.log"
-        if self.ssh is not None and path.exists():
-            lines += path.read_text(encoding="utf-8").splitlines()[-6:]
         return "\n".join(lines)
-
-    def host_fingerprint(self) -> str:
-        return host_key(self.root).get_fingerprint()
 
 
 class PhoneAccessDialog(QDialog):
@@ -216,10 +199,6 @@ class PhoneAccessDialog(QDialog):
         self.port_spin.setRange(1024, 65535)
         self.port_spin.setValue(controller.port)
         form.addRow("Web port", self.port_spin)
-        self.ssh_spin = QSpinBox()
-        self.ssh_spin.setRange(1024, 65535)
-        self.ssh_spin.setValue(controller.ssh_port)
-        form.addRow("SSH port", self.ssh_spin)
         layout.addLayout(form)
 
         phrase_row = QHBoxLayout()
@@ -235,7 +214,7 @@ class PhoneAccessDialog(QDialog):
         command_row = QHBoxLayout()
         self.command = QLineEdit()
         self.command.setReadOnly(True)
-        self.command.setPlaceholderText("the ssh command appears once the door is on")
+        self.command.setPlaceholderText("the private studio link appears once the door is on")
         command_row.addWidget(self.command, 1)
         copy = QPushButton("Copy")
         copy.setObjectName("quiet")
@@ -243,11 +222,8 @@ class PhoneAccessDialog(QDialog):
         command_row.addWidget(copy)
         layout.addLayout(command_row)
 
-        self.host_label = QLabel("SSH host key: " + controller.host_fingerprint())
-        self.host_label.setWordWrap(True)
-        self.host_label.setStyleSheet("font-size:12px;")
-        self.host_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        layout.addWidget(self.host_label)
+        scope = QLabel("Phone access is limited to TTV jobs, uploaded media and generated outputs. No desktop, shell or filesystem browsing is provided.")
+        scope.setWordWrap(True);layout.addWidget(scope)
 
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
@@ -273,8 +249,7 @@ class PhoneAccessDialog(QDialog):
 
     def _apply_fields(self) -> None:
         self.control.update(ssh_bind=self.bind_edit.text().strip(),
-                            port=self.port_spin.value(),
-                            ssh_port=self.ssh_spin.value())
+                            port=self.port_spin.value())
 
     def _new_phrase(self) -> None:
         self._apply_fields()

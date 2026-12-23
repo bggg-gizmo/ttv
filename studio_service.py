@@ -18,7 +18,7 @@ MEDIA={".png",".jpg",".jpeg",".webp",".bmp",".gif",".mp4",".mov",".webm",".wav",
 
 
 class StudioService:
-    def __init__(self,root):
+    def __init__(self,root,export_root=None):
         self.root=Path(root)
         self.root.mkdir(parents=True,exist_ok=True)
         self.uploads=self.root/"uploads";self.outputs=self.root/"outputs"
@@ -26,26 +26,63 @@ class StudioService:
         self.library=PersonaLibrary(self.root/"personas")
         self.assets={};self.jobs={};self.lock=threading.RLock();self.tasks=queue.Queue()
         self.stop_event=threading.Event();self.thread=None
+        self.export_root=export_root
         try:self.assets=json.loads((self.root/"assets.json").read_text(encoding="utf-8"))
         except (OSError,ValueError):pass
+        # Recover earlier web-only exports into the visible output tree.
+        for old_id,item in list(self.assets.items()):
+            if item.get("output_kind") or not str(item.get("file","")).startswith("outputs"):continue
+            path=(self.root/item["file"]).resolve()
+            if path.parent==self.outputs.resolve() and path.is_file():
+                migrated=self.register(path,**{k:v for k,v in item.items() if k not in ("id","file","name")})
+                value=self.assets.pop(migrated["id"]);value["id"]=old_id;self.assets[old_id]=value
+        if self.assets:
+            (self.root/"assets.json").write_text(json.dumps(self.assets,ensure_ascii=False),encoding="utf-8")
+
+    def _output_folder(self,kind):
+        from output_paths import output_dir
+        from ttv_core import read_settings
+        return output_dir(kind,self.export_root or read_settings().get("output_root"))
+
+    def public_asset(self,identifier):
+        item=self.assets[identifier]
+        return {**{k:v for k,v in item.items() if k not in ("file","export_file")},"url":"/api/files/"+identifier}
 
     def register(self,path,**meta):
         path=Path(path).resolve()
         if not path.is_relative_to(self.root.resolve()):raise ValueError("Asset is outside the studio")
         identifier=uuid.uuid4().hex
+        item={"id":identifier,"file":str(path.relative_to(self.root.resolve())),"name":path.name,**meta}
+        if path.parent==self.outputs.resolve():
+            category={"avatar":"video","voice":"voice","meme":"meme","gif":"gif","unremember":"gif"}.get(meta.get("kind"),"image")
+            folder=self._output_folder(category)
+            from datetime import datetime
+            filename=f"TTV-{meta.get('kind','image')}-{datetime.now():%Y%m%d-%H%M%S}-{identifier[:8]}{path.suffix}"
+            target=folder/filename
+            if target.exists():raise FileExistsError(target)
+            sidecar=path.with_suffix(".json")
+            shutil.move(str(path),str(target))
+            if sidecar.is_file() and sidecar!=path:shutil.move(str(sidecar),str(target.with_suffix(".json")))
+            item.update(output_kind=category,export_file=filename,name=filename)
         with self.lock:
-            self.assets[identifier]={"id":identifier,"file":str(path.relative_to(self.root.resolve())),"name":path.name,**meta}
+            self.assets[identifier]=item
             temp=self.root/"assets.partial"
             temp.write_text(json.dumps(self.assets,ensure_ascii=False),encoding="utf-8")
             temp.replace(self.root/"assets.json")
-        return dict(self.assets[identifier],url="/api/files/"+identifier)
+        return self.public_asset(identifier)
 
     def resolve(self,identifier):
         if not ASSET_ID.fullmatch(str(identifier)):raise ValueError("Invalid asset ID")
         with self.lock:item=self.assets.get(identifier)
         if not item:raise FileNotFoundError("Asset not found")
-        path=(self.root/item["file"]).resolve()
-        if not path.is_relative_to(self.root.resolve()) or not path.is_file():raise FileNotFoundError("Asset not found")
+        if item.get("output_kind"):
+            base=self._output_folder(item["output_kind"]).resolve()
+            filename=item.get("export_file","")
+            if Path(filename).name!=filename:raise FileNotFoundError("Invalid output name")
+            path=(base/filename).resolve()
+        else:
+            base=self.root.resolve();path=(base/item["file"]).resolve()
+        if not path.is_relative_to(base) or not path.is_file():raise FileNotFoundError("Asset not found")
         return path
 
     def upload(self,data,name):
@@ -66,23 +103,59 @@ class StudioService:
 
     def gallery(self):
         with self.lock:
-            return [dict(v,url="/api/files/"+k) for k,v in reversed(list(self.assets.items())) if v["file"].startswith("outputs")][:200]
+            return [self.public_asset(k) for k,v in reversed(list(self.assets.items())) if v.get("output_kind") or v["file"].startswith("outputs")][:200]
+
+    def import_file(self,path,progress=lambda *_:None,cancelled=lambda:False):
+        """Desktop-only explicit selection; copy into managed media without an HTTP listener."""
+        path=Path(path)
+        if path.suffix.lower() not in MEDIA:raise ValueError("Choose an image, audio recording or video")
+        if not path.is_file():raise FileNotFoundError(path)
+        target=self.uploads/(uuid.uuid4().hex+path.suffix.lower())
+        size=path.stat().st_size
+        if shutil.disk_usage(self.root).free<size+128*1024**2:raise OSError("Insufficient space for the selected media")
+        try:
+            done=0
+            with path.open("rb") as source,target.open("xb") as destination:
+                for block in iter(lambda:source.read(4*1024**2),b""):
+                    if cancelled():raise InterruptedError("Import cancelled")
+                    destination.write(block);done+=len(block);progress(done/max(1,size),"Importing "+path.name)
+            if path.suffix.lower() in {".png",".jpg",".jpeg",".bmp",".webp",".gif"}:
+                from media_studio import open_image
+                open_image(target)
+            return self.register(target,original_name=path.name)
+        except Exception:
+            target.unlink(missing_ok=True);raise
 
     def templates(self):
-        with urllib.request.urlopen("https://api.imgflip.com/get_memes",timeout=25) as response:
-            result=json.load(response)
-        items=[dict(id=m["id"],name=m["name"],url=m["url"]) for m in result["data"]["memes"][:60]
-               if m["url"].startswith("https://i.imgflip.com/")]
-        self._templates={m["id"]:m for m in items}
-        return items
+        """Original layout templates generated locally; no third-party requests."""
+        if hasattr(self,"_templates"):return list(self._templates.values())
+        from PIL import Image,ImageDraw
+        import io
+        definitions=[("blank","Blank square",600,600,1),("two-panel","Two panels",600,600,2),
+                     ("four-panel","Four panels",600,600,4),("portrait","Portrait poster",600,800,1),
+                     ("comparison","Side-by-side comparison",800,500,3),("caption-bar","Caption strip",700,600,5)]
+        self._templates={}
+        for identifier,name,width,height,layout in definitions:
+            image=Image.new("RGB",(width,height),"white");draw=ImageDraw.Draw(image)
+            if layout==2:
+                draw.rectangle((0,height//2,width,height),fill="#e5e8ed");draw.line((0,height//2,width,height//2),fill="#888888",width=3)
+            elif layout==4:
+                for x,y,color in ((0,0,"#eeeeee"),(width//2,0,"#dce8f2"),(0,height//2,"#f3e6db"),(width//2,height//2,"#e2ecdc")):
+                    draw.rectangle((x,y,x+width//2,y+height//2),fill=color)
+                draw.line((width//2,0,width//2,height),fill="#888888",width=3);draw.line((0,height//2,width,height//2),fill="#888888",width=3)
+            elif layout==3:
+                draw.rectangle((width//2,0,width,height),fill="#dce8f2");draw.line((width//2,0,width//2,height),fill="#888888",width=3)
+            elif layout==5:draw.rectangle((0,height//5,width,height),fill="#e5e8ed")
+            stream=io.BytesIO();image.save(stream,"PNG")
+            asset=self.upload(stream.getvalue(),identifier+".png")
+            self._templates[identifier]=dict(id=identifier,name=name,url=asset["url"],asset=asset)
+        return list(self._templates.values())
 
     def template(self,identifier):
-        if not hasattr(self,"_templates"):self.templates()
+        self.templates()
         item=self._templates.get(str(identifier))
-        if not item:raise ValueError("Choose a template from the list")
-        with urllib.request.urlopen(item["url"],timeout=25) as response:data=response.read(16*1024*1024+1)
-        if len(data)>16*1024*1024:raise ValueError("Template exceeds 16 MiB")
-        return self.upload(data,str(identifier)+Path(item["url"]).suffix)
+        if not item:raise ValueError("Choose a local template from the list")
+        return item["asset"]
 
     def catalogue(self):
         import style_library as styles
@@ -117,7 +190,7 @@ class StudioService:
             if sum(j["status"] in ("queued","running") for j in self.jobs.values())>=12:
                 raise ValueError("The queue is full; wait for a task to finish")
             identifier=uuid.uuid4().hex
-            self.jobs[identifier]=dict(id=identifier,kind=request["kind"],status="queued",progress=0.,message="Queued",result=None,cancel=False)
+            self.jobs[identifier]=dict(id=identifier,kind=request["kind"],status="queued",progress=0.,message="Queued",result=None,cancel=False,created=time.time(),events=[])
             self.tasks.put((identifier,dict(request)))
             if self.thread is None or not self.thread.is_alive():
                 self.thread=threading.Thread(target=self._work,daemon=True,name="ttv-studio-jobs");self.thread.start()
@@ -146,10 +219,12 @@ class StudioService:
             except queue.Empty:continue
             def cancelled():return self.stop_event.is_set() or self.jobs[identifier]["cancel"]
             def progress(fraction,message):
-                with self.lock:self.jobs[identifier].update(progress=max(0.,min(1.,float(fraction))),message=message)
+                with self.lock:
+                    self.jobs[identifier].update(progress=max(0.,min(1.,float(fraction))),message=message)
+                    self.jobs[identifier]["events"].append([time.time(),fraction,str(message)])
             try:
                 if cancelled():raise InterruptedError("Cancelled")
-                with self.lock:self.jobs[identifier]["status"]="running"
+                with self.lock:self.jobs[identifier].update(status="running",started=time.time())
                 result=self._execute(identifier,request,progress,cancelled)
                 with self.lock:self.jobs[identifier].update(status="complete",progress=1.,message="Saved",result=result)
             except InterruptedError as error:
@@ -210,7 +285,7 @@ class StudioService:
             from studio_models import engines,model_path
             adapter=str(request.get("lora", ""))
             if adapter:
-                if model!="dreamshaper-8" and not model.startswith("custom:"):
+                if not model.startswith("custom:") and __import__("studio_models").MODELS.get(model,{}).get("family")!="sd15":
                     raise ValueError("SD 1.5 LoRAs need an SD 1.5 model, not an instruction editor or SD Turbo")
                 if adapter=="lcm":lora=engines()/"image-studio/lora/lcm-sd15.safetensors"
                 elif adapter=="hyper-sd15":lora=model_path(adapter)

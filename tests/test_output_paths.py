@@ -20,7 +20,7 @@ class OutputPathTests(unittest.TestCase):
 
     def test_default_root_is_the_application_folder_not_a_hardcoded_home_path(self):
         root = output_paths.output_root()
-        self.assertEqual(root, output_paths.application_root())
+        self.assertEqual(root, output_paths.application_root() / "OUTPUTS")
         self.assertNotIn(str(Path.home() / "Desktop"), str(root))
 
     def test_configured_root_wins(self):
@@ -50,7 +50,7 @@ class OutputPathTests(unittest.TestCase):
     def test_ensure_all_creates_the_three_output_folders(self):
         with tempfile.TemporaryDirectory() as temp:
             made = output_paths.ensure_all(temp)
-            self.assertEqual(set(made), {"image", "video", "voice", "print"})
+            self.assertEqual(set(made), set(output_paths.FOLDERS))
             for folder in made.values():
                 self.assertTrue(folder.is_dir())
 
@@ -66,7 +66,7 @@ class OutputPathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             fallback = Path(temp) / "fallback"
             with mock.patch.object(output_paths, "writable", side_effect=[False, True]),                  mock.patch.object(output_paths, "fallback_root", return_value=fallback):
-                folder = output_paths.output_dir("image", temp)
+                folder = output_paths.output_dir("image")
             # writable() is mocked here, so the path is what is under test, not
             # whether a directory was physically created by the mock.
             self.assertEqual(folder, fallback / "IMAGE_OUT")

@@ -1,0 +1,60 @@
+# TTV full-scope completion goal — ACTIVE, NOT COMPLETE
+
+Build **Text to Various**, a self-contained, offline-first Windows creative application for an Intel i5-1035G1, 16 GB RAM and integrated graphics. This exact PC is the minimum reference hardware. No CUDA, discrete GPU, system Python or mandatory browser/phone server is required for local work. Deliver the complete working portable application, embedded runtimes/models, companion APK and source/release artifacts on USB and GitHub. The latest user preference makes the USB the full installation; do not require another full copy on C:.
+
+This file expands the active thread goal with the user's latest corrections. No item is complete merely because controls or source code exist. Verify actual behavior, saved files, packaged runtime and portable paths before claiming completion.
+
+## Non-negotiable desktop behavior
+
+- Server OFF at launch and OFF after restart. No launcher flag, tab navigation, model selection, generation action or image-to-persona action may enable phone/web access. The user explicitly enables and disables it in its own tab.
+- Every major function has its own native desktop tab: voiceover, voice cloning, character actors/scripts, text-to-image, image-to-image, unremembering animation, GGUF chat, personas, meme maker, GIF maker, avatar/MP4, print studio, models, outputs/settings and phone access. Keep existing controls and functionality; do not remove them without the user's explicit instruction.
+- Native tabs call local backend functions directly and work with the phone server disabled. Do not hide core features behind a browser, website or server.
+- GGUF chat starts directly with text and an installed/imported model. No image or generated persona is a prerequisite.
+- No Perchance or Imgflip dependency in the offline tool. The user's latest corrections supersede the earlier online-site request. Meme/GIF templates and editors work locally.
+- Preserve detailed generation progress: actual steps/frames, elapsed time, meaningful estimates where measurable, cancellation, full progress log, errors, completion state and visible save locations.
+
+## Models and tensors
+
+- Install and verify uncensored GGUF model choices and unfiltered image-generation model choices that fit this CPU/RAM baseline. Do not relabel ordinary Qwen models as uncensored or count a catalogue entry as an installed/tested model.
+- Support complete compatible Diffusers pipelines, standalone SD 1.5 `.safetensors` checkpoints, compatible LoRA `.safetensors`, textual-inversion embeddings and GGUF imports. Validate formats/family compatibility and expose selection/import controls in native tabs.
+- Include working CPU inference runtimes, Transformers/Diffusers/tensor dependencies and model weights in the USB build; retain pinned publisher versions, download hashes and model licenses.
+- Image batches are user-selectable from 1 to 6. Verify distinct files and seeds. All style, shape, photographic, colour, sampler, LoRA and editing controls reach the actual runtime.
+- Image-to-image must really transform the source and preserve requested dimensions. Include an actual instruction-editing pipeline as well as ordinary img2img.
+
+## Conversation and personas
+
+- Separate general GGUF chat from persona creation/chat. Persona images are optional.
+- Persist complete conversation history; do not silently drop it at an arbitrary character count.
+- Provide token-aware context sizing, visible context usage, durable pinned memory and rolling-summary memory for long conversations. Retain editable character appearance, personality, scenario, examples and first message.
+- Import/export character cards and full conversations. Changes to character fields must not erase chat history. Show inference progress and save/reopen conversations locally.
+
+## Media functions
+
+- Preserve Chatterbox-first cloning, Kokoro/Piper/OpenVoice, imported voice styles, reusable character voices and scripts. Keep reference-clip preparation controls and training-data preparation; do not misrepresent preparation as completed fine-tuning.
+- Render long narration to real MP3/WAV, and long MP4 with still/photo/neural avatar options. Preserve cancellation/resume functionality and tested low-memory avatar settings.
+- Meme maker: local/custom images and templates, arbitrary editable text layers, drag/resize, fonts/colour/outline, image overlays, drawing, crop/resize, rotation/flipping, PNG/JPEG export and preview.
+- GIF maker: image sequences and video clips, ordering, per-frame timing, trim, FPS/width/speed/loop controls, captions and timing, overlays/drawing/crop, reverse/forward-backward, palette/dither controls, preview and actual animated export.
+- Retain existing print/lithophane/depth-STL features and their native tab.
+
+## Outputs and portability
+
+- Create an obvious `OUTPUTS` tree on the USB by default, with distinct image, voice, video, meme, GIF, chat and print directories. Show the resolved path, open-folder and choose-folder controls.
+- Verify that actual generations are saved there, not only in hidden/private web-profile storage. An explicitly selected unwritable path must give an error, not silently redirect elsewhere.
+- Support changing USB drive letters and clean peer installations. Ship no owner's paths, network identifiers, passwords, certificates, chats, reference voices or personal media. Keep temporary/private application state on the USB and outside public release packs.
+- The embedded backend and every installed local runtime must execute from the USB without system Python. Verify the packaged executable rather than relying only on source tests.
+- Publish source and complete release artifacts/manifests to GitHub. GitHub Actions remain disabled.
+
+## Optional phone access and Android companion
+
+- Expose TTV jobs and its managed uploads/outputs only: no arbitrary filesystem API, shell, SSH, RDP, desktop control, subnet routing, exit-node routing or general file sharing.
+- Private HTTPS access from outside the home/office network, using the owner's own pairing/account/settings. Never enable public Funnel or bypass TLS certificate validation. Disable TTV's proxy/listener with the app/server controls.
+- Companion APK is a minimal client, not a device-management tool. INTERNET only; Android system pickers grant individual file upload/save access. No broad storage, camera/mic, accessibility, location or VPN permission, no native JavaScript bridge, no baked-in server address or credentials.
+- Verify APK signature/manifest and keep the signing key private. Actual phone pairing, Android device checks and mobile-data connectivity need an owner/device test; do not claim localhost tests prove them.
+
+## Additional authorized work
+
+- Offline Windows maps cleanup: **completed**, exact cache only, no errors. Reclaimed 39,852,314,624 bytes; report is in the workspace outputs directory. Do not delete unrelated system/user files.
+
+## Current completion gates
+
+The earlier six-tab USB build passed embedded speech/cloning/character/photo-avatar tests and 236 source tests, but it **does not meet the corrected native/offline scope above**. Do not call it the final build. The native tab overhaul, visible output routing, tensor imports, uncensored model installation, conversation memory, APK, final frozen verification and final GitHub release must all be completed and checked against this file.

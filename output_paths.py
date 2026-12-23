@@ -14,7 +14,7 @@ from pathlib import Path
 
 # kind -> folder name, in the order the tabs use them
 FOLDERS = {"image": "IMAGE_OUT", "video": "VIDEO_OUT", "voice": "VOICE_OUT",
-           "print": "PRINT_OUT"}
+           "print": "PRINT_OUT", "meme": "MEME_OUT", "gif": "GIF_OUT", "chat": "CHAT_OUT"}
 
 
 def application_root() -> Path:
@@ -31,7 +31,8 @@ def output_root(configured: str | os.PathLike | None = None) -> Path:
     override = os.environ.get("TTV_OUTPUT_ROOT")
     if override:
         return Path(override).expanduser()
-    return application_root()
+    base = application_root()
+    return (base.parent if (base / "engines").is_dir() else base) / "OUTPUTS"
 
 
 def writable(folder: Path) -> bool:
@@ -66,6 +67,8 @@ def output_dir(kind: str, configured: str | os.PathLike | None = None) -> Path:
     folder = output_root(configured) / folder_name
     if writable(folder):
         return folder
+    if configured or os.environ.get("TTV_OUTPUT_ROOT"):
+        raise OSError(f"The selected output folder is not writable: {folder}")
     alternative = fallback_root() / folder_name
     if writable(alternative):
         return alternative

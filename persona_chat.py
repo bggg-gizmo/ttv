@@ -18,7 +18,10 @@ from render_guard import serialized
 
 @serialized
 def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=lambda:False,
-             temperature=.75, max_tokens=512):
+             temperature=.75, max_tokens=512, context_tokens=8192, return_metadata=False):
+    progress=progress or (lambda *_:None)
+    context_tokens=max(1024,min(16384,int(context_tokens)))
+    max_tokens=max(32,min(4096,int(max_tokens)))
     from studio_models import MODELS, installed, model_path, llama_server
     from studio_models import engines
     if model_id.startswith("gguf:"):
@@ -39,7 +42,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
     token = secrets.token_urlsafe(32)
     command = [str(binary),"--model",str(model_file),"--host","127.0.0.1",
                "--port",str(port),"--api-key",token,"--n-gpu-layers","0",
-               "--ctx-size","4096","--threads",str(max(1,min(6,(os.cpu_count() or 4)-1))),
+               "--ctx-size",str(context_tokens),"--threads",str(max(1,min(6,(os.cpu_count() or 4)-1))),
                "--parallel","1","--batch-size","128","--no-webui","--no-warmup"]
     env=os.environ.copy()
     windows=Path(env.get("SystemRoot","C:/Windows"))
@@ -65,21 +68,41 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
             except (OSError,urllib.error.URLError):
                 time.sleep(.1)
         if not ready:raise RuntimeError("GGUF backend did not become ready in one minute")
-        # Bound history rather than allowing a long conversation to overflow KV memory.
-        first=messages[0] if messages and messages[0]["role"]=="system" else None
-        history=messages[1:] if first else list(messages)
-        history=list(history)
-        while len(history)>1 and sum(len(m["content"]) for m in history)>8500:
-            history.pop(0)
-        if first:history.insert(0,dict(first,content=first["content"][:5500]))
-        payload=json.dumps(dict(messages=history,temperature=float(temperature),max_tokens=min(1024,int(max_tokens)),stream=False)).encode()
+        def post(path,data):
+            req=urllib.request.Request(f"http://127.0.0.1:{port}"+path,json.dumps(data).encode(),
+                    headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+            with urllib.request.urlopen(req,timeout=30) as response:return json.load(response)
+        def token_count(offered):
+            try:
+                rendered=post("/apply-template",dict(messages=offered,add_generation_prompt=True))["prompt"]
+                return len(post("/tokenize",dict(content=rendered,add_special=True))["tokens"])
+            except (OSError,ValueError,KeyError):
+                return sum(len(m["content"].encode("utf-8"))+20 for m in offered)+32
+        history,context_info=fit_context(messages,token_count,context_tokens,max_tokens)
+        progress(.18,f"Context {context_info['tokens']}/{context_tokens} tokens; {context_info['omitted_messages']} older messages outside this window; full history remains saved")
+        payload=json.dumps(dict(messages=history,temperature=float(temperature),max_tokens=max_tokens,stream=True,
+                                stream_options={"include_usage":True})).encode()
         response_queue=queue.Queue()
         def request():
             try:
                 req=urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions",payload,
                         headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
-                with urllib.request.urlopen(req,timeout=900) as r:result=json.load(r)
-                response_queue.put((True,result["choices"][0]["message"]["content"]))
+                pieces=[];usage={};events=0
+                with urllib.request.urlopen(req,timeout=900) as response:
+                    for line in response:
+                        if cancelled():raise InterruptedError("Chat cancelled")
+                        if not line.startswith(b"data:"):continue
+                        offered=line[5:].strip()
+                        if offered==b"[DONE]":break
+                        item=json.loads(offered)
+                        if item.get("usage"):usage=item["usage"]
+                        for choice in item.get("choices",[]):
+                            delta=choice.get("delta",{}).get("content","") or ""
+                            if delta:pieces.append(delta);events+=1
+                        if events and events%8==0:progress(.2,f"Generating reply · {sum(map(len,pieces))} characters received")
+                value="".join(pieces)
+                if not value.strip():raise RuntimeError("The model returned an empty reply")
+                response_queue.put((True,dict(text=value,usage=usage,context=context_info)))
             except Exception as error:response_queue.put((False,error))
         threading.Thread(target=request,daemon=True).start()
         progress(.2,"Writing the reply locally")
@@ -89,13 +112,28 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
             except queue.Empty:continue
             if not ok:raise RuntimeError(str(value))
             progress(1.,"Reply ready")
-            return value
+            return value if return_metadata else value["text"]
     finally:
         if process.poll() is None:
             process.terminate()
             try:process.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 process.kill();process.wait(timeout=5)
+
+
+def fit_context(messages,token_count,context_tokens,max_tokens):
+    """Keep the system/memory and newest complete turns; never truncate message text."""
+    history=[dict(role=m["role"],content=str(m["content"])) for m in messages]
+    budget=int(context_tokens)-int(max_tokens)-96
+    if budget<128:raise ValueError("Increase the context size or reduce the reply limit")
+    system=history[:1] if history and history[0]["role"]=="system" else []
+    body=history[len(system):];omitted=0
+    while True:
+        offered=system+body;tokens=token_count(offered)
+        if tokens<=budget:return offered,dict(tokens=tokens,limit=context_tokens,omitted_messages=omitted)
+        if len(body)<=1:raise ValueError("The system prompt, pinned memory and latest message exceed the context window. Increase context size or shorten them.")
+        remove=2 if len(body)>2 and body[0]["role"]=="user" and body[1]["role"]=="assistant" else 1
+        body=body[remove:];omitted+=remove
 
 
 class PersonaLibrary:
@@ -121,7 +159,7 @@ class PersonaLibrary:
             identifier=card.get("id") or uuid.uuid4().hex
             target=self._path(identifier)
             old=self.get(identifier) if target.exists() else {}
-            result={**old,**{k:card[k] for k in ("name","description","personality","scenario","first_mes","mes_example","image") if k in card}}
+            result={**old,**{k:card[k] for k in ("name","description","personality","scenario","first_mes","mes_example","image","mode","system_prompt","memory","summary","summarized_count","auto_memory","context_tokens","max_tokens","temperature","model","context_info","usage","user_avatar","routing","unrestricted_only","last_route") if k in card}}
             result.update(id=identifier,name=str(result.get("name") or "New character")[:100])
             for key in ("description","personality","scenario","first_mes","mes_example"):
                 result[key]=str(result.get(key,""))[:12000]
@@ -130,10 +168,10 @@ class PersonaLibrary:
                 if not isinstance(card["messages"], list):
                     raise ValueError("Conversation messages must be a list")
                 result["messages"] = []
-                for message in card["messages"][-2000:]:
+                for message in card["messages"]:
                     if not isinstance(message, dict) or message.get("role") not in ("user", "assistant"):
                         raise ValueError("Conversation messages must have user or assistant roles")
-                    result["messages"].append({"role": message["role"], "content": str(message.get("content", ""))[:12000]})
+                    result["messages"].append({"role": message["role"], "content": str(message.get("content", "")), **{k:message[k] for k in ("model","capability","sender") if k in message}})
             partial=target.with_suffix(".partial")
             partial.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
             partial.replace(target)
@@ -154,19 +192,46 @@ class PersonaLibrary:
     def chat(self,identifier,text,model_id,progress,cancelled,role="user"):
         card=self.get(identifier)
         if not text.strip():raise ValueError("Enter a message")
-        system=(f"Roleplay as {card['name']}. Stay consistent with this editable character card.\n"
-                f"Appearance/backstory: {card.get('description','')}\nPersonality: {card.get('personality','')}\n"
-                f"Scenario: {card.get('scenario','')}\nDialogue examples: {card.get('mes_example','')}")
+        from model_router import choose
+        from studio_models import catalogue
+        route=choose(text,model_id,catalogue(),card.get("routing",True),card.get("unrestricted_only",True))
+        inference_model=route["model"]
+        progress(.02,"Model route: "+route["reason"])
+        context_tokens=max(1024,min(16384,int(card.get("context_tokens",8192))))
+        memory=str(card.get("memory",""))
         history=list(card.get("messages",[]))
-        if not history and card.get("first_mes"):history.append(dict(role="assistant",content=card["first_mes"]))
+        if card.get("mode")!="chat" and not history and card.get("first_mes"):
+            history.append(dict(role="assistant",content=card["first_mes"]))
         offered=text if role=="user" else "[Narrator instruction] "+text
-        history.append(dict(role="user",content=offered[:8000]))
-        reply=complete([dict(role="system",content=system)]+history,model_id,progress,cancelled)
-        history.append(dict(role="assistant",content=reply))
-        card["messages"]=history
+        history.append(dict(role="user",content=offered))
+        summarized=int(card.get("summarized_count",0));summary=str(card.get("summary",""))
+        if card.get("auto_memory",True) and len(history)-summarized>12 and sum(len(m["content"].encode()) for m in history[summarized:])>context_tokens*2:
+            end=len(history)-8
+            cursor=summarized
+            while cursor<end:
+                batch=[];used=0
+                while cursor<end and (not batch or used+len(history[cursor]["content"].encode())<context_tokens*2):
+                    batch.append(history[cursor]);used+=len(history[cursor]["content"].encode());cursor+=1
+                progress(.08,"Updating persistent conversation memory")
+                summary=complete([dict(role="system",content="Update a compact factual memory of this conversation. Retain names, relationships, user preferences, commitments, timeline, current scene and unresolved matters. Do not invent facts. Prior memory: "+summary),
+                                  dict(role="user",content="\n".join(m["role"]+": "+m["content"] for m in batch))],model_id,progress,cancelled,
+                                 max_tokens=768,context_tokens=context_tokens)
+            summarized=end
+        if card.get("mode")=="chat":
+            system=str(card.get("system_prompt") or "You are a capable conversational assistant. Maintain continuity and follow the user's chosen style and instructions.")
+        else:
+            system=(f"Roleplay as {card['name']}. Maintain continuity with this editable character card and conversation.\n"
+                    f"Appearance/backstory: {card.get('description','')}\nPersonality: {card.get('personality','')}\n"
+                    f"Scenario: {card.get('scenario','')}\nDialogue examples: {card.get('mes_example','')}")
+        if memory:system+="\nPinned user memory (retain these facts):\n"+memory
+        if summary:system+="\nEarlier conversation memory:\n"+summary
+        if route["capability"]=="code":system+="\nFor this coding task, provide a usable implementation, complete files and practical instructions, maintaining the conversation facts.\n"
+        result=complete([dict(role="system",content=system)]+history[summarized:],inference_model,progress,cancelled,
+                        context_tokens=context_tokens,max_tokens=int(card.get("max_tokens",768)),temperature=float(card.get("temperature",.75)),return_metadata=True)
+        reply=result["text"] if isinstance(result,dict) else result
+        history.append(dict(role="assistant",content=reply,model=inference_model,capability=route["capability"],sender="Coding assistant" if route["capability"]=="code" else card["name"]))
         with self.lock:
-            target=self._path(identifier)
-            partial=target.with_suffix(".partial")
-            partial.write_text(json.dumps(card,ensure_ascii=False,indent=2),encoding="utf-8")
-            partial.replace(target)
-        return card
+            current=self.get(identifier)
+            current.update(messages=history,summary=summary,summarized_count=summarized,model=model_id,last_route=route)
+            if isinstance(result,dict):current["context_info"]=result.get("context",{});current["usage"]=result.get("usage",{})
+            return self.save(current)

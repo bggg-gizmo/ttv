@@ -131,7 +131,7 @@ def render_gif(sources,output,settings,resolve=None,progress=lambda *_:None,canc
         if not sources:raise ValueError("No frames could be decoded")
         for index,(source,delay) in enumerate(zip(sources,delays)):
             if cancelled():raise InterruptedError("GIF cancelled")
-            frame=edit_frame(open_image(source),dict(settings,width=width),resolve,at=index/max(1,fps))
+            frame=edit_frame(open_image(source),dict(settings,width=width),resolve,at=sum(durations)/1000.)
             if frame.width*frame.height>1_000_000:raise ValueError("GIF frame exceeds one million pixels")
             if frames:frame=ImageOps.pad(frame,frames[0].size,color=settings.get("background","black"))
             if frame.width*frame.height*len(sources)>150_000_000:

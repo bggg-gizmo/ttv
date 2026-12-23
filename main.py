@@ -336,7 +336,10 @@ class Studio(QMainWindow):
         self.worker: Job | None = None
         # Phone access is OFF until the sidebar toggle is used, and it is stopped when
         # the window closes, so a closed app never leaves a listener behind.
-        self.phone = PhoneAccessController()
+        from studio_service import StudioService
+        from phone_panel import phone_root
+        self.local_studio = StudioService(phone_root() / "studio")
+        self.phone = PhoneAccessController(service=self.local_studio)
         self._reference_audio: Path | None = None
         self.actor_reference: Path | None = None
         self.actor_project_id: str | None = None
@@ -624,6 +627,7 @@ class Studio(QMainWindow):
         self.progress_bar = QProgressBar()
         self.progress_bar.setObjectName("taskProgress")
         self.progress_bar.setValue(0)
+        self.progress_bar.setProperty("ttvActive",False)
         self.progress_bar.setAccessibleName("Task progress")
         player.addWidget(self.progress_bar)
         player.addWidget(self._label("PLAYBACK POSITION", "eyebrow"))
@@ -664,9 +668,34 @@ class Studio(QMainWindow):
         self.print_studio = PrintStudio(self)
         tabs.addTab(self.print_studio, "Print Studio")
         self.web_studio = WebStudioPanel(self)
-        tabs.addTab(self.web_studio, "Web / Phone Studio")
+        from native_studios import ChatPane,ModelsPane,OutputsPane,MemePane,GifPane,ClonePane
+        self.clone_studio=ClonePane(self);tabs.addTab(self.clone_studio,"Voice Cloning")
+        self.image_edit_studio=ImageStudio(self);self.image_edit_studio.mode.setCurrentIndex(self.image_edit_studio.mode.findData("edit"));tabs.addTab(self.image_edit_studio,"Image to Image")
+        self.unremember_studio=ImageStudio(self);self.unremember_studio.mode.setCurrentIndex(self.unremember_studio.mode.findData("unremember"));tabs.addTab(self.unremember_studio,"Unremembering")
+        self.image_studios=[self.image_studio,self.image_edit_studio,self.unremember_studio]
+        self.chat_studio=ChatPane(self);tabs.addTab(self.chat_studio,"GGUF Chat")
+        self.persona_studio=ChatPane(self,persona=True);tabs.addTab(self.persona_studio,"Personas")
+        self.meme_studio=MemePane(self);tabs.addTab(self.meme_studio,"Meme Maker")
+        self.gif_studio=GifPane(self);tabs.addTab(self.gif_studio,"GIF Maker")
+        self.models_studio=ModelsPane(self);tabs.addTab(self.models_studio,"Models")
+        self.outputs_studio=OutputsPane(self);tabs.addTab(self.outputs_studio,"Outputs")
+        tabs.addTab(self.web_studio,"Phone Access")
+        self.studio_tabs=tabs
+        self.native_panels=[self.clone_studio,self.chat_studio,self.persona_studio,self.meme_studio,self.gif_studio,self.models_studio,self.outputs_studio]
+        from progress_feedback import install as install_progress_feedback
+        install_progress_feedback(self)
         outer.addWidget(tabs, stretch=1)
 
+
+    def focus_tool(self,page,image=None):
+        panels={"images":self.image_studio,"personas":self.persona_studio,"chat":self.chat_studio,"meme":self.meme_studio,"gif":self.gif_studio,"models":self.models_studio,"gallery":self.outputs_studio,"voice":self.clone_studio}
+        panel=panels.get(page,self.chat_studio)
+        self.studio_tabs.setCurrentWidget(panel)
+        if image and panel is self.persona_studio:panel.use_image(image)
+
+    def refresh_local_models(self):
+        for panel in (self.chat_studio,self.persona_studio):panel.refresh_models()
+        for panel in self.image_studios:panel.refresh_models()
 
     def _build_actor_tab(self) -> QScrollArea:
         """Keep the original narrator studio untouched in its own tab."""
@@ -1688,6 +1717,7 @@ class Studio(QMainWindow):
         self.player.stop()
         self.play_button.setText("▶  Play")
         self._task_progress = True
+        for bar in (self.progress_bar,self.actor_progress_bar,self.avatar_progress):bar.setProperty("ttvActive",True)
         self.worker = Job(kind, **params)
         self.worker.update.connect(self._progress)
         self.worker.success.connect(self._success)
@@ -1979,6 +2009,7 @@ class Studio(QMainWindow):
         finished = self.worker
         self.worker = None
         self._task_progress = False
+        for bar in (self.progress_bar,self.actor_progress_bar,self.avatar_progress):bar.setProperty("ttvActive",False)
         if finished is not None:
             finished.deleteLater()
         self._refresh_state()
@@ -2020,6 +2051,8 @@ class Studio(QMainWindow):
             self._begin("dependencies")
 
     def closeEvent(self, event):
+        if any(p.active for p in getattr(self,"native_panels",[])) or any(p.job is not None for p in getattr(self,"image_studios",[])):
+            event.ignore();QMessageBox.information(self,"Task running","Cancel or wait for the current local task before closing.");return
         if getattr(self,"web_studio",None) is not None and self.web_studio.task is not None:
             event.ignore()
             QMessageBox.information(self,"Setup running","Wait for model import or remote setup to finish before closing.")
@@ -2035,6 +2068,10 @@ class Studio(QMainWindow):
             return
         if getattr(self, "phone", None) is not None:
             self.phone.stop()
+        movie=getattr(getattr(self,"gif_studio",None),"movie",None)
+        if movie is not None:
+            movie.stop();movie.setFileName("")
+        self.local_studio.close()
         self.player.stop()
         self.player.setSource(QUrl())
         if self.preview:
@@ -2083,8 +2120,6 @@ def main() -> int:
         pass
     window = Studio()
     window.show()
-    if "--open-web" in sys.argv:
-        QTimer.singleShot(500, lambda: window.web_studio.open("images"))
     try:
         import first_run
         if first_run.needs_setup():

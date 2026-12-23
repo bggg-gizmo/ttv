@@ -64,13 +64,14 @@ class PlaybackUiTests(unittest.TestCase):
     def test_actor_studio_is_additive_and_preserves_original_tab(self):
         tabs = self.studio.findChild(QTabWidget, "studioTabs")
         self.assertIsNotNone(tabs)
-        self.assertEqual(tabs.count(), 6)
+        from native_studios import TAB_NAMES
+        self.assertEqual([tabs.tabText(i) for i in range(tabs.count())],TAB_NAMES)
         self.assertEqual(tabs.tabText(0), "Voiceover Studio")
         self.assertEqual(tabs.tabText(1), "Character Actor Studio")
         self.assertEqual(tabs.tabText(2), "Avatar Studio")
         self.assertEqual(tabs.tabText(3), "Image Studio")
         self.assertEqual(tabs.tabText(4), "Print Studio")
-        self.assertEqual(tabs.tabText(5), "Web / Phone Studio")
+        self.assertFalse(self.studio.phone.is_on)
         self.assertIsNotNone(self.studio.text)
         self.assertIsNotNone(self.studio.actor_script)
         self.assertIsNotNone(self.studio.actor_profile_name)

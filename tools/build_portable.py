@@ -11,11 +11,13 @@ import hashlib
 import importlib.metadata
 import json
 import marshal
+import os
 from pathlib import Path
 import shutil
 import struct
 import sys
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 
 from PyInstaller.archive.readers import CArchiveReader
 from PyInstaller.archive.writers import CArchiveWriter
@@ -29,19 +31,29 @@ def copy_tree(source, destination):
     source, destination = Path(source), Path(destination)
     if not source.is_dir():
         raise FileNotFoundError(source)
-    for path in source.rglob("*"):
-        relative = path.relative_to(source)
-        if any(p in {"__pycache__", ".git", ".cache", "logs", "jobs", "Scripts"} for p in relative.parts):
-            continue
-        if not path.is_file() or path.suffix in {".pyc", ".pyo"}:
-            continue
-        target = destination / relative
+    pending = []
+    excluded = {"__pycache__", ".git", ".cache", "logs", "jobs", "scripts", "test", "tests", "idlelib", "turtledemo", "ensurepip", "include", "libs", "tcl"}
+    for directory, folders, files in os.walk(source):
+        folders[:] = [name for name in folders if name.lower() not in excluded]
+        for filename in files:
+            path = Path(directory) / filename
+            if path.suffix in {".pyc", ".pyo"}:
+                continue
+            pending.append((path, destination / path.relative_to(source)))
+    def copy(pair):
+        path, target = pair
+        if target.exists() and target.stat().st_size == path.stat().st_size:
+            return
         target.parent.mkdir(parents=True, exist_ok=True)
-        if not target.exists() or target.stat().st_size != path.stat().st_size:
-            shutil.copy2(path, target)
+        shutil.copy2(path, target)
+    print(f"Checking/copying {len(pending)} runtime/model files from {source.name}", flush=True)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for index, _ in enumerate(pool.map(copy, pending), 1):
+            if index % 1000 == 0:
+                print(f"Copied {index}/{len(pending)} files", flush=True)
 
 
-def stage(base, out, engines=None):
+def stage(base, out, engines=None, reuse_runtime=False):
     if sys.version_info[:2] != (3, 11):
         raise RuntimeError("The verified archive requires Python 3.11")
     out.mkdir(parents=True, exist_ok=True)
@@ -49,6 +61,8 @@ def stage(base, out, engines=None):
     internal.mkdir(exist_ok=True)
     reader = CArchiveReader(str(base))
     for index, (name, entry) in enumerate(reader.toc.items()):
+        if reuse_runtime:
+            break
         if entry[-1] not in ("b", "x"):
             continue
         relative = Path(name.replace("\\", "/"))
@@ -197,5 +211,6 @@ if __name__ == "__main__":
     parser.add_argument("--base", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--engines", type=Path)
+    parser.add_argument("--reuse-runtime", action="store_true", help="Reuse a previously extracted native runtime; refresh code and external backends")
     args = parser.parse_args()
-    stage(args.base.resolve(), args.out.resolve(), args.engines.resolve() if args.engines else None)
+    stage(args.base.resolve(), args.out.resolve(), args.engines.resolve() if args.engines else None, args.reuse_runtime)

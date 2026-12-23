@@ -46,3 +46,10 @@ _build/
 *.7z
 *.zip
 *.z[0-9][0-9]
+*.apk
+*.jks
+*.keystore
+*.p12
+.private/
+android/build/
+OUTPUTS/

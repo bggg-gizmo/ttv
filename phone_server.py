@@ -1,12 +1,12 @@
 """Phone access door for TTV: one HTTPS listener, passphrase-gated, loopback only.
 
-Nothing here is wired into the app yet. The design rules it enforces:
+Shared by the desktop Web Studio and private phone access. It enforces:
 
 * It binds one address. Today that is 127.0.0.1; the caller passes the mesh address
   when that stage is switched on. It never binds 0.0.0.0.
 * Two wrong passphrases and that address is refused for LOCKOUT_SECONDS. The second
   failure is the last attempt, by the operator's own instruction.
-* The passphrase is held as a SHA-256 digest and compared in constant time; it is
+* The passphrase is held as a salted scrypt record and compared in constant time; it is
   never written in clear and never logged.
 * Every request lands in an append-only JSONL log with the query string stripped, so
   a passphrase sent in a query can never reach disk.
@@ -72,8 +72,7 @@ HOME_PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <style>body{background:#100D17;color:#F1ECFA;font:16px/1.6 "Segoe UI",system-ui,sans-serif;margin:0;
 padding:32px;max-width:520px}h1{font-size:19px}code{color:#B782FF}</style></head>
 <body><h1>Door open</h1>
-<p>Authenticated. The rest of the app is not wired yet — this page exists to prove the
-door: loopback only, HTTPS, passphrase checked in constant time, two attempts then shut.</p>
+<p>Authenticated. Open the Web Studio at this device's root URL.</p>
 <p><code>GET /api/health</code> answers only with a valid token.</p></body></html>"""
 
 
@@ -186,7 +185,7 @@ class PhoneDoor:
 
     def __init__(self, base: Path, digest: str, *, port: int = 8765,
                  bind: str = "127.0.0.1", log_name: str = "phone-access.log",
-                 on_unlock: "Callable[[str], dict] | None" = None, tls: bool = True) -> None:
+                 on_unlock: "Callable[[str], dict] | None" = None, tls: bool = True, service=None) -> None:
         self.base = base
         self.digest = digest
         self.port = port
@@ -200,7 +199,8 @@ class PhoneDoor:
         self._thread: threading.Thread | None = None
         self.on_unlock = on_unlock
         self.tls = tls
-        self.service = None
+        self.service = service
+        self._owns_service = service is None
         self.crt, self.key = ensure_certificate(base / "certs", bind if bind != "127.0.0.1" else None) if tls else (None, None)
 
     # ---- attempt accounting -------------------------------------------------
@@ -273,7 +273,7 @@ class PhoneDoor:
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header("Referrer-Policy", "no-referrer")
                 self.send_header("Content-Security-Policy",
-                                 "default-src 'self'; connect-src 'self'; img-src 'self' blob: data: https://i.imgflip.com; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src https://perchance.org https://*.perchance.org; frame-ancestors 'none'; base-uri 'none'")
+                                 "default-src 'self'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src https://perchance.org https://*.perchance.org; frame-ancestors 'none'; base-uri 'none'")
                 if status == 200 and self.path == "/unlock" and ctype == "application/json":
                     token = json.loads(body).get("token")
                     if token:
@@ -400,7 +400,8 @@ class PhoneDoor:
         if address.is_unspecified or (not self.tls and not address.is_loopback):
             raise ValueError("Plain HTTP is permitted only on loopback; remote access requires HTTPS")
         from studio_service import StudioService
-        self.service = StudioService(self.base / "studio")
+        if self.service is None:
+            self.service = StudioService(self.base / "studio")
         handler = self._make_handler()
         server = ThreadingHTTPServer((self.bind, self.port), handler)
         # A port of 0 asks the OS for a free one; report the one we actually hold.
@@ -420,7 +421,7 @@ class PhoneDoor:
         return f"{'https' if self.tls else 'http'}://{self.bind}:{self.port}"
 
     def stop(self) -> None:
-        if self.service is not None:
+        if self.service is not None and self._owns_service:
             self.service.close()
         if self._server is not None:
             self._server.shutdown()

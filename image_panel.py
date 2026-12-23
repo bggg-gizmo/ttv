@@ -8,7 +8,7 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QFileDialog, QTextEdit, QLineEdit, QDoubleSpinBox, QSpinBox, QComboBox, QProgressBar,
-    QGridLayout,
+    QGridLayout,QListWidget,QListWidgetItem,
     QMessageBox, QScrollArea)
 
 from image_engine import image_ready, install_image_engine, generate_image, unremember_image
@@ -121,6 +121,14 @@ class ImageStudio(QScrollArea):
         model_row.addWidget(self.model_dir, 1)
         model_row.addWidget(model_pick)
         layout.addLayout(model_row)
+        self.pipeline_pick = QComboBox()
+        self.pipeline_pick.addItem("Installed image pipelines / custom folder above", "")
+        from studio_models import catalogue
+        for model in catalogue():
+            if model["kind"] == "image" and model["installed"]:
+                self.pipeline_pick.addItem(model["name"], model["id"])
+        self.pipeline_pick.currentIndexChanged.connect(self.choose_pipeline)
+        layout.addWidget(self.pipeline_pick)
         self.lora = QLineEdit(saved.get("image_lora", ""))
         self.lora.setPlaceholderText("Optional local SD 1.5 LoRA .safetensors")
         lora_pick = QPushButton("Choose LoRA…")
@@ -149,6 +157,10 @@ class ImageStudio(QScrollArea):
                 lambda: self.lora.setText(self.adapter_pick.currentData() or self.lora.text()))
             adapter_row.addWidget(self.adapter_pick, 1)
             layout.addLayout(adapter_row)
+        self.embedding_pick=QListWidget();self.embedding_pick.setMaximumHeight(95)
+        layout.addWidget(QLabel("Textual inversion embeddings · include the displayed token in your prompt"))
+        layout.addWidget(self.embedding_pick)
+        self.refresh_embeddings()
         self.pick = QPushButton("Choose source image…")
         self.pick.clicked.connect(self.choose_source)
         layout.addWidget(self.pick)
@@ -368,6 +380,46 @@ class ImageStudio(QScrollArea):
             self.guidance.setValue(7.0)
         self.status.setText(f"Look: {self.look.currentText()}{note}")
 
+    def refresh_embeddings(self):
+        from model_library import embeddings
+        self.embedding_pick.clear()
+        for embedding in embeddings():
+            item=QListWidgetItem(embedding["token"]);item.setData(Qt.ItemDataRole.UserRole,embedding)
+            item.setFlags(item.flags()|Qt.ItemFlag.ItemIsUserCheckable);item.setCheckState(Qt.CheckState.Unchecked);self.embedding_pick.addItem(item)
+
+    def refresh_models(self):
+        self.refresh_embeddings()
+        from studio_models import catalogue
+        previous=self.pipeline_pick.currentData();self.pipeline_pick.blockSignals(True);self.pipeline_pick.clear()
+        self.pipeline_pick.addItem("Installed pipelines / custom folder above","")
+        for model in catalogue():
+            if model["kind"]=="image" and model["installed"]:self.pipeline_pick.addItem(model["name"],model["id"])
+        found=self.pipeline_pick.findData(previous)
+        if found>=0:self.pipeline_pick.setCurrentIndex(found)
+        self.pipeline_pick.blockSignals(False)
+        if hasattr(self,"adapter_pick"):
+            self.adapter_pick.clear();self.adapter_pick.addItem("Choose an adapter…","")
+            for path in self.installed_loras():self.adapter_pick.addItem(path.stem,str(path))
+
+    def choose_pipeline(self):
+        from studio_models import MODELS, model_path
+        identifier = self.pipeline_pick.currentData()
+        if not identifier:
+            return
+        self.model_dir.setText(str(model_path(identifier)))
+        family = MODELS[identifier]["family"]
+        if family != "sd15":
+            self.lora.clear()
+        if family == "pix2pix":
+            self.scheduler = "euler"
+            self.mode.setCurrentIndex(self.mode.findData("edit"))
+            self.guidance.setValue(7.5)
+        elif family == "sd2-turbo":
+            self.scheduler = "euler"
+            self.guidance.setValue(1.)
+            self.steps.setValue(4)
+        self.mode_changed()
+
     def installed_loras(self) -> list[Path]:
         """Adapters present in the image engine's lora folder."""
         folders = []
@@ -514,7 +566,7 @@ class ImageStudio(QScrollArea):
             settings.update({"image_model_dir": self.model_dir.text().strip(),
                              "image_lora": self.lora.text().strip()})
             save_settings(settings)
-            self.start_job(ImageJob(shared | {"output": Path(name), "count": self.batch_count.value()}))
+            self.start_job(ImageJob(shared | {"output": Path(name), "count": self.batch_count.value(), "embeddings":[self.embedding_pick.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.embedding_pick.count()) if self.embedding_pick.item(i).checkState()==Qt.CheckState.Checked]}))
 
     def start_job(self, job):
         owner = self.window()
@@ -530,6 +582,7 @@ class ImageStudio(QScrollArea):
         self.cancel.setEnabled(True)
         self.progress.setRange(0, 100)
         self.progress.setValue(0)
+        self.progress.setProperty("ttvActive",True)
         self.job_started = time.monotonic()
         job.update.connect(self.update_job_progress)
         job.success.connect(self.completed)
@@ -572,6 +625,7 @@ class ImageStudio(QScrollArea):
         QMessageBox.warning(self,"Image task failed",message)
 
     def released(self):
+        self.progress.setProperty("ttvActive",False)
         job, self.job = self.job, None
         if job:
             job.deleteLater()

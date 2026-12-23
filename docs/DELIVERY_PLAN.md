@@ -1,23 +1,26 @@
-# Full-scope USB release
+# Delivery gates — work in progress
 
-The user's latest delivery target is the full USB distribution and GitHub, using an i5-1035G1 / 16 GB / Intel UHD Windows PC as the minimum reference hardware. A second full copy on C: is no longer required.
+The authoritative scope is [GOAL.md](../GOAL.md). This PC remains the minimum CPU/RAM reference. The final portable application and embedded models/backends belong on the USB and in GitHub release artifacts, with no required second full installation on C:.
 
-- [x] Review existing branches, documentation and implementation; preserve voice, character, avatar and print studios.
-- [x] Implement shared authenticated browser backend and responsive studios, private phone-link configuration, cookie sessions and same-origin requests.
-- [x] Add local GGUF persona generation/chat/cards, custom model import, actual Perchance online entry points.
-- [x] Add instruction image editing, compatible LoRAs, batches of 1–6, repair source dimensions and style prompt wiring.
-- [x] Add real meme PNG/JPEG exports and video/image GIF exports, captions, layers, drawing, crop, timing, reordering and effects.
-- [x] Wire voice cloning, MP3/WAV, existing long narration and MP4/avatar renderers into browser jobs and gallery.
-- [x] Serialize memory-heavy inference across native/browser jobs; support cancellation and completed batch recovery.
-- [x] Pass complete source regression: 236 tests, including real HTTP/HTTPS/SSH and media exports.
-- [x] Verify actual CPU Qwen 0.5B and 1.5B responses and generated editable persona plus conversation.
-- [ ] Finish actual CPU image batch, instruction image edit and LoRA checks; retain their images/metadata/timings.
-- [ ] Finish portable runtimes/models staging on USB; verify no dependency on builder paths or system Python.
-- [ ] Verify actual frozen application, six studios, backend and exports from USB; exercise browser UI.
-- [ ] Verify embedded speech engines and MP3/WAV/MP4 in the updated packaged runtime.
-- [ ] Publish final source and distributable artifacts/manifests to GitHub; preserve model licenses and avoid private data.
-- [ ] Owner pairs phone/PC and verifies private HTTPS access over mobile data. This cannot be truthfully marked passed by a localhost test.
+## Evidence gathered
 
-The portable builder deliberately omits settings, certificates, actors, avatars, reference clips, chats and generated media. Each Windows identity receives its own new USB data profile. Published release archives must exclude `data/`, `_build/` and test-server access credentials.
+- Previous six-tab package: real embedded Kokoro, Piper readiness, Chatterbox, OpenVoice, character dialogue and photo-avatar exports passed. This is baseline evidence, not final UI verification.
+- Earlier CPU tests: six distinct image outputs/seeds, InstructPix2Pix, ordinary img2img, Hyper LoRA, Qwen replies and generated persona/chat passed.
+- Current source: 15 native tabs instantiate with the phone server off; 14 UI tests passed.
+- Five focused native workflow tests passed: startup fails on any unexpected socket bind; actual meme PNG and animated GIF exports land in visible output folders; 15 conversation exchanges and avatars survive card edits; context preserves memory/latest turns; coding routing respects installed models and manual mode.
+- Actual GGUF streaming and tokenizer context accounting passed against the local CPU runtime.
+- Companion APK built and signature-verified; manifest permits INTERNET only. No device or mobile-data test has been claimed.
+- Offline maps cleanup completed with no errors, reclaiming 39,852,314,624 bytes.
 
-The meme/GIF interfaces reproduce familiar Imgflip workflows and controls. Pixel-for-pixel equivalence to Imgflip has not been certified. Training data preparation remains dataset preparation, not a claim of completed model fine-tuning. Instruction image edits and persona chat use real independent models, not placeholder outputs.
+## Required before final release
+
+- Finish and verify the complete native editor workflows, tensor conversion/import/selection, image styles, progress feedback and output migration.
+- Install and run real uncensored chat/coding and unfiltered image models on the reference hardware; test website generation and conversation continuity beyond ten exchanges.
+- Complete full current regression and resolve failures; repeat only as changes require.
+- Inspect the native rendered UI and verify that core features never require enabling phone access.
+- Rebuild and test the actual final frozen desktop executable and relocated CPU backends from the USB. Do not reuse the old six-tab result as evidence for the new package.
+- Include model licenses/hashes and a clean peer-portable package; exclude private state, chats, media, keys and test credentials.
+- Publish final source/release artifacts to GitHub with Actions disabled.
+- Owner reconnects the USB, pairs phone/PC and tests the Android companion and private HTTPS over mobile data.
+
+The USB was absent from the current drive inventory. Source work and model preparation continue; final USB delivery is not complete until the actual drive is updated and verified.
