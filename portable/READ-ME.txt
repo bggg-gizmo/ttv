@@ -35,6 +35,9 @@ There is no Perchance or Imgflip dependency. Installed local models work offline
 Model cards and licenses accompany their weights. Local models can be slow on
 this reference CPU; progress, logs and cancellation remain visible.
 Model behavior varies; imported models must match the indicated pipeline family.
+Built with Llama. Dolphin's Llama 3.2 base license and notice are included in
+app/engines/model-cards/dolphin-3b. Each model retains its publisher's terms.
+The bundled 7B coding model uses llama.cpp shards to fit FAT32 USB drives.
 
 Source: https://github.com/bggg-gizmo/ttv
 See verification reports for what was actually tested. A test at localhost

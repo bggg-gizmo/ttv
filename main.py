@@ -2166,7 +2166,10 @@ def _restore_worker_stdio() -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 2 and sys.argv[1] == "--ttv-studio-check":
+    if len(sys.argv) > 2 and sys.argv[1] == "--ttv-media-check":
+        from media_verification import verify as verify_media
+        raise SystemExit(verify_media(Path(sys.argv[2])))
+    elif len(sys.argv) > 2 and sys.argv[1] == "--ttv-studio-check":
         from studio_verification import verify as verify_studio
         raise SystemExit(verify_studio(Path(sys.argv[2]), serve="--serve" in sys.argv))
     if len(sys.argv) > 2 and sys.argv[1] == "--ttv-self-test":

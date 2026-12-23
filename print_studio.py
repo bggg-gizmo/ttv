@@ -161,9 +161,8 @@ def relief(image_path: Path, output: Path, depth_mm: float = 6.0, base_mm: float
 
 def _depth_model() -> Path | None:
     """The Depth Anything V2 Small ONNX model, if it is installed."""
-    local = Path(os.environ.get("LOCALAPPDATA") or "")
-    candidate = (local / "BGGremlinGroup" / "TTV" / "engines" / "image-studio"
-                 / "depth" / "depth-v2-small.onnx")
+    from image_engine import image_home
+    candidate = image_home() / "depth" / "depth-v2-small.onnx"
     return candidate if candidate.is_file() else None
 
 

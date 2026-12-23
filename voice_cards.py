@@ -36,8 +36,8 @@ def default_card_root() -> Path:
 
 
 def find_ffmpeg() -> Path | None:
-    home = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share")
-    engines = home / "BGGremlinGroup" / "TTV" / "engines"
+    from optional_engines import engine_home
+    engines = engine_home()
     candidates = [engines / "sadtalker" / "tools" / "ffmpeg.exe",
                   engines / "tools" / "ffmpeg.exe",
                   engines / "image-studio" / "ffmpeg.exe"]

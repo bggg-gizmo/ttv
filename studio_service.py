@@ -170,7 +170,12 @@ class StudioService:
         if gguf.is_dir():
             for path in gguf.glob("*.gguf"):
                 if "-of-" in path.stem:
-                    continue  # Built-in split models are already represented by their catalogue ID.
+                    import re
+                    match=re.fullmatch(r"(.+)-00001-of-(\d{5})",path.stem)
+                    if not match:continue
+                    count=int(match[2])
+                    if count<1 or any(not path.with_name(f"{match[1]}-{i:05d}-of-{count:05d}.gguf").is_file() for i in range(1,count+1)):continue
+                    if any(studio_models.model_path(m["id"])==path for m in models if m["id"] in studio_models.MODELS and m["kind"]=="chat"):continue
                 if path.name not in known:
                     models.append(dict(id="gguf:"+path.name,name=path.stem,kind="chat",family="gguf",installed=True,gib=round(path.stat().st_size/2**30,2)))
         # Custom GGUF and Diffusers models stay inside a selected local model library;

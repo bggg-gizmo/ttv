@@ -134,6 +134,9 @@ def download(url, target, size=0, sha=None, progress=lambda *_:None, cancelled=l
 
 def install(identifier, progress=lambda *_:None, cancelled=lambda:False):
     item = MODELS[identifier]
+    if installed(identifier):
+        progress(1.,item["name"]+" is already installed")
+        return model_path(identifier)
     target = model_path(identifier)
     parent = target if item["kind"] == "image" else target.parent
     parent.mkdir(parents=True, exist_ok=True)
@@ -156,6 +159,21 @@ def install(identifier, progress=lambda *_:None, cancelled=lambda:False):
     for index,f in enumerate(files):
         path = target if item.get("file") else target / f["rfilename"]
         url = f"https://huggingface.co/{item['repo']}/resolve/{item['revision']}/{f['rfilename']}"
+        if item["kind"]=="chat" and f.get("size",0)>=4*GIB:
+            import tempfile
+            # A raw large GGUF cannot be downloaded to FAT32. The distributed
+            # portable build already contains shards; this is an optional install.
+            scratch=Path.home()/"AppData/Local/Temp" if os.name=="nt" else Path(tempfile.gettempdir())
+            scratch.mkdir(parents=True,exist_ok=True)
+            if shutil.disk_usage(scratch).free<f["size"]+GIB:
+                raise OSError("This optional large model needs temporary local disk space for the verified download before USB sharding. Use the bundled models or free at least 6 GiB on the system drive.")
+            with tempfile.TemporaryDirectory(prefix="ttv-gguf-download-",dir=scratch) as staging:
+                raw=Path(staging)/item["file"]
+                download(url,raw,f["size"],f.get("lfs",{}).get("sha256"),progress,cancelled)
+                install_chat_runtime(progress,cancelled)
+                from model_library import split_gguf
+                split_gguf(raw,target.parent,progress,cancelled)
+            continue
         download(url,path,f.get("size",0),f.get("lfs",{}).get("sha256"),
                  lambda fraction,message:progress((index+fraction)/max(1,len(files)),message),cancelled)
     if not installed(identifier):
@@ -185,6 +203,15 @@ def install_model_card(identifier, cancelled=lambda:False):
         download(f"https://huggingface.co/{item['repo']}/resolve/{item['revision']}/{name}", path,
                  entry.get("size", 0), entry.get("lfs", {}).get("sha256"), cancelled=cancelled)
         records.append(dict(file=name, sha256=digest(path)))
+    if identifier == "dolphin-3b":
+        # The quantizer's repository links to its base license instead of shipping it.
+        upstream=json_url("https://api.github.com/repos/meta-llama/llama-models/commits/main")["sha"]
+        for name in ("LICENSE", "USE_POLICY.md"):
+            path=root/("Llama-3.2-"+name)
+            url=f"https://raw.githubusercontent.com/meta-llama/llama-models/{upstream}/models/llama3_2/{name}"
+            download(url,path,cancelled=cancelled)
+            records.append(dict(file=path.name,sha256=digest(path),source=url))
+        (root/"Notice.txt").write_text("Built with Llama\nLlama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.\n",encoding="utf-8")
     (root / "publisher.json").write_text(json.dumps(dict(id=identifier, repo=item["repo"], revision=item["revision"],
             source=f"https://huggingface.co/{item['repo']}/tree/{item['revision']}", card_data=data.get("cardData", {}), files=records), indent=2), encoding="utf-8")
     return root

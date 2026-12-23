@@ -44,6 +44,9 @@ class Component:
     def path(self) -> Path | None:
         if not self.target:
             return None
+        if self.target.startswith("engines/"):
+            from optional_engines import engine_home
+            return engine_home() / self.target.removeprefix("engines/")
         return data_root() / self.target
 
     def installed(self) -> bool:

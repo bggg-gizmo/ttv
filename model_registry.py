@@ -69,8 +69,8 @@ def model_root() -> Path:
     override = os.environ.get("TTV_IMAGE_MODEL_ROOT")
     if override:
         return Path(override)
-    home = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share")
-    return home / "BGGremlinGroup" / "TTV" / "engines" / "image-studio" / "models"
+    from image_engine import image_home
+    return image_home() / "models"
 
 
 def catalogue() -> tuple[ImageModel, ...]:

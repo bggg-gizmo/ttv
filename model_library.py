@@ -18,11 +18,19 @@ def inspect_tensor(path):
         if any("lora_" in k.lower() or ".lora_a." in k.lower() for k in keys):
             if any("lora_te2" in k.lower() or "text_encoder_2" in k.lower() for k in keys):
                 raise ValueError("This SDXL adapter does not match the SD 1.5 baseline pipelines")
+            for key in keys:
+                if "attn2_to_k" in key and "lora_down" in key:
+                    shape=handle.get_slice(key).get_shape()
+                    if len(shape)==2 and shape[1]!=768:raise ValueError("This adapter's text dimensions do not match SD 1.5")
             return "lora"
         shapes=[tuple(handle.get_slice(k).get_shape()) for k in keys[:8]]
         if len(keys)<=8 and all(shape and shape[-1]==768 and len(shape)<=2 for shape in shapes):return "embedding"
         if any(k.startswith("conditioner.embedders.") for k in keys):raise ValueError("This is an SDXL checkpoint; choose a baseline SD 1.5 checkpoint")
-        if any(k.startswith("model.diffusion_model.") for k in keys):return "checkpoint"
+        if any(k.startswith("model.diffusion_model.") for k in keys):
+            for key in keys:
+                if key.endswith("attn2.to_k.weight") and handle.get_slice(key).get_shape()[1]!=768:
+                    raise ValueError("Choose an SD 1.5 checkpoint (768-dimension text encoder)")
+            return "checkpoint"
         raise ValueError("Choose an SD 1.5 checkpoint, compatible LoRA, or 768-dimension embedding")
 
 
@@ -51,6 +59,11 @@ def import_model(source,progress=lambda *_:None,cancelled=lambda:False,token="")
         config=json.loads((source/"model_index.json").read_text())
         if config.get("_class_name") not in {"StableDiffusionPipeline","StableDiffusionImg2ImgPipeline","StableDiffusionInstructPix2PixPipeline"}:
             raise ValueError("Choose a supported SD 1.5/SD 2 or InstructPix2Pix Diffusers pipeline")
+        for component in ("unet","vae","text_encoder"):
+            if not (source/component/"config.json").is_file() or not any((source/component).glob("*.safetensors")):
+                raise ValueError("Incomplete pipeline: missing configuration or safetensors for "+component)
+        if not (source/"scheduler/scheduler_config.json").is_file() or not (source/"tokenizer/tokenizer_config.json").is_file():
+            raise ValueError("Incomplete pipeline: tokenizer and scheduler configuration are required")
         target=engines()/"image-studio/models"/_name(source)
         if target.exists():raise FileExistsError("This pipeline is already installed")
         files=[p for p in source.rglob("*") if p.is_file() and p.suffix.lower() in {".json",".txt",".md",".safetensors"} and ".cache" not in p.parts]
@@ -58,13 +71,29 @@ def import_model(source,progress=lambda *_:None,cancelled=lambda:False,token="")
         total=sum(p.stat().st_size for p in files)
         target.parent.mkdir(parents=True,exist_ok=True)
         if shutil.disk_usage(target.parent).free<total+128*1024**2:raise OSError("Not enough space for this pipeline")
-        for i,path in enumerate(files):
-            copy_file(path,target/path.relative_to(source),lambda f,m:progress((i+f)/len(files),m),cancelled)
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix=".importing-",dir=target.parent) as staging:
+            stage=Path(staging)/"pipeline"
+            for i,path in enumerate(files):
+                copy_file(path,stage/path.relative_to(source),lambda f,m:progress((i+f)/len(files),m),cancelled)
+            stage.rename(target)
         return "Pipeline installed: "+str(target)
     if source.suffix.lower()==".gguf":
         with source.open("rb") as stream:
-            if stream.read(4)!=b"GGUF":raise ValueError("Invalid GGUF header")
+            import struct
+            header=stream.read(24)
+            if len(header)!=24 or header[:4]!=b"GGUF" or struct.unpack_from('<I',header,4)[0] not in (2,3):raise ValueError("Invalid or unsupported GGUF header")
         if source.stat().st_size>6*1024**3:raise ValueError("Choose a GGUF up to 6 GiB for this baseline")
+        if source.stat().st_size>=4*1024**3:
+            return split_gguf(source,engines()/"gguf/models",progress,cancelled)
+        if "-of-" in source.stem:
+            match=re.fullmatch(r"(.+)-00001-of-(\d{5})",source.stem)
+            if not match:raise ValueError("Select the first shard (-00001-of-...) to import a split GGUF")
+            count=int(match[2]);shards=[source.with_name(f"{match[1]}-{i:05d}-of-{count:05d}.gguf") for i in range(1,count+1)]
+            if count<1 or any(not p.is_file() for p in shards):raise ValueError("All GGUF shards must be present beside the first shard")
+            if sum(p.stat().st_size for p in shards)>6*1024**3:raise ValueError("Choose a GGUF up to 6 GiB for this baseline")
+            for i,path in enumerate(shards):copy_file(path,engines()/"gguf/models"/path.name,lambda f,m:progress((i+f)/count,m),cancelled)
+            return "Split GGUF installed: "+source.name
         target=copy_file(source,engines()/"gguf/models"/source.name,progress,cancelled)
         return "GGUF installed: "+str(target)
     if source.suffix.lower()!=".safetensors":raise ValueError("Select GGUF, safetensors, or a complete Diffusers directory")
@@ -79,6 +108,28 @@ def import_model(source,progress=lambda *_:None,cancelled=lambda:False,token="")
     target=copy_file(source,folder/(_name(source)+".safetensors"),progress,cancelled)
     if kind=="embedding":target.with_suffix(".json").write_text(json.dumps({"token":token or "<"+_name(source)+">"}))
     return kind.title()+" installed: "+str(target)
+
+
+def split_gguf(source,folder,progress=lambda *_:None,cancelled=lambda:False):
+    """Use the bundled official tool, preserving tensors and quantization."""
+    from studio_models import llama_server
+    from optional_engines import _run
+    import os,tempfile
+    source,folder=Path(source),Path(folder)
+    binary=llama_server().with_name("llama-gguf-split.exe")
+    if not binary.is_file():raise ValueError("Install the CPU GGUF runtime before importing this large model")
+    folder.mkdir(parents=True,exist_ok=True)
+    if any(folder.glob(source.stem+'*.gguf')):raise FileExistsError("This GGUF model is already installed")
+    if shutil.disk_usage(folder).free<source.stat().st_size+128*1024**2:raise OSError("Not enough space for the split model")
+    with tempfile.TemporaryDirectory(prefix='.importing-',dir=folder) as staging:
+        prefix=Path(staging)/source.stem
+        progress(.05,"Splitting the model into FAT32-compatible GGUF shards")
+        _run([str(binary),'--split-max-size','1800M',str(source.resolve()),str(prefix)],progress,cancelled,os.environ.copy(),timeout=1800)
+        shards=sorted(Path(staging).glob('*.gguf'))
+        if not shards:raise RuntimeError("GGUF splitting produced no model shards")
+        for shard in shards:shard.rename(folder/shard.name)
+    progress(1.,"Split GGUF installed")
+    return "Split GGUF installed: "+source.stem
 
 
 def embeddings():
