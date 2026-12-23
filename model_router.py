@@ -3,7 +3,7 @@ import re
 
 
 def capability(text):
-    if re.search(r"\b(website|webpage|html|css|javascript|typescript|python|implement|debug|programming|code|coding|react|flask|sql|script)\b",text,re.I):return "code"
+    if re.search(r"\b(website|webpage|html|css|javascript|typescript|python|debug|programming|code|coding|react|flask|sql)\b",text,re.I):return "code"
     return "chat"
 
 

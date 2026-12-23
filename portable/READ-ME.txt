@@ -1,11 +1,13 @@
 TTV - TEXT TO VARIOUS - CPU / USB EDITION
 
 1. Double-click Start-TTV.cmd. Keep the app folder with the launcher.
-2. The desktop application starts its embedded browser backend and opens Images.
-3. Copy the access phrase shown in Web / Phone Studio and unlock the browser.
-4. Use the Images model picker, batches 1-6, Persona Chat, Meme, GIF, Voice or MP4.
+2. Choose a native desktop tab, or use the Choose a tool menu. The phone server
+   stays OFF until you explicitly enable it. Desktop tools work offline directly.
+3. Use Models to inspect installed models or import compatible local models.
+4. Use Image Studio (batches 1-6), Image to Image, GGUF Chat, Personas, Meme Maker,
+   GIF Maker, Voice Cloning, Voiceover, Avatar, Character Actor or Print Studio.
 5. Use Setup-Phone.cmd to set up private phone access. Pair PC and phone with
-   your own Tailscale account, then enable the private link in Web / Phone Studio.
+   your own Tailscale account, then explicitly enable access in Phone Access.
    The link works while TTV is running on the host PC, including from the USB.
    Actual mobile-data access still needs your pairing and connection test.
 
@@ -17,8 +19,10 @@ Only one memory-heavy render runs at a time. CPU neural avatars are slow; the
 still-image MP4 mode works for long narration without neural animation.
 
 The app resolves its USB drive letter at launch. It stores temporary files,
-settings, references and web uploads/outputs under data/<local-profile>.
-Desktop exports default to app/IMAGE_OUT, VOICE_OUT, VIDEO_OUT and PRINT_OUT.
+settings, references and uploads under data/<local-profile>.
+Finished exports default to OUTPUTS beside this file, with IMAGE_OUT, VOICE_OUT,
+VIDEO_OUT, PRINT_OUT, MEME_OUT, GIF_OUT and CHAT_OUT subfolders. The Outputs tab
+shows the actual location and offers Choose folder / Open folder controls.
 Do not unplug the USB during operation. Close TTV before safely ejecting it.
 
 Peers receive a clean application and create their own profile and pairing.
@@ -27,8 +31,9 @@ verification/ and _build/. Those folders can contain personal data or test logs.
 The release has no account, network address, password, certificate, voice sample
 or conversation for the original owner baked into it.
 
-Perchance is the actual online service and needs internet. Local models work
-offline after installation. Model cards and licenses accompany their weights.
+There is no Perchance or Imgflip dependency. Installed local models work offline.
+Model cards and licenses accompany their weights. Local models can be slow on
+this reference CPU; progress, logs and cancellation remain visible.
 Model behavior varies; imported models must match the indicated pipeline family.
 
 Source: https://github.com/bggg-gizmo/ttv

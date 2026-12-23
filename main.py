@@ -684,8 +684,21 @@ class Studio(QMainWindow):
         self.native_panels=[self.clone_studio,self.chat_studio,self.persona_studio,self.meme_studio,self.gif_studio,self.models_studio,self.outputs_studio]
         from progress_feedback import install as install_progress_feedback
         install_progress_feedback(self)
-        outer.addWidget(tabs, stretch=1)
+        workspace=QWidget();workspace_layout=QVBoxLayout(workspace);workspace_layout.setContentsMargins(0,0,0,0)
+        tool_row=QHBoxLayout();tool_row.addWidget(QLabel("Choose a tool"));self.tool_picker=QComboBox()
+        for i in range(tabs.count()):self.tool_picker.addItem(tabs.tabText(i))
+        tool_row.addWidget(self.tool_picker,1);workspace_layout.addLayout(tool_row);workspace_layout.addWidget(tabs,1)
+        self.tool_picker.currentIndexChanged.connect(tabs.setCurrentIndex)
+        tabs.currentChanged.connect(self.tool_picker.setCurrentIndex)
+        tabs.currentChanged.connect(self.refresh_active_tool)
+        outer.addWidget(workspace, stretch=1)
 
+
+    def refresh_active_tool(self,index):
+        panel=self.studio_tabs.widget(index)
+        if panel in (self.chat_studio,self.persona_studio):panel.refresh_models()
+        elif panel is self.outputs_studio:panel.refresh()
+        elif panel is self.models_studio:panel.refresh()
 
     def focus_tool(self,page,image=None):
         panels={"images":self.image_studio,"personas":self.persona_studio,"chat":self.chat_studio,"meme":self.meme_studio,"gif":self.gif_studio,"models":self.models_studio,"gallery":self.outputs_studio,"voice":self.clone_studio}

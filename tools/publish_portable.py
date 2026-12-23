@@ -22,6 +22,30 @@ REPO = "bggg-gizmo/ttv"
 PART_BYTES = 1750 * 1024 * 1024
 
 
+class SplitWriter:
+    """An unseekable ZIP sink: no intermediate file exceeds FAT32's limit."""
+    def __init__(self, archive):
+        self.archive=archive; self.parts=[]; self.stream=None; self.position=0; self.part_bytes=0
+        self.digest=hashlib.sha256()
+    def tell(self): return self.position
+    def seek(self, *args): raise OSError("Multipart ZIP is streamed")
+    def flush(self):
+        if self.stream: self.stream.flush()
+    def write(self, data):
+        view=memoryview(data); count=len(data)
+        while view:
+            if self.stream is None or self.part_bytes==PART_BYTES:
+                if self.stream: self.stream.close()
+                target=self.archive.with_name(self.archive.name+f".part{len(self.parts)+1:02d}")
+                self.parts.append(target); self.stream=target.open('wb'); self.part_bytes=0
+            size=min(len(view),PART_BYTES-self.part_bytes); block=view[:size]
+            self.stream.write(block); self.digest.update(block)
+            self.position+=size; self.part_bytes+=size; view=view[size:]
+        return count
+    def close(self):
+        if self.stream: self.stream.close(); self.stream=None
+
+
 def sha(path):
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -34,19 +58,31 @@ def prepare(root, name, sources, exclude=()):
     release = root / "release-files"
     release.mkdir(exist_ok=True)
     archive = release / (name+".zip")
+    manifest_path = release / (name+".json")
+    if manifest_path.exists():
+        cached=json.loads(manifest_path.read_text())
+        if all((release/p['name']).is_file() and (release/p['name']).stat().st_size==p['bytes'] and sha(release/p['name'])==p['sha256'] for p in cached['parts']):
+            print("Reused verified component",name,flush=True)
+            return [*[release/p['name'] for p in cached['parts']],manifest_path]
     if not archive.exists():
-        partial = archive.with_suffix(".zip.partial")
-        with zipfile.ZipFile(partial, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1, allowZip64=True, strict_timestamps=False) as zipped:
-            for source in sources:
-                paths = sorted(source.rglob("*")) if source.is_dir() else [source]
-                for path in paths:
-                    rel = path.relative_to(root)
-                    if not path.is_file() or any(str(rel).replace("\\", "/").startswith(prefix) for prefix in exclude):
-                        continue
-                    if any(p in {"__pycache__", "jobs", "logs", ".cache"} for p in rel.parts) or path.suffix in {".pyc", ".pyo"}:
-                        continue
-                    zipped.write(path, str(rel).replace("\\", "/"))
-        partial.replace(archive)
+        writer=SplitWriter(archive)
+        try:
+            with zipfile.ZipFile(writer, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1, allowZip64=True, strict_timestamps=False) as zipped:
+                for source in sources:
+                    paths = sorted(source.rglob("*")) if source.is_dir() else [source]
+                    for path in paths:
+                        rel = path.relative_to(root)
+                        if not path.is_file() or any(str(rel).replace("\\", "/").startswith(prefix) for prefix in exclude): continue
+                        if any(p in {"__pycache__", "jobs", "logs", ".cache"} for p in rel.parts) or path.suffix in {".pyc", ".pyo"}: continue
+                        if path.name.endswith((".copying", ".download", ".importing")): continue
+                        zipped.write(path, str(rel).replace("\\", "/"))
+        finally:
+            writer.close()
+        manifest = {"name":name, "archive":archive.name, "archive_sha256":writer.digest.hexdigest(),
+                    "parts":[{"name":p.name,"bytes":p.stat().st_size,"sha256":sha(p)} for p in writer.parts]}
+        manifest_path.write_text(json.dumps(manifest,indent=2))
+        print("Prepared",name,writer.position,"bytes",len(writer.parts),"part(s)",flush=True)
+        return [*writer.parts,manifest_path]
     parts = []
     if archive.stat().st_size > PART_BYTES:
         with archive.open("rb") as source:
@@ -71,7 +107,6 @@ def prepare(root, name, sources, exclude=()):
         parts.append(archive)
     manifest = {"name": name, "archive": archive.name, "archive_sha256": sha(archive),
                 "parts": [{"name": p.name, "bytes": p.stat().st_size, "sha256": sha(p)} for p in parts]}
-    manifest_path = release / (name+".json")
     manifest_path.write_text(json.dumps(manifest, indent=2))
     print("Prepared", name, archive.stat().st_size, "bytes", len(parts), "part(s)", flush=True)
     return [*parts, manifest_path]
@@ -100,11 +135,14 @@ class Publisher:
     def api(self, method, path, data=None):
         request = urllib.request.Request("https://api.github.com"+path,
                     json.dumps(data).encode() if data is not None else None, method=method,
-                    headers={"Authorization": "Bearer "+self.token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "TTV-portable-publisher"})
-        with urllib.request.urlopen(request, timeout=90) as response:
-            if response.status == 204:
-                return None
-            return json.load(response)
+                    headers={"Authorization": "Bearer "+self.token, "Accept": "application/vnd.github+json", "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "TTV-portable-publisher"})
+        try:
+            with urllib.request.urlopen(request, timeout=90) as response:
+                if response.status == 204:
+                    return None
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            raise RuntimeError(f"GitHub API HTTP {error.code}: "+error.read().decode(errors="replace")[:1200]) from None
 
     def upload(self, path):
         assets = self.api("GET", f"/repos/{REPO}/releases/{self.release['id']}/assets?per_page=100")
@@ -146,7 +184,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--commit", required=True)
-    parser.add_argument("--component", choices=("native", "image-backend", "avatar-backend", "gguf", "image-model", "application"), required=True)
+    parser.add_argument("--component", choices=("native", "image-backend", "avatar-backend", "gguf", "image-model", "model-cards", "application"), required=True)
     parser.add_argument("--model")
     parser.add_argument("--upload", action="store_true")
     args = parser.parse_args()
@@ -161,13 +199,15 @@ if __name__ == "__main__":
         sources = [root/"app/engines/sadtalker"]
     elif args.component == "gguf":
         sources = [root/"app/engines/gguf"]
+    elif args.component == "model-cards":
+        sources = [root/"app/engines/model-cards"]
     elif args.component == "image-model":
         if args.model == "dreamshaper-8":
             sources = [root/"app/engines/image-studio/model", root/"app/engines/image-studio/lora"]
         else:
             sources = [root/"app/engines/image-studio/models"/args.model]
     else:
-        sources = [root/"app/BGGremlin-TTV.exe", root/"app/build-manifest.json", root/"app/_internal/webstudio", root/"app/_internal/image_worker.py", root/"Start-TTV.cmd", root/"Setup-Phone.cmd", root/"READ-ME.txt", root/"installers"]
+        sources = [root/"app/BGGremlin-TTV.exe", root/"app/build-manifest.json", root/"app/_internal/webstudio", root/"app/_internal/image_worker.py", root/"Start-TTV.cmd", root/"Setup-Phone.cmd", root/"READ-ME.txt", root/"installers", root/"android"]
     if any(not source.exists() for source in sources):
         raise FileNotFoundError("A component is not fully staged")
     name = "TTV-"+args.component+("-"+args.model if args.model else "")

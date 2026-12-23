@@ -13,10 +13,12 @@ def install(window):
             bar.setTextVisible(True)
             bar.setFormat("%p% done")
             active=bool(bar.property("ttvActive"))
+            base="QProgressBar{color:#f4edf9;text-align:center;font-size:12px;min-height:20px;max-height:20px;}"
             if active:
-                bar.setStyleSheet(f"QProgressBar{{border:1px solid rgba(177,123,255,{alpha});}} QProgressBar::chunk{{background:rgba(156,101,220,{alpha});}}")
-            elif bar.property("ttvWasPulsing"):
-                bar.setStyleSheet("")
+                bar.setStyleSheet(base+f"QProgressBar{{border:1px solid rgba(177,123,255,{alpha});}} QProgressBar::chunk{{background:rgba(156,101,220,{alpha});}}")
+            elif bar.property("ttvWasPulsing") or not bar.property("ttvPercentageStyled"):
+                bar.setStyleSheet(base)
+            bar.setProperty("ttvPercentageStyled",True)
             bar.setProperty("ttvWasPulsing",active)
     timer.timeout.connect(update);timer.start(120);update()
     window.progress_feedback_timer=timer

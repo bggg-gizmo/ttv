@@ -149,7 +149,9 @@ class ChatPane(NativePane):
         self.temperature=spin(0,2,.75,True);self.temperature.setSingleStep(.05);form.addRow("Temperature",self.temperature)
         self.auto_memory=QCheckBox("Automatically summarize older turns while retaining the complete saved history");self.auto_memory.setChecked(True);form.addRow(self.auto_memory)
         self.body.addWidget(memory)
-        row=QHBoxLayout();button("Choose my avatar…",self.pick_user_avatar,row);button("Save generated code…",self.save_code,row);button("Continue reply",self.continue_reply,row);self.body.addLayout(row)
+        row=QHBoxLayout();button("Choose my avatar…",self.pick_user_avatar,row)
+        if persona:button("Choose persona avatar…",self.pick_portrait,row)
+        button("Save generated code…",self.save_code,row);button("Continue reply",self.continue_reply,row);self.body.addLayout(row)
         self.history=QTextBrowser();self.history.setOpenExternalLinks(False);self.history.setMinimumHeight(300)
         self.history.setStyleSheet("QTextBrowser {background:#313338;color:#dbdee1;border:0;padding:12px;}")
         self.body.addWidget(self.history,1)
@@ -157,6 +159,19 @@ class ChatPane(NativePane):
         row=QHBoxLayout();self.role=QComboBox();self.role.addItems(["Me","Narrator"]);row.addWidget(self.role)
         button("Send",self.send,row);button("Save character / chat",self.save,row);button("Export conversation",self.export,row);button("Import conversation",self.import_chat,row)
         self.body.addLayout(row);self.saved.currentIndexChanged.connect(self.load_selected)
+        # Keep the conversation/composer foremost; advanced character and memory controls remain one click away.
+        start=self.body.indexOf(self.name);end=self.body.indexOf(memory)
+        self.settings_panel=QWidget();settings_layout=QVBoxLayout(self.settings_panel)
+        for _ in range(end-start+1):
+            item=self.body.takeAt(start)
+            if item.widget():settings_layout.addWidget(item.widget())
+            elif item.layout():child=item.layout();child.setParent(None);settings_layout.addLayout(child)
+        toggle=QPushButton("Edit character / system prompt / memory");toggle.setCheckable(True);toggle.toggled.connect(self.settings_panel.setVisible)
+        self.body.insertWidget(start,toggle);self.body.insertWidget(start+1,self.settings_panel);self.settings_panel.hide()
+        self.body.removeWidget(self.message)
+        for i in range(self.body.count()):
+            if self.body.itemAt(i).layout() is row:self.body.takeAt(i);row.setParent(None);break
+        self.layout().insertWidget(1,self.message);self.layout().insertLayout(2,row)
         self.refresh_models();self.refresh_saved()
         if self.saved.count():self.load_selected()
         else:self.new()
@@ -192,7 +207,13 @@ class ChatPane(NativePane):
         for m in c.get("messages",[]):
             user=m["role"]=="user";avatar=c.get("user_avatar" if user else "image","");picture=""
             try:
-                if avatar:picture=QUrl.fromLocalFile(str(self.service.resolve(avatar))).toString()
+                if avatar and re.fullmatch(r"[a-f0-9]{32}",str(avatar)):
+                    from PIL import Image,ImageOps,ImageDraw
+                    cache=self.service.root/"avatar-previews";cache.mkdir(exist_ok=True);thumbnail=cache/(avatar+".png")
+                    if not thumbnail.exists():
+                        with Image.open(self.service.resolve(avatar)) as source:photo=ImageOps.fit(source.convert("RGBA"),(80,80))
+                        mask=Image.new("L",(80,80));ImageDraw.Draw(mask).ellipse((0,0,79,79),fill=255);photo.putalpha(mask);photo.save(thumbnail)
+                    picture=QUrl.fromLocalFile(str(thumbnail)).toString()
             except (OSError,ValueError):pass
             icon=f'<img src="{html.escape(picture,quote=True)}" width="42" height="42">' if picture else '<span style="font-size:26px;color:#b17bff">●</span>'
             content=html.escape(m["content"]).replace("\n","<br>")
@@ -249,13 +270,11 @@ class ChatPane(NativePane):
         from output_paths import output_dir
         from ttv_core import read_settings
         answers=[m["content"] for m in self.card.get("messages",[]) if m["role"]=="assistant"] if self.card else []
-        blocks=re.findall(r"```([A-Za-z0-9_-]*)\s*\n(.*?)```","\n".join(answers),re.S)
-        if not blocks:self.error("No fenced code blocks in this conversation yet");return
-        folder=output_dir("chat",read_settings().get("output_root"))/("website-"+self.card["id"][:8]);folder.mkdir(exist_ok=True)
-        extensions={"html":"html","css":"css","javascript":"js","js":"js","python":"py","json":"json","":"txt"}
-        for i,(language,code) in enumerate(blocks,1):
-            extension=extensions.get(language.lower(),"txt");name="index.html" if extension=="html" and not (folder/"index.html").exists() else f"code-{i}.{extension}"
-            (folder/name).write_text(code,encoding="utf-8")
+        from code_artifacts import extract
+        files=extract("\n".join(answers))
+        if not files:self.error("No generated code or HTML in this conversation yet");return
+        folder=output_dir("chat",read_settings().get("output_root"))/("website-"+self.card["id"][:8]+"-"+uuid.uuid4().hex[:6]);folder.mkdir()
+        for name,code in files.items():(folder/name).write_text(code,encoding="utf-8")
         self.status.setText("Code saved: "+str(folder));self.log.appendPlainText(self.status.text())
     def export(self):
         from output_paths import default_target

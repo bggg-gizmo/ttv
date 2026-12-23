@@ -124,7 +124,7 @@ class ImageStudio(QScrollArea):
         self.pipeline_pick = QComboBox()
         self.pipeline_pick.addItem("Installed image pipelines / custom folder above", "")
         from studio_models import catalogue
-        for model in catalogue():
+        for model in (self.window().local_studio.catalogue()["models"] if hasattr(self.window(),"local_studio") else catalogue()):
             if model["kind"] == "image" and model["installed"]:
                 self.pipeline_pick.addItem(model["name"], model["id"])
         self.pipeline_pick.currentIndexChanged.connect(self.choose_pipeline)
@@ -146,17 +146,16 @@ class ImageStudio(QScrollArea):
         # Every adapter sitting in the engine's lora folder, so a downloaded LoRA
         # is one click away instead of a trip through a file dialog.
         adapters = self.installed_loras()
-        if adapters:
-            adapter_row = QHBoxLayout()
-            adapter_row.addWidget(QLabel("Installed adapters"))
-            self.adapter_pick = QComboBox()
-            self.adapter_pick.addItem("Choose an adapter…", "")
-            for path in adapters:
-                self.adapter_pick.addItem(path.stem, str(path))
-            self.adapter_pick.currentIndexChanged.connect(
-                lambda: self.lora.setText(self.adapter_pick.currentData() or self.lora.text()))
-            adapter_row.addWidget(self.adapter_pick, 1)
-            layout.addLayout(adapter_row)
+        adapter_row = QHBoxLayout()
+        adapter_row.addWidget(QLabel("Installed adapters"))
+        self.adapter_pick = QComboBox()
+        self.adapter_pick.addItem("Choose an adapter…", "")
+        for path in adapters:
+            self.adapter_pick.addItem(path.stem, str(path))
+        self.adapter_pick.currentIndexChanged.connect(
+            lambda: self.lora.setText(self.adapter_pick.currentData() or self.lora.text()))
+        adapter_row.addWidget(self.adapter_pick, 1)
+        layout.addLayout(adapter_row)
         self.embedding_pick=QListWidget();self.embedding_pick.setMaximumHeight(95)
         layout.addWidget(QLabel("Textual inversion embeddings · include the displayed token in your prompt"))
         layout.addWidget(self.embedding_pick)
@@ -195,6 +194,11 @@ class ImageStudio(QScrollArea):
         self.guidance = QDoubleSpinBox()
         self.guidance.setRange(1, 15)
         self.guidance.setValue(7)
+        self.image_guidance = QDoubleSpinBox()
+        self.image_guidance.setRange(1, 3)
+        self.image_guidance.setSingleStep(.1)
+        self.image_guidance.setValue(1.5)
+        self.image_guidance.setToolTip("InstructPix2Pix: higher values preserve more of the source image")
         self.seed = QSpinBox()
         self.seed.setRange(-1, 2**31 - 1)
         self.seed.setSpecialValueText("Random")
@@ -225,6 +229,7 @@ class ImageStudio(QScrollArea):
         for position, (label, widget) in enumerate((("Change strength", self.strength),
                                                     ("Steps", self.steps),
                                                     ("Guidance", self.guidance),
+                                                    ("Instruction image guidance", self.image_guidance),
                                                     ("Seed", self.seed),
                                                     ("Max edge", self.size),
                                                     ("GIF fps", self.fps),
@@ -392,7 +397,7 @@ class ImageStudio(QScrollArea):
         from studio_models import catalogue
         previous=self.pipeline_pick.currentData();self.pipeline_pick.blockSignals(True);self.pipeline_pick.clear()
         self.pipeline_pick.addItem("Installed pipelines / custom folder above","")
-        for model in catalogue():
+        for model in (self.window().local_studio.catalogue()["models"] if hasattr(self.window(),"local_studio") else catalogue()):
             if model["kind"]=="image" and model["installed"]:self.pipeline_pick.addItem(model["name"],model["id"])
         found=self.pipeline_pick.findData(previous)
         if found>=0:self.pipeline_pick.setCurrentIndex(found)
@@ -406,8 +411,13 @@ class ImageStudio(QScrollArea):
         identifier = self.pipeline_pick.currentData()
         if not identifier:
             return
-        self.model_dir.setText(str(model_path(identifier)))
-        family = MODELS[identifier]["family"]
+        if identifier.startswith("custom:"):
+            from studio_models import engines
+            self.model_dir.setText(str(engines()/"image-studio/models"/identifier.removeprefix("custom:")))
+            family="sd15"
+        else:
+            self.model_dir.setText(str(model_path(identifier)))
+            family = MODELS[identifier]["family"]
         if family != "sd15":
             self.lora.clear()
         if family == "pix2pix":
@@ -424,10 +434,8 @@ class ImageStudio(QScrollArea):
         """Adapters present in the image engine's lora folder."""
         folders = []
         try:
-            import image_engine
-            home = getattr(image_engine, "engine_home", None)
-            if callable(home):
-                folders.append(Path(str(home("image-studio"))) / "lora")
+            from image_engine import image_home
+            folders.append(image_home() / "lora")
         except Exception:
             pass
         local = Path(os.environ.get("LOCALAPPDATA") or "")
@@ -442,10 +450,8 @@ class ImageStudio(QScrollArea):
         """The LCM adapter that makes the Turbo look work, if it is installed."""
         candidates = []
         try:
-            import image_engine
-            home = getattr(image_engine, "engine_home", None)
-            if callable(home):
-                candidates.append(Path(str(home("image-studio"))) / "lora" / "lcm-sd15.safetensors")
+            from image_engine import image_home
+            candidates.append(image_home() / "lora" / "lcm-sd15.safetensors")
         except Exception:
             pass
         local = Path(os.environ.get("LOCALAPPDATA") or "")
@@ -469,6 +475,10 @@ class ImageStudio(QScrollArea):
         self.pick.setVisible(shows_source)
         self.filename.setVisible(shows_source)
         self.strength.setEnabled(mode == "edit")
+        instruct = self.pipeline_pick.currentData() == "instruct-pix2pix"
+        self.image_guidance.setEnabled(mode == "edit" and instruct)
+        if instruct:
+            self.strength.setEnabled(False)
         self.fps.setEnabled(mode == "unremember")
         self.unmem_method.setVisible(mode == "unremember")
         self.unmem_depth.setEnabled(mode == "unremember")
@@ -566,7 +576,7 @@ class ImageStudio(QScrollArea):
             settings.update({"image_model_dir": self.model_dir.text().strip(),
                              "image_lora": self.lora.text().strip()})
             save_settings(settings)
-            self.start_job(ImageJob(shared | {"output": Path(name), "count": self.batch_count.value(), "embeddings":[self.embedding_pick.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.embedding_pick.count()) if self.embedding_pick.item(i).checkState()==Qt.CheckState.Checked]}))
+            self.start_job(ImageJob(shared | {"output": Path(name), "count": self.batch_count.value(), "image_guidance":self.image_guidance.value(), "embeddings":[self.embedding_pick.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.embedding_pick.count()) if self.embedding_pick.item(i).checkState()==Qt.CheckState.Checked]}))
 
     def start_job(self, job):
         owner = self.window()

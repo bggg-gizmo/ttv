@@ -59,7 +59,12 @@ def model_path(identifier: str) -> Path:
     if identifier == "dreamshaper-8":
         return engines() / "image-studio/model"
     if item["kind"] == "chat":
-        return engines() / "gguf/models" / item["file"]
+        path = engines() / "gguf/models" / item["file"]
+        if not path.exists():
+            shards = sorted(path.parent.glob(path.stem + "-00001-of-*.gguf"))
+            if shards:
+                return shards[0]
+        return path
     if item["kind"] == "lora":
         return engines() / "image-studio/lora" / item["file"]
     return engines() / "image-studio/models" / identifier
@@ -72,6 +77,13 @@ def installed(identifier: str) -> bool:
                 any((p / "unet").glob("*.safetensors")) and
                 any((p / "text_encoder").glob("*.safetensors")) and
                 any((p / "vae").glob("*.safetensors")))
+    if "-00001-of-" in p.name:
+        import re
+        match = re.fullmatch(r"(.+)-00001-of-(\d{5})\.gguf", p.name)
+        if not match:
+            return False
+        count = int(match[2])
+        return count > 0 and all((p.parent / f"{match[1]}-{index:05d}-of-{count:05d}.gguf").is_file() for index in range(1,count+1))
     return p.is_file() and p.stat().st_size > 1_000_000
 
 
@@ -151,7 +163,31 @@ def install(identifier, progress=lambda *_:None, cancelled=lambda:False):
     if item["kind"] == "image":
         (target / ".ttv-model.json").write_text(json.dumps(dict(id=identifier,**item)),encoding="utf-8")
     progress(1.,item["name"] + " installed")
+    install_model_card(identifier, cancelled)
     return target
+
+
+def install_model_card(identifier, cancelled=lambda:False):
+    """Keep publisher documentation separately, including for single-file GGUFs."""
+    item = MODELS[identifier]
+    root = engines() / "model-cards" / identifier
+    root.mkdir(parents=True, exist_ok=True)
+    data = json_url(f"https://huggingface.co/api/models/{item['repo']}/revision/{item['revision']}?blobs=true")
+    records = []
+    for entry in data["siblings"]:
+        name = entry["rfilename"]
+        # Repository text only; never repository code or arbitrary external links.
+        if "/" in name or not (name.lower().startswith(("license", "licence", "notice", "use_policy", "acceptable_use")) or name.lower() == "readme.md"):
+            continue
+        if entry.get("size", 0) > 2 * 1024**2:
+            continue
+        path = root / name
+        download(f"https://huggingface.co/{item['repo']}/resolve/{item['revision']}/{name}", path,
+                 entry.get("size", 0), entry.get("lfs", {}).get("sha256"), cancelled=cancelled)
+        records.append(dict(file=name, sha256=digest(path)))
+    (root / "publisher.json").write_text(json.dumps(dict(id=identifier, repo=item["repo"], revision=item["revision"],
+            source=f"https://huggingface.co/{item['repo']}/tree/{item['revision']}", card_data=data.get("cardData", {}), files=records), indent=2), encoding="utf-8")
+    return root
 
 
 def llama_server() -> Path:

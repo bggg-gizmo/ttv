@@ -17,7 +17,10 @@ def verify(destination, serve=False):
     door = None
     try:
         from PySide6.QtWidgets import QApplication, QTabWidget
-        from main import Studio
+        import sys
+        Studio=getattr(sys.modules.get("__main__"),"Studio",None)
+        if Studio is None:
+            from main import Studio
         app = QApplication.instance() or QApplication([])
         window = Studio()
         tabs = window.findChild(QTabWidget, "studioTabs")
@@ -26,7 +29,7 @@ def verify(destination, serve=False):
         assert report["tabs"] == TAB_NAMES
         assert not window.phone.is_on
         window.close()
-        report["checks"].append("All six packaged Qt studios loaded")
+        report["checks"].append("All 15 native Qt studios loaded with phone access OFF")
 
         from phone_server import PhoneDoor, hash_passphrase
         from PIL import Image

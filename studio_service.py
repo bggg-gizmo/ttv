@@ -11,6 +11,7 @@ import threading
 import time
 import urllib.request
 import uuid
+from copy import deepcopy
 from persona_chat import PersonaLibrary
 
 ASSET_ID=re.compile(r"^[a-f0-9]{32}$")
@@ -168,6 +169,8 @@ class StudioService:
         known={m.get("file") for m in models}
         if gguf.is_dir():
             for path in gguf.glob("*.gguf"):
+                if "-of-" in path.stem:
+                    continue  # Built-in split models are already represented by their catalogue ID.
                 if path.name not in known:
                     models.append(dict(id="gguf:"+path.name,name=path.stem,kind="chat",family="gguf",installed=True,gib=round(path.stat().st_size/2**30,2)))
         # Custom GGUF and Diffusers models stay inside a selected local model library;
@@ -191,7 +194,7 @@ class StudioService:
                 raise ValueError("The queue is full; wait for a task to finish")
             identifier=uuid.uuid4().hex
             self.jobs[identifier]=dict(id=identifier,kind=request["kind"],status="queued",progress=0.,message="Queued",result=None,cancel=False,created=time.time(),events=[])
-            self.tasks.put((identifier,dict(request)))
+            self.tasks.put((identifier,deepcopy(request)))
             if self.thread is None or not self.thread.is_alive():
                 self.thread=threading.Thread(target=self._work,daemon=True,name="ttv-studio-jobs");self.thread.start()
             return dict(self.jobs[identifier])

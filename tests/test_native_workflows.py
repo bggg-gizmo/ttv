@@ -69,3 +69,21 @@ class NativeWorkflows(unittest.TestCase):
         self.assertEqual(result["model"],"coder");self.assertTrue(result["changed"])
         self.assertEqual(choose("Build a website","roleplay",models,enabled=False)["model"],"roleplay")
         models[1]["installed"]=False;self.assertEqual(choose("Build a website","roleplay",models)["model"],"roleplay")
+
+    def test_real_persona_and_user_avatars_are_circular_local_images(self):
+        import io
+        data=io.BytesIO();Image.new("RGB",(90,70),"teal").save(data,"PNG")
+        asset=self.window.local_studio.upload(data.getvalue(),"avatar.png")
+        pane=self.window.persona_studio
+        pane.card=pane.service.library.save(dict(pane.card,image=asset["id"],user_avatar=asset["id"],messages=[dict(role="user",content="Hello"),dict(role="assistant",content="Welcome back")]))
+        pane.show_card()
+        preview=pane.service.root/"avatar-previews"/(asset["id"]+".png")
+        with Image.open(preview) as image:
+            self.assertEqual(image.size,(80,80));self.assertEqual(image.getpixel((0,0))[3],0);self.assertEqual(image.getpixel((40,40))[3],255)
+        self.assertIn("avatar-previews",pane.history.toHtml())
+
+    def test_generated_website_assets_keep_linked_filenames(self):
+        from code_artifacts import extract
+        files=extract('```html\n<html><link href="theme.css"><script src="app.js"></script></html>\n```\n```css\nbody{color:teal}\n```\n```js\nconsole.log("ready");\n```')
+        self.assertEqual(set(files),{"index.html","theme.css","app.js"})
+        self.assertEqual(extract('<!doctype html><html>Hi</html>')["index.html"],'<!doctype html><html>Hi</html>')

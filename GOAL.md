@@ -23,6 +23,9 @@ This file expands the active thread goal with the user's latest corrections. No 
 
 ## Conversation and personas
 
+- Avatar-based Discord-style message rows: the persona image is its avatar, the user can choose their own avatar, and model handoffs show which participant/model answered.
+- Capability-based routing can bring an installed coding model into the same conversation for websites/code. Preserve conversation history and memory, show the route, retain manual model selection, and verify actual runnable website generation rather than model loading alone.
+
 - Separate general GGUF chat from persona creation/chat. Persona images are optional.
 - Persist complete conversation history; do not silently drop it at an arbitrary character count.
 - Provide token-aware context sizing, visible context usage, durable pinned memory and rolling-summary memory for long conversations. Retain editable character appearance, personality, scenario, examples and first message.
