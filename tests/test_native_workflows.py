@@ -70,6 +70,35 @@ class NativeWorkflows(unittest.TestCase):
         self.assertEqual(choose("Build a website","roleplay",models,enabled=False)["model"],"roleplay")
         models[1]["installed"]=False;self.assertEqual(choose("Build a website","roleplay",models)["model"],"roleplay")
 
+    def test_selected_chat_model_is_used_even_when_old_routing_flag_is_saved(self):
+        library=self.window.local_studio.library
+        card=library.save(dict(name="Selected",mode="chat",routing=True,auto_memory=False))
+        used=[]
+        def reply(messages,model_id,*args,**kwargs):used.append(model_id);return dict(text="Here is a page",context={},usage={})
+        with patch("persona_chat.complete",side_effect=reply):
+            library.chat(card["id"],"Build a website","dolphin-3b",lambda *_:None,lambda:False)
+        self.assertEqual(used,["dolphin-3b"])
+
+    def test_typing_indicator_does_not_rebuild_or_scroll_chat(self):
+        pane=self.window.chat_studio
+        pane.pending_text="A message awaiting an answer"
+        pane.show_card()
+        original=pane.history.toHtml()
+        pane.typing_label.show()
+        pane.update_typing()
+        self.assertEqual(pane.history.toHtml(),original)
+        self.assertIn("typing",pane.typing_label.text())
+
+    def test_bundled_lora_is_visible_as_a_named_choice(self):
+        adapter=self.root/"engines/image-studio/lora/Hyper-SD15-4steps-lora.safetensors"
+        adapter.parent.mkdir(parents=True);adapter.write_bytes(b"test")
+        pane=self.window.image_studio
+        pane.refresh_models()
+        index=pane.adapter_pick.findData(str(adapter))
+        self.assertGreaterEqual(index,0)
+        pane.adapter_pick.setCurrentIndex(index)
+        self.assertEqual(pane.lora.text(),str(adapter))
+
     def test_real_persona_and_user_avatars_are_circular_local_images(self):
         import io
         data=io.BytesIO();Image.new("RGB",(90,70),"teal").save(data,"PNG")

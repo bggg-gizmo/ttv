@@ -15,7 +15,7 @@ from pathlib import Path
 from portable_state import configure as configure_portable_storage
 configure_portable_storage()
 
-from PySide6.QtCore import Qt, QThread, QTimer, QUrl, Signal
+from PySide6.QtCore import Qt, QThread, QTimer, QUrl, Signal, QPropertyAnimation
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap, QLinearGradient
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PySide6.QtWidgets import (
@@ -2134,14 +2134,33 @@ def main() -> int:
         ensure_all(read_settings().get("output_root"))
     except Exception:
         pass
-    window = Studio()
-    window.show()
-    try:
-        import first_run
-        if first_run.needs_setup():
-            QTimer.singleShot(300, lambda: first_run.offer_setup(window))
-    except Exception:
-        pass
+    splash=QWidget(None,Qt.WindowType.FramelessWindowHint|Qt.WindowType.SplashScreen)
+    splash.setStyleSheet("background:#000000;color:#ffffff;")
+    splash.setFixedSize(370,300)
+    splash_layout=QVBoxLayout(splash)
+    emblem=QLabel();emblem.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    emblem.setPixmap(branded_pixmap().scaled(160,170,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
+    splash_layout.addWidget(emblem)
+    title=QLabel("BGGG  ·  TEXT TO VARIOUS");title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    splash_layout.addWidget(title)
+    splash.setWindowOpacity(0.0);splash.show()
+    fade=QPropertyAnimation(splash,b"windowOpacity",splash);fade.setDuration(850);fade.setStartValue(0.0);fade.setEndValue(1.0);fade.start()
+    if os.name=="nt":
+        try:
+            import winsound,wave,math
+            sound=io.BytesIO()
+            with wave.open(sound,"wb") as wav:
+                wav.setnchannels(1);wav.setsampwidth(2);wav.setframerate(22050)
+                wav.writeframes(b"".join(int(3500*math.sin(2*math.pi*(390+180*i/4410)*i/22050)*(1-i/4410)).to_bytes(2,"little",signed=True) for i in range(4410)))
+            winsound.PlaySound(sound.getvalue(),winsound.SND_MEMORY|winsound.SND_NODEFAULT)
+        except (OSError,RuntimeError):pass
+    def open_studio():
+        window=Studio();app.main_window=window;window.show();splash.close()
+        try:
+            import first_run
+            if first_run.needs_setup():QTimer.singleShot(300,lambda:first_run.offer_setup(window))
+        except Exception:pass
+    QTimer.singleShot(1000,open_studio)
     return app.exec()
 
 def _restore_worker_stdio() -> None:

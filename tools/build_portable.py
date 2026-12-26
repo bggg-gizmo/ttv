@@ -103,7 +103,7 @@ def stage(base, out, engines=None, reuse_runtime=False):
         if path.stem != "main":
             module(path.stem, path)
     site = Path(sys.prefix) / "Lib/site-packages"
-    for name in ("asyncssh", "cryptography", "cffi", "bcrypt", "pycparser"):
+    for name in ("asyncssh", "cryptography", "cffi", "bcrypt", "pycparser", "pypdf"):
         folder = site / name
         if not folder.is_dir():
             continue

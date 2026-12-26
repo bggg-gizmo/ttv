@@ -80,6 +80,19 @@ class ImagePanelWiringTests(unittest.TestCase):
         self.assertIn("cinematic photograph", prompt)
         self.assertIn("watercolour painting", prompt)
 
+    def test_selected_pipeline_reaches_worker_and_metadata_is_off_by_default(self):
+        import tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp,patch.dict(os.environ,{"TTV_ENGINE_ROOT":temp}):
+            folder=Path(temp)/"image-studio/models/selected-test"
+            folder.mkdir(parents=True);(folder/"model_index.json").write_text('{}')
+            panel=self.make_panel()
+            panel.pipeline_pick.addItem("Selected test pipeline","custom:selected-test")
+            panel.pipeline_pick.setCurrentIndex(panel.pipeline_pick.count()-1)
+            captured=self.capture_job(panel)
+            self.assertEqual(captured["settings"]["model_dir"],folder)
+            self.assertFalse(captured["settings"]["save_metadata"])
+
     def test_shape_reaches_width_and_height(self):
         panel = self.make_panel()
         panel.shape_pick.setCurrentIndex(panel.shape_pick.findData("Portrait 512x768"))

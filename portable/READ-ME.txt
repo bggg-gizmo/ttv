@@ -1,6 +1,9 @@
 TTV - TEXT TO VARIOUS - CPU / USB EDITION
 
 1. Double-click Start-TTV.cmd. Keep the app folder with the launcher.
+   If you prefer a local installation, run Install-TTV.ps1. The matching
+   Uninstall-TTV.ps1 removes the application and preserves data/ and OUTPUTS/
+   unless you explicitly pass -RemoveUserData.
 2. Choose a native desktop tab, or use the Choose a tool menu. The phone server
    stays OFF until you explicitly enable it. Desktop tools work offline directly.
 3. Use Models to inspect installed models or import compatible local models.

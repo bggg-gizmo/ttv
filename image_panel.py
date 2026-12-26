@@ -151,13 +151,15 @@ class ImageStudio(QScrollArea):
         adapter_row = QHBoxLayout()
         adapter_row.addWidget(QLabel("Installed adapters"))
         self.adapter_pick = QComboBox()
-        self.adapter_pick.addItem("Choose an adapter…", "")
+        self.adapter_pick.addItem("No LoRA (base model)", "")
         for path in adapters:
             self.adapter_pick.addItem(path.stem, str(path))
         self.adapter_pick.currentIndexChanged.connect(
-            lambda: self.lora.setText(self.adapter_pick.currentData() or self.lora.text()))
+            lambda: self.lora.setText(self.adapter_pick.currentData() or ""))
         adapter_row.addWidget(self.adapter_pick, 1)
         layout.addLayout(adapter_row)
+        selected_adapter=self.adapter_pick.findData(self.lora.text().strip())
+        if selected_adapter>=0:self.adapter_pick.setCurrentIndex(selected_adapter)
         self.embedding_pick=QListWidget();self.embedding_pick.setMaximumHeight(95)
         layout.addWidget(QLabel("Textual inversion embeddings · include the displayed token in your prompt"))
         layout.addWidget(self.embedding_pick)
@@ -417,8 +419,12 @@ class ImageStudio(QScrollArea):
         self.pipeline_pick.blockSignals(False)
         if found>=0 and previous:self.choose_pipeline()
         if hasattr(self,"adapter_pick"):
-            self.adapter_pick.clear();self.adapter_pick.addItem("Choose an adapter…","")
+            selected=self.lora.text().strip();self.adapter_pick.blockSignals(True)
+            self.adapter_pick.clear();self.adapter_pick.addItem("No LoRA (base model)","")
             for path in self.installed_loras():self.adapter_pick.addItem(path.stem,str(path))
+            index=self.adapter_pick.findData(selected)
+            if index>=0:self.adapter_pick.setCurrentIndex(index)
+            self.adapter_pick.blockSignals(False)
 
     def choose_pipeline(self):
         from studio_models import MODELS, model_path
@@ -450,6 +456,12 @@ class ImageStudio(QScrollArea):
     def installed_loras(self) -> list[Path]:
         """Adapters present in the image engine's lora folder."""
         folders = []
+        found: list[Path] = []
+        try:
+            from studio_models import MODELS,model_path
+            found.extend(model_path(identifier) for identifier,item in MODELS.items() if item["kind"]=="lora" and model_path(identifier).is_file())
+        except Exception:
+            pass
         try:
             from image_engine import image_home
             folders.append(image_home() / "lora")
@@ -457,11 +469,10 @@ class ImageStudio(QScrollArea):
             pass
         local = Path(os.environ.get("LOCALAPPDATA") or "")
         folders.append(local / "BGGremlinGroup" / "TTV" / "engines" / "image-studio" / "lora")
-        found: list[Path] = []
         for folder in folders:
             if folder.is_dir():
                 found.extend(sorted(path for path in folder.glob("*.safetensors") if path.is_file()))
-        return found
+        return list(dict.fromkeys(found))
 
     def bundled_lcm_lora(self) -> Path | None:
         """The LCM adapter that makes the Turbo look work, if it is installed."""

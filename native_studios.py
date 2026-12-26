@@ -10,7 +10,7 @@ from PySide6.QtCore import Qt,QThread,QTimer,Signal,QUrl,QRectF
 from PySide6.QtGui import QDesktopServices,QImage,QPixmap,QPainter,QPen,QColor,QMovie
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QLabel,QPushButton,
     QProgressBar,QPlainTextEdit,QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QCheckBox,QFileDialog,
-    QMessageBox,QScrollArea,QListWidget,QListWidgetItem,QSplitter,QGroupBox,QDialog,QColorDialog,QTextBrowser)
+    QMessageBox,QScrollArea,QListWidget,QListWidgetItem,QSplitter,QGroupBox,QDialog,QColorDialog,QTextBrowser,QInputDialog)
 
 
 TAB_NAMES=["Voiceover Studio","Character Actor Studio","Avatar Studio","Image Studio","Print Studio",
@@ -122,7 +122,7 @@ class NativePane(QWidget):
 
 class ChatPane(NativePane):
     def __init__(self,owner,persona=False):
-        self.persona=persona;self.card=None;self.pending_text="";self.typing_step=0
+        self.persona=persona;self.card=None;self.pending_text="";self.typing_step=0;self.attachment=None
         super().__init__(owner,"Personas" if persona else "GGUF Chat",
             "Choose a local model, start a conversation and type. Images and phone access are optional.")
         row=QHBoxLayout();self.saved=QComboBox();row.addWidget(self.saved,1)
@@ -182,8 +182,12 @@ class ChatPane(NativePane):
         for i in range(self.body.count()):
             if self.body.itemAt(i).layout() is row:self.body.takeAt(i);row.setParent(None);break
         self.layout().insertWidget(1,self.message)
+        self.typing_label=QLabel();self.typing_label.setStyleSheet("color:#b17bff;padding:2px 8px;")
+        self.typing_label.hide();self.layout().insertWidget(2,self.typing_label)
         model_row=QHBoxLayout();model_row.addWidget(self.models,1);model_row.addWidget(self.coder_button)
-        self.layout().insertLayout(2,model_row);self.layout().insertLayout(3,row)
+        button("Attach file…",self.attach_file,model_row)
+        button("Read webpage…",self.attach_webpage,model_row)
+        self.layout().insertLayout(3,model_row);self.layout().insertLayout(4,row)
         self.typing_timer=QTimer(self);self.typing_timer.timeout.connect(self.update_typing)
         self.refresh_models();self.refresh_saved()
         if self.saved.count():self.load_selected()
@@ -200,6 +204,17 @@ class ChatPane(NativePane):
         if index<0:self.error("Install the coding model in Models first");return
         self.models.setCurrentIndex(index)
         self.status.setText("Selected coding model for the next reply")
+    def attach_file(self):
+        path,_=QFileDialog.getOpenFileName(self,"Choose one local document","","Documents (*.pdf *.json *.txt *.md *.py *.js *.ts *.html *.css *.csv *.xml *.yaml *.yml)")
+        if path:self.attachment=Path(path);self.status.setText("Attached for next message: "+self.attachment.name)
+    def attach_webpage(self):
+        url,accepted=QInputDialog.getText(self,"Read a public webpage","HTTPS page address")
+        if accepted and url:
+            from web_context import read_page
+            self.run_local(lambda progress,cancelled:read_page(url),lambda content:self.add_page(content))
+    def add_page(self,content):
+        self.message.setPlainText(self.message.toPlainText()+content)
+        self.status.setText("Webpage text added to the message. Review it before sending.")
     def refresh_saved(self):
         selected=self.card.get("id") if self.card else None;self.saved.blockSignals(True);self.saved.clear()
         for card in self.service.library.list():
@@ -225,7 +240,6 @@ class ChatPane(NativePane):
         visible=list(c.get("messages",[]))
         if self.pending_text:
             visible.append(dict(role="user",content=self.pending_text))
-            visible.append(dict(role="assistant",content="."*((self.typing_step%3)+1),sender=c["name"]+" is typing"))
         for m in visible:
             user=m["role"]=="user";avatar=c.get("user_avatar" if user else "image","");picture=""
             try:
@@ -267,21 +281,25 @@ class ChatPane(NativePane):
         try:
             if not self.models.currentData():raise ValueError("Install or import a GGUF in Models first")
             text=self.message.toPlainText()
+            if self.attachment:
+                from document_context import read_document
+                text+=read_document(self.attachment)
             if not text.strip():return
             self.save();self.watch(dict(kind="chat",persona=self.card["id"],text=text,model=self.models.currentData(),role="user" if self.role.currentIndex()==0 else "narrator"),self.chat_done)
-            self.pending_text=text;self.typing_step=0;self.show_card();self.typing_timer.start(450);self.message.clear()
+            self.pending_text=text;self.attachment=None;self.typing_step=0;self.show_card();self.typing_label.setText(self.card["name"]+" is typing .");self.typing_label.show();self.typing_timer.start(450);self.message.clear()
         except Exception as error:self.error(str(error))
     def update_typing(self):
-        if self.pending_text:self.typing_step+=1;self.show_card()
+        if self.pending_text:self.typing_step+=1;self.typing_label.setText(self.card["name"]+" is typing "+"."*((self.typing_step%3)+1))
         else:self.typing_timer.stop()
     def error(self,message):
         self.pending_text=""
+        self.typing_label.hide()
         if hasattr(self,"typing_timer"):self.typing_timer.stop()
         if self.card and self.card.get("id"):
             self.card=self.service.library.get(self.card["id"]);self.show_card()
         super().error(message)
     def chat_done(self,card):
-        self.pending_text="";self.typing_timer.stop();self.card=card;self.refresh_saved();self.show_card();self.export()
+        self.pending_text="";self.typing_timer.stop();self.typing_label.hide();self.card=card;self.refresh_saved();self.show_card();self.export()
     def generate_persona(self):
         try:
             if not self.models.currentData():raise ValueError("Install or import a GGUF in Models first")
@@ -331,6 +349,8 @@ class ChatPane(NativePane):
 class ModelsPane(NativePane):
     def __init__(self,owner):
         super().__init__(owner,"Models and tensors","Install CPU model packs or import GGUF, SD 1.5 safetensors checkpoints, LoRAs, embeddings and complete Diffusers pipelines.")
+        note=QLabel("Q4 and Q3 are separate quantized files. Q4 generally retains more quality; Q3 uses less RAM. Only installed variants appear in chat. Choose the exact model beside the chat composer.")
+        note.setWordWrap(True);self.body.addWidget(note)
         self.list=QListWidget();self.list.setMinimumHeight(280);self.body.addWidget(self.list)
         row=QHBoxLayout();button("Refresh",self.refresh,row);button("Install selected model",self.install,row)
         button("Import model / tensor file…",self.import_file,row);button("Import pipeline folder…",self.import_folder,row);self.body.addLayout(row)
@@ -434,22 +454,33 @@ class MemeCanvas(QLabel):
         point=self.point(event)
         if point is None:return
         if self.editor.draw.isChecked():
-            stroke=dict(points=[point],color=self.editor.color,size=4);self.editor.drawings.append(stroke);self.drag=("draw",stroke)
+            stroke=dict(points=[point],color=self.editor.color,size=4);self.editor.drawings.append(stroke);self.drag=("draw",stroke,point,None)
         else:
             for image in reversed(self.editor.images):
                 if image["x"]<=point[0]<=image["x"]+image["w"] and image["y"]<=point[1]<=image["y"]+image["h"]:
-                    self.drag=("resize" if point[0]>image["x"]+image["w"]-.05 else "image",image);return
-            i=self.editor.layers.currentRow()
-            if i>=0:
-                layer=self.editor.texts[i];layer.update(x=point[0],y=point[1],anchor="top");self.drag=("text",layer)
+                    handle=abs(point[0]-(image["x"]+image["w"]))<.035 and abs(point[1]-(image["y"]+image["h"]))<.035
+                    self.drag=("resize" if handle else "image",image,point,(image["x"],image["y"],image["w"],image["h"]))
+                    return
+            for index in range(len(self.editor.texts)-1,-1,-1):
+                layer=self.editor.texts[index];half=layer.get("w",.94)/2
+                if layer["x"]-half<=point[0]<=layer["x"]+half and layer["y"]<=point[1]<=layer["y"]+.18:
+                    self.editor.layers.setCurrentRow(index)
+                    handle=abs(point[0]-(layer["x"]+half))<.035 and abs(point[1]-(layer["y"]+.18))<.035
+                    self.drag=("resize-text" if handle else "text",layer,point,(layer["x"],layer["y"],layer.get("w",.94),layer.get("size",48)))
+                    return
         self.editor.preview()
     def mouseMoveEvent(self,event):
         point=self.point(event)
         if not self.drag or point is None:return
-        mode,layer=self.drag
+        mode,layer,start,original=self.drag
         if mode=="draw":layer["points"].append(point)
-        elif mode=="resize":layer.update(w=max(.03,point[0]-layer["x"]),h=max(.03,point[1]-layer["y"]))
-        else:layer.update(x=point[0],y=point[1])
+        elif mode=="resize":layer.update(w=max(.03,min(1-original[0],original[2]+point[0]-start[0])),h=max(.03,min(1-original[1],original[3]+point[1]-start[1])))
+        elif mode=="resize-text":
+            layer["w"]=max(.1,min(1,original[2]+2*(point[0]-start[0])))
+            layer["size"]=max(8,min(200,round(original[3]*(1+4*(point[1]-start[1])))))
+            self.editor.text_width.blockSignals(True);self.editor.text_width.setValue(round(layer["w"]*100));self.editor.text_width.blockSignals(False)
+            self.editor.font_size.blockSignals(True);self.editor.font_size.setValue(layer["size"]);self.editor.font_size.blockSignals(False)
+        else:layer.update(x=max(0,min(1,original[0]+point[0]-start[0])),y=max(0,min(1,original[1]+point[1]-start[1])))
         self.editor.preview()
     def mouseReleaseEvent(self,event):self.drag=None
     def paintEvent(self,event):
@@ -457,6 +488,16 @@ class MemeCanvas(QLabel):
         if not pix:return super().paintEvent(event)
         scale=min(self.width()/pix.width(),self.height()/pix.height());w,h=pix.width()*scale,pix.height()*scale
         painter=QPainter(self);painter.drawPixmap(QRectF((self.width()-w)/2,(self.height()-h)/2,w,h),pix,QRectF(pix.rect()))
+        left,top=(self.width()-w)/2,(self.height()-h)/2
+        for index,layer in enumerate(self.editor.texts):
+            painter.setPen(QPen(QColor("#ffd166" if index==self.editor.layers.currentRow() else "#aa82ef"),2))
+            box=QRectF(left+(layer["x"]-layer.get("w",.94)/2)*w,top+layer["y"]*h,layer.get("w",.94)*w,.18*h)
+            painter.drawRect(box)
+            painter.fillRect(QRectF(box.right()-6,box.bottom()-6,12,12),QColor("#ffd166"))
+        for layer in self.editor.images:
+            painter.setPen(QPen(QColor("#57d9be"),2))
+            box=QRectF(left+layer["x"]*w,top+layer["y"]*h,layer["w"]*w,layer["h"]*h)
+            painter.drawRect(box);painter.fillRect(QRectF(box.right()-6,box.bottom()-6,12,12),QColor("#57d9be"))
 
 
 class MemePane(NativePane):
@@ -514,7 +555,7 @@ class MemePane(NativePane):
         if not 0<=index<len(self.texts):return
         self.loading=True;t=self.texts[index];self.caption.setPlainText(t["text"]);self.font.setCurrentText(t.get("font","impact"));self.font_size.setValue(t["size"])
         self.stroke.setValue(t.get("stroke",3));self.upper.setChecked(t.get("uppercase",True));self.color=t.get("color","#ffffff");self.outline=t.get("outline","#000000")
-        self.alignment.setCurrentText(t.get("align","center").title());self.text_width.setValue(round(t.get("w",.94)*100));self.line_spacing.setValue(t.get("spacing",4));self.loading=False
+        self.alignment.setCurrentText(t.get("align","center").title());self.text_width.setValue(round(t.get("w",.94)*100));self.line_spacing.setValue(t.get("spacing",4));self.loading=False;self.canvas.update()
     def update_layer(self,*_):
         if self.loading:return
         i=self.layers.currentRow()

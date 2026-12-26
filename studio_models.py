@@ -23,6 +23,9 @@ MODELS = {
     "dolphin-3b": dict(name="Dolphin 3.0 3B Q4 · uncensored GGUF", kind="chat", family="gguf", gib=1.89,
         repo="bartowski/Dolphin3.0-Llama3.2-3B-GGUF", revision="ac6b1ee98e3864ebd5998216f800a07d74b166b5",
         file="Dolphin3.0-Llama3.2-3B-Q4_K_M.gguf", unrestricted=True,capabilities=["chat","roleplay"],priority=20),
+    "dolphin-3b-q3": dict(name="Dolphin 3.0 3B Q3 · smaller GGUF", kind="chat", family="gguf", gib=1.57,
+        repo="bartowski/Dolphin3.0-Llama3.2-3B-GGUF", revision="ac6b1ee98e3864ebd5998216f800a07d74b166b5",
+        file="Dolphin3.0-Llama3.2-3B-Q3_K_M.gguf", unrestricted=True,capabilities=["chat","roleplay"],priority=10),
     "epic-realism": dict(name="epiCRealism · unfiltered SD 1.5", kind="image", family="sd15", gib=3.98,
         repo="emilianJR/epiCRealism", revision="6522cf856b8c8e14638a0aaa7bd89b1b098aed17", unrestricted=True),
     "dreamshaper-8": dict(name="DreamShaper 8", kind="image", family="sd15", gib=2.,
@@ -203,7 +206,7 @@ def install_model_card(identifier, cancelled=lambda:False):
         download(f"https://huggingface.co/{item['repo']}/resolve/{item['revision']}/{name}", path,
                  entry.get("size", 0), entry.get("lfs", {}).get("sha256"), cancelled=cancelled)
         records.append(dict(file=name, sha256=digest(path)))
-    if identifier == "dolphin-3b":
+    if identifier in ("dolphin-3b","dolphin-3b-q3"):
         # The quantizer's repository links to its base license instead of shipping it.
         upstream=json_url("https://api.github.com/repos/meta-llama/llama-models/commits/main")["sha"]
         for name in ("LICENSE", "USE_POLICY.md"):

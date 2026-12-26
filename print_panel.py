@@ -76,6 +76,11 @@ class PrintStudio(QScrollArea):
         self.mode.addItem("Depth relief · subject stands out (needs depth model)", "depth")
         layout.addWidget(QLabel("Shape of the print"))
         layout.addWidget(self.mode)
+        self.detail=QComboBox()
+        for value in (160,240,384,512,768):self.detail.addItem(f"{value}px · {'fast' if value<=240 else 'detailed' if value<=512 else 'maximum / slow'}",value)
+        self.detail.setCurrentIndex(3)
+        layout.addWidget(QLabel("Mesh detail (limited by the source image)"))
+        layout.addWidget(self.detail)
 
         self.pick = QPushButton("Choose source image…")
         self.pick.clicked.connect(self.choose_source)
@@ -155,10 +160,11 @@ class PrintStudio(QScrollArea):
                     "width_mm": self.width_mm.value(), "mode": mode}
         if mode == "depth":
             settings.update({"base_mm": self.min_mm.value(),
-                             "depth_mm": max(0.5, self.max_mm.value() - self.min_mm.value())})
+                             "depth_mm": max(0.5, self.max_mm.value() - self.min_mm.value()),
+                             "samples":self.detail.currentData()})
         else:
             settings.update({"min_mm": self.min_mm.value(), "max_mm": self.max_mm.value(),
-                             "invert": self.invert.isChecked()})
+                             "invert": self.invert.isChecked(),"max_pixels":self.detail.currentData()})
         self.make.setEnabled(False)
         self.status.setText("Building geometry…")
         self.job = PrintJob(settings)

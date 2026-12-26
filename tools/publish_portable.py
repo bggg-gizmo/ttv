@@ -207,7 +207,7 @@ if __name__ == "__main__":
         else:
             sources = [root/"app/engines/image-studio/models"/args.model]
     else:
-        sources = [root/"app/BGGremlin-TTV.exe", root/"app/build-manifest.json", root/"app/_internal/webstudio", root/"app/_internal/image_worker.py", root/"Start-TTV.cmd", root/"Setup-Phone.cmd", root/"READ-ME.txt", root/"installers", root/"android"]
+        sources = [root/"app/BGGremlin-TTV.exe", root/"app/build-manifest.json", root/"app/_internal/webstudio", root/"app/_internal/image_worker.py", root/"Start-TTV.cmd", root/"Setup-Phone.cmd", root/"Install-TTV.ps1", root/"Uninstall-TTV.ps1", root/"READ-ME.txt", root/"installers", root/"android"]
     if any(not source.exists() for source in sources):
         raise FileNotFoundError("A component is not fully staged")
     name = "TTV-"+args.component+("-"+args.model if args.model else "")

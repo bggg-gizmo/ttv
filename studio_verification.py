@@ -28,6 +28,10 @@ def verify(destination, serve=False):
         from native_studios import TAB_NAMES
         assert report["tabs"] == TAB_NAMES
         assert not window.phone.is_on
+        adapters=window.image_studio.adapter_pick
+        report["image_adapters"]=[adapters.itemText(i) for i in range(1,adapters.count())]
+        assert any("Hyper-SD15" in name for name in report["image_adapters"]),report["image_adapters"]
+        report["checks"].append("Bundled LoRA appears in the native Image Studio dropdown")
         window.close()
         report["checks"].append("All 15 native Qt studios loaded with phone access OFF")
 
@@ -69,6 +73,11 @@ def verify(destination, serve=False):
             (destination / "packaged-meme.png").write_bytes(response.read())
         render_gif([door.service.resolve(a["id"]) for a in frames], destination / "packaged-animation.gif", {"width": 160, "delay": 100, "pingpong": True})
         report["checks"].append("Actual uploads, queued meme PNG and animated GIF exports")
+        from document_context import read_document
+        sample=destination/"test-document.json";sample.write_text('{"project":"TTV"}',encoding="utf-8")
+        assert "TTV" in read_document(sample)
+        import pypdf
+        report["checks"].append("Packaged document reader and PDF dependency loaded")
         import studio_models
         report["models"] = [{"id": m["id"], "installed": m["installed"]} for m in studio_models.catalogue()]
         from image_engine import image_python

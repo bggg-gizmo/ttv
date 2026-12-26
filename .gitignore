@@ -53,3 +53,10 @@ _build/
 .private/
 android/build/
 OUTPUTS/
+IMAGE_OUT/
+VOICE_OUT/
+VIDEO_OUT/
+PRINT_OUT/
+MEME_OUT/
+GIF_OUT/
+CHAT_OUT/
