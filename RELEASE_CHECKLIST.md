@@ -13,6 +13,7 @@ Status: **in progress; no release copy until every item and the original specs p
 - [ ] User profile for local assistants and characters.
 - [ ] Installer and uninstaller on USB; smoke test passed, full installation/peer test pending.
 - [ ] Complete PII/network/private-media scan of source, USB release packs, and Git history before public release.
+  - Generated image outputs containing an owner-specific path were removed from the current Git tree while local copies were retained. Older commits still need a private-history audit; the full-spectrum requirements prohibit rewriting history without explicit authorization.
 - [ ] Publish complete, restorable source and model/runtime release packs to GitHub; verify checksums and extracted run.
 - [ ] Actual phone or Android-emulator remote pairing/access test, with local server opt-in only.
 
