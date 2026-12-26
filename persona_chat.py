@@ -169,7 +169,7 @@ class PersonaLibrary:
             identifier=card.get("id") or uuid.uuid4().hex
             target=self._path(identifier)
             old=self.get(identifier) if target.exists() else {}
-            result={**old,**{k:card[k] for k in ("name","description","personality","scenario","first_mes","mes_example","image","mode","system_prompt","memory","summary","summarized_count","auto_memory","context_tokens","max_tokens","temperature","model","context_info","usage","user_avatar","routing","unrestricted_only","last_route") if k in card}}
+            result={**old,**{k:card[k] for k in ("name","description","personality","scenario","first_mes","mes_example","image","mode","system_prompt","memory","summary","summarized_count","auto_memory","context_tokens","max_tokens","temperature","model","context_info","usage","user_avatar","routing","allow_handoffs","unrestricted_only","last_route") if k in card}}
             result.update(id=identifier,name=str(result.get("name") or "New character")[:100])
             for key in ("description","personality","scenario","first_mes","mes_example"):
                 result[key]=str(result.get(key,""))[:12000]
@@ -211,9 +211,9 @@ class PersonaLibrary:
         if not text.strip():raise ValueError("Enter a message")
         from model_router import choose
         from studio_models import catalogue
-        # The model selected beside the composer always owns the turn. A user
-        # can select the coding model explicitly without silently swapping it.
-        route=choose(text,model_id,catalogue(),False,card.get("unrestricted_only",True))
+        # The selected model owns the turn unless this conversation explicitly
+        # enables coding handoffs. Older routing flags never opt a user in.
+        route=choose(text,model_id,catalogue(),card.get("allow_handoffs",False),card.get("unrestricted_only",True))
         inference_model=route["model"]
         progress(.02,"Model route: "+route["reason"])
         context_tokens=max(1024,min(16384,int(card.get("context_tokens",8192))))

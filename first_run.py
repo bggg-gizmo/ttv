@@ -38,10 +38,10 @@ def ensure_contract(parent=None) -> bool:
     """A first-run, local use agreement; declining closes the desktop app."""
     if not needs_contract():return True
     from PySide6.QtWidgets import QDialog,QDialogButtonBox,QLabel,QVBoxLayout
-    dialog=QDialog(parent);dialog.setWindowTitle("TTV · Don't be evil")
+    dialog=QDialog(parent);dialog.setWindowTitle("Don't Be Evil")
     dialog.setMinimumWidth(560)
     layout=QVBoxLayout(dialog)
-    heading=QLabel("Don't be evil");heading.setStyleSheet("font-size:20px;font-weight:700")
+    heading=QLabel("Don't Be Evil");heading.setStyleSheet("font-size:20px;font-weight:700")
     layout.addWidget(heading)
     body=QLabel("Use voice, face, image and automation tools only where you have permission. "
                 "Respect privacy, other people's work and the files you choose to give the app. "

@@ -91,6 +91,19 @@ class NativeWorkflows(unittest.TestCase):
             library.chat(card["id"],"Build a website","dolphin-3b",lambda *_:None,lambda:False)
         self.assertEqual(used,["dolphin-3b"])
 
+    def test_coding_handoff_requires_a_new_explicit_opt_in(self):
+        library=self.window.local_studio.library
+        card=library.save(dict(name="Opted in",mode="chat",allow_handoffs=True,auto_memory=False))
+        used=[]
+        models=[dict(id="dolphin-3b",name="Dolphin",kind="chat",installed=True,unrestricted=True,capabilities=["chat"],priority=20),
+                dict(id="coder-7b-unrestricted",name="Coder",kind="chat",installed=True,unrestricted=True,capabilities=["code"],priority=30)]
+        def reply(messages,model_id,*args,**kwargs):used.append(model_id);return dict(text="<html>Done</html>",context={},usage={})
+        with patch("persona_chat.complete",side_effect=reply),patch("studio_models.catalogue",return_value=models):
+            updated=library.chat(card["id"],"Build a website with CSS","dolphin-3b",lambda *_:None,lambda:False)
+        self.assertEqual(used,["coder-7b-unrestricted"])
+        self.assertTrue(updated["last_route"]["changed"])
+        self.assertEqual(updated["messages"][-1]["model"],"coder-7b-unrestricted")
+
     def test_typing_indicator_does_not_rebuild_or_scroll_chat(self):
         pane=self.window.chat_studio
         pane.pending_text="A message awaiting an answer"

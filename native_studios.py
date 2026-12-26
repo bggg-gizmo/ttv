@@ -132,7 +132,7 @@ class ChatPane(NativePane):
         self.active_model=QLabel("Select a model")
         self.body.addWidget(self.active_model)
         self.models.currentIndexChanged.connect(lambda:self.active_model.setText("Selected model: "+self.models.currentText()))
-        self.routing=QCheckBox("Use selected model for every reply");self.routing.setChecked(True);self.routing.setEnabled(False);self.body.addWidget(self.routing)
+        self.routing=QCheckBox("Allow visible coding-model handoffs for this chat");self.routing.setChecked(False);self.body.addWidget(self.routing)
         self.unrestricted=QCheckBox("Use uncensored models for automatic handoffs");self.unrestricted.setChecked(True);self.body.addWidget(self.unrestricted)
         self.name=QLineEdit();self.name.setPlaceholderText("Conversation / character name");self.body.addWidget(self.name)
         self.system=QPlainTextEdit();self.system.setPlaceholderText("System prompt" if not persona else "Character appearance, personality, backstory and scenario")
@@ -228,7 +228,7 @@ class ChatPane(NativePane):
     def show_card(self):
         if not self.card:return
         c=self.card;self.name.setText(c["name"])
-        self.routing.setChecked(True);self.unrestricted.setChecked(c.get("unrestricted_only",True))
+        self.routing.setChecked(c.get("allow_handoffs",False));self.unrestricted.setChecked(c.get("unrestricted_only",True))
         if self.persona:
             self.system.setPlainText(c.get("description",""))
             for key,field in self.persona_fields.items():field.setPlainText(c.get(key,""))
@@ -265,7 +265,7 @@ class ChatPane(NativePane):
     def save(self):
         if not self.card:self.new()
         c=dict(self.card,name=self.name.text() or "New chat",memory=self.memory.toPlainText(),summary=self.summary.toPlainText(),
-            context_tokens=self.context.value(),max_tokens=self.reply.value(),temperature=self.temperature.value(),auto_memory=self.auto_memory.isChecked(),model=self.models.currentData() or "",routing=self.routing.isChecked(),unrestricted_only=self.unrestricted.isChecked())
+            context_tokens=self.context.value(),max_tokens=self.reply.value(),temperature=self.temperature.value(),auto_memory=self.auto_memory.isChecked(),model=self.models.currentData() or "",allow_handoffs=self.routing.isChecked(),unrestricted_only=self.unrestricted.isChecked())
         if self.persona:
             c["description"]=self.system.toPlainText()
             for key,field in self.persona_fields.items():c[key]=field.toPlainText()

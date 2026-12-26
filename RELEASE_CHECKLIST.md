@@ -33,6 +33,7 @@ Status: **in progress; no release copy until every item and the original specs p
 ## Chat, personas and local agents
 
 - [ ] Selected GGUF always runs; model and quantization displayed in chat. Verify coding and unrestricted models on realistic prompts.
+  - A new coding-handoff toggle defaults off; source tests prove legacy routing flags do not override an exact selection and that explicit opt-in records the coding model used. Packaged end-to-end website generation remains open.
 - [ ] Preserve readable scroll during typing; cycle dots without rebuilding/flashing transcript. Show user's message immediately and stream response text as generated.
 - [ ] Persona generation actually returns, persists, and opens a usable conversation; verify on installed model.
 - [ ] Full saved history, pinned/rolling memory, compact context, visible token use, and profile recall across chats; verify long sessions.
