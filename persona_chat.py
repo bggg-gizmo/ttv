@@ -189,13 +189,20 @@ class PersonaLibrary:
 
     def generate(self,context,instructions,model_id,progress,cancelled,image=""):
         text=complete([
-            {"role":"system","content":"Create a fictional roleplay character. Return ONLY JSON with keys name, description, personality, scenario, first_mes, mes_example. Give specific appearance, backstory, motivations and distinct dialogue. The image context is its generation prompt or a user description; do not claim to have visually inspected a photo."},
+            {"role":"system","content":"Create a fictional roleplay character. Return ONLY JSON with keys name, first_mes, description, personality, scenario, mes_example. Write first_mes as the character's substantial opening line. Give specific appearance, backstory, motivations and distinct dialogue. The image context is its generation prompt or a user description; do not claim to have visually inspected a photo."},
             {"role":"user","content":f"Image context: {context[:6000]}\nExtra instructions: {instructions[:4000]}"}
-        ],model_id,progress,cancelled,max_tokens=768)
+        ],model_id,progress,cancelled,max_tokens=1024)
         try:card=json.loads(text[text.index("{"):text.rindex("}")+1])
         except (ValueError,TypeError):
             raise RuntimeError("The model returned an invalid character card. Retry, select the larger model, or enter a persona manually.")
         if not isinstance(card,dict):raise ValueError("The model returned no character card")
+        name=str(card.get("name") or "New character").strip()
+        opening=str(card.get("first_mes") or "").strip()
+        if not opening:
+            opening=f"Hello, I'm {name}. {str(card.get('description') or context).strip()[:300]} What brings you here?"
+        card["first_mes"]=opening
+        card["messages"]=[dict(role="assistant",content=opening,sender=name,model=model_id)]
+        card["mode"]="persona"
         card["image"]=image
         return self.save(card)
 

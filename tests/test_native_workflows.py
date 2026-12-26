@@ -114,6 +114,15 @@ class NativeWorkflows(unittest.TestCase):
         self.assertEqual(card["extra"]["asset_id"],asset["id"])
         self.assertEqual(card["cloning"]["method"],"reference conditioning, no retraining")
 
+    def test_generated_persona_opens_a_visible_conversation(self):
+        library=self.window.local_studio.library
+        with patch("persona_chat.complete",return_value='{"name":"Gardie","description":"A rooftop gardener"}'):
+            card=library.generate("robot gardener","","dolphin-3b",lambda *_:None,lambda:False)
+        self.assertTrue(card["first_mes"])
+        self.assertEqual(card["mode"],"persona")
+        self.assertEqual(card["messages"][0]["content"],card["first_mes"])
+        self.assertEqual(card["messages"][0]["model"],"dolphin-3b")
+
     def test_real_persona_and_user_avatars_are_circular_local_images(self):
         import io
         data=io.BytesIO();Image.new("RGB",(90,70),"teal").save(data,"PNG")
