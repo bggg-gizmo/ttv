@@ -54,11 +54,20 @@ def sha(path):
     return digest.hexdigest()
 
 
-def prepare(root, name, sources, exclude=()):
+def prepare(root, name, sources, exclude=(), force=False):
     release = root / "release-files"
     release.mkdir(exist_ok=True)
     archive = release / (name+".zip")
     manifest_path = release / (name+".json")
+    if force:
+        if manifest_path.exists():
+            old=json.loads(manifest_path.read_text())
+            for part in old.get("parts",[]):
+                previous=release/part["name"]
+                if previous.parent==release and previous.name.startswith(name+".zip"):
+                    previous.unlink(missing_ok=True)
+            manifest_path.unlink()
+        archive.unlink(missing_ok=True)
     if manifest_path.exists():
         cached=json.loads(manifest_path.read_text())
         if all((release/p['name']).is_file() and (release/p['name']).stat().st_size==p['bytes'] and sha(release/p['name'])==p['sha256'] for p in cached['parts']):
@@ -148,7 +157,8 @@ class Publisher:
         assets = self.api("GET", f"/repos/{REPO}/releases/{self.release['id']}/assets?per_page=100")
         existing = next((item for item in assets if item["name"] == path.name), None)
         if existing:
-            if existing["size"] == path.stat().st_size and existing.get("state") == "uploaded":
+            if (existing["size"] == path.stat().st_size and existing.get("state") == "uploaded"
+                    and existing.get("digest") == "sha256:"+sha(path)):
                 print("Already uploaded", path.name, flush=True)
                 return
             self.api("DELETE", f"/repos/{REPO}/releases/assets/{existing['id']}")
@@ -187,6 +197,7 @@ if __name__ == "__main__":
     parser.add_argument("--component", choices=("native", "image-backend", "avatar-backend", "gguf", "image-model", "model-cards", "application"), required=True)
     parser.add_argument("--model")
     parser.add_argument("--upload", action="store_true")
+    parser.add_argument("--force", action="store_true", help="Rebuild a component after its source changed")
     args = parser.parse_args()
     root = args.root.resolve()
     exclude = ()
@@ -211,7 +222,7 @@ if __name__ == "__main__":
     if any(not source.exists() for source in sources):
         raise FileNotFoundError("A component is not fully staged")
     name = "TTV-"+args.component+("-"+args.model if args.model else "")
-    files = prepare(root, name, sources, exclude)
+    files = prepare(root, name, sources, exclude, args.force)
     if args.upload:
         publisher = Publisher(root, args.commit)
         for file in files:
