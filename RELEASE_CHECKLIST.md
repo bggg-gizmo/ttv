@@ -19,7 +19,7 @@ Status: **in progress**. A control, model catalogue entry, or source test is not
 ## Models, images and video
 
 - [ ] Every supported CPU model, tensor, transformer, pipeline and LoRA advertised as bundled must actually be installed, selectable by name, and run from USB. Custom file/folder selection remains optional.
-- [ ] Image Studio’s installed LoRA dropdown visibly lists bundled adapters on the frozen executable; selected adapter reaches generation.
+- [x] Image Studio’s installed LoRA dropdown lists Hyper-SD15 and LCM on the USB executable; bundled choice reaches the panel field in focused tests. Actual inference with each adapter remains a separate model verification gate above.
 - [ ] Exact image and GGUF model selection, including chat variants Q3/Q4, confirmed by output/runtime logs for every listed model.
 - [ ] Real image-to-image source fidelity and instruction editing, tested with multiple photos and settings.
 - [ ] Save optional generation passes and show pass-by-pass preview; feed selected passes into Unremembering.

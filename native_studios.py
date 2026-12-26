@@ -668,13 +668,58 @@ class GifPane(NativePane):
 
 class ClonePane(NativePane):
     def __init__(self,owner):
-        super().__init__(owner,"Voice Cloning","Choose a clean reference recording, enter narration, then render MP3 and WAV. Chatterbox is the default.")
+        super().__init__(owner,"Voice Cloning","Create a reusable Chatterbox or OpenVoice reference profile with a model card, then render speech from it. Reference conditioning does not train new weights.")
         self.reference=None;self.engine=QComboBox();self.engine.addItems(["chatterbox","openvoice"]);self.body.addWidget(self.engine)
         button("Choose voice reference…",self.choose,self.body);self.reference_label=QLabel("No reference selected");self.body.addWidget(self.reference_label)
+        row=QHBoxLayout();self.profile_name=QLineEdit();self.profile_name.setPlaceholderText("Reusable voice name");row.addWidget(self.profile_name,1)
+        button("Save reusable voice + model card",self.save_profile,row);self.body.addLayout(row)
+        row=QHBoxLayout();self.profiles=QComboBox();row.addWidget(self.profiles,1)
+        button("Use saved voice",self.load_profile,row);self.body.addLayout(row)
         self.text=QPlainTextEdit();self.text.setPlaceholderText("Narration, including long-form speech");self.text.setMinimumHeight(220);self.body.addWidget(self.text)
         form=QFormLayout();self.speed=spin(.5,2,1,True);self.start=spin(0,99999,0,True);self.duration=spin(6,20,15,True)
         form.addRow("Speech speed",self.speed);form.addRow("Reference start seconds",self.start);form.addRow("Reference duration seconds",self.duration);self.body.addLayout(form)
         button("Clone and render MP3 + WAV",self.generate,self.body)
+        self.refresh_profiles()
+    def profile_root(self):
+        from output_paths import output_dir
+        from ttv_core import read_settings
+        root=output_dir("voice",read_settings().get("output_root"))/"profiles";root.mkdir(parents=True,exist_ok=True);return root
+    def refresh_profiles(self):
+        previous=self.profiles.currentData();self.profiles.clear();self.profiles.addItem("Choose a saved voice profile…","")
+        for path in sorted(self.profile_root().glob("*/card.json")):
+            try:
+                card=json.loads(path.read_text(encoding="utf-8"))
+                if card.get("extra",{}).get("asset_id"):self.profiles.addItem(card.get("name",path.parent.name),str(path))
+            except (OSError,ValueError):continue
+        index=self.profiles.findData(previous)
+        if index>=0:self.profiles.setCurrentIndex(index)
+    def save_profile(self):
+        try:
+            if not self.reference:raise ValueError("Choose a voice reference first")
+            name=self.profile_name.text().strip()
+            if not name:raise ValueError("Give this voice a name")
+            from voice_cards import build_card,write_card,find_ffmpeg
+            path=self.service.resolve(self.reference)
+            card=build_card(name=name,audio=path,engine=self.engine.currentText(),ffmpeg=find_ffmpeg(),
+                            provenance={"source_type":"user-supplied reference recording"},extra={"asset_id":self.reference})
+            card["audio"]["path"]=str(path.relative_to(self.service.root))
+            location=self.profile_root()/card["id"]
+            write_card(card,location);self.refresh_profiles();self.profiles.setCurrentIndex(self.profiles.findData(str(location/"card.json")))
+            self.status.setText("Reusable reference voice saved: "+str(location/"card.json"))
+        except Exception as error:self.error(str(error))
+    def load_profile(self):
+        try:
+            selected=self.profiles.currentData()
+            if not selected:raise ValueError("Choose a saved voice profile")
+            card=json.loads(Path(selected).read_text(encoding="utf-8"))
+            reference=card.get("extra",{}).get("asset_id","")
+            self.service.resolve(reference)
+            self.reference=reference;self.reference_label.setText(card["name"]+" · reusable reference")
+            self.profile_name.setText(card["name"])
+            index=self.engine.findText(card["engine"])
+            if index>=0:self.engine.setCurrentIndex(index)
+            self.status.setText("Loaded voice profile: "+str(selected))
+        except Exception as error:self.error(str(error))
     def choose(self):
         path,_=QFileDialog.getOpenFileName(self,"Choose voice recording","","Recordings (*.wav *.mp3 *.m4a *.flac *.ogg *.mp4 *.mov *.webm)")
         if path:self.import_paths([path],self.received)

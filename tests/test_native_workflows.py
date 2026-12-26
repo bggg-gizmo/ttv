@@ -99,6 +99,21 @@ class NativeWorkflows(unittest.TestCase):
         pane.adapter_pick.setCurrentIndex(index)
         self.assertEqual(pane.lora.text(),str(adapter))
 
+    def test_cloned_voice_profile_has_reusable_card_and_reference(self):
+        import io,wave
+        buffer=io.BytesIO()
+        with wave.open(buffer,"wb") as wav:
+            wav.setnchannels(1);wav.setsampwidth(2);wav.setframerate(16000);wav.writeframes(b"\x00\x00"*16000)
+        asset=self.window.local_studio.upload(buffer.getvalue(),"sample.wav")
+        pane=self.window.clone_studio
+        pane.received([asset]);pane.profile_name.setText("Test voice");pane.save_profile()
+        self.assertGreater(pane.profiles.count(),1)
+        pane.reference=None;pane.load_profile()
+        self.assertEqual(pane.reference,asset["id"])
+        card=json.loads(Path(pane.profiles.currentData()).read_text(encoding="utf-8"))
+        self.assertEqual(card["extra"]["asset_id"],asset["id"])
+        self.assertEqual(card["cloning"]["method"],"reference conditioning, no retraining")
+
     def test_real_persona_and_user_avatars_are_circular_local_images(self):
         import io
         data=io.BytesIO();Image.new("RGB",(90,70),"teal").save(data,"PNG")
