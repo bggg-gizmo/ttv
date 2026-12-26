@@ -68,10 +68,15 @@ def edit_frame(image,settings,resolve=None,at=0.):
             lines.append(line)
         content="\n".join(lines)
         x=float(layer.get("x",.5))*width;y=float(layer.get("y",.05))*height
-        bbox=draw.multiline_textbbox((0,0),content,font=face,spacing=4,stroke_width=0)
+        spacing=max(0,min(80,int(layer.get("spacing",4))))
+        align=layer.get("align","center")
+        if align not in ("left","center","right"):align="center"
+        bbox=draw.multiline_textbbox((0,0),content,font=face,spacing=spacing,stroke_width=0)
         if layer.get("anchor")=="bottom":y-=bbox[3]-bbox[1]+8
         try:
-            draw.multiline_text((x-(bbox[2]-bbox[0])/2,y),content,font=face,align="center",spacing=4,
+            left=x-max_width/2
+            text_x=left if align=="left" else left+max_width-(bbox[2]-bbox[0]) if align=="right" else x-(bbox[2]-bbox[0])/2
+            draw.multiline_text((text_x,y),content,font=face,align=align,spacing=spacing,
                      fill=layer.get("color","white"),stroke_width=max(0,min(12,int(layer.get("stroke",3)))),
                      stroke_fill=layer.get("outline","black"))
         except ValueError as error:raise ValueError("Choose valid text/outline colours") from error

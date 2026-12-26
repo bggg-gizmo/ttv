@@ -291,7 +291,8 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
                    *, model_dir: Path | None = None, lora: Path | None = None,
                    lora_scale: float = 1., width: int | None = None,
                    height: int | None = None, scheduler: str = "dpmpp2m",
-                   photo: bool = False, image_guidance: float = 1.5, count: int = 1, embeddings: list | None = None) -> None:
+                   photo: bool = False, image_guidance: float = 1.5, count: int = 1, embeddings: list | None = None,
+                   save_metadata: bool = True) -> None:
     if not 1 <= count <= 6:
         raise ValueError("Choose 1–6 images")
     if not image_ready():
@@ -326,6 +327,6 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
         "model_dir": str(model_dir or image_home() / "model"),
         "lora": str(lora) if lora else None, "lora_scale": lora_scale,
         "scheduler": scheduler, "photo": bool(photo), "image_guidance": image_guidance,
-        "count": count,"embeddings": embeddings or []}, progress, cancelled)
+        "count": count,"embeddings": embeddings or [],"save_metadata":save_metadata}, progress, cancelled)
     if not output.is_file() or output.stat().st_size < 100:
         raise RuntimeError("The image engine did not produce an output")

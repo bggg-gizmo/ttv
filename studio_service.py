@@ -315,7 +315,7 @@ class StudioService:
                 assets.append(self.register(target,kind=kind))
             else:
                 count=int(request.get("count",1));target=stem.with_suffix(".png")
-                generate_image(**shared,output=target,count=count,image_guidance=float(request.get("image_guidance",1.5)))
+                generate_image(**shared,output=target,count=count,image_guidance=float(request.get("image_guidance",1.5)),save_metadata=bool(request.get("save_metadata",False)))
                 for i in range(count):assets.append(self.register(target if i==0 else target.with_name(f"{target.stem}-{i+1:02d}.png"),kind=kind,prompt=prompt))
             return dict(assets=assets)
         if kind=="meme":

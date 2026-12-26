@@ -2120,6 +2120,9 @@ def main() -> int:
         print("TTV is already running.")
         return 0
     app = QApplication(sys.argv)
+    from wheel_guard import WheelGuard
+    app.wheel_guard=WheelGuard(app)
+    app.installEventFilter(app.wheel_guard)
     from theme import apply as apply_theme
     apply_theme(app, CSS)
     app.setApplicationName("BG Gremlin TTV")

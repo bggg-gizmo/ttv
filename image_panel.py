@@ -8,7 +8,7 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QFileDialog, QTextEdit, QLineEdit, QDoubleSpinBox, QSpinBox, QComboBox, QProgressBar,
-    QGridLayout,QListWidget,QListWidgetItem,
+    QGridLayout,QListWidget,QListWidgetItem,QCheckBox,
     QMessageBox, QScrollArea)
 
 from image_engine import image_ready, install_image_engine, generate_image, unremember_image
@@ -129,6 +129,8 @@ class ImageStudio(QScrollArea):
                 self.pipeline_pick.addItem(model["name"], model["id"])
         self.pipeline_pick.currentIndexChanged.connect(self.choose_pipeline)
         layout.addWidget(self.pipeline_pick)
+        self.selected_model = QLabel("Selected model: DreamShaper 8 (default)")
+        layout.addWidget(self.selected_model)
         self.lora = QLineEdit(saved.get("image_lora", ""))
         self.lora.setPlaceholderText("Optional local SD 1.5 LoRA .safetensors")
         lora_pick = QPushButton("Choose LoRA…")
@@ -160,6 +162,8 @@ class ImageStudio(QScrollArea):
         layout.addWidget(QLabel("Textual inversion embeddings · include the displayed token in your prompt"))
         layout.addWidget(self.embedding_pick)
         self.refresh_embeddings()
+        self.save_metadata = QCheckBox("Save prompt and settings as JSON beside each image")
+        layout.addWidget(self.save_metadata)
         self.pick = QPushButton("Choose source image…")
         self.pick.clicked.connect(self.choose_source)
         layout.addWidget(self.pick)
@@ -272,12 +276,21 @@ class ImageStudio(QScrollArea):
         self.cancel.setEnabled(False)
         self.cancel.clicked.connect(lambda: self.job.requestInterruption() if self.job else None)
         layout.addWidget(self.cancel)
-        layout.addWidget(QLabel("Model: DreamShaper 8 · OpenRAIL-M · local inference · PNG export"))
+        layout.addWidget(QLabel("Local CPU inference · PNG export"))
         layout.addStretch()
         self.setWidget(content)
         self.mode.currentIndexChanged.connect(self.mode_changed)
         self.mode_changed()
         self.restore_draft(saved)
+        saved_path = self.model_dir.text().strip()
+        if saved_path:
+            for index in range(1,self.pipeline_pick.count()):
+                from studio_models import model_path
+                model_id=self.pipeline_pick.itemData(index)
+                if model_id and not str(model_id).startswith("custom:") and str(model_path(model_id)).casefold()==saved_path.casefold():
+                    self.pipeline_pick.setCurrentIndex(index)
+                    break
+            self.selected_model.setText("Selected model: "+self.pipeline_pick.currentText() if self.pipeline_pick.currentIndex() else "Selected custom folder: "+saved_path)
 
     def restore_draft(self, saved: dict) -> None:
         """Bring back the prompt and negative text from the last session.
@@ -402,6 +415,7 @@ class ImageStudio(QScrollArea):
         found=self.pipeline_pick.findData(previous)
         if found>=0:self.pipeline_pick.setCurrentIndex(found)
         self.pipeline_pick.blockSignals(False)
+        if found>=0 and previous:self.choose_pipeline()
         if hasattr(self,"adapter_pick"):
             self.adapter_pick.clear();self.adapter_pick.addItem("Choose an adapter…","")
             for path in self.installed_loras():self.adapter_pick.addItem(path.stem,str(path))
@@ -410,6 +424,8 @@ class ImageStudio(QScrollArea):
         from studio_models import MODELS, model_path
         identifier = self.pipeline_pick.currentData()
         if not identifier:
+            self.model_dir.clear()
+            self.selected_model.setText("Selected model: DreamShaper 8 (default)")
             return
         if identifier.startswith("custom:"):
             from studio_models import engines
@@ -418,6 +434,7 @@ class ImageStudio(QScrollArea):
         else:
             self.model_dir.setText(str(model_path(identifier)))
             family = MODELS[identifier]["family"]
+        self.selected_model.setText("Selected model: "+self.pipeline_pick.currentText())
         if family != "sd15":
             self.lora.clear()
         if family == "pix2pix":
@@ -498,6 +515,11 @@ class ImageStudio(QScrollArea):
                                                  "LoRA (*.safetensors)")
         if name:
             field.setText(name)
+            if field is self.model_dir:
+                self.pipeline_pick.blockSignals(True)
+                self.pipeline_pick.setCurrentIndex(0)
+                self.pipeline_pick.blockSignals(False)
+                self.selected_model.setText("Selected custom folder: "+name)
 
     def choose_source(self):
         name, _ = QFileDialog.getOpenFileName(self, "Choose source image", "",
@@ -576,7 +598,7 @@ class ImageStudio(QScrollArea):
             settings.update({"image_model_dir": self.model_dir.text().strip(),
                              "image_lora": self.lora.text().strip()})
             save_settings(settings)
-            self.start_job(ImageJob(shared | {"output": Path(name), "count": self.batch_count.value(), "image_guidance":self.image_guidance.value(), "embeddings":[self.embedding_pick.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.embedding_pick.count()) if self.embedding_pick.item(i).checkState()==Qt.CheckState.Checked]}))
+            self.start_job(ImageJob(shared | {"output": Path(name), "count": self.batch_count.value(), "save_metadata":self.save_metadata.isChecked(), "image_guidance":self.image_guidance.value(), "embeddings":[self.embedding_pick.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.embedding_pick.count()) if self.embedding_pick.item(i).checkState()==Qt.CheckState.Checked]}))
 
     def start_job(self, job):
         owner = self.window()

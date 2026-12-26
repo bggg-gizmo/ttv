@@ -209,7 +209,8 @@ def render(request, pipeline=None):
                      "effective_steps": total, "steps": steps,
                      "model": request["model_dir"], "device": "cpu",
                      "mode": "image-to-image" if source else "text-to-image"})
-    output.with_suffix(".json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    if request.get("save_metadata",True):
+        output.with_suffix(".json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
     report(f"Saved image · seed {seed}")
 
 

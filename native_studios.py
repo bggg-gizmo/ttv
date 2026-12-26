@@ -122,13 +122,17 @@ class NativePane(QWidget):
 
 class ChatPane(NativePane):
     def __init__(self,owner,persona=False):
-        self.persona=persona;self.card=None
+        self.persona=persona;self.card=None;self.pending_text="";self.typing_step=0
         super().__init__(owner,"Personas" if persona else "GGUF Chat",
             "Choose a local model, start a conversation and type. Images and phone access are optional.")
         row=QHBoxLayout();self.saved=QComboBox();row.addWidget(self.saved,1)
         button("New persona" if persona else "New chat",self.new,row);button("Refresh models",self.refresh_models,row);self.body.addLayout(row)
         self.models=QComboBox();self.models.setAccessibleName("GGUF model");self.body.addWidget(self.models)
-        self.routing=QCheckBox("Route tasks to suitable installed models (coding specialist for websites/code)");self.routing.setChecked(True);self.body.addWidget(self.routing)
+        self.coder_button=button("Select coding model",self.select_coder,self.body)
+        self.active_model=QLabel("Select a model")
+        self.body.addWidget(self.active_model)
+        self.models.currentIndexChanged.connect(lambda:self.active_model.setText("Selected model: "+self.models.currentText()))
+        self.routing=QCheckBox("Use selected model for every reply");self.routing.setChecked(True);self.routing.setEnabled(False);self.body.addWidget(self.routing)
         self.unrestricted=QCheckBox("Use uncensored models for automatic handoffs");self.unrestricted.setChecked(True);self.body.addWidget(self.unrestricted)
         self.name=QLineEdit();self.name.setPlaceholderText("Conversation / character name");self.body.addWidget(self.name)
         self.system=QPlainTextEdit();self.system.setPlaceholderText("System prompt" if not persona else "Character appearance, personality, backstory and scenario")
@@ -151,6 +155,8 @@ class ChatPane(NativePane):
         self.body.addWidget(memory)
         row=QHBoxLayout();button("Choose my avatar…",self.pick_user_avatar,row)
         if persona:button("Choose persona avatar…",self.pick_portrait,row)
+        button("Edit agent.md",lambda:self.open_instruction("agent.md"),row)
+        button("Edit soul.md",lambda:self.open_instruction("soul.md"),row)
         button("Save generated code…",self.save_code,row);button("Continue reply",self.continue_reply,row);self.body.addLayout(row)
         self.history=QTextBrowser();self.history.setOpenExternalLinks(False);self.history.setMinimumHeight(300)
         self.history.setStyleSheet("QTextBrowser {background:#313338;color:#dbdee1;border:0;padding:12px;}")
@@ -169,9 +175,16 @@ class ChatPane(NativePane):
         toggle=QPushButton("Edit character / system prompt / memory");toggle.setCheckable(True);toggle.toggled.connect(self.settings_panel.setVisible)
         self.body.insertWidget(start,toggle);self.body.insertWidget(start+1,self.settings_panel);self.settings_panel.hide()
         self.body.removeWidget(self.message)
+        self.body.removeWidget(self.models)
+        self.body.removeWidget(self.coder_button)
+        for i in range(self.body.count()):
+            if self.body.itemAt(i).widget() is self.models:self.body.takeAt(i);break
         for i in range(self.body.count()):
             if self.body.itemAt(i).layout() is row:self.body.takeAt(i);row.setParent(None);break
-        self.layout().insertWidget(1,self.message);self.layout().insertLayout(2,row)
+        self.layout().insertWidget(1,self.message)
+        model_row=QHBoxLayout();model_row.addWidget(self.models,1);model_row.addWidget(self.coder_button)
+        self.layout().insertLayout(2,model_row);self.layout().insertLayout(3,row)
+        self.typing_timer=QTimer(self);self.typing_timer.timeout.connect(self.update_typing)
         self.refresh_models();self.refresh_saved()
         if self.saved.count():self.load_selected()
         else:self.new()
@@ -182,6 +195,11 @@ class ChatPane(NativePane):
         for model in models:self.models.addItem(model["name"],model["id"])
         found=self.models.findData(previous)
         if found>=0:self.models.setCurrentIndex(found)
+    def select_coder(self):
+        index=self.models.findData("coder-7b-unrestricted")
+        if index<0:self.error("Install the coding model in Models first");return
+        self.models.setCurrentIndex(index)
+        self.status.setText("Selected coding model for the next reply")
     def refresh_saved(self):
         selected=self.card.get("id") if self.card else None;self.saved.blockSignals(True);self.saved.clear()
         for card in self.service.library.list():
@@ -195,7 +213,7 @@ class ChatPane(NativePane):
     def show_card(self):
         if not self.card:return
         c=self.card;self.name.setText(c["name"])
-        self.routing.setChecked(c.get("routing",True));self.unrestricted.setChecked(c.get("unrestricted_only",True))
+        self.routing.setChecked(True);self.unrestricted.setChecked(c.get("unrestricted_only",True))
         if self.persona:
             self.system.setPlainText(c.get("description",""))
             for key,field in self.persona_fields.items():field.setPlainText(c.get(key,""))
@@ -204,7 +222,11 @@ class ChatPane(NativePane):
         self.reply.setValue(c.get("max_tokens",2048));self.temperature.setValue(c.get("temperature",.75));self.auto_memory.setChecked(c.get("auto_memory",True))
         if c.get("model") and self.models.findData(c["model"])>=0:self.models.setCurrentIndex(self.models.findData(c["model"]))
         rows=[]
-        for m in c.get("messages",[]):
+        visible=list(c.get("messages",[]))
+        if self.pending_text:
+            visible.append(dict(role="user",content=self.pending_text))
+            visible.append(dict(role="assistant",content="."*((self.typing_step%3)+1),sender=c["name"]+" is typing"))
+        for m in visible:
             user=m["role"]=="user";avatar=c.get("user_avatar" if user else "image","");picture=""
             try:
                 if avatar and re.fullmatch(r"[a-f0-9]{32}",str(avatar)):
@@ -235,16 +257,31 @@ class ChatPane(NativePane):
             for key,field in self.persona_fields.items():c[key]=field.toPlainText()
         else:c["system_prompt"]=self.system.toPlainText()
         self.card=self.service.library.save(c);self.refresh_saved();return self.card
+
+    def open_instruction(self,name):
+        if not self.card:self.new()
+        path=self.service.library.instruction_paths(self.card["id"])[name]
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+        self.status.setText("Editable instructions: "+str(path)+" · save the file before sending the next message")
     def send(self):
         try:
             if not self.models.currentData():raise ValueError("Install or import a GGUF in Models first")
             text=self.message.toPlainText()
             if not text.strip():return
             self.save();self.watch(dict(kind="chat",persona=self.card["id"],text=text,model=self.models.currentData(),role="user" if self.role.currentIndex()==0 else "narrator"),self.chat_done)
-            self.message.clear()
+            self.pending_text=text;self.typing_step=0;self.show_card();self.typing_timer.start(450);self.message.clear()
         except Exception as error:self.error(str(error))
+    def update_typing(self):
+        if self.pending_text:self.typing_step+=1;self.show_card()
+        else:self.typing_timer.stop()
+    def error(self,message):
+        self.pending_text=""
+        if hasattr(self,"typing_timer"):self.typing_timer.stop()
+        if self.card and self.card.get("id"):
+            self.card=self.service.library.get(self.card["id"]);self.show_card()
+        super().error(message)
     def chat_done(self,card):
-        self.card=card;self.refresh_saved();self.show_card();self.export()
+        self.pending_text="";self.typing_timer.stop();self.card=card;self.refresh_saved();self.show_card();self.export()
     def generate_persona(self):
         try:
             if not self.models.currentData():raise ValueError("Install or import a GGUF in Models first")
@@ -314,8 +351,34 @@ class ModelsPane(NativePane):
         if hasattr(self.owner,"refresh_local_models"):self.owner.refresh_local_models()
     def import_path(self,path):
         from model_library import import_model
-        try:self.run_local(lambda progress,cancelled:import_model(path,progress,cancelled),lambda _:self.changed())
+        try:self.run_local(lambda progress,cancelled:import_model(path,progress,cancelled),self.imported)
         except Exception as error:self.error(str(error))
+    def imported(self,result):
+        self.changed()
+        if ": " not in result:return
+        path=Path(result.split(": ",1)[1])
+        if "GGUF" in result:
+            target="gguf:"+path.name
+            for panel in (self.owner.chat_studio,self.owner.persona_studio):
+                index=panel.models.findData(target)
+                if index>=0:panel.models.setCurrentIndex(index)
+        elif "pipeline" in result.lower():
+            for panel in self.owner.image_studios:
+                panel.model_dir.setText(str(path))
+                for index in range(panel.pipeline_pick.count()):
+                    if panel.pipeline_pick.itemData(index)=="custom:"+path.name:panel.pipeline_pick.setCurrentIndex(index);break
+                panel.selected_model.setText("Selected model: "+path.name)
+        elif "Lora" in result:
+            for panel in self.owner.image_studios:
+                panel.lora.setText(str(path))
+                index=panel.adapter_pick.findData(str(path))
+                if index>=0:panel.adapter_pick.setCurrentIndex(index)
+        elif "Embedding" in result:
+            for panel in self.owner.image_studios:
+                for index in range(panel.embedding_pick.count()):
+                    item=panel.embedding_pick.item(index)
+                    if item.data(Qt.ItemDataRole.UserRole).get("file")==str(path):item.setCheckState(Qt.CheckState.Checked)
+        self.status.setText("Imported and selected: "+str(path))
     def import_file(self):
         path,_=QFileDialog.getOpenFileName(self,"Import GGUF / checkpoint / LoRA / embedding","","Models (*.gguf *.safetensors)")
         if path:self.import_path(Path(path))
@@ -408,6 +471,9 @@ class MemePane(NativePane):
         row=QHBoxLayout();button("Add text",self.add_text,row);button("Remove text",self.remove_text,row);form.addRow(row)
         self.caption=QPlainTextEdit();self.caption.setMaximumHeight(100);form.addRow("Caption",self.caption)
         self.font=QComboBox();self.font.addItems(["impact","arial","serif"]);form.addRow("Font",self.font)
+        self.alignment=QComboBox();self.alignment.addItems(["Center","Left","Right"]);form.addRow("Text alignment",self.alignment)
+        self.text_width=spin(10,100,94);form.addRow("Selected text box width %",self.text_width)
+        self.line_spacing=spin(0,80,4);form.addRow("Selected line spacing",self.line_spacing)
         self.font_size=spin(8,200,48);form.addRow("Text size",self.font_size)
         row=QHBoxLayout();button("Text colour",self.choose_color,row);button("Outline colour",self.choose_outline,row);form.addRow(row)
         self.stroke=spin(0,12,3);form.addRow("Outline width",self.stroke)
@@ -424,8 +490,8 @@ class MemePane(NativePane):
         split.addWidget(controls);self.body.addWidget(split)
         button("Generate meme",self.generate,self.body)
         self.layers.currentRowChanged.connect(self.select_layer);self.caption.textChanged.connect(self.update_layer)
-        for control in (self.font,self.rotation):control.currentIndexChanged.connect(self.update_layer)
-        for control in (self.font_size,self.stroke,self.width):control.valueChanged.connect(self.update_layer)
+        for control in (self.font,self.rotation,self.alignment):control.currentIndexChanged.connect(self.update_layer)
+        for control in (self.font_size,self.stroke,self.width,self.text_width,self.line_spacing):control.valueChanged.connect(self.update_layer)
         for control in (self.upper,self.flip,self.gray):control.toggled.connect(self.update_layer)
     def set_source(self,asset):
         self.source=asset;self.texts=[dict(text="TOP TEXT",x=.5,y=.04,w=.94,size=48,font="impact",color="#ffffff",outline="#000000",stroke=3,uppercase=True),
@@ -447,12 +513,13 @@ class MemePane(NativePane):
     def select_layer(self,index):
         if not 0<=index<len(self.texts):return
         self.loading=True;t=self.texts[index];self.caption.setPlainText(t["text"]);self.font.setCurrentText(t.get("font","impact"));self.font_size.setValue(t["size"])
-        self.stroke.setValue(t.get("stroke",3));self.upper.setChecked(t.get("uppercase",True));self.color=t.get("color","#ffffff");self.outline=t.get("outline","#000000");self.loading=False
+        self.stroke.setValue(t.get("stroke",3));self.upper.setChecked(t.get("uppercase",True));self.color=t.get("color","#ffffff");self.outline=t.get("outline","#000000")
+        self.alignment.setCurrentText(t.get("align","center").title());self.text_width.setValue(round(t.get("w",.94)*100));self.line_spacing.setValue(t.get("spacing",4));self.loading=False
     def update_layer(self,*_):
         if self.loading:return
         i=self.layers.currentRow()
         if 0<=i<len(self.texts):
-            self.texts[i].update(text=self.caption.toPlainText(),font=self.font.currentText(),size=self.font_size.value(),stroke=self.stroke.value(),uppercase=self.upper.isChecked(),color=self.color,outline=self.outline)
+            self.texts[i].update(text=self.caption.toPlainText(),font=self.font.currentText(),size=self.font_size.value(),stroke=self.stroke.value(),uppercase=self.upper.isChecked(),color=self.color,outline=self.outline,align=self.alignment.currentText().lower(),w=self.text_width.value()/100,spacing=self.line_spacing.value())
             self.layers.item(i).setText(self.texts[i]["text"][:35] or "Text")
         self.preview()
     def choose_color(self):

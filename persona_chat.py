@@ -1,6 +1,7 @@
 """Local GGUF chat and persistent editable character cards; no cloud calls."""
 from __future__ import annotations
 import json
+from datetime import datetime
 import os
 from pathlib import Path
 import queue
@@ -147,6 +148,15 @@ class PersonaLibrary:
             raise ValueError("Invalid persona ID")
         return self.root/(identifier+".json")
 
+    def instruction_paths(self,identifier):
+        self._path(identifier)  # validate the identifier before touching a path
+        paths={name:self.root/(identifier+"."+name) for name in ("agent.md","soul.md")}
+        defaults={"agent.md":"# Agent instructions\nFollow the user's requests and keep conversation context.\n",
+                  "soul.md":"# Voice and personality\nDescribe the character's voice, manner and boundaries here.\n"}
+        for name,path in paths.items():
+            if not path.exists():path.write_text(defaults[name],encoding="utf-8")
+        return paths
+
     def list(self):
         with self.lock:
             return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(self.root.glob("*.json"))]
@@ -194,7 +204,9 @@ class PersonaLibrary:
         if not text.strip():raise ValueError("Enter a message")
         from model_router import choose
         from studio_models import catalogue
-        route=choose(text,model_id,catalogue(),card.get("routing",True),card.get("unrestricted_only",True))
+        # The model selected beside the composer always owns the turn. A user
+        # can select the coding model explicitly without silently swapping it.
+        route=choose(text,model_id,catalogue(),False,card.get("unrestricted_only",True))
         inference_model=route["model"]
         progress(.02,"Model route: "+route["reason"])
         context_tokens=max(1024,min(16384,int(card.get("context_tokens",8192))))
@@ -224,7 +236,12 @@ class PersonaLibrary:
                     f"Appearance/backstory: {card.get('description','')}\nPersonality: {card.get('personality','')}\n"
                     f"Scenario: {card.get('scenario','')}\nDialogue examples: {card.get('mes_example','')}")
         if memory:system+="\nPinned user memory (retain these facts):\n"+memory
+        system+="\nCurrent local date and time: "+datetime.now().astimezone().isoformat(timespec="seconds")
         if summary:system+="\nEarlier conversation memory:\n"+summary
+        for name,path in self.instruction_paths(identifier).items():
+            instructions=path.read_text(encoding="utf-8")
+            if len(instructions)>16000:raise ValueError(name+" exceeds 16,000 characters")
+            system+="\n"+name+" (editable local instructions):\n"+instructions
         if route["capability"]=="code":system+="\nFor this coding task, provide a usable implementation, complete files and practical instructions, maintaining the conversation facts.\n"
         result=complete([dict(role="system",content=system)]+history[summarized:],inference_model,progress,cancelled,
                         context_tokens=context_tokens,max_tokens=int(card.get("max_tokens",768)),temperature=float(card.get("temperature",.75)),return_metadata=True)
