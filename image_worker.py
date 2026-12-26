@@ -150,6 +150,7 @@ def render(request, pipeline=None):
         image = prepare_source(source, edge, request.get("width"), request.get("height"))
         width, height = image.size
         inputs = {"image": image, "strength": float(request.get("strength", .35))}
+        report(f"Editing source {source.name} at {width}×{height}; change strength {inputs['strength']:.2f}")
     else:
         width = int(request.get("width") or edge)
         height = int(request.get("height") or edge)

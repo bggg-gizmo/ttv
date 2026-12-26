@@ -36,6 +36,14 @@ class ImagePanelWiringTests(unittest.TestCase):
         self._panel = panel
         return panel
 
+    def test_source_retention_presets_set_real_edit_strength(self):
+        panel=self.make_panel()
+        panel.mode.setCurrentIndex(panel.mode.findData("edit"))
+        panel.preserve_buttons[0].click()
+        self.assertAlmostEqual(panel.strength.value(),.20)
+        panel.preserve_buttons[2].click()
+        self.assertAlmostEqual(panel.strength.value(),.65)
+
     def capture_job(self, panel, mode="text"):
         """Run generate() with the dialogs stubbed and return the queued settings."""
         captured = {}

@@ -610,7 +610,9 @@ class GifPane(NativePane):
             c=QCheckBox(label);c.setChecked(key=="dither");self.checks[key]=c;form.addRow(c)
         self.rotation=QComboBox();self.rotation.addItems(["0","90","180","270"]);form.addRow("Rotation",self.rotation)
         self.body.addLayout(form);button("Generate GIF",self.generate,self.body)
-        self.preview_label=QLabel();self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter);self.body.addWidget(self.preview_label)
+        self.preview_label=QLabel("Animated preview appears here after Generate GIF")
+        self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter);self.preview_label.setMinimumHeight(220)
+        self.body.insertWidget(self.body.indexOf(self.frames)+1,self.preview_label)
     def add_images(self):
         paths,_=QFileDialog.getOpenFileNames(self,"Choose GIF frames","","Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)")
         if paths:self.import_paths(paths,self.received)

@@ -1,6 +1,6 @@
 # Delivery gates — work in progress
 
-The authoritative scope is [GOAL.md](../GOAL.md). This PC remains the minimum CPU/RAM reference. The final portable application and embedded models/backends belong on the USB and in GitHub release artifacts, with no required second full installation on C:.
+The authoritative scope is [GOAL.md](../GOAL.md), the itemized [release checklist](../RELEASE_CHECKLIST.md), both earlier dev-note attachments and the verbatim [full-spectrum requirements](FULL_SPECTRUM_REQUIREMENTS.md). This PC remains the minimum CPU/RAM reference. The USB hosts a development build; it is not a release. Source can be pushed to GitHub now. No new release copy or release pack will be made until the whole checklist and original specs pass.
 
 ## Evidence gathered
 
@@ -23,7 +23,7 @@ The authoritative scope is [GOAL.md](../GOAL.md). This PC remains the minimum CP
 - Publish final source/release artifacts to GitHub with Actions disabled.
 - Owner reconnects the USB, pairs phone/PC and tests the Android companion and private HTTPS over mobile data.
 
-The USB is mounted at G: and contains the complete application, embedded runtimes, installed models, signed companion APK, visible OUTPUTS folders and verification evidence. Additional safetensors-conversion and long-media checks remain in progress. GitHub source has been pushed; complete release-pack upload and owner phone/device checks remain open.
+The USB is mounted at G: and contains the working development application, embedded runtimes, installed models, signed companion APK, visible OUTPUTS folders and verification evidence. Dolphin Q3 and Q4, Qwen Coder 3B and 7B, and bundled Hyper/LCM LoRAs are present. The packaged USB studio check passed for native tab loading, phone-off startup, native meme/GIF exports, PDF dependency, LoRA visibility and relocated CPU runtimes. Actual fidelity, generation quality, phone/device checks, agent tools, full 3D, trained voice weights, UI redesign and the other checklist items remain open. The premature draft release and temporary release ZIPs were removed; no new release upload is active.
 
 ## Current verified USB evidence
 

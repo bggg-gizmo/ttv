@@ -247,6 +247,12 @@ class ImageStudio(QScrollArea):
             # Two rows of three: a single row clipped "GIF fps" off the right edge.
             controls.addLayout(group, position // 3, position % 3)
         layout.addLayout(controls)
+        source_row=QHBoxLayout();source_row.addWidget(QLabel("Keep source:"))
+        self.preserve_buttons=[]
+        for label,value in (("Strongly · 0.20",.20),("Balanced · 0.35",.35),("Loose · 0.65",.65)):
+            preset=QPushButton(label);preset.clicked.connect(lambda _,v=value:self.strength.setValue(v))
+            source_row.addWidget(preset);self.preserve_buttons.append(preset)
+        layout.addLayout(source_row)
         looks = QHBoxLayout()
         looks.addWidget(QLabel("Look"))
         self.look = QComboBox()
@@ -505,6 +511,7 @@ class ImageStudio(QScrollArea):
         self.strength.setEnabled(mode == "edit")
         instruct = self.pipeline_pick.currentData() == "instruct-pix2pix"
         self.image_guidance.setEnabled(mode == "edit" and instruct)
+        for preset in self.preserve_buttons:preset.setEnabled(mode == "edit" and not instruct)
         if instruct:
             self.strength.setEnabled(False)
         self.fps.setEnabled(mode == "unremember")

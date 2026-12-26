@@ -2156,8 +2156,10 @@ def main() -> int:
         except (OSError,RuntimeError):pass
     def open_studio():
         window=Studio();app.main_window=window;window.show();splash.close()
+        import first_run
+        if not first_run.ensure_contract(window):
+            window.close();QTimer.singleShot(0,app.quit);return
         try:
-            import first_run
             if first_run.needs_setup():QTimer.singleShot(300,lambda:first_run.offer_setup(window))
         except Exception:pass
     QTimer.singleShot(1000,open_studio)

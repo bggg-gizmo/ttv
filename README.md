@@ -1,18 +1,18 @@
 # TTV · Text to Various
 
-TTV is an offline-first, native Windows desktop creative studio for the reference i5-1035G1 / 16 GB / integrated-graphics PC. The complete portable installation lives under `TTV/`: launch `Start-TTV.cmd`, keep `app/` beside it, and find finished work in `OUTPUTS/`. Embedded CPU runtimes, installed models and the Android companion are included in the USB installation. See [GOAL.md](GOAL.md) for the complete acceptance criteria and [delivery evidence](docs/DELIVERY_PLAN.md) for verification and remaining checks.
+TTV is an offline-first Windows creative suite being developed for an Intel i5-1035G1, 16 GB RAM and integrated graphics. A **development build** runs from the owner's USB at `TTV/Start-TTV.cmd`, with CPU runtimes and installed models beside it. **This is not a release.** No release copy will be made until [every acceptance item](RELEASE_CHECKLIST.md), the [original specifications](GOAL.md) and the [full-spectrum requirements](docs/FULL_SPECTRUM_REQUIREMENTS.md) pass. Source commits continue on GitHub during development.
 
 The current source opens 15 native tabs: voiceover, character actors, avatars, image generation, print tools, cloning, image editing, unremembering, GGUF chat, personas, memes, GIFs, models, outputs and optional phone access. Core workflows call the local backend directly. The phone server is off at launch; tab navigation and generation do not enable it. The launcher no longer starts a browser/server.
 
 Finished files use a visible `OUTPUTS` directory with image, voice, video, meme, GIF, chat and print folders. The Outputs tab shows the actual path and provides choose/open controls. An explicitly chosen unwritable destination raises an error. Earlier managed web exports are migrated into visible output folders. Progress includes percentages, a working pulse, detailed logs and elapsed time.
 
-GGUF chat needs no image. Persona images and optional user avatars are displayed in message rows. Conversations persist complete history, expose context/reply limits, pinned memory and rolling memory, and can route coding requests to an installed coding model while keeping the same conversation. Handoffs are visible and can be disabled. The USB includes uncensored Dolphin 3B and Qwen Coder 7B GGUF models, small Qwen models, DreamShaper, InstructPix2Pix, SD Turbo, Absolute Reality, AnimeMix, epiCRealism and SD 1.5 LoRAs. The coding model is split into llama.cpp shards so it fits FAT32. Built with Llama; base-model license and attribution accompany Dolphin.
+GGUF chat needs no image. Chat model selection is explicit. Persona and user avatars appear in message rows; complete history, context limits, pinned memory and rolling summaries are stored. The USB currently has Dolphin 3B Q3/Q4, Qwen Coder 7B and 3B, small Qwen models, DreamShaper, InstructPix2Pix, SD Turbo, Absolute Reality, AnimeMix, epiCRealism and SD 1.5 LoRAs. The 7B coding model is split into llama.cpp shards for FAT32. Capability-based automatic handoffs, streaming chat text and larger-project agent workflows remain acceptance items. Built with Llama; base-model license and attribution accompany Dolphin.
 
 Model imports support compatible Diffusers folders, GGUF, SD 1.5 safetensors checkpoints, LoRAs and textual-inversion embeddings. Inference uses CPU runtimes and locally installed weights. No Perchance or Imgflip service is required. Initial model downloads need internet; installed local generation does not.
 
 The Android companion source is under `android/`. Its signed APK has been built and checked for its sole INTERNET permission; actual Android/device pairing remains a device test. Optional phone access uses the owner's private HTTPS pairing and only exposes managed TTV jobs/media, with no desktop, filesystem-browsing or shell endpoint. Each peer supplies their own settings; no owner's network, credentials or media belong in a release. Keep GitHub Actions disabled.
 
-Validation includes actual packaged 15-tab startup with phone access off, native meme/GIF exports, relocated CPU backends, real CPU image-model generations, 13 exchanges of Dolphin continuity, and a real coding-model handoff producing HTML. Verification reports distinguish completed checks from remaining tensor/media/device tests. The multi-gigabyte GitHub release packs are staged separately from source; an incomplete draft is not a complete downloadable installation.
+Verified in the packaged USB executable: all current 15 native tabs load with phone access off, bundled Hyper-SD15 and LCM LoRAs appear in Image Studio, the PDF reader loads, native meme/GIF exports work, and the relocated CPU image/avatar runtimes import. One real CPU image-to-image edit at strength 0.20 retained its source with correlation 0.999; multiple-source visual fidelity remains to be tested. A reusable reference-conditioned voice profile saves and reloads with a card, but it is not newly trained voice weights. Actual phone pairing, full 3D reconstruction, agent file/computer use, face swap, every model's generation quality and other open items are tracked in the checklist. The premature draft release and staging packs were removed.
 
 The documentation below preserves the original voice-studio guide and legacy build workflow.
 
@@ -36,10 +36,9 @@ Write your script, pick a voice, listen back and export — with no cloud synthe
 [**📁 Source code**](https://github.com/bggg-gizmo/ttv/tree/main)
 
 > [!WARNING]
-> **The older downloadable GitHub Release is NOT this full-offline edition.**
-> Full Chatterbox Nano and OpenVoice V2 bundling is in the local Windows build
-> source and still requires real Windows build verification. **No GitHub Actions
-> builds are enabled or authorised.** Don't treat the earlier EXE as updated.
+> **The existing older GitHub Release is not the current USB development build.**
+> No new release copy is planned until the full checklist passes. GitHub Actions
+> builds are disabled.
 
 <sub>BG Gremlin Group · TTV · Text to Voice · Windows x64</sub>
 
@@ -138,9 +137,10 @@ verification gates and still requires genuine Windows testing.
 3. When the full offline smoke tests and packaged-EXE verification succeed, copy **dist\BGGremlin-TTV.exe** to your preferred location.
 4. Open it, choose a voice, generate a narration and export as MP3 or WAV.
 
-**Existing GitHub Release:** an older Kokoro/Piper build only. The latest
-all-engines build has **not yet been compiled or verified on Windows**. Do not
-confuse the older release with the full-offline source.
+**Release status:** the current USB development build has passed packaged startup
+and selected offline workflow checks, but many required features remain open.
+The older GitHub download is not this build. See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)
+before treating any build as complete.
 
 The portable EXE is deliberately large because it contains the inference runtime and model files (the first build was approximately **668 MB**). A single-file PyInstaller build unpacks its contents temporarily on launch, so startup can take longer than a typical small Windows app.
 

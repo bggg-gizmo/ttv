@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 from PIL import Image
 from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QPointF
 from persona_chat import PersonaLibrary,fit_context
 from model_router import choose
 
@@ -46,6 +47,17 @@ class NativeWorkflows(unittest.TestCase):
         gif.received([meme.source,self.window.local_studio.gallery()[0]]);gif.generate();self.wait(gif)
         outputs=list((self.root/"OUTPUTS/GIF_OUT").glob("*.gif"));self.assertEqual(len(outputs),1)
         with Image.open(outputs[0]) as image:self.assertGreaterEqual(image.n_frames,2)
+        self.assertIsNotNone(gif.movie)
+        self.assertTrue(gif.movie.isValid())
+
+    def test_meme_blank_canvas_click_does_not_move_selected_text(self):
+        pane=self.window.meme_studio;pane.use_template()
+        before=[(item["x"],item["y"]) for item in pane.texts]
+        canvas=pane.canvas
+        class Click:
+            def position(self):return QPointF(canvas.width()/2,canvas.height()/2)
+        canvas.mousePressEvent(Click())
+        self.assertEqual([(item["x"],item["y"]) for item in pane.texts],before)
     def test_avatar_and_fifteen_exchanges_survive_card_edits(self):
         library=self.window.local_studio.library
         card=library.save(dict(name="Rowan",mode="persona",image="a"*32,user_avatar="b"*32,routing=False,auto_memory=False))

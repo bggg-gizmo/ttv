@@ -4,6 +4,10 @@ Build **Text to Various**, a self-contained, offline-first Windows creative appl
 
 This file expands the active thread goal with the user's latest corrections. No item is complete merely because controls or source code exist. Verify actual behavior, saved files, packaged runtime and portable paths before claiming completion.
 
+The owner's [full-spectrum development and QA document](docs/FULL_SPECTRUM_REQUIREMENTS.md) is preserved verbatim in this repository and is also binding. Track its 34 sections through [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md). Keep the current working USB build under `Old_Builds` before replacing code or native runtime files; do not remove installed models, LoRAs, tensors, transformers, output data or existing workflows.
+
+**Release gate:** Keep the USB build as a development build and commit source to GitHub as work proceeds. Do not create or publish a release copy until every item in `RELEASE_CHECKLIST.md` and all original specifications are implemented and verified. The premature draft release was deleted.
+
 ## Non-negotiable desktop behavior
 
 - Server OFF at launch and OFF after restart. No launcher flag, tab navigation, model selection, generation action or image-to-persona action may enable phone/web access. The user explicitly enables and disables it in its own tab.

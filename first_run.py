@@ -18,6 +18,42 @@ from dataclasses import dataclass
 from pathlib import Path
 
 SETUP_FLAG = "setup_complete"
+CONTRACT_VERSION = 1
+
+
+def needs_contract() -> bool:
+    try:
+        from ttv_core import read_settings
+        return int(read_settings().get("contract_version",0)) < CONTRACT_VERSION
+    except (OSError,ValueError,TypeError):
+        return True
+
+
+def accept_contract() -> None:
+    from ttv_core import save_settings
+    save_settings({"contract_version":CONTRACT_VERSION})
+
+
+def ensure_contract(parent=None) -> bool:
+    """A first-run, local use agreement; declining closes the desktop app."""
+    if not needs_contract():return True
+    from PySide6.QtWidgets import QDialog,QDialogButtonBox,QLabel,QVBoxLayout
+    dialog=QDialog(parent);dialog.setWindowTitle("TTV · Don't be evil")
+    dialog.setMinimumWidth(560)
+    layout=QVBoxLayout(dialog)
+    heading=QLabel("Don't be evil");heading.setStyleSheet("font-size:20px;font-weight:700")
+    layout.addWidget(heading)
+    body=QLabel("Use voice, face, image and automation tools only where you have permission. "
+                "Respect privacy, other people's work and the files you choose to give the app. "
+                "Phone access stays off until you enable it. Local generation does not need a server.")
+    body.setWordWrap(True);layout.addWidget(body)
+    buttons=QDialogButtonBox()
+    agree=buttons.addButton("Agree and continue",QDialogButtonBox.ButtonRole.AcceptRole)
+    decline=buttons.addButton("Disagree and close",QDialogButtonBox.ButtonRole.RejectRole)
+    agree.clicked.connect(dialog.accept);decline.clicked.connect(dialog.reject)
+    layout.addWidget(buttons)
+    if dialog.exec()!=QDialog.DialogCode.Accepted:return False
+    accept_contract();return True
 
 
 def data_root() -> Path:
@@ -281,7 +317,7 @@ def offer_setup(parent=None) -> bool:
     except Exception:
         pass
 
-    todo = missing(arguments.tier)
+    todo = missing("lite")
     if not todo:
         mark_complete()
         return False
