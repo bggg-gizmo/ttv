@@ -47,7 +47,9 @@ def sync():
                   release_implications='Open until applicable acceptance evidence is recorded.')
         item.update(previous.pop(definition['id'],{}));item.update(definition)
         records.append(item)
-    if previous: raise RuntimeError('Requirements disappeared; reconcile explicitly: '+', '.join(previous))
+    removed=[identifier for identifier in previous if re.match(r'^(?:M\d{2}\.|LEGACY-)',identifier)]
+    if removed: raise RuntimeError('Requirements disappeared; reconcile explicitly: '+', '.join(removed))
+    records.extend(previous.values())  # Preserve separately authored additive requests.
     result={'schema':1,'authority':['GOAL.md','RELEASE_CHECKLIST.md','docs/FULL_SPECTRUM_REQUIREMENTS.md',
                                   'docs/MASTER_DIRECTIVE_2026-12-27.md'],
             'note':'Acceptance status lives here; verbatim source requirements remain binding. Legacy checked flags are historical, not new verification.',

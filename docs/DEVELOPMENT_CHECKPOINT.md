@@ -1,5 +1,26 @@
 # TTV development checkpoint — active, not a release
 
+## Latest milestone — contextual sidebar and frozen agents
+
+`849b98a` is pushed to main/feature and built on USB. Its native AgentPane
+verification passed with actual Qwen 1.5B: exact `AGENT_FROZEN_OK` output,
+independent content check, task permissions revoked, 45.8 seconds. This invokes
+real native widgets/model/backend but does not claim mouse-driven acceptance.
+Report: `verification/849b98a/agent` on USB and sanitized benchmark JSON in docs.
+
+Owner added contextual sidebar request. Implemented using actual studio
+controls: image models/adapters/batches, saved chats, agent workspace/mode/grants
+and studio-specific actions. Chat model selection remains below the composer.
+Voice library appears only in voice-related flows; phone activation stays manual.
+See `WORKFLOW_SIDEBAR.md`. The registry now has 1,032 entries, preserving the
+previous 1,031 plus the additive `UX-SIDEBAR-001`.
+
+Full integration after initial sidebar: 282 tests run, 280 passed, 2 asset skips,
+zero failures/errors. Subsequent focused widget ownership/agent dispatch tests
+passed after layout refinements. Actual-theme isolated visual preview inspected;
+no owner settings/prompts used. Current source needs a final development rebuild
+for the sidebar and packaged check. No models, voices or original tabs removed.
+
 ## Current continuation — agent implementation
 
 Recovered all prior background operations: no incomplete receipts remained.

@@ -421,26 +421,30 @@ class Studio(QMainWindow):
         side.addWidget(logo)
         side.addWidget(self._label("BG GREMLIN GROUP", "eyebrow"))
         side.addWidget(self._label("TEXT TO VARIOUS", "title"))
-        side.addWidget(self._label("Local CPU narration and avatar studio.\nFirst launch prepares missing models."))
+        side.addWidget(self._label("Offline creative and intelligence workflows."))
+        from workflow_sidebar import WorkflowSidebar
+        self.workflow_sidebar=WorkflowSidebar(self);side.addWidget(self.workflow_sidebar)
         side.addSpacing(12)
-        side.addWidget(self._label("VOICE LIBRARY", "eyebrow"))
+        self.voice_sidebar=QWidget();voice_side=QVBoxLayout(self.voice_sidebar);voice_side.setContentsMargins(0,0,0,0)
+        side.addWidget(self.voice_sidebar)
+        voice_side.addWidget(self._label("VOICE LIBRARY", "eyebrow"))
         self.library_count = self._label("", "stat")
-        side.addWidget(self.library_count)
+        voice_side.addWidget(self.library_count)
         self.storage_label = self._label("")
         self.storage_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        side.addWidget(self.storage_label)
+        voice_side.addWidget(self.storage_label)
         change = QPushButton("Change voice folder")
         change.setObjectName("quiet")
         change.clicked.connect(self._change_directory)
-        side.addWidget(change)
+        voice_side.addWidget(change)
         open_folder = QPushButton("Open voice folder")
         open_folder.setObjectName("quiet")
         open_folder.clicked.connect(self._open_directory)
-        side.addWidget(open_folder)
+        voice_side.addWidget(open_folder)
         import_pt = QPushButton("Import Kokoro .pt voice")
         import_pt.setObjectName("quiet")
         import_pt.clicked.connect(self._choose_pt_import)
-        side.addWidget(import_pt)
+        voice_side.addWidget(import_pt)
         side.addWidget(self._label("PHONE ACCESS", "eyebrow"))
         self.phone_status = self._label(self.phone.status())
         self.phone_status.setWordWrap(True)
@@ -455,7 +459,8 @@ class Studio(QMainWindow):
         side.addWidget(phone)
         side.addStretch()
         side.addWidget(self._label("MODEL SOURCES", "eyebrow"))
-        side.addWidget(self._label("Kokoro, Piper, Chatterbox, OpenVoice and neural Avatar Studio.\nExisting voice assets reused; CMD prepares all missing CPU engines."))
+        self.context_sources=self._label("Local CPU engines and installed models.")
+        side.addWidget(self.context_sources)
         side.addWidget(self._label("TTV / BG Gremlin Group  •  v1.0"))
         sidebar_scroll = QScrollArea()
         sidebar_scroll.setObjectName("sidebarScroll")
@@ -690,6 +695,7 @@ class Studio(QMainWindow):
             index=next(i for i in range(tabs.count()) if tabs.tabText(i)==label)
             panel=tabs.widget(index);tabs.removeTab(index);tabs.addTab(panel,label)
         self.studio_tabs=tabs
+        self.workflow_sidebar.build()
         self.native_panels=[self.clone_studio,self.chat_studio,self.persona_studio,self.meme_studio,self.gif_studio,self.models_studio,self.outputs_studio,self.agent_studio]
         from progress_feedback import install as install_progress_feedback
         install_progress_feedback(self)
@@ -706,14 +712,30 @@ class Studio(QMainWindow):
         self.tool_picker.currentIndexChanged.connect(tabs.setCurrentIndex)
         tabs.currentChanged.connect(self.tool_picker.setCurrentIndex)
         tabs.currentChanged.connect(self.refresh_active_tool)
+        self.update_workflow_sidebar(tabs.currentIndex())
         outer.addWidget(workspace, stretch=1)
 
 
     def refresh_active_tool(self,index):
+        self.update_workflow_sidebar(index)
         panel=self.studio_tabs.widget(index)
         if panel in (self.chat_studio,self.persona_studio):panel.refresh_models()
         elif panel is self.outputs_studio:panel.refresh()
         elif panel is self.models_studio:panel.refresh()
+
+    def update_workflow_sidebar(self,index):
+        panel=self.studio_tabs.widget(index)
+        self.workflow_sidebar.select(panel)
+        label=self.studio_tabs.tabText(index)
+        self.voice_sidebar.setVisible(label in ('Voiceover Studio','Voice Cloning','Character Actor Studio','Avatar Studio'))
+        if panel in self.image_studios:text='Installed SD and FLUX CPU pipelines. This studio uses the model and adapter selected above.'
+        elif panel in (self.chat_studio,self.persona_studio):text='Installed GGUF models with persistent conversation memory. No image is required.'
+        elif panel is self.agent_studio:text='Local GGUF model and independently checked workspace file grants. Shell and desktop tools are not enabled.'
+        elif label in ('Meme Maker','GIF Maker'):text='Local media editing and export. No image-generation model or phone connection is needed.'
+        elif label=='Print Studio':text='Local relief/lithophane tools and installed depth model. Full 3D reconstruction remains separate.'
+        elif label in ('Models','Outputs','Phone Access'):text='Local models, visible outputs and optional user-enabled remote access.'
+        else:text='Kokoro, Piper, Chatterbox, OpenVoice and local avatar engines. Existing voice assets are preserved.'
+        self.context_sources.setText(text)
 
     def focus_tool(self,page,image=None):
         panels={"images":self.image_studio,"personas":self.persona_studio,"chat":self.chat_studio,"meme":self.meme_studio,"gif":self.gif_studio,"models":self.models_studio,"gallery":self.outputs_studio,"voice":self.clone_studio}

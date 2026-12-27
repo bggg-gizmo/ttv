@@ -18892,6 +18892,34 @@
       "section": "Original release checklist",
       "description": "C34 All seven private tester screenshots inspected and defects rechecked by real UI interactions.",
       "legacy_checked": false
+    },
+    {
+      "id": "UX-SIDEBAR-001",
+      "original_item": null,
+      "reference": "docs/WORKFLOW_SIDEBAR.md",
+      "section": "Owner continuation request",
+      "description": "The side menu should update depending on the active tab and free UI space with controls for each workflow.",
+      "dependencies": [],
+      "implementation_status": "IN PROGRESS",
+      "verification_status": "UNVERIFIED",
+      "source_files": [
+        "workflow_sidebar.py",
+        "main.py",
+        "agent_panel.py",
+        "image_panel.py"
+      ],
+      "tests": [
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/WORKFLOW_SIDEBAR.md"
+      ],
+      "limitations": [
+        "Source control ownership and tab switching verified; packaged visual acceptance pending."
+      ],
+      "blockers": [],
+      "next_action": "Rebuild and check the contextual sidebar in the packaged application.",
+      "release_implications": "Required additive UX request; preserve all existing workflows and controls."
     }
   ]
 }

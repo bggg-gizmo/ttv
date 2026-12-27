@@ -38,6 +38,18 @@ class NativeWorkflows(unittest.TestCase):
         self.assertFalse(self.window.phone.is_on)
         self.assertEqual(self.window.chat_studio.card["mode"],"chat")
         self.assertFalse(self.window.chat_studio.card.get("image"))
+    def test_sidebar_follows_tab_and_uses_the_real_studio_controls(self):
+        panel=self.window.image_studio;self.window.studio_tabs.setCurrentWidget(panel)
+        self.assertTrue(self.window.voice_sidebar.isHidden())
+        page=self.window.workflow_sidebar.currentWidget()
+        self.assertTrue(page.isAncestorOf(panel.pipeline_pick))
+        self.assertTrue(page.isAncestorOf(panel.adapter_pick))
+        self.window.studio_tabs.setCurrentWidget(self.window.agent_studio)
+        page=self.window.workflow_sidebar.currentWidget()
+        self.assertTrue(page.isAncestorOf(self.window.agent_studio.models))
+        self.window.studio_tabs.setCurrentIndex(0)
+        self.assertFalse(self.window.voice_sidebar.isHidden())
+        self.assertFalse(self.window.phone.is_on)
     def test_agent_tab_dispatch_and_session_permissions(self):
         panel=self.window.agent_studio
         workspace=self.root/'approved-agent-workspace';workspace.mkdir()

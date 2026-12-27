@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "model": "qwen-15b",
+  "frozen": true,
+  "method": "Native AgentPane submission; no mouse-driven acceptance claimed",
+  "seconds": 45.8,
+  "output_bytes": 15,
+  "tool_events": 2,
+  "permissions_revoked": true
+}

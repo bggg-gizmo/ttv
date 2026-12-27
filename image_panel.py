@@ -68,7 +68,7 @@ class ImageStudio(QScrollArea):
         self.mode.addItem("Unremembering photograph", "unremember")
         layout.addWidget(self.mode)
         batch_row = QHBoxLayout()
-        batch_row.addWidget(QLabel("Images per batch"))
+        self.batch_caption=QLabel("Images per batch");batch_row.addWidget(self.batch_caption)
         self.batch_count = QSpinBox()
         self.batch_count.setRange(1, 6)
         batch_row.addWidget(self.batch_count)
@@ -149,7 +149,7 @@ class ImageStudio(QScrollArea):
         # is one click away instead of a trip through a file dialog.
         adapters = self.installed_loras()
         adapter_row = QHBoxLayout()
-        adapter_row.addWidget(QLabel("Installed adapters"))
+        self.adapter_caption=QLabel("Installed adapters");adapter_row.addWidget(self.adapter_caption)
         self.adapter_pick = QComboBox()
         self.adapter_pick.addItem("No LoRA (base model)", "")
         for path in adapters:
