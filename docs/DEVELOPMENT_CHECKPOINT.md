@@ -1,5 +1,32 @@
 # TTV development checkpoint — active, not a release
 
+## Verified delivery checkpoint — sidebar build `4d56f6a`
+
+The USB development rebuild and its actual packaged report passed. There are
+16 native tabs, phone OFF, agent grants OFF at startup, working local exports,
+LoRA discovery and relocated image/avatar runtimes. EXE: 86,619,511 bytes,
+SHA-256 `58be7bb055f006e6d8e02ceba2507c821d174dea6d3f3dc2fecf9246cca7f60c`.
+Source ZIP `TTV-source-development-4d56f6a.zip`: 974,462 bytes, CRC checked.
+Actual reports and independent identity were inspected, not just wrapper exit.
+`docs/benchmarks/development-build-20261227.json` records sanitized results.
+
+Frozen native agent evidence remains `849b98a/agent`: real local model, exact
+test file, independent content check and permissions revoked. Sidebar layout
+uses the same live controls; source widget ownership tests and actual-theme
+isolated preview were checked. Mouse-driven packaged visual acceptance is open.
+All original and expanded requirements remain binding. No release created.
+
+TripoSR CPU investigation progressed beyond the prior checkpoint. Upstream
+source supports CPU, MIT license verified, commit pinned and research checkout
+preserved. Only weights exist in the USB engine; several dependencies/config
+are missing. See `TRIPOSR_CPU_RESEARCH.md`. Do not claim reconstruction works or
+that hardware makes it impossible. No extra weights downloaded or removed.
+
+Next turn: read the journal and this checkpoint, do not repeat successful agent,
+website/FLUX tests or rebuild unchanged code. Continue original defects and the
+registry: CPU 3D runtime preparation, permissioned tool expansion/supervision,
+actual browser/site verification, remaining model/batch gates and device tests.
+
 ## Latest milestone — contextual sidebar and frozen agents
 
 `849b98a` is pushed to main/feature and built on USB. Its native AgentPane

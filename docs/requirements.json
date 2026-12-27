@@ -5817,14 +5817,18 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "docs/TRIPOSR_CPU_RESEARCH.md"
+      ],
+      "limitations": [
+        "Official CPU path inspected; local checkpoint exists, required config/dependencies absent; no real reconstruction run yet."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Prepare isolated CPU TripoSR dependencies and verify actual mesh inference before native integration.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M32.001",
       "original_item": "22",
@@ -5834,14 +5838,18 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "docs/TRIPOSR_CPU_RESEARCH.md"
+      ],
+      "limitations": [
+        "Official CPU path inspected; local checkpoint exists, required config/dependencies absent; no real reconstruction run yet."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Prepare isolated CPU TripoSR dependencies and verify actual mesh inference before native integration.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M32.002",
       "original_item": "22",
@@ -5851,14 +5859,18 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "docs/TRIPOSR_CPU_RESEARCH.md"
+      ],
+      "limitations": [
+        "Official CPU path inspected; local checkpoint exists, required config/dependencies absent; no real reconstruction run yet."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Prepare isolated CPU TripoSR dependencies and verify actual mesh inference before native integration.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M32.003",
       "original_item": "22",
@@ -5868,14 +5880,18 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "docs/TRIPOSR_CPU_RESEARCH.md"
+      ],
+      "limitations": [
+        "Official CPU path inspected; local checkpoint exists, required config/dependencies absent; no real reconstruction run yet."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Prepare isolated CPU TripoSR dependencies and verify actual mesh inference before native integration.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M32.004",
       "original_item": "22",
@@ -5885,14 +5901,18 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "docs/TRIPOSR_CPU_RESEARCH.md"
+      ],
+      "limitations": [
+        "Official CPU path inspected; local checkpoint exists, required config/dependencies absent; no real reconstruction run yet."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Prepare isolated CPU TripoSR dependencies and verify actual mesh inference before native integration.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M32.005",
       "original_item": "22",
@@ -5902,14 +5922,18 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "docs/TRIPOSR_CPU_RESEARCH.md"
+      ],
+      "limitations": [
+        "Official CPU path inspected; local checkpoint exists, required config/dependencies absent; no real reconstruction run yet."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Prepare isolated CPU TripoSR dependencies and verify actual mesh inference before native integration.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M32.006",
       "original_item": "22",
@@ -5919,14 +5943,18 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "docs/TRIPOSR_CPU_RESEARCH.md"
+      ],
+      "limitations": [
+        "Official CPU path inspected; local checkpoint exists, required config/dependencies absent; no real reconstruction run yet."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Prepare isolated CPU TripoSR dependencies and verify actual mesh inference before native integration.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M32.007",
       "original_item": "22",
@@ -5936,14 +5964,18 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "docs/TRIPOSR_CPU_RESEARCH.md"
+      ],
+      "limitations": [
+        "Official CPU path inspected; local checkpoint exists, required config/dependencies absent; no real reconstruction run yet."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Prepare isolated CPU TripoSR dependencies and verify actual mesh inference before native integration.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M32.008",
       "original_item": "22",

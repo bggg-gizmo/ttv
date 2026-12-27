@@ -1,5 +1,13 @@
 # Delivery gates — work in progress
 
+Latest verified development delivery: source/build `4d56f6a`, sixteen native
+studios including Agent Studio and contextual sidebar. Packaged startup/export/
+runtime checks passed; EXE/source archive identity and CRC checked. Frozen
+AgentPane made an actual CPU-model file and revoked permissions. Latest broad
+source suite: 282 run, 280 passed, 2 asset skips; later focused layout/registry
+tests passed. See the development checkpoint and benchmark JSON for exact scope.
+This supersedes older counts below; no final release acceptance is claimed.
+
 The [2026-12-27 master directive](MASTER_DIRECTIVE_2026-12-27.md) adds binding requirements. The [registry](requirements.json) preserves each section and original release item with implementation/evidence fields. Execution follows recovery, Harnessman audit, original defects, shared permissions/journals/resources, agent tools/supervision, model expansion, Guard Dogs, companion/distribution, XIE/SNUFE research and final verification. These are open work areas, not completion claims.
 
 Latest recovery evidence: direct FLUX 4B Q4 CPU inference saved the 79,204-byte teapot PNG in 323.8 seconds; 263 source tests ran with 2 skipped. Frozen GUI FLUX generation/editing remains separate. Use the [local command journal](EXECUTION_RECOVERY.md) for further operations; never publish private receipts.
