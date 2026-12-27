@@ -1,0 +1,15 @@
+{
+  "model": "coder-3b",
+  "task_status": "answered",
+  "file_check": true,
+  "structure": {
+    "<html": true,
+    "<button": true,
+    "<script": true,
+    "<style": true
+  },
+  "output_bytes": 844,
+  "browser_execution_verified": false,
+  "html_sha256": "bb5c408084c2bffc4623d0993d5ca181afa9103ca6a112e13828ba11e024acfa",
+  "method": "Real installed CPU coding model, bounded JSON file-tool loop, actual output inspected; no browser rendering claim."
+}

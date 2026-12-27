@@ -1,5 +1,40 @@
 # TTV development checkpoint — active, not a release
 
+## Current continuation — agent implementation
+
+Recovered all prior background operations: no incomplete receipts remained.
+Actual FLUX edit PNG inspected: blue plate/yellow centre, matching reference
+colours and requested plate edit. Frozen edit took 458.3 seconds, 109,889 bytes.
+The final `51139b3` EXE is 86,591,908 bytes, SHA-256
+`932123916a1e23e5b8a04d0a739cb449d6ec1022c78ceb8b673ea038bc755e92`.
+Its packaged check at `verification/51139b3-final` passed. Current USB source
+archive and private completion receipts also exist. Do not rerun those jobs.
+
+Implemented initial native Agent Studio, persistent definitions/history,
+read/create/edit workspace grants, Ask/Task/scoped YOLO, revocation, bounded JSON
+file tools and operator-defined independent file checks. All original tabs are
+preserved; there are now sixteen native tabs. See `AGENT_STUDIO.md` for precise
+limits. No shell/browser/desktop/MCP tools or full supervision are claimed.
+First focused backend/native/UI run: 35 passed. Actual Qwen 1.5B CPU tool call
+created `.private/agent-smoke/workspace/hello.txt` containing `AGENT_CPU_OK`.
+The coding-model website probe and expanded focused regression are running
+under private journal labels `actual-agent-website-coder3b` and
+`agent-integration-regression`. Inspect outcomes before restarting.
+New source requires development rebuild and frozen Agent Studio verification.
+The 1,031-entry registry was updated in place; no original requirements removed.
+
+Agent milestone evidence: source full integration ran 280 tests, 278 passed,
+2 asset-dependent skips, no errors/failures. After instruction-file reuse and
+selector synchronization, six focused tests passed. Actual installed Coder 3B
+created an 844-byte complete HTML/CSS/JavaScript counter site through file tools;
+operator-defined file checks passed. SHA-256
+`bb5c408084c2bffc4623d0993d5ca181afa9103ca6a112e13828ba11e024acfa`.
+The code was inspected; browser rendering/click execution was not tested.
+`docs/benchmarks/agent-website-20261227.json` preserves sanitized evidence.
+Next: CMD development rebuild and `--ttv-agent-check` using an isolated native
+AgentPane and installed model, then packaged tab/runtime checks. No need to rerun
+the successful source website inference. Broader agent tools remain open.
+
 ## Latest handoff — 2026-12-27, remaining usage 8 percent
 
 - GitHub `main` and feature currently include `bd7184e`; the next checkpoint

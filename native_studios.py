@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QLabe
 
 TAB_NAMES=["Voiceover Studio","Voice Cloning","Character Actor Studio","Image Studio","Image to Image",
            "Avatar Studio","Meme Maker","GIF Maker","Unremembering","GGUF Chat","Personas",
-           "Print Studio","Models","Outputs","Phone Access"]
+           "Agent Studio","Print Studio","Models","Outputs","Phone Access"]
 
 
 def button(text,action,layout):

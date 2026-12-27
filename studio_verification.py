@@ -28,12 +28,13 @@ def verify(destination, serve=False):
         from native_studios import TAB_NAMES
         assert report["tabs"] == TAB_NAMES
         assert not window.phone.is_on
+        assert not window.agent_studio.read.isChecked() and not window.agent_studio.write.isChecked()
         adapters=window.image_studio.adapter_pick
         report["image_adapters"]=[adapters.itemText(i) for i in range(1,adapters.count())]
         assert any("Hyper-SD15" in name for name in report["image_adapters"]),report["image_adapters"]
         report["checks"].append("Bundled LoRA appears in the native Image Studio dropdown")
         window.close()
-        report["checks"].append("All 15 native Qt studios loaded with phone access OFF")
+        report["checks"].append(f"All {len(TAB_NAMES)} native Qt studios loaded with phone access OFF")
 
         from phone_server import PhoneDoor, hash_passphrase
         from PIL import Image

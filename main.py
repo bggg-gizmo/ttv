@@ -677,6 +677,8 @@ class Studio(QMainWindow):
         self.image_studios=[self.image_studio,self.image_edit_studio,self.unremember_studio]
         self.chat_studio=ChatPane(self);tabs.addTab(self.chat_studio,"GGUF Chat")
         self.persona_studio=ChatPane(self,persona=True);tabs.addTab(self.persona_studio,"Personas")
+        from agent_panel import AgentPane
+        self.agent_studio=AgentPane(self);tabs.addTab(self.agent_studio,"Agent Studio")
         self.meme_studio=MemePane(self);tabs.addTab(self.meme_studio,"Meme Maker")
         self.gif_studio=GifPane(self);tabs.addTab(self.gif_studio,"GIF Maker")
         self.models_studio=ModelsPane(self);tabs.addTab(self.models_studio,"Models")
@@ -688,7 +690,7 @@ class Studio(QMainWindow):
             index=next(i for i in range(tabs.count()) if tabs.tabText(i)==label)
             panel=tabs.widget(index);tabs.removeTab(index);tabs.addTab(panel,label)
         self.studio_tabs=tabs
-        self.native_panels=[self.clone_studio,self.chat_studio,self.persona_studio,self.meme_studio,self.gif_studio,self.models_studio,self.outputs_studio]
+        self.native_panels=[self.clone_studio,self.chat_studio,self.persona_studio,self.meme_studio,self.gif_studio,self.models_studio,self.outputs_studio,self.agent_studio]
         from progress_feedback import install as install_progress_feedback
         install_progress_feedback(self)
         workspace=QWidget();workspace_layout=QVBoxLayout(workspace);workspace_layout.setContentsMargins(0,0,0,0)
@@ -696,7 +698,7 @@ class Studio(QMainWindow):
         groups={"Voiceover Studio":"Voice","Voice Cloning":"Voice","Character Actor Studio":"Voice",
                 "Image Studio":"Image","Image to Image":"Image","Avatar Studio":"Image / video",
                 "Meme Maker":"Creative","GIF Maker":"Creative","Unremembering":"Creative",
-                "GGUF Chat":"Chat","Personas":"Chat","Print Studio":"Print",
+                "GGUF Chat":"Chat","Personas":"Chat","Agent Studio":"Intelligence","Print Studio":"Print",
                 "Models":"Settings","Outputs":"Settings","Phone Access":"Settings"}
         for i in range(tabs.count()):
             name=tabs.tabText(i);self.tool_picker.addItem(groups[name]+" · "+name)
@@ -2212,6 +2214,9 @@ if __name__ == "__main__":
     elif len(sys.argv) > 3 and sys.argv[1] == "--ttv-flux-check":
         from flux_verification import verify as verify_flux
         raise SystemExit(verify_flux(Path(sys.argv[2]), sys.argv[3], edit="--edit" in sys.argv))
+    elif len(sys.argv) > 3 and sys.argv[1] == "--ttv-agent-check":
+        from agent_verification import verify as verify_agent
+        raise SystemExit(verify_agent(Path(sys.argv[2]),sys.argv[3]))
     if len(sys.argv) > 2 and sys.argv[1] == "--ttv-self-test":
         from offline_selftest import verify
         raise SystemExit(verify(Path(sys.argv[2])))

@@ -38,6 +38,21 @@ class NativeWorkflows(unittest.TestCase):
         self.assertFalse(self.window.phone.is_on)
         self.assertEqual(self.window.chat_studio.card["mode"],"chat")
         self.assertFalse(self.window.chat_studio.card.get("image"))
+    def test_agent_tab_dispatch_and_session_permissions(self):
+        panel=self.window.agent_studio
+        workspace=self.root/'approved-agent-workspace';workspace.mkdir()
+        self.assertFalse(panel.read.isChecked());self.assertFalse(panel.write.isChecked())
+        panel.models.addItem('Selected fixture model','fixture-model');panel.models.setCurrentIndex(panel.models.count()-1)
+        panel.workspace.setText(str(workspace));panel.mode.setCurrentIndex(panel.mode.findData('task'))
+        panel.read.setChecked(True);panel.write.setChecked(True)
+        panel.task_text.setPlainText('Create the output');panel.expected_path.setText('result.txt');panel.expected_text.setText('actual output')
+        replies=['{"tool":"write_file","arguments":{"path":"result.txt","content":"actual output"}}','{"answer":"Written"}']
+        with patch('persona_chat.complete',side_effect=replies):
+            panel.run_agent();self.wait(panel)
+        self.assertEqual((workspace/'result.txt').read_text(),'actual output')
+        self.assertTrue(json.loads(panel.result.toPlainText())['verified'])
+        self.assertTrue(panel.broker.revoked)
+        panel.load_agent();self.assertFalse(panel.read.isChecked());self.assertFalse(panel.write.isChecked())
     def test_wheel_over_closed_selector_does_not_change_model(self):
         combo=self.window.chat_studio.role
         combo.setCurrentIndex(0)

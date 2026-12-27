@@ -3616,14 +3616,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M16.001",
       "original_item": "7",
@@ -3633,14 +3645,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M16.002",
       "original_item": "7",
@@ -3650,14 +3674,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M16.003",
       "original_item": "7",
@@ -3667,14 +3703,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M16.004",
       "original_item": "7",
@@ -3684,14 +3732,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M16.005",
       "original_item": "7",
@@ -3701,14 +3761,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M16.006",
       "original_item": "7",
@@ -3718,14 +3790,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M16.007",
       "original_item": "7",
@@ -3735,14 +3819,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M16.008",
       "original_item": "7",
@@ -3752,14 +3848,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M16.009",
       "original_item": "7",
@@ -4235,14 +4343,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M20.001",
       "original_item": "11",
@@ -4252,14 +4372,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M20.002",
       "original_item": "11",
@@ -4269,14 +4401,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M20.003",
       "original_item": "11",
@@ -4286,14 +4430,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M20.004",
       "original_item": "11",
@@ -4303,14 +4459,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M20.005",
       "original_item": "11",
@@ -4320,14 +4488,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M20.006",
       "original_item": "11",
@@ -4337,14 +4517,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M20.007",
       "original_item": "11",
@@ -4354,14 +4546,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M20.008",
       "original_item": "11",
@@ -4371,14 +4575,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M20.009",
       "original_item": "11",
@@ -6797,14 +7013,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M43.001",
       "original_item": null,
@@ -6814,14 +7042,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M43.002",
       "original_item": null,
@@ -6831,14 +7071,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M43.003",
       "original_item": null,
@@ -6848,14 +7100,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M43.004",
       "original_item": null,
@@ -6865,14 +7129,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M43.005",
       "original_item": null,
@@ -6882,14 +7158,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M43.006",
       "original_item": null,
@@ -6899,14 +7187,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M43.007",
       "original_item": null,
@@ -6916,14 +7216,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M43.008",
       "original_item": null,
@@ -6933,14 +7245,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M43.009",
       "original_item": null,
@@ -8559,14 +8883,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.001",
       "original_item": null,
@@ -8576,14 +8912,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.002",
       "original_item": null,
@@ -8593,14 +8941,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.003",
       "original_item": null,
@@ -8610,14 +8970,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.004",
       "original_item": null,
@@ -8627,14 +8999,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.005",
       "original_item": null,
@@ -8644,14 +9028,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.006",
       "original_item": null,
@@ -8661,14 +9057,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.007",
       "original_item": null,
@@ -8678,14 +9086,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.008",
       "original_item": null,
@@ -8695,14 +9115,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.009",
       "original_item": null,
@@ -8712,14 +9144,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.010",
       "original_item": null,
@@ -8729,14 +9173,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.011",
       "original_item": null,
@@ -8746,14 +9202,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.012",
       "original_item": null,
@@ -8763,14 +9231,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.013",
       "original_item": null,
@@ -8780,14 +9260,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M51.014",
       "original_item": null,
@@ -8797,14 +9289,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M52.001",
       "original_item": null,
@@ -8814,14 +9318,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M52.002",
       "original_item": null,
@@ -8831,14 +9347,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M52.003",
       "original_item": null,
@@ -8848,14 +9376,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M52.004",
       "original_item": null,
@@ -8865,14 +9405,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M52.005",
       "original_item": null,
@@ -8882,14 +9434,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M52.006",
       "original_item": null,
@@ -8899,14 +9463,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M53.001",
       "original_item": null,
@@ -8916,14 +9492,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M53.002",
       "original_item": null,
@@ -8933,14 +9521,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M53.003",
       "original_item": null,
@@ -8950,14 +9550,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M53.004",
       "original_item": null,
@@ -8967,14 +9579,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M53.005",
       "original_item": null,
@@ -8984,14 +9608,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M53.006",
       "original_item": null,
@@ -9001,14 +9637,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M53.007",
       "original_item": null,
@@ -9018,14 +9666,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M53.008",
       "original_item": null,
@@ -9035,14 +9695,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M53.009",
       "original_item": null,
@@ -9052,14 +9724,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M53.010",
       "original_item": null,
@@ -9069,14 +9753,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "local_agents.py",
+        "agent_panel.py",
+        "main.py"
+      ],
+      "tests": [
+        "tests/test_local_agents.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/AGENT_STUDIO.md",
+        "docs/DEVELOPMENT_CHECKPOINT.md"
+      ],
+      "limitations": [
+        "Initial native file-agent workflow only. Broader shell/browser/desktop/MCP/supervision/scheduling acceptance remains open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Finish actual coder website evidence, frozen Agent Studio workflow, and expand permissioned adapters after provenance review.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M53.011",
       "original_item": null,
