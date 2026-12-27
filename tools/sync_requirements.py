@@ -16,12 +16,13 @@ def collect():
     for section in re.split(r'(?m)^## ', text)[1:]:
         title, body = section.split('\n', 1)
         number = int(title.split('.', 1)[0])
+        line=text[:text.index('## '+title)].count('\n')+1
         original = re.search(r'ORIGINAL CHECKLIST ITEM (\d+[AB]?)', title)
         for index, paragraph in enumerate(re.split(r'\n\s*\n', body.strip()), 1):
             if not paragraph.strip(): continue
             records.append(dict(id=f'M{number:02d}.{index:03d}',
                 original_item=original[1] if original else None,
-                reference=f'docs/MASTER_DIRECTIVE_2026-12-27.md#section-{number}',
+                reference=f'docs/MASTER_DIRECTIVE_2026-12-27.md:{line}',
                 section=title, description=paragraph.strip()))
     for number, line in enumerate((ROOT/'RELEASE_CHECKLIST.md').read_text(encoding='utf-8').splitlines(), 1):
         match=re.match(r'- \[([ x])\] (.+)', line)

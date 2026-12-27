@@ -53,6 +53,16 @@ class ImagePanelWiringTests(unittest.TestCase):
         self.assertTrue(any('source image' in text for text in findings))
         self.assertEqual(panel.prompt.toPlainText(),'a ceramic teapot')
 
+    def test_adapter_selector_tracks_manual_and_preset_changes(self):
+        panel=self.make_panel()
+        panel.lora.setText('custom-adapter.safetensors')
+        self.assertEqual(panel.adapter_pick.currentData(),'custom-adapter.safetensors')
+        panel.refresh_models()
+        self.assertEqual(panel.adapter_pick.currentData(),'custom-adapter.safetensors')
+        panel.lora.clear()
+        self.assertEqual(panel.adapter_pick.currentData(),'')
+        self.assertEqual(panel.adapter_pick.currentIndex(),0)
+
     def test_flux_selection_reaches_cpu_job_without_loading_dreamshaper(self):
         panel=self.make_panel()
         panel.pipeline_pick.addItem("FLUX.2 Klein 4B Q4", "flux-klein-4b-q4")

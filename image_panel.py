@@ -156,6 +156,7 @@ class ImageStudio(QScrollArea):
             self.adapter_pick.addItem(path.stem, str(path))
         self.adapter_pick.currentIndexChanged.connect(
             lambda: self.lora.setText(self.adapter_pick.currentData() or ""))
+        self.lora.textChanged.connect(self.sync_adapter_selection)
         adapter_row.addWidget(self.adapter_pick, 1)
         layout.addLayout(adapter_row)
         selected_adapter=self.adapter_pick.findData(self.lora.text().strip())
@@ -293,6 +294,7 @@ class ImageStudio(QScrollArea):
         self.mode.currentIndexChanged.connect(self.mode_changed)
         self.mode_changed()
         self.restore_draft(saved)
+        self.sync_adapter_selection()
         saved_path = self.model_dir.text().strip()
         if saved_path:
             for index in range(1,self.pipeline_pick.count()):
@@ -302,6 +304,18 @@ class ImageStudio(QScrollArea):
                     self.pipeline_pick.setCurrentIndex(index)
                     break
             self.selected_model.setText("Selected model: "+self.pipeline_pick.currentText() if self.pipeline_pick.currentIndex() else "Selected custom folder: "+saved_path)
+
+    def sync_adapter_selection(self, *_):
+        """Keep preset/manual adapter changes visible in the model selector."""
+        selected=self.lora.text().strip()
+        self.adapter_pick.blockSignals(True)
+        try:
+            index=self.adapter_pick.findData(selected)
+            if index<0:
+                self.adapter_pick.addItem('Custom · '+Path(selected).name,selected)
+                index=self.adapter_pick.count()-1
+            self.adapter_pick.setCurrentIndex(index)
+        finally:self.adapter_pick.blockSignals(False)
 
     def restore_draft(self, saved: dict) -> None:
         """Bring back the prompt and negative text from the last session.
@@ -453,6 +467,7 @@ class ImageStudio(QScrollArea):
             index=self.adapter_pick.findData(selected)
             if index>=0:self.adapter_pick.setCurrentIndex(index)
             self.adapter_pick.blockSignals(False)
+            self.sync_adapter_selection()
 
     def choose_pipeline(self):
         from studio_models import MODELS, model_path

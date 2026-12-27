@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "model": "flux-klein-4b-q4",
+  "mode": "text-to-image",
+  "frozen": true,
+  "phone_server_started": false,
+  "output": "verification/dev-20261227/flux-text/flux-text.png",
+  "output_bytes": 79204,
+  "seconds": 466.5,
+  "output_sha256": "308dab67b6a3f2117452359506c3a121859b0af5dab29842662b12582c901737",
+  "method": "Packaged executable verification entry point; not mouse-driven GUI acceptance.",
+  "performance_note": "Background regression tests ran during this verification; elapsed time is not an isolated speed benchmark."
+}

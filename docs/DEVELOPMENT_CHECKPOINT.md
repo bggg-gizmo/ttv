@@ -1,5 +1,46 @@
 # TTV development checkpoint — active, not a release
 
+## Latest handoff — 2026-12-27, remaining usage 8 percent
+
+- GitHub `main` and feature currently include `bd7184e`; the next checkpoint
+  commit includes adapter selector synchronization, final evidence and recovery
+  orchestration. Original requirements and the entire additive master remain open
+  until their own acceptance passes. No release has been created.
+- Full suite after chat/adapter work: **275 run, 273 passed, 2 skipped, zero
+  failures/errors**. Skips: LCM adapter and Depth Anything model intentionally
+  absent from the isolated test root. They exist in USB but those source skips
+  are not counted as inference passes. Latest refresh-specific checks: 15 passed.
+- Frozen FLUX text inference succeeded in **466.5 seconds** and matched the direct
+  baseline PNG SHA-256 exactly. Sanitized report:
+  `docs/benchmarks/flux-frozen-20261227.json`. Background tests ran concurrently,
+  so elapsed time is not an isolated speed comparison.
+- USB EXE currently contains `bd7184e`: 86,591,452 bytes,
+  SHA-256 `1fe0d3f9bab101836f194aafe1c447e10fd096c4f4c8d20e2c76bcedf59140ff`.
+  Its packaged check passed all tabs/phone-off, local exports, LoRA discovery,
+  PDF and relocated CPU imports at `verification/bd7184e`.
+- Frozen reference-image edit is still running at
+  `verification/bd7184e/flux-edit` on USB. It completed model loading and reached
+  sampling. Source PNG fixture is a yellow circle on blue. Do not claim visual
+  fidelity until the actual output is inspected. Its private journal label is
+  `frozen-flux-reference-edit`.
+- Native UI inspection found the model choices and phone OFF. Pointer automation
+  could not select the popup reliably. The owner pressed Escape and asked to
+  conserve tokens; leave desktop input alone. Owner prompts/settings were not
+  used to generate QA images and must not be published. A real adapter-display
+  mismatch from preset changes was fixed in source and tested, including refresh.
+- `tools/finish_development_verification.py` can finish the current authorized
+  operation independently of the model session: wait for its actual journal
+  success, rebuild development EXE, run packaged check, snapshot committed source
+  to USB, CRC-check it, and write
+  `verification/development-verification-latest.json`. It stops on any failure,
+  does not release, and preserves model/rollback folders. Launched through CMD
+  with the private journal in this milestone. Inspect its receipt/status first
+  on resumption; do not start duplicate jobs or replace a running executable.
+- Next model-backed gates: inspect reference edit, run Base variant and batches,
+  verify mouse-driven GUI inference when owner is ready, and continue original
+  checklist plus expanded scope. Harnessman licensing, real 3D, scoped agent
+  tools, Android pairing and the many other open items remain uncompleted.
+
 ## 2026-12-27 continuation milestone
 
 - Read and preserved the complete 91-section master directive in

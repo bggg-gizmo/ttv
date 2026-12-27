@@ -22,3 +22,11 @@ entire journal from Git/releases and keep credentials out of labels.
 Tests cover real subprocess failures/timeouts, missing outputs, artifact hashes,
 reopen persistence and unfinished-operation recovery. App-job integration,
 resource sampling, retention and agent recovery remain open under M76.
+
+`tools/finish_development_verification.py` resumes the already authorized FLUX
+reference-edit operation by its journal label, then builds and verifies a
+development executable and archives committed source. Run from CMD with explicit
+`--portable` and `--base` paths. It aborts on failure and leaves receipts private.
+The USB status is `verification/development-verification-latest.json`; a missing
+status or RUNNING receipt is incomplete work, never proof of success. Visual
+output inspection remains a separate acceptance step. Do not launch duplicates.
