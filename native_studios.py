@@ -262,6 +262,8 @@ class ChatPane(NativePane):
             content=html.escape(m["content"]).replace("\n","<br>")
             sender="You" if user else m.get("sender",c["name"])
             model="" if user or not m.get("model") else " · "+m["model"]
+            if m.get("status") in ("pending","failed","interrupted"):
+                model+=" · "+("partial reply · " if m.get("partial") else "")+m["status"]
             rows.append(f'<tr><td width="52" valign="top">{icon}</td><td><b style="color:#ffffff">{html.escape(sender)}</b><small>{html.escape(model)}</small><br>{content}</td></tr><tr><td height="12"></td></tr>')
         self.history.setHtml('<table width="100%" cellspacing="6">'+"".join(rows)+'</table>')
         scrollbar.setValue(scrollbar.maximum() if follow_new else saved_scroll)

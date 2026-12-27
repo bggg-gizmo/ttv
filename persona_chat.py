@@ -184,7 +184,7 @@ class PersonaLibrary:
                 for message in card["messages"]:
                     if not isinstance(message, dict) or message.get("role") not in ("user", "assistant"):
                         raise ValueError("Conversation messages must have user or assistant roles")
-                    result["messages"].append({"role": message["role"], "content": str(message.get("content", "")), **{k:message[k] for k in ("model","capability","sender") if k in message}})
+                    result["messages"].append({"role": message["role"], "content": str(message.get("content", "")), **{k:message[k] for k in ("model","capability","sender","turn_id","status","partial") if k in message}})
             partial=target.with_suffix(".partial")
             partial.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
             partial.replace(target)
@@ -225,7 +225,12 @@ class PersonaLibrary:
         if card.get("mode")!="chat" and not history and card.get("first_mes"):
             history.append(dict(role="assistant",content=card["first_mes"]))
         offered=text if role=="user" else "[Narrator instruction] "+text
-        history.append(dict(role="user",content=offered))
+        turn_id=uuid.uuid4().hex
+        history.append(dict(role="user",content=offered,turn_id=turn_id,status="pending"))
+        # Commit the submitted turn before summarization or inference can fail.
+        with self.lock:
+            current=self.get(identifier);current.update(messages=history,model=model_id,last_route=route)
+            self.save(current)
         summarized=int(card.get("summarized_count",0));summary=str(card.get("summary",""))
         if card.get("auto_memory",True) and len(history)-summarized>12 and sum(len(m["content"].encode()) for m in history[summarized:])>context_tokens*2:
             end=len(history)-8
@@ -253,9 +258,26 @@ class PersonaLibrary:
             if len(instructions)>16000:raise ValueError(name+" exceeds 16,000 characters")
             system+="\n"+name+" (editable local instructions):\n"+instructions
         if route["capability"]=="code":system+="\nFor this coding task, provide a usable implementation, complete files and practical instructions, maintaining the conversation facts.\n"
-        result=complete([dict(role="system",content=system)]+history[summarized:],inference_model,progress,cancelled,
-                        context_tokens=context_tokens,max_tokens=int(card.get("max_tokens",768)),temperature=float(card.get("temperature",.75)),return_metadata=True,on_chunk=on_chunk)
+        partial=[]
+        def streamed(chunk):
+            partial.append(chunk)
+            if on_chunk:on_chunk(chunk)
+        try:
+            result=complete([dict(role="system",content=system)]+history[summarized:],inference_model,progress,cancelled,
+                            context_tokens=context_tokens,max_tokens=int(card.get("max_tokens",768)),temperature=float(card.get("temperature",.75)),return_metadata=True,on_chunk=streamed)
+        except Exception as error:
+            status="interrupted" if isinstance(error,InterruptedError) else "failed"
+            history[-1]["status"]=status
+            if partial:
+                history.append(dict(role="assistant",content="".join(partial),model=inference_model,
+                                    sender=card["name"],turn_id=turn_id,status=status,partial=True))
+            with self.lock:
+                current=self.get(identifier)
+                current.update(messages=history,summary=summary,summarized_count=summarized,last_route=route)
+                self.save(current)
+            raise
         reply=result["text"] if isinstance(result,dict) else result
+        history[-1]["status"]="complete"
         history.append(dict(role="assistant",content=reply,model=inference_model,capability=route["capability"],sender="Coding assistant" if route["capability"]=="code" else card["name"]))
         with self.lock:
             current=self.get(identifier)

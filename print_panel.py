@@ -7,8 +7,9 @@ Two honest outputs, both reachable from the app rather than only from a shell:
 * **Depth relief** - thickness follows estimated depth, so the subject stands out of
   a plaque. Needs Depth Anything V2 Small, four seconds on CPU.
 
-Both write watertight STL into PRINT_OUT beside the program. A full 360-degree
-figurine needs a single-image-to-mesh model and a GPU; that is not offered here.
+Both write STL into PRINT_OUT beside the program. A full 360-degree figurine
+needs a separate image-to-mesh workflow; CPU feasibility remains an empirical
+research requirement, and is not established by these relief functions.
 """
 from __future__ import annotations
 

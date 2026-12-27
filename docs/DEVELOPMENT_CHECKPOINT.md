@@ -11,7 +11,7 @@
 - Direct FLUX CPU render completed: 79,204-byte red teapot PNG, 323.8 seconds,
   SHA-256 `308dab67b6a3f2117452359506c3a121859b0af5dab29842662b12582c901737`.
   Visual inspection matches the prompt. See sanitized benchmark JSON under
-  `docs/verification`. This is source/backend evidence, not packaged GUI proof.
+  `docs/benchmarks`. This is source/backend evidence, not packaged GUI proof.
 - New development EXE built with the approved icon through CMD: 86,589,458
   bytes, SHA-256 `2d75848faaad4d17e44204afc7a1e04a6a77e1d0a3205e75be7efd7945e7916f`.
   Actual frozen FLUX text render is currently running under
@@ -40,6 +40,16 @@
 - Next: complete frozen FLUX text/edit tests, rebuild latest fixes, run packaged
   check, update USB source and push. Continue original defects and expanded scope
   from registry evidence. No release is authorized before full acceptance.
+
+Additional source milestone: 273 tests ran with 2 skipped and no failures.
+After adding persisted partial chat, 19 focused native/chat recovery tests pass.
+The first new recovery test failed because the existing card serializer omitted
+status metadata; the serializer was corrected and the test rerun passed. Chat
+now commits submitted messages before dispatch, saves partial assistant output
+on cancellation/failure, and labels interrupted replies in the native transcript.
+Abrupt app termination during streaming still lacks periodic partial checkpoints;
+the already committed user turn survives. The deterministic development journal
+also passed an actual abrupt-monitor-exit persistence test.
 
 The sections below retain the previous recovery baseline; the dated milestone
 above supersedes their in-progress operation notes.
