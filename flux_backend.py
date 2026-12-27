@@ -161,10 +161,17 @@ def generate(source, output, prompt, negative, seed, width, height, count, progr
         if source:command.extend(["-r",str(source)])
         emit(index/count,f"FLUX {identifier}: image {index+1}/{count}; {total_steps} steps on CPU")
         try:
+            sampling_fraction=0.
             def report(fraction,message):
+                nonlocal sampling_fraction
                 match = re.search(r"(?:step|sampling)\s*(\d+)\s*(?:/|of)\s*(\d+)",message,re.I)
+                if not match:
+                    # sd.cpp's native progress bar prints `1/4 - 86.56s/it`.
+                    # Ignore model-loading bars such as `30/58 - 90MB/s`.
+                    match = re.search(r"\b(\d+)\s*/\s*(\d+)\s*-\s*[\d.]+(?:s/it|it/s)\b",message)
                 measured = int(match[1])/max(1,int(match[2])) if match else 0.
-                emit((index+.05+.9*measured)/count,message)
+                sampling_fraction=max(sampling_fraction,measured)
+                emit((index+.05+.9*sampling_fraction)/count,message)
             _run(command,report,cancelled,timeout=14400)
             if not partial.is_file():raise RuntimeError("FLUX CPU backend returned without an image")
             with Image.open(partial) as image:

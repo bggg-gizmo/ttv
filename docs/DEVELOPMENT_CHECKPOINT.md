@@ -1,5 +1,49 @@
 # TTV development checkpoint — active, not a release
 
+## 2026-12-27 continuation milestone
+
+- Read and preserved the complete 91-section master directive in
+  `docs/MASTER_DIRECTIVE_2026-12-27.md`. `docs/requirements.json` indexes 1,031
+  statements/groups and original checklist entries, preserving 19A and 19B.
+  Default unverified status is conservative; component evidence does not close
+  an entire requirement. GOAL, README, delivery plan and release checklist link
+  to the additive scope. Original requirements remain binding.
+- Direct FLUX CPU render completed: 79,204-byte red teapot PNG, 323.8 seconds,
+  SHA-256 `308dab67b6a3f2117452359506c3a121859b0af5dab29842662b12582c901737`.
+  Visual inspection matches the prompt. See sanitized benchmark JSON under
+  `docs/verification`. This is source/backend evidence, not packaged GUI proof.
+- New development EXE built with the approved icon through CMD: 86,589,458
+  bytes, SHA-256 `2d75848faaad4d17e44204afc7a1e04a6a77e1d0a3205e75be7efd7945e7916f`.
+  Actual frozen FLUX text render is currently running under
+  `verification/dev-20261227/flux-text` on USB. Subsequent source fixes for
+  monotonic FLUX progress, shard cancellation and selected pipeline readiness
+  require another development rebuild after this process exits.
+- Full integrated suite: 270 tests run, 2 skipped, no failures. After that run,
+  15 focused pipeline/UI/FLUX/shard tests passed. The two skipped asset-dependent
+  checks remain release gates; do not count them as passed.
+- Added TTV-owned deterministic operation receipts and private command runner.
+  Real subprocess failure/timeout, artifact hashing, missing outputs and reopen
+  recovery tests pass. Private `.private/development-journal` records ongoing
+  operations independently of model sessions; do not publish it. App-wide
+  resource samples and agent-job recovery UI remain open.
+- Check Prompt now inspects current image inputs, model/runtime readiness,
+  adapters, dimensions and batch constraints, preserving opt-in wording fixes.
+  Current source also permits an explicitly selected complete Diffusers pipeline
+  without requiring unrelated DreamShaper weights. Frozen GUI validation pending.
+- Shard imports stage complete sets before installation; cancellation cleanup
+  and retry pass. Oversized safetensors imports fail explicitly. Existing model
+  files are preserved. Model splitting does not reduce RAM or compute by itself.
+- Harnessman read-only audit identified reusable lifecycle, tools, scheduling,
+  transcript and continuity components. See `HARNESSMAN_REUSE_AUDIT.md` for pinned
+  provenance and unresolved redistribution licensing. No Harnessman code was
+  copied and that repository remains unmodified.
+- Next: complete frozen FLUX text/edit tests, rebuild latest fixes, run packaged
+  check, update USB source and push. Continue original defects and expanded scope
+  from registry evidence. No release is authorized before full acceptance.
+
+The sections below retain the previous recovery baseline; the dated milestone
+above supersedes their in-progress operation notes.
+
 The original `GOAL.md`, `RELEASE_CHECKLIST.md`, the full-spectrum attachment and
 earlier numbered development notes remain the acceptance requirements. The
 December 26 continuation note is preserved in `docs/CONTINUATION_2026-12-26.md`.
@@ -8,12 +52,13 @@ replace or reduce any checklist item.
 
 ## Revision and baseline
 
-- Branch: `feature/phone-personas-media-studio`; last committed HEAD when this
-  checkpoint was opened: `a543bc8`. Uncommitted source changes listed below
-  must be preserved and committed after integration tests.
-- Working portable development build: USB `TTV/app/BGGremlin-TTV.exe`, 86,563,879
-  bytes, created before the uncommitted chat/FLUX changes. Existing icon retained
-  by the owner's December 26 decision. Do not call this the final build.
+- Branch: `feature/phone-personas-media-studio`; last pushed HEAD before the
+  FAT32 shard validation and frozen FLUX check additions: `c234a92` on both
+  the feature branch and `main`.
+- Working portable development build: USB `TTV/app/BGGremlin-TTV.exe`, 86,577,996
+  bytes, SHA-256 `F4870932618C7C27E71F47CF63058878C1B86D89CFDA2DE15B5562CF1B2EB5DE`.
+  It includes `c234a92` with the owner's existing icon. It predates the newest
+  shard validation/frozen FLUX check additions. Do not call this the final build.
 - Rollback: `TTV/Old_Builds/2026-12-25-9f93e9a` contains the previous native
   executable/runtime snapshot. Shared installed engines and model weights were
   not duplicated and must be preserved.
@@ -53,30 +98,31 @@ replace or reduce any checklist item.
 - Existing Qwen coder 7B ran a real website prompt and produced a 1,824-byte
   single-file `index.html` in the private workspace; the result contained HTML,
   CSS and JavaScript. This was actual local inference, not just model loading.
-- Latest full isolated source suite before final FLUX integration: 259 tests
-  passed, 2 skipped. Latest focused FLUX/image-panel run: 10 tests passed.
-  A new full suite ran 261 tests: two obsolete tests failed because they
-  assumed the former fixed tab positions after the requested regrouping; the
-  remaining tests passed (2 skipped). The two tests now assert the native tabs
-  remain present and integrated; both focused reruns passed. Full suite rerun
-  after this assertion update is pending.
-  Focused scroll preservation, exact FLUX CPU command/batch routing and grouped
-  native tab tests passed.
-- Current executable has **not** been rebuilt for these edits; packaged chat
-  streaming, wheel guard and FLUX controls have **not** been rechecked.
+- The full isolated suite after the tab test update passed: **261 tests run,
+  2 skipped**, no failures. New FAT32 shard validation tests (2) and focused
+  FLUX tests passed separately; run the full suite again after integration.
+- Packaged check at `TTV/verification/c234a92/packaged-studio-verification.json`
+  passed from the new USB executable: all 15 native tabs, phone off, local meme
+  and GIF exports, PDF reader and bundled image/voice Python runtimes. Both
+  FLUX variants appeared installed. External phone access and actual FLUX
+  inference are not covered by this check.
 
-## USB model installation interrupted by usage exhaustion
+## USB FLUX models installed; inference in progress
 
 - Destination: `TTV/app/engines/image-studio/flux2` on the FAT32 USB. Progress
   log is `work/flux-install.log` outside the repository.
 - The official CPU `sd-cli.exe` and its DLLs are installed; unused server
   launchers introduced by its archive were removed. The shared Qwen3-4B Q4
   encoder (2,383,310,112 bytes) and VAE (336,211,292 bytes) completed.
-- The distilled FLUX Q4 checkpoint finished its resumed download and SHA-256
-  check; `flux-klein-4b-q4` reported installed. The Base model installation is
-  now running under the same installer, with progress in
-  `work/flux-install-resume.log`. Keep this one process running; do not start a
-  duplicate. The source and frozen image inference tests remain open.
+- Both distilled and Base FLUX Q4 checkpoint downloads finished. The installer
+  verified their pinned SHA-256 hashes and the shared encoder/VAE; both model
+  cards and the publisher LICENSE/README are on USB. The first actual 256×256
+  CPU text-to-image test is running via source code against the USB model.
+  It has loaded the model and reached CPU compute; final PNG remains pending.
+- GGUF import now validates a complete numbered shard set before installing
+  it. Imported pipelines and tensors reject any file over FAT32's limit with
+  a clear error. Two focused regression tests pass. See
+  `docs/FAT32_MODEL_SHARDING.md`.
 - Every selected FLUX component is below FAT32's 4 GiB per-file limit. Existing
   Qwen Coder 7B uses verified GGUF shards. Future models above FAT32's file
   limit need a backend-supported split/shard format before bundling; merely
@@ -84,14 +130,14 @@ replace or reduce any checklist item.
 
 ## Next steps, in checklist order
 
-1. Resume `tools/install_flux_models.py` against the USB engine folder. Check
-   final hashes, licenses and both model dropdown entries. Do not remove any
-   existing model or its rollback files.
-2. Run targeted FLUX tests and the full isolated suite, then inspect failures.
-3. Commit/push source and checkpoint. Rebuild the **development** executable by
-   the existing CMD/reuse-runtime workflow with the unchanged icon. Run the
-   frozen packaged check and actual text-to-image/reference-edit FLUX tests on
-   the reference CPU. Keep the release gate open.
+1. Finish the actual FLUX CPU text render, inspect the PNG, then run a reference
+   image edit. Record RAM and time. Debug any backend errors.
+2. Commit/push the new shard validation, frozen verification entry point and
+   checkpoint. Rebuild the **development** executable with the unchanged icon.
+   Run frozen text-to-image/reference-edit FLUX tests. Keep the release gate
+   open until actual frozen outputs and the other original checklist items pass.
+3. Rerun the full isolated suite after these latest additions and update the
+   USB source archive. Keep the existing models and rollback files intact.
 4. Continue every original checklist requirement item by item. The genuine
    TripoSR image-to-3D workflow is under investigation; an existing 1.67 GB
    checkpoint on USB is not evidence of working mesh reconstruction. Phone

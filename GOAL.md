@@ -1,5 +1,7 @@
 # TTV full-scope completion goal — ACTIVE, NOT COMPLETE
 
+The [2026-12-27 master directive](docs/MASTER_DIRECTIVE_2026-12-27.md) is additive and binding: universal agent harness, supervised agents, Guard Dogs, distributed companion, TTV-XIE and TTV-SNUFE research join all original requirements. The [machine-readable registry](docs/requirements.json) tracks status/evidence; verbatim owner documents remain authoritative. Preserve original 19A/19B distinctly. Review [Harnessman reuse](docs/HARNESSMAN_REUSE_AUDIT.md) and use [execution recovery](docs/EXECUTION_RECOVERY.md).
+
 Build **Text to Various**, a self-contained, offline-first Windows creative application for an Intel i5-1035G1, 16 GB RAM and integrated graphics. This exact PC is the minimum reference hardware. No CUDA, discrete GPU, system Python or mandatory browser/phone server is required for local work. Deliver the complete working portable application, embedded runtimes/models, companion APK and source/release artifacts on USB and GitHub. The latest user preference makes the USB the full installation; do not require another full copy on C:.
 
 This file expands the active thread goal with the user's latest corrections. No item is complete merely because controls or source code exist. Verify actual behavior, saved files, packaged runtime and portable paths before claiming completion.
@@ -24,6 +26,7 @@ The owner's [full-spectrum development and QA document](docs/FULL_SPECTRUM_REQUI
 - Install and verify uncensored GGUF model choices and unfiltered image-generation model choices that fit this CPU/RAM baseline. Do not relabel ordinary Qwen models as uncensored or count a catalogue entry as an installed/tested model.
 - Support complete compatible Diffusers pipelines, standalone SD 1.5 `.safetensors` checkpoints, compatible LoRA `.safetensors`, textual-inversion embeddings and GGUF imports. Validate formats/family compatibility and expose selection/import controls in native tabs.
 - Include working CPU inference runtimes, Transformers/Diffusers/tensor dependencies and model weights in the USB build; retain pinned publisher versions, download hashes and model licenses.
+- Store models in backend-readable FAT32-safe shards when a model file exceeds the USB per-file limit; verify a complete shard set and actual CPU loading. See [FAT32 model sharding](docs/FAT32_MODEL_SHARDING.md).
 - Image batches are user-selectable from 1 to 6. Verify distinct files and seeds. All style, shape, photographic, colour, sampler, LoRA and editing controls reach the actual runtime.
 - Image-to-image must really transform the source and preserve requested dimensions. Include an actual instruction-editing pipeline as well as ordinary img2img.
 

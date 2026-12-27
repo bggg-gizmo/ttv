@@ -42,6 +42,8 @@ class FluxBackendTests(unittest.TestCase):
             self.assertEqual(command[command.index("--diffusion-model")+1],str(flux_backend.component(identifier)))
             self.assertEqual(command[command.index("-r")+1],str(source))
             report(0.,"sampling step 1/4")
+            report(0.,"|============> 1/4 - 86.56s/it - ETA 04:19")
+            report(0.,"memory report after sampling")
             Image.new("RGB",(64,64),"blue").save(command[command.index("-o")+1])
         with patch("flux_backend.installed",return_value=True),patch("optional_engines._run",side_effect=run):
             flux_backend.generate(source,self.root/"result.png","change to blue","",10,64,64,2,
@@ -51,6 +53,8 @@ class FluxBackendTests(unittest.TestCase):
         self.assertTrue((self.root/"result.png").is_file())
         self.assertTrue((self.root/"result-02.png").is_file())
         self.assertFalse((self.root/"result.json").exists())
+        self.assertTrue(any(.1 < fraction < .2 for fraction,_ in updates))
+        self.assertEqual([f for f,_ in updates],sorted(f for f,_ in updates))
         self.assertEqual(updates[-1][0],1.)
 
 

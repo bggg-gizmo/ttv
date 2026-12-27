@@ -44,6 +44,15 @@ class ImagePanelWiringTests(unittest.TestCase):
         panel.preserve_buttons[2].click()
         self.assertAlmostEqual(panel.strength.value(),.65)
 
+    def test_check_prompt_inspects_current_workflow_without_changing_text(self):
+        panel=self.make_panel()
+        panel.prompt.setPlainText('a ceramic teapot')
+        panel.mode.setCurrentIndex(panel.mode.findData('edit'))
+        with patch('image_panel.image_ready',return_value=True):
+            findings=panel.request_findings()
+        self.assertTrue(any('source image' in text for text in findings))
+        self.assertEqual(panel.prompt.toPlainText(),'a ceramic teapot')
+
     def test_flux_selection_reaches_cpu_job_without_loading_dreamshaper(self):
         panel=self.make_panel()
         panel.pipeline_pick.addItem("FLUX.2 Klein 4B Q4", "flux-klein-4b-q4")

@@ -24,8 +24,13 @@ def image_python() -> Path:
     return image_home() / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
-def image_ready() -> bool:
+def image_ready(model_dir=None) -> bool:
     root = image_home()
+    if model_dir is not None:
+        folder=Path(model_dir)
+        return (image_python().is_file() and (folder/'model_index.json').is_file()
+                and all(any((folder/component).glob('*.safetensors'))
+                        for component in ('unet','text_encoder','vae')))
     return (image_python().is_file() and (root / ".ready-v1").is_file()
             and (root / "model/unet/diffusion_pytorch_model.fp16.safetensors").is_file()
             and (root / "model/text_encoder/model.fp16.safetensors").is_file()
@@ -238,7 +243,7 @@ def unremember_image(source: Path | None, gif: Path, prompt: str, negative: str,
                      height: int | None = None, frames: int = 8,
                      method: str = "capture", depth: float = 0.5) -> None:
     """Render once, keep every denoising step, and save the reversed sequence as a GIF."""
-    if not image_ready():
+    if not image_ready(model_dir):
         raise RuntimeError("Install the local image model first")
     gif = Path(gif)
     if gif.exists() or gif.with_suffix(".json").exists() or gif.with_suffix(".mp4").exists():
@@ -309,7 +314,7 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
         generate_flux(source,output,prompt,negative,seed,width,height,count,progress,cancelled,
                       model_dir_path=Path(model_dir),steps=steps,save_metadata=save_metadata)
         return
-    if not image_ready():
+    if not image_ready(model_dir):
         raise RuntimeError("Install the local image model first")
     source, output = Path(source) if source is not None else None, Path(output)
     if source is not None and not source.is_file():

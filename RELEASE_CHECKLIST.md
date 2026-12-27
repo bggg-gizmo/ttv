@@ -1,5 +1,7 @@
 # TTV release checklist (living acceptance record)
 
+The additive [unified master directive](docs/MASTER_DIRECTIVE_2026-12-27.md) is preserved verbatim. [requirements.json](docs/requirements.json) is the machine-readable status/evidence index for original and expanded scope; this checklist retains its original IDs and historical evidence. Master items 19A and 19B are separate records. Unverified historical claims are not promoted automatically.
+
 Status: **in progress; no release copy until every item and the original specs pass**. A control, model catalogue entry, or source test is not proof of a working portable feature. Check an item only after it works from the USB executable on the reference CPU, saves correctly, and has a clean peer distribution path. The full requirements are in `GOAL.md`, the two earlier user attachments, and the verbatim [full-spectrum requirements](docs/FULL_SPECTRUM_REQUIREMENTS.md). This list tracks the release checks.
 
 ## Core desktop and portability
@@ -161,4 +163,5 @@ Each C item maps to the numbered section of [the complete supplied document](doc
 - [ ] C31 Portable plus conventional install/uninstall with user-data protection.
 - [ ] C32 Existing CMD build workflow, unchanged icon, recorded build/hash and actual USB verification.
 - [ ] C33 FAT32-safe complete restoration, SHA checks, licenses and release publication only after all gates pass.
+  - Official GGUF splitting/import validation and the current three-shard Coder 7B are documented in [FAT32 model sharding](docs/FAT32_MODEL_SHARDING.md). Every new oversized model still needs a backend-readable shard format and frozen inference proof.
 - [ ] C34 All seven private tester screenshots inspected and defects rechecked by real UI interactions.

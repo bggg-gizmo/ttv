@@ -1,0 +1,18 @@
+{
+  "model": "flux-klein-4b-q4",
+  "device": "cpu",
+  "source": "direct backend invocation, not packaged GUI",
+  "prompt": "A small red ceramic teapot on a plain white table, studio photograph",
+  "seed": 42,
+  "width": 256,
+  "height": 256,
+  "steps": 4,
+  "sampler": "euler",
+  "cfg": 1.0,
+  "seconds": 323.8,
+  "output": "OUTPUTS/IMAGE_OUT/TTV-flux-verified-20261226.png",
+  "output_bytes": 79204,
+  "output_sha256": "308dab67b6a3f2117452359506c3a121859b0af5dab29842662b12582c901737",
+  "peak_ram_gib": null,
+  "ram_note": "One process working-set observation was 2.59 GiB; full-process-tree peak was not measured."
+}

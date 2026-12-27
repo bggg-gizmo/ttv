@@ -330,6 +330,21 @@ class ImageStudio(QScrollArea):
         except Exception:
             pass
 
+    def request_findings(self):
+        from request_validation import validate_image_request
+        from flux_backend import is_flux_model, installed as flux_installed
+        from studio_models import MODELS
+        from style_library import shape
+        folder=Path(self.model_dir.text().strip()) if self.model_dir.text().strip() else None
+        identifier=self.pipeline_pick.currentData()
+        flux=bool(folder and is_flux_model(folder))
+        width,height=shape(self.shape_pick.currentData()) or (self.size.currentData(),self.size.currentData())
+        return validate_image_request(prompt=self.prompt.toPlainText(),mode=self.mode.currentData(),
+            source=self.source,model=folder,lora=self.lora.text().strip() or None,
+            width=width,height=height,count=self.batch_count.value(),steps=self.steps.value(),
+            ready=flux_installed(identifier) if flux else image_ready(folder),flux=flux,
+            family=MODELS.get(identifier,{}).get('family'))
+
     def review_prompt(self):
         """Show what the model will misread, and let the user pick fixes."""
         import prompt_check
@@ -340,8 +355,12 @@ class ImageStudio(QScrollArea):
         dialog.setWindowTitle("Prompt check")
         dialog.setMinimumWidth(560)
         layout = QVBoxLayout(dialog)
+        problems=self.request_findings()
+        for problem in problems:
+            notice=QLabel(problem);notice.setWordWrap(True);layout.addWidget(notice)
         if not findings:
-            layout.addWidget(QLabel("Nothing to flag. This prompt spells out what normally gets misread."))
+            layout.addWidget(QLabel("No wording suggestions. Review the request checks above." if problems
+                                   else "No request issues or wording suggestions found. Generation quality still depends on the selected model."))
         else:
             layout.addWidget(QLabel("This model reads these loosely. Tick the ones you want added — "
                                    "nothing is changed unless you accept it."))
@@ -569,7 +588,8 @@ class ImageStudio(QScrollArea):
         if self.job is not None:
             return
         from flux_backend import is_flux_model
-        if not image_ready() and not is_flux_model(Path(self.model_dir.text().strip())):
+        folder=Path(self.model_dir.text().strip()) if self.model_dir.text().strip() else None
+        if not image_ready(folder) and not (folder and is_flux_model(folder)):
             QMessageBox.information(self, "Image setup required", "Install the local image model first.")
             return
         mode = self.mode.currentData()

@@ -1,0 +1,24 @@
+# Deterministic development recovery
+
+Use for authorized development commands:
+
+```powershell
+.venv\Scripts\python.exe tools\journal_run.py --requirement M76 --label focused-tests -- .venv\Scripts\python.exe tools\run_isolated_tests.py tests.test_execution_journal
+```
+
+Private receipts are under `.private/development-journal`. SQLite transactions
+with full synchronization commit starts before dispatch, then child PID,
+completion time, exit code and optional artifact sizes/SHA-256 hashes. An atomic
+`checkpoint.json` follows completion. Reopen the database to inspect RUNNING
+records left by a terminated monitor as incomplete. Never infer success or
+automatically adopt/kill old PIDs. Regenerate using `ExecutionJournal.snapshot`.
+
+Use `--artifact path` for expected outputs and `--timeout seconds`. Missing
+outputs fail receipts even after exit 0. Commands use argument arrays, no shell.
+The runner grants no permissions. Receipts store a command digest, no raw
+arguments/environment. Labels/output can contain private data: exclude the
+entire journal from Git/releases and keep credentials out of labels.
+
+Tests cover real subprocess failures/timeouts, missing outputs, artifact hashes,
+reopen persistence and unfinished-operation recovery. App-job integration,
+resource sampling, retention and agent recovery remain open under M76.

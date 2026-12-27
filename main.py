@@ -2209,6 +2209,9 @@ if __name__ == "__main__":
     elif len(sys.argv) > 2 and sys.argv[1] == "--ttv-studio-check":
         from studio_verification import verify as verify_studio
         raise SystemExit(verify_studio(Path(sys.argv[2]), serve="--serve" in sys.argv))
+    elif len(sys.argv) > 3 and sys.argv[1] == "--ttv-flux-check":
+        from flux_verification import verify as verify_flux
+        raise SystemExit(verify_flux(Path(sys.argv[2]), sys.argv[3], edit="--edit" in sys.argv))
     if len(sys.argv) > 2 and sys.argv[1] == "--ttv-self-test":
         from offline_selftest import verify
         raise SystemExit(verify(Path(sys.argv[2])))

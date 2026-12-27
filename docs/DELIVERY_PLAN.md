@@ -1,5 +1,9 @@
 # Delivery gates — work in progress
 
+The [2026-12-27 master directive](MASTER_DIRECTIVE_2026-12-27.md) adds binding requirements. The [registry](requirements.json) preserves each section and original release item with implementation/evidence fields. Execution follows recovery, Harnessman audit, original defects, shared permissions/journals/resources, agent tools/supervision, model expansion, Guard Dogs, companion/distribution, XIE/SNUFE research and final verification. These are open work areas, not completion claims.
+
+Latest recovery evidence: direct FLUX 4B Q4 CPU inference saved the 79,204-byte teapot PNG in 323.8 seconds; 263 source tests ran with 2 skipped. Frozen GUI FLUX generation/editing remains separate. Use the [local command journal](EXECUTION_RECOVERY.md) for further operations; never publish private receipts.
+
 The authoritative scope is [GOAL.md](../GOAL.md), the itemized [release checklist](../RELEASE_CHECKLIST.md), both earlier dev-note attachments and the verbatim [full-spectrum requirements](FULL_SPECTRUM_REQUIREMENTS.md). This PC remains the minimum CPU/RAM reference. The USB hosts a development build; it is not a release. Source can be pushed to GitHub now. No new release copy or release pack will be made until the whole checklist and original specs pass.
 
 ## Evidence gathered

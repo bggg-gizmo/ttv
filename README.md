@@ -1,5 +1,7 @@
 # TTV · Text to Various
 
+Development scope now includes the additive [2026-12-27 master directive](docs/MASTER_DIRECTIVE_2026-12-27.md), tracked alongside original requirements in the [requirement registry](docs/requirements.json). Agent supervision, Guard Dogs, distributed companion, TTV-XIE and TTV-SNUFE are approved development/research scope and remain unverified until their acceptance evidence is recorded. [Execution recovery](docs/EXECUTION_RECOVERY.md) documents durable local development receipts; [Harnessman audit](docs/HARNESSMAN_REUSE_AUDIT.md) records reuse candidates and unresolved provenance.
+
 TTV is an offline-first Windows creative suite being developed for an Intel i5-1035G1, 16 GB RAM and integrated graphics. A **development build** runs from the owner's USB at `TTV/Start-TTV.cmd`, with CPU runtimes and installed models beside it. **This is not a release.** No release copy will be made until [every acceptance item](RELEASE_CHECKLIST.md), the [original specifications](GOAL.md) and the [full-spectrum requirements](docs/FULL_SPECTRUM_REQUIREMENTS.md) pass. Source commits continue on GitHub during development.
 
 The current source opens 15 native tabs: voiceover, character actors, avatars, image generation, print tools, cloning, image editing, unremembering, GGUF chat, personas, memes, GIFs, models, outputs and optional phone access. Core workflows call the local backend directly. The phone server is off at launch; tab navigation and generation do not enable it. The launcher no longer starts a browser/server.
