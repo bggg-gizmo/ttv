@@ -44,7 +44,19 @@ class ImagePanelWiringTests(unittest.TestCase):
         panel.preserve_buttons[2].click()
         self.assertAlmostEqual(panel.strength.value(),.65)
 
-    def capture_job(self, panel, mode="text"):
+    def test_flux_selection_reaches_cpu_job_without_loading_dreamshaper(self):
+        panel=self.make_panel()
+        panel.pipeline_pick.addItem("FLUX.2 Klein 4B Q4", "flux-klein-4b-q4")
+        panel.pipeline_pick.setCurrentIndex(panel.pipeline_pick.count()-1)
+        self.assertIn("flux-klein-4b-q4",panel.model_dir.text())
+        self.assertEqual(panel.steps.value(),4)
+        self.assertEqual(panel.guidance.value(),1.)
+        with patch("flux_backend.is_flux_model",return_value=True):
+            captured=self.capture_job(panel,ready=False)
+        self.assertEqual(captured["settings"]["model_dir"],Path(panel.model_dir.text()))
+        self.assertEqual(captured["settings"]["steps"],4)
+
+    def capture_job(self, panel, mode="text", ready=True):
         """Run generate() with the dialogs stubbed and return the queued settings."""
         captured = {}
 
@@ -62,7 +74,7 @@ class ImagePanelWiringTests(unittest.TestCase):
 
         panel.start_job = stop_start
         panel.prompt.setPlainText("a lighthouse in fog")
-        with patch("image_panel.image_ready", return_value=True), \
+        with patch("image_panel.image_ready", return_value=ready), \
              patch("image_panel.QFileDialog.getSaveFileName",
                    return_value=(str(Path(os.environ.get("TEMP", ".")) / "wiring-test.png"), "")):
             panel.mode.setCurrentIndex(max(0, panel.mode.findData(mode)))

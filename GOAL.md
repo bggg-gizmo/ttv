@@ -19,6 +19,8 @@ The owner's [full-spectrum development and QA document](docs/FULL_SPECTRUM_REQUI
 
 ## Models and tensors
 
+- Add useful CPU-sized FLUX image models. The pinned 4B Q4 distilled and Base variants are tracked in [docs/FLUX_CPU_MODELS.md](docs/FLUX_CPU_MODELS.md); installation and frozen USB inference are release gates. Keep the existing coding, GGUF, Diffusers, LoRA and tensor assets.
+
 - Install and verify uncensored GGUF model choices and unfiltered image-generation model choices that fit this CPU/RAM baseline. Do not relabel ordinary Qwen models as uncensored or count a catalogue entry as an installed/tested model.
 - Support complete compatible Diffusers pipelines, standalone SD 1.5 `.safetensors` checkpoints, compatible LoRA `.safetensors`, textual-inversion embeddings and GGUF imports. Validate formats/family compatibility and expose selection/import controls in native tabs.
 - Include working CPU inference runtimes, Transformers/Diffusers/tensor dependencies and model weights in the USB build; retain pinned publisher versions, download hashes and model licenses.

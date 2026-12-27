@@ -198,7 +198,7 @@ class StudioService:
             if sum(j["status"] in ("queued","running") for j in self.jobs.values())>=12:
                 raise ValueError("The queue is full; wait for a task to finish")
             identifier=uuid.uuid4().hex
-            self.jobs[identifier]=dict(id=identifier,kind=request["kind"],status="queued",progress=0.,message="Queued",result=None,cancel=False,created=time.time(),events=[])
+            self.jobs[identifier]=dict(id=identifier,kind=request["kind"],status="queued",progress=0.,message="Queued",result=None,cancel=False,created=time.time(),events=[],stream_text="")
             self.tasks.put((identifier,deepcopy(request)))
             if self.thread is None or not self.thread.is_alive():
                 self.thread=threading.Thread(target=self._work,daemon=True,name="ttv-studio-jobs");self.thread.start()
@@ -230,10 +230,12 @@ class StudioService:
                 with self.lock:
                     self.jobs[identifier].update(progress=max(0.,min(1.,float(fraction))),message=message)
                     self.jobs[identifier]["events"].append([time.time(),fraction,str(message)])
+            def stream(chunk):
+                with self.lock:self.jobs[identifier]["stream_text"]+=str(chunk)
             try:
                 if cancelled():raise InterruptedError("Cancelled")
                 with self.lock:self.jobs[identifier].update(status="running",started=time.time())
-                result=self._execute(identifier,request,progress,cancelled)
+                result=self._execute(identifier,request,progress,cancelled,stream)
                 with self.lock:self.jobs[identifier].update(status="complete",progress=1.,message="Saved",result=result)
             except InterruptedError as error:
                 partial=self._partial_images(identifier,request)
@@ -259,10 +261,12 @@ class StudioService:
         else:
             if identifier not in studio_models.MODELS or studio_models.MODELS[identifier]["kind"]!="image":raise ValueError("Choose an image model")
             path=studio_models.model_path(identifier)
-        if not (path/"model_index.json").is_file():raise ValueError("Install the selected model first")
+        from flux_backend import is_flux_model
+        if not (path/"model_index.json").is_file() and not is_flux_model(path):
+            raise ValueError("Install the selected model first")
         return path
 
-    def _execute(self,identifier,request,progress,cancelled):
+    def _execute(self,identifier,request,progress,cancelled,stream=None):
         kind=request["kind"]
         stem=self.outputs/identifier
         assets=[]
@@ -281,7 +285,7 @@ class StudioService:
                 if sidecar.is_file():context=json.loads(sidecar.read_text(encoding="utf-8")).get("prompt",context)
             return self.library.generate(context,str(request.get("instructions","")),request.get("model","qwen-15b"),progress,cancelled,asset)
         if kind=="chat":
-            return self.library.chat(request["persona"],str(request.get("text","")),request.get("model","qwen-15b"),progress,cancelled,request.get("role","user"))
+            return self.library.chat(request["persona"],str(request.get("text","")),request.get("model","qwen-15b"),progress,cancelled,request.get("role","user"),on_chunk=stream)
         if kind in ("image","unremember"):
             from image_engine import generate_image,unremember_image
             from style_library import compose,ART_STYLES

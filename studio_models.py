@@ -14,6 +14,12 @@ import zipfile
 
 GIB = 1024 ** 3
 MODELS = {
+    "flux-klein-4b-q4": dict(name="FLUX.2 Klein 4B Q4 · CPU generation/editing", kind="image",
+        family="flux2-klein-4b", gib=4.83, repo="leejet/FLUX.2-klein-4B-GGUF",
+        revision="3b1f5a9dc3abb32238b053aeb3d823c30afdacbd", license="Apache-2.0"),
+    "flux-klein-base-4b-q4": dict(name="FLUX.2 Klein Base 4B Q4 · CPU detailed editing", kind="image",
+        family="flux2-klein-4b", gib=4.83, repo="leejet/FLUX.2-klein-base-4B-GGUF",
+        revision="d12671125306ca6b5f6db1b33ed4c80c8511a53f", license="Apache-2.0"),
     "coder-7b-unrestricted": dict(name="Qwen Coder 7B Q4 · uncensored coding",kind="chat",family="gguf",gib=4.37,
         repo="mradermacher/Qwen2.5-Coder-7B-Instruct-abliterated-GGUF",revision="5fcbd793067483708b79fb9847677cd7120cca61",
         file="Qwen2.5-Coder-7B-Instruct-abliterated.Q4_K_M.gguf",unrestricted=True,capabilities=["code"],priority=30),
@@ -59,6 +65,9 @@ def engines() -> Path:
 
 def model_path(identifier: str) -> Path:
     item = MODELS[identifier]
+    if item["family"] == "flux2-klein-4b":
+        from flux_backend import model_dir
+        return model_dir(identifier)
     if identifier == "dreamshaper-8":
         return engines() / "image-studio/model"
     if item["kind"] == "chat":
@@ -74,6 +83,9 @@ def model_path(identifier: str) -> Path:
 
 
 def installed(identifier: str) -> bool:
+    if MODELS[identifier]["family"] == "flux2-klein-4b":
+        from flux_backend import installed as flux_installed
+        return flux_installed(identifier)
     p = model_path(identifier)
     if MODELS[identifier]["kind"] == "image":
         return ((p / "model_index.json").is_file() and
@@ -137,6 +149,9 @@ def download(url, target, size=0, sha=None, progress=lambda *_:None, cancelled=l
 
 def install(identifier, progress=lambda *_:None, cancelled=lambda:False):
     item = MODELS[identifier]
+    if item["family"] == "flux2-klein-4b":
+        from flux_backend import install as install_flux
+        return install_flux(identifier,progress,cancelled)
     if installed(identifier):
         progress(1.,item["name"]+" is already installed")
         return model_path(identifier)

@@ -19,6 +19,8 @@ Status: **in progress; no release copy until every item and the original specs p
 
 ## Models, images and video
 
+- [ ] FLUX.2 Klein 4B Q4 distilled and Base, shared encoder/VAE and CPU CLI installed on USB, selected by name, actually render/edit in frozen TTV within reference RAM; verify batch exports and model licenses. See [FLUX CPU decision](docs/FLUX_CPU_MODELS.md). The 9B FP8 screenshot choices exceed this baseline's documented memory target.
+
 - [ ] Every supported CPU model, tensor, transformer, pipeline and LoRA advertised as bundled must actually be installed, selectable by name, and run from USB. Custom file/folder selection remains optional.
 - [x] Image Studio’s installed LoRA dropdown lists Hyper-SD15 and LCM on the USB executable; bundled choice reaches the panel field in focused tests. Actual inference with each adapter remains a separate model verification gate above.
 - [ ] Exact image and GGUF model selection, including chat variants Q3/Q4, confirmed by output/runtime logs for every listed model.

@@ -43,6 +43,7 @@ from image_panel import ImageStudio
 from web_panel import WebStudioPanel
 from phone_panel import PhoneAccessController, PhoneAccessDialog
 from print_panel import PrintStudio
+from ui_controls import install_combo_wheel_guard
 
 ADVANCED = [
     Voice("chatterbox_nano", "Nano · Reference voice", "Chatterbox", "English",
@@ -320,6 +321,7 @@ class AvatarPhotoPreview(QLabel):
 
 class Studio(QMainWindow):
     def __init__(self):
+        install_combo_wheel_guard()
         super().__init__()
         self.config = read_settings()
         self._voice_dir = Path(str(self.config["voice_dir"])).expanduser()
@@ -680,13 +682,24 @@ class Studio(QMainWindow):
         self.models_studio=ModelsPane(self);tabs.addTab(self.models_studio,"Models")
         self.outputs_studio=OutputsPane(self);tabs.addTab(self.outputs_studio,"Outputs")
         tabs.addTab(self.web_studio,"Phone Access")
+        # Keep all fifteen direct native tabs while putting related work together.
+        from native_studios import TAB_NAMES
+        for label in TAB_NAMES:
+            index=next(i for i in range(tabs.count()) if tabs.tabText(i)==label)
+            panel=tabs.widget(index);tabs.removeTab(index);tabs.addTab(panel,label)
         self.studio_tabs=tabs
         self.native_panels=[self.clone_studio,self.chat_studio,self.persona_studio,self.meme_studio,self.gif_studio,self.models_studio,self.outputs_studio]
         from progress_feedback import install as install_progress_feedback
         install_progress_feedback(self)
         workspace=QWidget();workspace_layout=QVBoxLayout(workspace);workspace_layout.setContentsMargins(0,0,0,0)
         tool_row=QHBoxLayout();tool_row.addWidget(QLabel("Choose a tool"));self.tool_picker=QComboBox()
-        for i in range(tabs.count()):self.tool_picker.addItem(tabs.tabText(i))
+        groups={"Voiceover Studio":"Voice","Voice Cloning":"Voice","Character Actor Studio":"Voice",
+                "Image Studio":"Image","Image to Image":"Image","Avatar Studio":"Image / video",
+                "Meme Maker":"Creative","GIF Maker":"Creative","Unremembering":"Creative",
+                "GGUF Chat":"Chat","Personas":"Chat","Print Studio":"Print",
+                "Models":"Settings","Outputs":"Settings","Phone Access":"Settings"}
+        for i in range(tabs.count()):
+            name=tabs.tabText(i);self.tool_picker.addItem(groups[name]+" · "+name)
         tool_row.addWidget(self.tool_picker,1);workspace_layout.addLayout(tool_row);workspace_layout.addWidget(tabs,1)
         self.tool_picker.currentIndexChanged.connect(tabs.setCurrentIndex)
         tabs.currentChanged.connect(self.tool_picker.setCurrentIndex)

@@ -295,6 +295,20 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
                    save_metadata: bool = True) -> None:
     if not 1 <= count <= 6:
         raise ValueError("Choose 1–6 images")
+    from flux_backend import is_flux_model
+    if model_dir and is_flux_model(Path(model_dir)):
+        if not prompt.strip():raise ValueError("Describe the FLUX image or edit")
+        if lora or embeddings:raise ValueError("SD 1.5 LoRAs and embeddings are not compatible with FLUX.2 Klein")
+        width,height=_check_size(width,height)
+        width,height=width or max_edge,height or max_edge
+        if width%16 or height%16:raise ValueError("FLUX image dimensions must be multiples of 16")
+        if source and Path(source).resolve()==Path(output).resolve():raise ValueError("Choose a new output filename")
+        if Path(output).suffix.lower()!=".png":raise ValueError("Save FLUX images as PNG")
+        if seed < -1 or seed > 2**31-1:raise ValueError("Invalid FLUX seed")
+        from flux_backend import generate as generate_flux
+        generate_flux(source,output,prompt,negative,seed,width,height,count,progress,cancelled,
+                      model_dir_path=Path(model_dir),steps=steps,save_metadata=save_metadata)
+        return
     if not image_ready():
         raise RuntimeError("Install the local image model first")
     source, output = Path(source) if source is not None else None, Path(output)

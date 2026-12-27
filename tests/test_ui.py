@@ -67,10 +67,8 @@ class PlaybackUiTests(unittest.TestCase):
         from native_studios import TAB_NAMES
         self.assertEqual([tabs.tabText(i) for i in range(tabs.count())],TAB_NAMES)
         self.assertEqual(tabs.tabText(0), "Voiceover Studio")
-        self.assertEqual(tabs.tabText(1), "Character Actor Studio")
-        self.assertEqual(tabs.tabText(2), "Avatar Studio")
-        self.assertEqual(tabs.tabText(3), "Image Studio")
-        self.assertEqual(tabs.tabText(4), "Print Studio")
+        for label in ("Character Actor Studio","Avatar Studio","Image Studio","Print Studio"):
+            self.assertIn(label,TAB_NAMES)
         self.assertFalse(self.studio.phone.is_on)
         self.assertIsNotNone(self.studio.text)
         self.assertIsNotNone(self.studio.actor_script)
@@ -131,7 +129,7 @@ class PlaybackUiTests(unittest.TestCase):
     def test_avatar_tab_is_integrated_not_a_separate_program(self):
         tabs = self.studio.findChild(QTabWidget, "studioTabs")
         self.assertIsNotNone(tabs)
-        self.assertEqual(tabs.tabText(2), "Avatar Studio")
+        self.assertIn("Avatar Studio",[tabs.tabText(i) for i in range(tabs.count())])
         self.assertIsNotNone(self.studio.avatar_list)
         self.assertIsNotNone(self.studio.avatar_preview)
         self.assertIsNotNone(self.studio.avatar_render_button)

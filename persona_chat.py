@@ -19,7 +19,8 @@ from render_guard import serialized
 
 @serialized
 def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=lambda:False,
-             temperature=.75, max_tokens=512, context_tokens=8192, return_metadata=False):
+             temperature=.75, max_tokens=512, context_tokens=8192, return_metadata=False,
+             on_chunk=None):
     progress=progress or (lambda *_:None)
     context_tokens=max(1024,min(16384,int(context_tokens)))
     max_tokens=max(32,min(4096,int(max_tokens)))
@@ -99,7 +100,9 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
                         if item.get("usage"):usage=item["usage"]
                         for choice in item.get("choices",[]):
                             delta=choice.get("delta",{}).get("content","") or ""
-                            if delta:pieces.append(delta);events+=1
+                            if delta:
+                                pieces.append(delta);events+=1
+                                if on_chunk:on_chunk(delta)
                         if events and events%8==0:progress(.2,f"Generating reply · {sum(map(len,pieces))} characters received")
                 value="".join(pieces)
                 if not value.strip():raise RuntimeError("The model returned an empty reply")
@@ -206,7 +209,7 @@ class PersonaLibrary:
         card["image"]=image
         return self.save(card)
 
-    def chat(self,identifier,text,model_id,progress,cancelled,role="user"):
+    def chat(self,identifier,text,model_id,progress,cancelled,role="user",on_chunk=None):
         card=self.get(identifier)
         if not text.strip():raise ValueError("Enter a message")
         from model_router import choose
@@ -251,7 +254,7 @@ class PersonaLibrary:
             system+="\n"+name+" (editable local instructions):\n"+instructions
         if route["capability"]=="code":system+="\nFor this coding task, provide a usable implementation, complete files and practical instructions, maintaining the conversation facts.\n"
         result=complete([dict(role="system",content=system)]+history[summarized:],inference_model,progress,cancelled,
-                        context_tokens=context_tokens,max_tokens=int(card.get("max_tokens",768)),temperature=float(card.get("temperature",.75)),return_metadata=True)
+                        context_tokens=context_tokens,max_tokens=int(card.get("max_tokens",768)),temperature=float(card.get("temperature",.75)),return_metadata=True,on_chunk=on_chunk)
         reply=result["text"] if isinstance(result,dict) else result
         history.append(dict(role="assistant",content=reply,model=inference_model,capability=route["capability"],sender="Coding assistant" if route["capability"]=="code" else card["name"]))
         with self.lock:

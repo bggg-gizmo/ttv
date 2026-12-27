@@ -4,12 +4,14 @@ os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
 import json
 from pathlib import Path
 import tempfile
+import threading
 import time
 import unittest
 from unittest.mock import patch
 from PIL import Image
 from PySide6.QtWidgets import QApplication
-from PySide6.QtCore import QPointF
+from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtGui import QWheelEvent
 from persona_chat import PersonaLibrary,fit_context
 from model_router import choose
 
@@ -36,6 +38,13 @@ class NativeWorkflows(unittest.TestCase):
         self.assertFalse(self.window.phone.is_on)
         self.assertEqual(self.window.chat_studio.card["mode"],"chat")
         self.assertFalse(self.window.chat_studio.card.get("image"))
+    def test_wheel_over_closed_selector_does_not_change_model(self):
+        combo=self.window.chat_studio.role
+        combo.setCurrentIndex(0)
+        event=QWheelEvent(QPointF(5,5),QPointF(5,5),QPoint(0,0),QPoint(0,-120),
+                          Qt.MouseButton.NoButton,Qt.KeyboardModifier.NoModifier,Qt.ScrollPhase.ScrollUpdate,False)
+        self.app.sendEvent(combo,event)
+        self.assertEqual(combo.currentIndex(),0)
     def test_meme_and_animated_gif_save_to_visible_folders_without_server(self):
         meme=self.window.meme_studio;meme.use_template();meme.caption.setPlainText("NATIVE EXPORT")
         meme.generate();self.wait(meme)
@@ -113,6 +122,58 @@ class NativeWorkflows(unittest.TestCase):
         pane.update_typing()
         self.assertEqual(pane.history.toHtml(),original)
         self.assertIn("typing",pane.typing_label.text())
+
+    def test_saved_conversation_refresh_preserves_reading_position(self):
+        pane=self.window.chat_studio
+        pane.history.setFixedHeight(120)
+        pane.card=pane.service.library.save(dict(pane.card,messages=[
+            dict(role="user",content=f"Earlier message {number}: "+"words "*25)
+            for number in range(30)]))
+        self.window.studio_tabs.setCurrentWidget(pane)
+        self.window.resize(900,700);self.window.show();self.app.processEvents();pane.show_card()
+        bar=pane.history.verticalScrollBar()
+        self.assertGreater(bar.maximum(),0)
+        bar.setValue(bar.maximum()//3)
+        previous=bar.value()
+        pane.show_card()
+        self.assertEqual(bar.value(),previous)
+
+    def test_chat_streams_into_desktop_without_rebuilding_saved_history(self):
+        pane=self.window.chat_studio
+        pane.models.addItem("Test GGUF", "test-gguf")
+        pane.models.setCurrentIndex(pane.models.count()-1)
+        pane.message.setPlainText("Make a small page")
+        started=threading.Event();release=threading.Event()
+        def reply(messages,model_id,*args,**kwargs):
+            self.assertEqual(model_id,"test-gguf")
+            kwargs["on_chunk"]("First")
+            started.set()
+            if not release.wait(5):raise TimeoutError("Test response was not released")
+            kwargs["on_chunk"](" second")
+            return dict(text="First second",context={},usage={})
+        with patch("persona_chat.complete",side_effect=reply):
+            pane.send()
+            self.assertTrue(started.wait(5))
+            self.assertIn("Make a small page",pane.history.toPlainText())
+            history=pane.history.toHtml()
+            pane.poll()
+            self.assertEqual(pane.stream_reply.toPlainText(),"First")
+            self.assertEqual(pane.history.toHtml(),history)
+            self.assertTrue(pane.stream_reply.isVisibleTo(pane))
+            release.set();self.wait(pane)
+        self.assertIn("First second",pane.history.toPlainText())
+        self.assertFalse(pane.stream_reply.isVisibleTo(pane))
+        self.assertEqual(pane.card["messages"][-1]["model"],"test-gguf")
+
+    def test_failed_chat_restores_user_draft(self):
+        pane=self.window.chat_studio
+        pane.models.addItem("Test GGUF", "test-gguf")
+        pane.models.setCurrentIndex(pane.models.count()-1)
+        pane.message.setPlainText("Keep this draft")
+        with patch("persona_chat.complete",side_effect=RuntimeError("Backend failed")):
+            pane.send();self.wait(pane)
+        self.assertEqual(pane.message.toPlainText(),"Keep this draft")
+        self.assertFalse(pane.pending_text)
 
     def test_bundled_lora_is_visible_as_a_named_choice(self):
         adapter=self.root/"engines/image-studio/lora/Hyper-SD15-4steps-lora.safetensors"

@@ -13,9 +13,9 @@ from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QLabe
     QMessageBox,QScrollArea,QListWidget,QListWidgetItem,QSplitter,QGroupBox,QDialog,QColorDialog,QTextBrowser,QInputDialog)
 
 
-TAB_NAMES=["Voiceover Studio","Character Actor Studio","Avatar Studio","Image Studio","Print Studio",
-           "Voice Cloning","Image to Image","Unremembering","GGUF Chat","Personas","Meme Maker",
-           "GIF Maker","Models","Outputs","Phone Access"]
+TAB_NAMES=["Voiceover Studio","Voice Cloning","Character Actor Studio","Image Studio","Image to Image",
+           "Avatar Studio","Meme Maker","GIF Maker","Unremembering","GGUF Chat","Personas",
+           "Print Studio","Models","Outputs","Phone Access"]
 
 
 def button(text,action,layout):
@@ -122,7 +122,7 @@ class NativePane(QWidget):
 
 class ChatPane(NativePane):
     def __init__(self,owner,persona=False):
-        self.persona=persona;self.card=None;self.pending_text="";self.typing_step=0;self.attachment=None
+        self.persona=persona;self.card=None;self.pending_text="";self.pending_input="";self.pending_attachment=None;self.typing_step=0;self.attachment=None
         super().__init__(owner,"Personas" if persona else "GGUF Chat",
             "Choose a local model, start a conversation and type. Images and phone access are optional.")
         row=QHBoxLayout();self.saved=QComboBox();row.addWidget(self.saved,1)
@@ -184,10 +184,14 @@ class ChatPane(NativePane):
         self.layout().insertWidget(1,self.message)
         self.typing_label=QLabel();self.typing_label.setStyleSheet("color:#b17bff;padding:2px 8px;")
         self.typing_label.hide();self.layout().insertWidget(2,self.typing_label)
+        self.stream_reply=QTextBrowser();self.stream_reply.setReadOnly(True)
+        self.stream_reply.setStyleSheet("QTextBrowser {background:#313338;color:#dbdee1;border-left:3px solid #b17bff;padding:8px;}")
+        self.stream_reply.setMaximumHeight(180);self.stream_reply.hide()
+        self.layout().insertWidget(3,self.stream_reply)
         model_row=QHBoxLayout();model_row.addWidget(self.models,1);model_row.addWidget(self.coder_button)
         button("Attach file…",self.attach_file,model_row)
         button("Read webpage…",self.attach_webpage,model_row)
-        self.layout().insertLayout(3,model_row);self.layout().insertLayout(4,row)
+        self.layout().insertLayout(4,model_row);self.layout().insertLayout(5,row)
         self.typing_timer=QTimer(self);self.typing_timer.timeout.connect(self.update_typing)
         self.refresh_models();self.refresh_saved()
         if self.saved.count():self.load_selected()
@@ -227,6 +231,9 @@ class ChatPane(NativePane):
         self.refresh_saved();self.show_card()
     def show_card(self):
         if not self.card:return
+        scrollbar=self.history.verticalScrollBar()
+        follow_new=bool(self.pending_text) or scrollbar.value()>=scrollbar.maximum()-30
+        saved_scroll=scrollbar.value()
         c=self.card;self.name.setText(c["name"])
         self.routing.setChecked(c.get("allow_handoffs",False));self.unrestricted.setChecked(c.get("unrestricted_only",True))
         if self.persona:
@@ -257,7 +264,7 @@ class ChatPane(NativePane):
             model="" if user or not m.get("model") else " · "+m["model"]
             rows.append(f'<tr><td width="52" valign="top">{icon}</td><td><b style="color:#ffffff">{html.escape(sender)}</b><small>{html.escape(model)}</small><br>{content}</td></tr><tr><td height="12"></td></tr>')
         self.history.setHtml('<table width="100%" cellspacing="6">'+"".join(rows)+'</table>')
-        self.history.verticalScrollBar().setValue(self.history.verticalScrollBar().maximum())
+        scrollbar.setValue(scrollbar.maximum() if follow_new else saved_scroll)
         info=c.get("context_info",{})
         if info:self.status.setText(f"Context: {info.get('tokens',0)}/{info.get('limit',8192)} tokens · all {len(c.get('messages',[]))} messages saved")
     def load_selected(self):
@@ -280,26 +287,42 @@ class ChatPane(NativePane):
     def send(self):
         try:
             if not self.models.currentData():raise ValueError("Install or import a GGUF in Models first")
-            text=self.message.toPlainText()
+            input_text=self.message.toPlainText();text=input_text
             if self.attachment:
                 from document_context import read_document
                 text+=read_document(self.attachment)
             if not text.strip():return
             self.save();self.watch(dict(kind="chat",persona=self.card["id"],text=text,model=self.models.currentData(),role="user" if self.role.currentIndex()==0 else "narrator"),self.chat_done)
-            self.pending_text=text;self.attachment=None;self.typing_step=0;self.show_card();self.typing_label.setText(self.card["name"]+" is typing .");self.typing_label.show();self.typing_timer.start(450);self.message.clear()
+            self.pending_input=input_text;self.pending_attachment=self.attachment;self.pending_text=text;self.attachment=None;self.typing_step=0
+            self.stream_reply.clear();self.stream_reply.hide();self.show_card()
+            self.typing_label.setText(self.card["name"]+" is typing .");self.typing_label.show();self.typing_timer.start(450);self.message.clear()
         except Exception as error:self.error(str(error))
+    def poll(self):
+        if self.job_id and self.pending_text:
+            streamed=self.service.job(self.job_id).get("stream_text","")
+            if streamed and streamed!=self.stream_reply.toPlainText():
+                self.stream_reply.setPlainText(streamed)
+                self.stream_reply.show();self.typing_label.hide()
+                self.stream_reply.verticalScrollBar().setValue(self.stream_reply.verticalScrollBar().maximum())
+        super().poll()
     def update_typing(self):
         if self.pending_text:self.typing_step+=1;self.typing_label.setText(self.card["name"]+" is typing "+"."*((self.typing_step%3)+1))
         else:self.typing_timer.stop()
     def error(self,message):
+        if self.pending_text and not self.message.toPlainText():
+            self.message.setPlainText(self.pending_input)
+            self.attachment=self.pending_attachment
         self.pending_text=""
+        self.pending_input="";self.pending_attachment=None;self.stream_reply.hide()
         self.typing_label.hide()
         if hasattr(self,"typing_timer"):self.typing_timer.stop()
         if self.card and self.card.get("id"):
             self.card=self.service.library.get(self.card["id"]);self.show_card()
         super().error(message)
     def chat_done(self,card):
-        self.pending_text="";self.typing_timer.stop();self.typing_label.hide();self.card=card;self.refresh_saved();self.show_card();self.export()
+        self.pending_text="";self.pending_input="";self.pending_attachment=None
+        self.typing_timer.stop();self.typing_label.hide();self.stream_reply.hide()
+        self.card=card;self.refresh_saved();self.show_card();self.export()
     def generate_persona(self):
         try:
             if not self.models.currentData():raise ValueError("Install or import a GGUF in Models first")

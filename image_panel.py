@@ -8,7 +8,7 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QFileDialog, QTextEdit, QLineEdit, QDoubleSpinBox, QSpinBox, QComboBox, QProgressBar,
-    QGridLayout,QListWidget,QListWidgetItem,QCheckBox,
+    QGridLayout,QListWidget,QListWidgetItem,QCheckBox,QPlainTextEdit,
     QMessageBox, QScrollArea)
 
 from image_engine import image_ready, install_image_engine, generate_image, unremember_image
@@ -53,7 +53,7 @@ class ImageStudio(QScrollArea):
         title = QLabel("Image Studio")
         title.setObjectName("heading")
         layout.addWidget(title)
-        note = QLabel("Create images from text or edit an image locally on CPU. Use DreamShaper 8 or a local SD 1.5 Diffusers folder, with an optional SD 1.5 LoRA. Lower change strength preserves more of a source image.")
+        note = QLabel("Create or edit images locally on CPU. Choose a bundled SD or FLUX model below. SD 1.5 supports its own LoRAs; FLUX 4B uses a separate CPU runtime and reference editing.")
         note.setWordWrap(True)
         layout.addWidget(note)
         self.status = QLabel("Local CPU model: " + ("ready" if image_ready() else "setup required"))
@@ -280,6 +280,9 @@ class ImageStudio(QScrollArea):
         layout.addWidget(self.persona_button)
         self.progress = QProgressBar()
         layout.addWidget(self.progress)
+        self.progress_log=QPlainTextEdit();self.progress_log.setReadOnly(True)
+        self.progress_log.setMaximumHeight(125);self.progress_log.setPlaceholderText("Generation steps and saved paths appear here")
+        layout.addWidget(self.progress_log)
         self.cancel = QPushButton("Cancel image task")
         self.cancel.setEnabled(False)
         self.cancel.clicked.connect(lambda: self.job.requestInterruption() if self.job else None)
@@ -457,6 +460,11 @@ class ImageStudio(QScrollArea):
             self.scheduler = "euler"
             self.guidance.setValue(1.)
             self.steps.setValue(4)
+        elif family == "flux2-klein-4b":
+            self.scheduler="euler"
+            self.steps.setValue(20 if identifier=="flux-klein-base-4b-q4" else 4)
+            self.guidance.setValue(4. if identifier=="flux-klein-base-4b-q4" else 1.)
+            self.selected_model.setText("Selected model: "+self.pipeline_pick.currentText()+" · CPU · no SD LoRA")
         self.mode_changed()
 
     def installed_loras(self) -> list[Path]:
@@ -505,13 +513,14 @@ class ImageStudio(QScrollArea):
 
     def mode_changed(self):
         mode = self.mode.currentData()
+        flux=str(self.pipeline_pick.currentData() or "").startswith("flux-")
         shows_source = mode in ("edit", "unremember")
         self.pick.setVisible(shows_source)
         self.filename.setVisible(shows_source)
-        self.strength.setEnabled(mode == "edit")
+        self.strength.setEnabled(mode == "edit" and not flux)
         instruct = self.pipeline_pick.currentData() == "instruct-pix2pix"
         self.image_guidance.setEnabled(mode == "edit" and instruct)
-        for preset in self.preserve_buttons:preset.setEnabled(mode == "edit" and not instruct)
+        for preset in self.preserve_buttons:preset.setEnabled(mode == "edit" and not instruct and not flux)
         if instruct:
             self.strength.setEnabled(False)
         self.fps.setEnabled(mode == "unremember")
@@ -559,7 +568,8 @@ class ImageStudio(QScrollArea):
     def generate(self):
         if self.job is not None:
             return
-        if not image_ready():
+        from flux_backend import is_flux_model
+        if not image_ready() and not is_flux_model(Path(self.model_dir.text().strip())):
             QMessageBox.information(self, "Image setup required", "Install the local image model first.")
             return
         mode = self.mode.currentData()
@@ -625,6 +635,7 @@ class ImageStudio(QScrollArea):
             job.deleteLater()
             return
         self.job = job
+        self.progress_log.clear()
         self.save_draft()
         self.install.setEnabled(False)
         self.render.setEnabled(False)
@@ -649,6 +660,7 @@ class ImageStudio(QScrollArea):
         base it on rather than a guess from nothing.
         """
         fraction = max(0.0, min(1.0, float(fraction or 0.0)))
+        self.progress_log.appendPlainText(message)
         self.progress.setValue(int(fraction * 100))
         started = getattr(self, "job_started", None)
         if started is None:
