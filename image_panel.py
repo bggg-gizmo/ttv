@@ -18,6 +18,7 @@ class ImageJob(QThread):
     update = Signal(float, str)
     success = Signal(str)
     failure = Signal(str)
+    cancelled = Signal()
 
     def __init__(self, settings=None, mode="generate"):
         super().__init__()
@@ -37,6 +38,8 @@ class ImageJob(QThread):
                 generate_image(**self.settings, progress=self.update.emit,
                                cancelled=self.isInterruptionRequested)
                 self.success.emit(str(self.settings["output"]))
+        except InterruptedError:
+            self.cancelled.emit()
         except Exception as error:
             self.failure.emit(str(error))
 
@@ -45,7 +48,7 @@ class ImageStudio(QScrollArea):
     def __init__(self, parent=None, workflow_id='image', default_mode='text'):
         super().__init__(parent)
         self.workflow_id=workflow_id
-        self.output_seeds={};self.last_seed=None
+        self.output_seeds={};self.output_sources={};self.last_seed=None
         self.setWidgetResizable(True)
         self.source = None
         self.job = None
@@ -391,6 +394,7 @@ class ImageStudio(QScrollArea):
         finally:self.adapter_pick.blockSignals(False)
 
     def paint_mask(self):
+        if self.job is not None:return
         if not self.source or not Path(self.source).is_file():
             QMessageBox.information(self,'Source image required','Choose the source image before painting its edit mask.');return
         from mask_editor import MaskEditor
@@ -453,11 +457,18 @@ class ImageStudio(QScrollArea):
         identifier=self.pipeline_pick.currentData()
         flux=bool(folder and is_flux_model(folder))
         width,height=self.dimensions() or (self.size.currentData(),self.size.currentData())
-        return validate_image_request(prompt=self.prompt.toPlainText(),mode=self.mode.currentData(),
+        findings=validate_image_request(prompt=self.prompt.toPlainText(),mode=self.mode.currentData(),
             source=self.source,model=folder,lora=(self.lora.text().strip() or None) if self.lora.isEnabled() else None,
             width=width,height=height,count=self.batch_count.value(),steps=self.steps.value(),
             ready=flux_installed(identifier) if flux else image_ready(folder),flux=flux,
             family=MODELS.get(identifier,{}).get('family'),mask=self.mask_path.text() if self.mode.currentData()=='masked' else None)
+        try:
+            from image_worker import normalize_adapters,prepare_source,outpaint_canvas
+            if self.extra_adapters.isEnabled():normalize_adapters(self.lora.text().strip() or None,self.lora_scale.value(),self.extra_adapters.entries())
+            if self.mode.currentData()=='outpaint' and self.source and Path(self.source).is_file():
+                outpaint_canvas(prepare_source(self.source,self.size.currentData(),width,height),{side:field.value() for side,field in self.outpaint_margins.items()})
+        except ValueError as error:findings.append(str(error))
+        return list(dict.fromkeys(findings))
 
     def dimensions(self):
         from style_library import shape
@@ -469,6 +480,7 @@ class ImageStudio(QScrollArea):
         self.sampler_pick.setCurrentIndex(max(0,self.sampler_pick.findData(getattr(self,'scheduler','dpmpp2m'))))
         self.sampler_pick.blockSignals(False)
     def reset_generation_defaults(self):
+        if self.job is not None:return
         self.steps.setValue(20);self.guidance.setValue(7.);self.strength.setValue(.35);self.seed.setValue(-1)
         self.batch_count.setValue(1);self.mask_blur.setValue(0);self.custom_dimensions.setChecked(False)
         self.cpu_threads.setValue(max(1,min(7,(os.cpu_count() or 4)-1)));self.preview_interval.setValue(0);self.save_intermediates.setChecked(False)
@@ -488,7 +500,15 @@ class ImageStudio(QScrollArea):
         if path and Path(path).is_file():QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(path).resolve())))
         else:self.status.setText('No saved output is selected.')
 
+    def inspect_last_output(self):
+        path=getattr(self,'last_output',None)
+        if not path or not Path(path).is_file():self.status.setText('Select a saved image output first.');return
+        from image_inspector import ImageInspector
+        try:ImageInspector(path,self.output_sources.get(str(path)),self).exec()
+        except Exception as error:QMessageBox.warning(self,'Image inspection',str(error))
+
     def choose_mask(self):
+        if self.job is not None:return
         path,_=QFileDialog.getOpenFileName(self,'Choose mask · white edits, black preserves','','Images (*.png *.jpg *.bmp *.webp)')
         if path:self.mask_path.setText(path)
 
@@ -623,6 +643,9 @@ class ImageStudio(QScrollArea):
             self.scheduler = "euler"
             self.mode.setCurrentIndex(self.mode.findData("edit"))
             self.guidance.setValue(7.5)
+        elif family=='sd15-inpaint':
+            self.scheduler='dpmpp2m';self.steps.setValue(20);self.guidance.setValue(7.5);self.strength.setValue(.95)
+            self.mode.setCurrentIndex(self.mode.findData('masked'))
         elif family == "sd2-turbo":
             self.scheduler = "euler"
             self.guidance.setValue(1.)
@@ -711,9 +734,9 @@ class ImageStudio(QScrollArea):
         if not cap['steps']:self.steps.setValue(4)
         self.capability_info.setText(f"{cap['backend']}\n{cap['family']} · {cap['quantization']}\nRevision: {cap['revision']}")
         if not cap['lora']:self.capability_info.setText(self.capability_info.text()+'\nSD 1.5 adapters are unavailable here; disabled selections are not applied.')
-        unsupported=(mode in ('masked','outpaint') and not cap['mask']) or (mode=='unremember' and flux)
+        unsupported=cap['family']=='unsupported' or (mode in ('masked','outpaint') and not cap['mask']) or (mode=='unremember' and (flux or not cap['text'])) or (mode=='text' and not cap['text']) or (mode=='edit' and not cap['edit'])
         self.render.setEnabled(not unsupported and self.job is None)
-        if unsupported:self.capability_info.setText(self.capability_info.text()+'\nSelect a compatible SD 1.5 model for this workflow.')
+        if unsupported:self.capability_info.setText(self.capability_info.text()+('\nThis dedicated inpainting model requires a source and mask, or canvas expansion.' if not cap['text'] else '\nSelect a compatible SD 1.5 model for this workflow.'))
         if mode == "unremember":
             # One frame per denoising step, so few steps read as corruption: keep it dense and slow.
             if self.steps.value() < 10:
@@ -724,6 +747,7 @@ class ImageStudio(QScrollArea):
         self.sync_sampler()
 
     def choose_asset(self, field, folder):
+        if self.job is not None:return
         if folder:
             name = QFileDialog.getExistingDirectory(self, "Choose local SD 1.5 Diffusers folder", field.text())
         else:
@@ -738,6 +762,7 @@ class ImageStudio(QScrollArea):
                 self.selected_model.setText("Selected custom folder: "+name)
 
     def choose_source(self):
+        if self.job is not None:return
         name, _ = QFileDialog.getOpenFileName(self, "Choose source image", "",
             "Images (*.png *.jpg *.jpeg *.webp *.bmp)")
         if name:
@@ -842,8 +867,15 @@ class ImageStudio(QScrollArea):
             job.deleteLater()
             return
         self.job = job
+        self.job_succeeded=False
         self.progress_log.clear()
         self.save_draft()
+        controls=[self.pipeline_pick,self.model_dir,self.lora,self.adapter_pick,self.extra_adapters,self.embedding_pick,
+                  self.mode,self.look,self.sampler_pick,self.save_metadata,self.save_intermediates,self.custom_dimensions,
+                  self.mask_button,self.paint_mask_button,self.outpaint_controls,self.unmem_method,self.unmem_depth,
+                  *self.option_fields.values(),*self.option_combos.values()]
+        self.busy_controls=[(control,control.isEnabled()) for control in controls]
+        for control,_ in self.busy_controls:control.setEnabled(False)
         self.install.setEnabled(False)
         self.render.setEnabled(False)
         self.pick.setEnabled(False)
@@ -855,6 +887,7 @@ class ImageStudio(QScrollArea):
         job.update.connect(self.update_job_progress)
         job.success.connect(self.completed)
         job.failure.connect(self.failed)
+        job.cancelled.connect(self.cancelled_job)
         job.finished.connect(self.released)
         job.start()
 
@@ -891,6 +924,7 @@ class ImageStudio(QScrollArea):
         self.status.setText(f"{int(fraction * 100)}% · {message} · {elapsed_text} elapsed{estimate}")
 
     def completed(self, output):
+        self.job_succeeded=True
         self.status.setText("Image saved: " + output if output else "Local image model installed and CPU-tested")
         if output:
             self.last_output = Path(output)
@@ -901,22 +935,30 @@ class ImageStudio(QScrollArea):
             for index in range(count):
                 path=first if index==0 else first.with_name(f'{first.stem}-{index+1:02d}.png')
                 if path.is_file():
+                    self.output_sources[str(path)]=self.job.settings.get('source') if self.job and self.job.settings else None
                     item=QListWidgetItem(path.name);item.setData(Qt.ItemDataRole.UserRole,str(path));self.history.addItem(item)
             if self.history.count()>start:self.history.setCurrentRow(start)
 
     def failed(self, message):
+        self.job_succeeded=False
         self.status.setText(message)
         QMessageBox.warning(self,"Image task failed",message)
+
+    def cancelled_job(self):
+        self.job_succeeded=False
+        self.status.setText('Cancelled · completed batch images, if any, remain saved. No completion is claimed for the interrupted image.')
 
     def released(self):
         self.progress.setProperty("ttvActive",False)
         job, self.job = self.job, None
         if job:
             job.deleteLater()
+        for control,enabled in getattr(self,'busy_controls',[]):control.setEnabled(enabled)
+        self.busy_controls=[]
         self.install.setEnabled(True)
         self.render.setEnabled(True)
         self.pick.setEnabled(True)
         self.cancel.setEnabled(False)
         self.progress.setRange(0,100)
-        self.progress.setValue(100 if image_ready() else 0)
+        self.progress.setValue(100 if getattr(self,'job_succeeded',False) else min(99,self.progress.value()))
         self.mode_changed()

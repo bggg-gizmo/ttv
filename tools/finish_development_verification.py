@@ -18,7 +18,9 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--portable',type=Path,required=True)
 parser.add_argument('--base',type=Path,required=True)
 parser.add_argument('--image-source',type=Path)
+parser.add_argument('--image-workflows',nargs='*',choices=['multi','outpaint','cancel','failure','inpaint'],default=[])
 args=parser.parse_args()
+if args.image_workflows and not args.image_source:parser.error('--image-workflows requires --image-source')
 journal=ExecutionJournal(ROOT/'.private/development-journal')
 deadline=time.monotonic()+3600
 while True:
@@ -50,6 +52,14 @@ if args.image_source:
         artifacts=[image_report,image_destination/'image.png'])
     if record['state']!='SUCCEEDED' or not json.loads(image_report.read_text())['ok']:
         raise RuntimeError('Frozen native Image Studio check failed')
+    for scenario in args.image_workflows:
+        scenario_destination=destination/('native-'+scenario)
+        scenario_report=scenario_destination/'image-workflow-verification.json'
+        record=journal.run('M24','frozen-image-'+scenario+'-'+commit[:7],
+            [str(exe),'--ttv-image-workflow-check',str(scenario_destination),str(args.image_source.resolve()),scenario],
+            cwd=ROOT,timeout=1200,artifacts=[scenario_report])
+        if record['state']!='SUCCEEDED' or not json.loads(scenario_report.read_text())['ok']:
+            raise RuntimeError('Frozen Image Studio '+scenario+' check failed')
 archive=args.portable/'source'/('TTV-source-development-'+commit[:7]+'.zip')
 archive.parent.mkdir(parents=True,exist_ok=True)
 record=journal.run('M88','development-source-snapshot-'+commit[:7],
@@ -62,6 +72,7 @@ status=dict(development_only=True,release_approved=False,source_commit=commit,
             source_archive=archive.name,exe=exe.name,
             remaining_scope='See GOAL.md, RELEASE_CHECKLIST.md and docs/requirements.json')
 if args.image_source:status['native_image_check']='passed'
+if args.image_workflows:status['native_image_workflows']=args.image_workflows
 target=args.portable/'verification/development-verification-latest.json'
 temporary=target.with_suffix('.partial')
 temporary.write_text(json.dumps(status,indent=2)+'\n');temporary.replace(target)

@@ -1,5 +1,42 @@
 # TTV development checkpoint — active, not a release
 
+## Latest source milestone — dedicated inpaint, inspection/export, cancellation
+
+Previous coherent milestone 526fc63 is committed and pushed to feature/main.
+New code adds the separately selectable, pinned nine-channel SD 1.5 inpainting
+model; actual USB install is complete, with all three component hashes verified
+and full publisher license retained. No existing models were removed. See
+SD15_INPAINTING.md and benchmarks/sd15-inpaint-installed.json.
+
+Actual 256px/20-step inpaint took 77.2 seconds but failed the requested blue
+colour visually. Native-scale 512px/20-step test produced a recognizable blue
+and white teapot in 312.9 seconds; exact unmasked/source preservation and metadata
+OFF. Peak worker working set about 5.11 GiB, 14,860,154 page faults. Concurrent UI
+tests affected timing; prompt/mask also changed, so this is not a controlled
+resolution comparison. Both sanitized reports are preserved.
+
+Native inspector supports zoom/pan/source wipe and actual PNG/JPEG/WebP exports
+without prompt metadata. Originals and per-job source associations are retained.
+Active image parameters lock during execution. Cancellation has a distinct signal;
+actual native denoising cancellation passed in 16.3 seconds with no interrupted
+output, controls restored and 19% retained instead of false 100% completion.
+Unknown/failed samplers now fail explicitly rather than substituting a default.
+
+Regression investigation: repeated test windows were only hidden, accumulating
+native multimedia resources. Explicit test-window disposal exposed a dangling
+sidebar singleShot lambda. Sidebar restoration now uses a parent-owned timer,
+stopped on close. Accepted audio implementation is unchanged. After both fixes,
+61 integration tests pass with zero failures/errors/skips: receipt
+7f04493a996b4667813662dff148b121. Failed receipts retained, not rewritten.
+
+Next: commit/push this milestone and run CMD development packaging with new
+frozen native scenarios multi, outpaint, cancel, failure/retry and inpaint.
+Current USB executable is still verified 4f7440f until that operation succeeds.
+Preserve it and its external worker as rollback before replacement. Do not claim
+new controls are packaged yet. All original requirements remain open where
+unverified; Image Studio remains primary, including ControlNet/IP-Adapter,
+component selection, specialist tools and visual/mouse/DPI acceptance. No release.
+
 ## Resumed continuation — 4f7440f packaged, LCM and Image Studio additions
 
 Latest attachment `46397b66-07c4-4b7d-9e1d-ee2b20d4c799` read in full. Original

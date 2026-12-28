@@ -495,7 +495,7 @@
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "Paint/erase/undo/invert masks, canvas margins and independent additional LoRAs implemented. ControlNet/IP-Adapter and component selection remain open."
+          "verification_detail": "Weighted LoRAs, painted masks, canvas expansion, dedicated nine-channel inpaint and native inspection/export implemented. ControlNet/IP-Adapter/component selection remain open."
         },
         "T05": {
           "description": "Model discovery",
@@ -535,7 +535,7 @@
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "Real source and mask tested, source file unchanged. Qt mouse paint/erase/undo and grayscale mask export pass. Expanded formats and DPI remain open."
+          "verification_detail": "Actual masks/source preservation plus Qt mouse paint/erase/undo/PNG export pass. Dedicated model and folder-import architecture validated; packaged new cases pending."
         },
         "T10": {
           "description": "Parameters",
@@ -571,19 +571,19 @@
         },
         "T14": {
           "description": "Output inspection",
-          "status": "IN PROGRESS",
+          "status": "VERIFIED SOURCE",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "Output selection/history exists; full inspection, zoom/comparison and expanded formats are not yet accepted."
+          "verification_detail": "Real native inspector tests verify zoom, source/result wipe pixels and source preservation. Packaged inspector acceptance is queued."
         },
         "T15": {
           "description": "Saving",
-          "status": "VERIFIED PNG PATH",
+          "status": "VERIFIED WITH LIMITATIONS",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "Actual frozen PNG saved with metadata off; source preservation verified. Expanded export formats remain open."
+          "verification_detail": "Actual PNG outputs and PNG/JPEG/WebP export tests verify dimensions, JPEG alpha flattening, prompt stripping and original preservation. Packaged expanded export is queued."
         },
         "T16": {
           "description": "Opening outputs",
@@ -603,11 +603,11 @@
         },
         "T18": {
           "description": "Cancellation",
-          "status": "UNVERIFIED ACTUAL",
+          "status": "VERIFIED SOURCE INFERENCE",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "Cancellation infrastructure exists; no new actual inference interruption trial recorded."
+          "verification_detail": "Actual native denoising interrupted; no output saved, controls restored, percentage retained at 19. Frozen cancellation verification is queued."
         },
         "T19": {
           "description": "Errors",
@@ -615,7 +615,7 @@
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "Missing/duplicate LoRAs, unsupported FLUX masks and invalid margins rejected in tests. Native failure recovery trial remains open."
+          "verification_detail": "Missing assets, duplicate/invalid weights and sampler failures report explicit errors. Frozen failure-and-retry scenario queued."
         },
         "T20": {
           "description": "Persistent settings",
@@ -623,7 +623,7 @@
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "Independent image/edit drafts, dimensions, threads and sampling settings survive native restart tests. New adapter rows and margins need dedicated restart coverage."
+          "verification_detail": "Restart test includes separate image/edit state, additional adapter weight and outpaint margin. No owner settings used."
         },
         "T21": {
           "description": "Layout persistence",
@@ -631,7 +631,7 @@
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "Collapsed sections and stable repeated-switch splitter widths pass source native tests; packaged mouse resize/DPI remains open."
+          "verification_detail": "Owned sidebar restoration timer stops on close; destroyed windows cannot receive its deferred callback. Native persistence and splitter tests pass."
         },
         "T22": {
           "description": "Resources",
@@ -639,7 +639,7 @@
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "Actual LCM worker peak 6,349,467,648 bytes; two-adapter peak 6,010,056,704. These exclude the GUI parent. Whole-app limit/scheduling work remains."
+          "verification_detail": "512px dedicated inpaint: 312.9 seconds, worker peak 5,487,484,928 bytes and 14,860,154 page faults. Timing includes concurrent UI tests; whole-app/scheduling work remains."
         },
         "T23": {
           "description": "Permissions",
@@ -663,7 +663,7 @@
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "27 adapter/routing tests passed before mask editor; 21 mask/adapter/routing tests passed after single-click correction; native suite passed separately. One earlier combined native crash remains recorded."
+          "verification_detail": "61 tests passed with no skips after explicit Qt-window disposal and owned sidebar timer fix. Earlier native crashes/deleted-widget errors remain in journal."
         },
         "T26": {
           "description": "Packaged verification",
@@ -671,7 +671,7 @@
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "4f7440f frozen native masked/preview/seed/history passed. Painted masks, multiple adapters and outpainting are newer source changes awaiting the next development package."
+          "verification_detail": "4f7440f frozen masked/preview path passed. New source will receive separate frozen multi/outpaint/cancel/failure/inpaint verification; no public release."
         },
         "T27": {
           "description": "Evidence and docs",

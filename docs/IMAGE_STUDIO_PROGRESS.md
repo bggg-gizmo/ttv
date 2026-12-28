@@ -4,6 +4,33 @@ The tab-by-tab directive makes this the primary workstream. Existing audio is
 owner-accepted and preserved. All image requirements and model candidates remain
 binding; this tab is not fully accepted yet.
 
+Next implementation milestone after 526fc63:
+
+- Dedicated pinned SD 1.5 inpainting is installed as a separate nine-channel
+  model with publisher component hashes and full model license. See
+  SD15_INPAINTING.md. Its masked-only capability is enforced in UI and worker;
+  ordinary text generation cannot silently substitute DreamShaper.
+- Native inspection adds zoom, pan, source/result wipe comparison and PNG,
+  JPEG and WebP export copies. Actual format/pixel tests pass; exported copies
+  omit prompt metadata and preserve the original. Session history binds each
+  output to the source actually used for that job.
+- Active generation locks model/parameter controls, so changing the displayed
+  selection cannot misrepresent a running request. Controls are restored after
+  completion, error or cancellation. Sampler failures now fail explicitly instead
+  of silently retaining a different default.
+- Cancellation has its own signal and no failure popup. An actual native source
+  test interrupted real denoising in 16.3 seconds, saved no interrupted output,
+  restored controls and retained 19% progress instead of claiming 100%.
+- New packaged QA scenarios cover multi-LoRA, canvas expansion, cancellation,
+  error recovery, dedicated inpaint and actual comparison/export. They must pass
+  in the next frozen executable before this newer source is called packaged.
+- A combined test order exposed native QAudioOutput access violations while
+  repeatedly constructing main windows. Accepted audio implementation is not
+  rewritten. Test cleanup now explicitly destroys closed Qt windows and processes
+  deferred deletion instead of merely hiding windows and accumulating devices.
+  Failed receipts remain recorded; do not claim the regression gate passed until
+  the post-cleanup integration result is inspected.
+
 Resumed continuation evidence:
 
 - Development commit 4f7440f is pushed and packaged on USB. Its frozen native

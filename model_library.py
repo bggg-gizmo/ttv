@@ -64,16 +64,20 @@ def import_model(source,progress=lambda *_:None,cancelled=lambda:False,token="")
     source=Path(source)
     if source.is_dir():
         config=json.loads((source/"model_index.json").read_text())
-        if config.get("_class_name") not in {"StableDiffusionPipeline","StableDiffusionImg2ImgPipeline","StableDiffusionInstructPix2PixPipeline"}:
+        if config.get("_class_name") not in {"StableDiffusionPipeline","StableDiffusionImg2ImgPipeline","StableDiffusionInstructPix2PixPipeline","StableDiffusionInpaintPipeline"}:
             raise ValueError("Choose a supported SD 1.5/SD 2 or InstructPix2Pix Diffusers pipeline")
         for component in ("unet","vae","text_encoder"):
             if not (source/component/"config.json").is_file() or not any((source/component).glob("*.safetensors")):
                 raise ValueError("Incomplete pipeline: missing configuration or safetensors for "+component)
+        if config.get('_class_name')=='StableDiffusionInpaintPipeline':
+            unet=json.loads((source/'unet/config.json').read_text(encoding='utf-8'))
+            if unet.get('cross_attention_dim')!=768 or unet.get('in_channels') not in (4,9):
+                raise ValueError('This inpainting import requires an SD 1.5 UNet with 4 or 9 input channels')
         if not (source/"scheduler/scheduler_config.json").is_file() or not (source/"tokenizer/tokenizer_config.json").is_file():
             raise ValueError("Incomplete pipeline: tokenizer and scheduler configuration are required")
         target=engines()/"image-studio/models"/_name(source)
         if target.exists():raise FileExistsError("This pipeline is already installed")
-        files=[p for p in source.rglob("*") if p.is_file() and p.suffix.lower() in {".json",".txt",".md",".safetensors"} and ".cache" not in p.parts]
+        files=[p for p in source.rglob("*") if p.is_file() and (p.suffix.lower() in {".json",".txt",".md",".safetensors"} or p.name.upper() in {'LICENSE','LICENCE','NOTICE'}) and ".cache" not in p.parts]
         if not any(p.suffix==".safetensors" for p in files):raise ValueError("Pipeline requires safetensors weights")
         for path in files:_fits_fat32(path)
         total=sum(p.stat().st_size for p in files)

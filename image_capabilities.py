@@ -13,6 +13,10 @@ def describe(identifier, folder=None):
     elif folder and (Path(folder)/'model_index.json').is_file():
         config=json.loads((Path(folder)/'model_index.json').read_text(encoding='utf-8'))
         if config.get('_class_name')=='StableDiffusionInstructPix2PixPipeline':family='pix2pix'
+        elif config.get('_class_name')=='StableDiffusionInpaintPipeline':
+            unet=Path(folder)/'unet/config.json'
+            dimension=json.loads(unet.read_text(encoding='utf-8')).get('cross_attention_dim') if unet.is_file() else 768
+            family='sd15-inpaint' if dimension==768 else 'unsupported'
         elif not item and (Path(folder)/'unet/config.json').is_file():
             dimension=json.loads((Path(folder)/'unet/config.json').read_text(encoding='utf-8')).get('cross_attention_dim')
             family='sd15' if dimension==768 else ('sd2' if dimension==1024 else 'unsupported')
@@ -21,7 +25,8 @@ def describe(identifier, folder=None):
         revision=item.get('revision','local import; revision not recorded'),
         quantization='Q4_0 diffusion / Q4 encoder' if flux else 'float32 CPU execution',
         backend='stable-diffusion.cpp CPU' if flux else 'Diffusers / PyTorch CPU',
-        mask=family=='sd15',lora=family=='sd15',embeddings=family=='sd15',
+        mask=family in ('sd15','sd15-inpaint'),lora=family in ('sd15','sd15-inpaint'),embeddings=family in ('sd15','sd15-inpaint'),
+        text=family!='sd15-inpaint',edit=family!='sd15-inpaint',
         strength=not flux and family!='pix2pix',image_guidance=family=='pix2pix',
         steps=not distilled,guidance=not flux,scheduler=not flux,
         step_min=8 if flux and not distilled else (1 if family=='sd2-turbo' else 4),

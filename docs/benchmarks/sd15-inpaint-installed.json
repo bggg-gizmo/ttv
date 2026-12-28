@@ -1,0 +1,23 @@
+{
+  "model": "sd15-inpainting",
+  "model_class": "StableDiffusionInpaintPipeline",
+  "in_channels": 9,
+  "cross_attention_dim": 768,
+  "components": [
+    {
+      "file": "text_encoder/model.fp16.safetensors",
+      "bytes": 246144864,
+      "sha256": "77795e2023adcf39bc29a884661950380bd093cf0750a966d473d1718dc9ef4e"
+    },
+    {
+      "file": "unet/diffusion_pytorch_model.fp16.safetensors",
+      "bytes": 1719154104,
+      "sha256": "24b788b4a777748377cc20364eea4ae113c8c42f4468c16bc8c02fdae5492af9"
+    },
+    {
+      "file": "vae/diffusion_pytorch_model.fp16.safetensors",
+      "bytes": 167335342,
+      "sha256": "4fbcf0ebe55a0984f5a5e00d8c4521d52359af7229bb4d81890039d2aa16dd7c"
+    }
+  ]
+}

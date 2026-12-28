@@ -1,0 +1,30 @@
+{
+  "model": "sd15-inpainting",
+  "steps": 20,
+  "strength": 0.95,
+  "mask_box": [
+    48,
+    128,
+    448,
+    464
+  ],
+  "feather": 8.0,
+  "size": 512,
+  "guidance": 7.5,
+  "cpu_threads": 4,
+  "resources": [
+    {
+      "scope": "image inference worker process",
+      "peak_working_set_bytes": 5487484928,
+      "working_set_bytes": 4871872512,
+      "page_faults": 14860154
+    }
+  ],
+  "seconds": 312.9,
+  "source_unchanged": true,
+  "preserved_region_exact": true,
+  "edited_region_mean_change": 43.38908289656476,
+  "json_metadata_written": false,
+  "output_bytes": 186807,
+  "output_sha256": "51fbe6d1c78b3b438193a909ae0741fe63d88e96a9b17a9a23050b96c3bc22a5"
+}

@@ -5331,13 +5331,16 @@
       ],
       "evidence": [
         "docs/benchmarks/frozen-image-4f7440f.json",
-        "docs/benchmarks/outpaint-20261228.json"
+        "docs/benchmarks/outpaint-20261228.json",
+        "docs/benchmarks/sd15-inpaint-512-20261228.json",
+        "docs/benchmarks/native-image-cancel-20261228.json",
+        "docs/SD15_INPAINTING.md"
       ],
       "limitations": [
-        "Masked editing, feather control and source-preserving canvas expansion implemented; four-step results show seams. Dedicated inpaint quality and specialists remain open."
+        "Dedicated inpaint, mask editing, canvas expansion and source preservation execute on CPU. 512px example follows colour prompt; 256px example did not. Quality across sources, outpaint seams and full specialist conditioning remain open."
       ],
       "blockers": [],
-      "next_action": "Integrate a pinned dedicated inpaint pipeline and improve visual quality; preserve originals.",
+      "next_action": "Verify new workflows in the frozen development package, then continue specialist conditioning and remaining Image Studio gates.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M24.003",
       "original_item": "15",

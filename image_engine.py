@@ -325,13 +325,15 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
     if not image_ready(model_dir):
         raise RuntimeError("Install the local image model first")
     source, output = Path(source) if source is not None else None, Path(output)
+    from image_worker import sampler_name
+    sampler_name(scheduler)
     if source is not None and not source.is_file():
         raise ValueError("Choose an existing source image")
     if mask or outpaint:
         if source is None or (mask and not Path(mask).is_file()):raise ValueError('Masked editing requires a source image and an existing mask')
         if mask and outpaint:raise ValueError('Choose mask editing or canvas expansion, not both')
         config=json.loads((Path(model_dir or image_home()/'model')/'model_index.json').read_text())
-        if config.get('_class_name') not in ('StableDiffusionPipeline','StableDiffusionImg2ImgPipeline'):
+        if config.get('_class_name') not in ('StableDiffusionPipeline','StableDiffusionImg2ImgPipeline','StableDiffusionInpaintPipeline'):
             raise ValueError('Choose a compatible SD 1.5 pipeline for masked editing')
         if not 0<=float(mask_blur)<=64:raise ValueError('Mask feather must be between 0 and 64 pixels')
     if cpu_threads is not None and not 1<=int(cpu_threads)<=max(1,os.cpu_count() or 1):raise ValueError('Invalid CPU thread allocation')
@@ -355,6 +357,9 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
         raise ValueError("Invalid image size or seed")
     if model_dir and not (Path(model_dir) / "model_index.json").is_file():
         raise ValueError("Choose a local SD 1.5 Diffusers model folder with model_index.json")
+    model_config=json.loads((Path(model_dir)/'model_index.json').read_text(encoding='utf-8')) if model_dir else {}
+    if model_config.get('_class_name')=='StableDiffusionInpaintPipeline' and not (mask or outpaint):
+        raise ValueError('The selected inpainting model requires masked editing or canvas expansion')
     if lora and (not Path(lora).is_file() or Path(lora).suffix.lower() != ".safetensors"):
         raise ValueError("Choose a local SD 1.5 LoRA .safetensors file")
     from image_worker import normalize_adapters

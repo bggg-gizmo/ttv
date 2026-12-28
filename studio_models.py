@@ -36,6 +36,8 @@ MODELS = {
         repo="emilianJR/epiCRealism", revision="6522cf856b8c8e14638a0aaa7bd89b1b098aed17", unrestricted=True),
     "dreamshaper-8": dict(name="DreamShaper 8", kind="image", family="sd15", gib=2.,
         repo="Lykon/dreamshaper-8", revision="a7e52b98680b1ba8ff7bce97c7f9f2e2e5337917"),
+    "sd15-inpainting": dict(name="SD 1.5 Inpainting · masked edits / canvas expansion",kind="image",family="sd15-inpaint",gib=1.99,
+        repo="stable-diffusion-v1-5/stable-diffusion-inpainting",revision="8a4288a76071f7280aedbdb3253bdb9e9d5d84bb",license="CreativeML OpenRAIL-M"),
     "instruct-pix2pix": dict(name="InstructPix2Pix · instruction image editing", kind="image", family="pix2pix", gib=2.,
         repo="timbrooks/instruct-pix2pix", revision="31519b5cb02a7fd89b906d88731cd4d6a7bbf88d"),
     "sd-turbo": dict(name="SD Turbo · fast 1–4 step generation", kind="image", family="sd2-turbo", gib=2.5,
@@ -221,6 +223,12 @@ def install_model_card(identifier, cancelled=lambda:False):
         download(f"https://huggingface.co/{item['repo']}/resolve/{item['revision']}/{name}", path,
                  entry.get("size", 0), entry.get("lfs", {}).get("sha256"), cancelled=cancelled)
         records.append(dict(file=name, sha256=digest(path)))
+    if identifier=='sd15-inpainting':
+        # The model card links the base model's license instead of shipping a file.
+        url='https://raw.githubusercontent.com/CompVis/stable-diffusion/21f890f9da3cfbeaba8e2ac3c425ee9e998d5229/LICENSE'
+        path=root/'CreativeML-OpenRAIL-M-LICENSE.txt'
+        download(url,path,14385,'be351ebe7ac01bcdbb018639aadcfd38f136b7dc3f2a3d4d3a24db51d1b210ef',cancelled=cancelled)
+        records.append(dict(file=path.name,sha256=digest(path),source=url))
     if identifier in ("dolphin-3b","dolphin-3b-q3"):
         # The quantizer's repository links to its base license instead of shipping it.
         upstream=json_url("https://api.github.com/repos/meta-llama/llama-models/commits/main")["sha"]

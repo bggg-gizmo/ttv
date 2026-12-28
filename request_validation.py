@@ -17,6 +17,7 @@ def validate_image_request(*, prompt, mode, source=None, model=None, lora=None,
     if flux and lora:findings.append('SD 1.5 LoRAs do not match FLUX. Clear the adapter or choose its compatible base model.')
     if mode=='masked' and (not mask or not Path(mask).is_file()):findings.append('Choose an existing white/black edit mask.')
     if mode in ('masked','outpaint') and (flux or family in ('pix2pix','sd2-turbo')):findings.append('Masked editing currently requires a compatible SD 1.5 pipeline.')
+    if family=='sd15-inpaint' and mode not in ('masked','outpaint'):findings.append('This dedicated inpainting model requires masked editing or canvas expansion.')
     if family in {'sd2-turbo','pix2pix'} and lora:
         findings.append('This workflow does not support the selected SD 1.5 adapter; choose a compatible SD 1.5 base.')
     if flux and mode=='unremember':findings.append('FLUX denoising trace capture is not supported by this backend; select an SD pipeline for Unremembering.')

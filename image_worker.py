@@ -57,6 +57,13 @@ def default_negative(request):
     return PHOTO_NEGATIVE if request.get("photo") else QUALITY_NEGATIVE
 
 
+def sampler_name(name):
+    name=(name or 'dpmpp2m').lower()
+    if name not in ('dpmpp2m','euler','euler_a','euler-ancestral','uncanny','lcm','turbo'):
+        raise ValueError('Unknown image sampler: '+name)
+    return name
+
+
 def apply_scheduler(pipeline, name):
     """Swap the sampler for one render; the loaded pipeline is reused.
 
@@ -64,7 +71,7 @@ def apply_scheduler(pipeline, name):
     euler_a is kept because low-step Euler Ancestral is exactly what gives the
     uncanny old-SD look; removing it would remove a look, not a bug.
     """
-    name = (name or "dpmpp2m").lower()
+    name = sampler_name(name)
     try:
         from diffusers import (DPMSolverMultistepScheduler, EulerAncestralDiscreteScheduler,
                                EulerDiscreteScheduler)
@@ -83,7 +90,7 @@ def apply_scheduler(pipeline, name):
                 base, use_karras_sigmas=True, algorithm_type="dpmsolver++")
         report(f"Sampler: {pipeline.scheduler.__class__.__name__}")
     except Exception as error:
-        report(f"Sampler left at default ({error.__class__.__name__})")
+        raise RuntimeError(f'Could not apply the selected {name} sampler: {error}') from error
 
 
 def load_pipeline(model_dir, editing=True, masked=False, threads=None):
@@ -99,6 +106,9 @@ def load_pipeline(model_dir, editing=True, masked=False, threads=None):
     report(f"Loading {Path(model_dir).name} locally on CPU")
     config = json.loads((Path(model_dir) / "model_index.json").read_text(encoding="utf-8"))
     instruct = config.get("_class_name") == "StableDiffusionInstructPix2PixPipeline"
+    dedicated_inpaint = config.get('_class_name') == 'StableDiffusionInpaintPipeline'
+    if dedicated_inpaint and not masked:
+        raise ValueError('The selected inpainting model requires masked editing or canvas expansion')
     if instruct and not editing:
         raise ValueError("InstructPix2Pix needs a source image. Select Image → image.")
     pipeline_class = StableDiffusionInstructPix2PixPipeline if instruct else (StableDiffusionImg2ImgPipeline if editing else StableDiffusionPipeline)

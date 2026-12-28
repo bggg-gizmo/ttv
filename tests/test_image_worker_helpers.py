@@ -1,13 +1,13 @@
 """Image worker helpers that decide sampling and negatives.
 
-These are pure functions, so they run on the normal test interpreter without
-torch or diffusers installed; the sampler swap degrades to a no-op there, which
-is itself worth pinning down.
+The sampler must either select the requested implementation or fail clearly;
+silently keeping a different default would misrepresent the user's selection.
 """
 from __future__ import annotations
 
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -44,18 +44,19 @@ class SamplerTests(unittest.TestCase):
         def __init__(self):
             self.scheduler = SamplerTests.FakeScheduler()
 
-    def test_sampler_swap_never_raises_without_diffusers(self):
+    def test_missing_sampler_dependency_fails_instead_of_silently_substituting(self):
         pipeline = self.FakePipeline()
         original = pipeline.scheduler
-        image_worker.apply_scheduler(pipeline, "dpmpp2m")
-        # Without diffusers the scheduler is left as it was rather than broken.
-        self.assertIsNotNone(pipeline.scheduler)
-        self.assertTrue(hasattr(original, "config"))
+        with patch.dict(sys.modules,{'diffusers':None}):
+            with self.assertRaisesRegex(RuntimeError,'selected dpmpp2m'):
+                image_worker.apply_scheduler(pipeline,'dpmpp2m')
+        self.assertIs(pipeline.scheduler,original)
 
-    def test_unknown_or_missing_sampler_name_is_tolerated(self):
-        pipeline = self.FakePipeline()
-        for name in (None, "", "not-a-sampler"):
-            image_worker.apply_scheduler(pipeline, name)
+    def test_unknown_sampler_is_rejected_and_missing_name_has_documented_default(self):
+        with self.assertRaisesRegex(ValueError,'Unknown image sampler'):
+            image_worker.apply_scheduler(self.FakePipeline(),'not-a-sampler')
+        self.assertEqual(image_worker.sampler_name(None),'dpmpp2m')
+        self.assertEqual(image_worker.sampler_name(''),'dpmpp2m')
 
     def test_uncanny_aliases_are_recognised(self):
         # The alias set is part of the contract the UI relies on.

@@ -1,0 +1,19 @@
+{
+  "model": "sd15-inpainting",
+  "steps": 20,
+  "strength": 0.95,
+  "mask_box": [
+    24,
+    64,
+    224,
+    232
+  ],
+  "feather": 4.0,
+  "seconds": 77.2,
+  "source_unchanged": true,
+  "preserved_region_exact": true,
+  "edited_region_mean_change": 28.711917853169744,
+  "json_metadata_written": false,
+  "output_bytes": 58646,
+  "output_sha256": "f7d03f9e5f711996674030119b477171f6baa270e6f5e7a13bb253073ff1bfc5"
+}

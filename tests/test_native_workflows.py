@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 from PIL import Image
 from PySide6.QtWidgets import QApplication
-from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtCore import QPoint, QPointF, Qt, QCoreApplication, QEvent
 from PySide6.QtGui import QWheelEvent
 from persona_chat import PersonaLibrary,fit_context
 from model_router import choose
@@ -26,7 +26,13 @@ class NativeWorkflows(unittest.TestCase):
         from main import Studio
         with patch("socket.socket.bind",side_effect=AssertionError("Native startup must not bind a listener")):
             self.window=Studio()
-        self.addCleanup(self.window.close)
+        self.addCleanup(self.dispose_window,self.window)
+    def dispose_window(self,window):
+        # close() hides a Qt top-level window; it does not destroy its native
+        # multimedia devices. Release them before the next test creates Studio.
+        window.close();window.deleteLater()
+        QCoreApplication.sendPostedEvents(None,QEvent.Type.DeferredDelete)
+        self.app.processEvents()
     def wait(self,panel):
         deadline=time.monotonic()+20
         while panel.active and time.monotonic()<deadline:self.app.processEvents();time.sleep(.02)
@@ -55,14 +61,19 @@ class NativeWorkflows(unittest.TestCase):
         panel=self.window.image_studio;edit=self.window.image_edit_studio
         panel.steps.setValue(17);panel.cpu_threads.setValue(1);panel.custom_dimensions.setChecked(True)
         panel.width_px.setValue(320);panel.height_px.setValue(256);panel.save_draft()
+        panel.extra_adapters.add_row(dict(file='test-extra.safetensors',scale=.6))
+        panel.outpaint_margins['left'].setValue(96);panel.save_draft()
         edit.steps.setValue(23);edit.save_draft()
         self.window.persist_sidebar_section('Image Studio/Generation',False)
         self.window.close()
         from main import Studio
         from PySide6.QtWidgets import QToolButton
-        other=Studio();self.addCleanup(other.close)
+        other=Studio();self.addCleanup(self.dispose_window,other)
         self.assertEqual(other.image_studio.steps.value(),17);self.assertEqual(other.image_edit_studio.steps.value(),23)
         self.assertEqual(other.image_studio.dimensions(),(320,256));self.assertEqual(other.image_studio.cpu_threads.value(),1)
+        self.assertEqual(other.image_studio.extra_adapters.draft_entries(),[dict(file='test-extra.safetensors',scale=.6)])
+        self.assertEqual(other.image_studio.outpaint_margins['left'].value(),96)
+        self.assertEqual(other.image_edit_studio.extra_adapters.draft_entries(),[])
         page=other.workflow_sidebar.widget(other.workflow_sidebar.pages[other.image_studio])
         toggle=next(button for button in page.findChildren(QToolButton) if button.text()=='Generation')
         self.assertFalse(toggle.isChecked());self.assertFalse(other.image_studio.save_metadata.isChecked())

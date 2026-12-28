@@ -718,7 +718,9 @@ class Studio(QMainWindow):
         self.workflow_splitter.setStretchFactor(0,0);self.workflow_splitter.setStretchFactor(1,1)
         self.update_workflow_sidebar(tabs.currentIndex())
         self.workflow_splitter.splitterMoved.connect(self.persist_sidebar_width)
-        QTimer.singleShot(0,lambda:self.update_workflow_sidebar(self.studio_tabs.currentIndex()))
+        self.sidebar_restore_timer=QTimer(self);self.sidebar_restore_timer.setSingleShot(True)
+        self.sidebar_restore_timer.timeout.connect(lambda:self.update_workflow_sidebar(self.studio_tabs.currentIndex()))
+        self.sidebar_restore_timer.start(0)
 
 
     def refresh_active_tool(self,index):
@@ -2136,6 +2138,7 @@ class Studio(QMainWindow):
             QMessageBox.information(self, "Task still running",
                                     "Cancel or wait for the active task before closing.")
             return
+        self.sidebar_restore_timer.stop()
         if getattr(self, "phone", None) is not None:
             self.phone.stop()
         movie=getattr(getattr(self,"gif_studio",None),"movie",None)
@@ -2263,6 +2266,9 @@ if __name__ == "__main__":
     elif len(sys.argv) > 3 and sys.argv[1] == '--ttv-image-check':
         from image_verification import verify as verify_image
         raise SystemExit(verify_image(Path(sys.argv[2]),Path(sys.argv[3])))
+    elif len(sys.argv)>4 and sys.argv[1]=='--ttv-image-workflow-check':
+        from image_workflow_verification import verify as verify_image_workflow
+        raise SystemExit(verify_image_workflow(Path(sys.argv[2]),Path(sys.argv[3]),sys.argv[4]))
     if len(sys.argv) > 2 and sys.argv[1] == "--ttv-self-test":
         from offline_selftest import verify
         raise SystemExit(verify(Path(sys.argv[2])))

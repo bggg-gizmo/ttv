@@ -59,6 +59,7 @@ class WorkflowSidebar(QStackedWidget):
                 layout.addWidget(panel.save_metadata)
                 action('Reuse selected image seed',panel.reuse_last_seed)
                 action('Open selected output',panel.open_last_output)
+                action('Inspect / compare / export…',panel.inspect_last_output)
                 action('Reset generation defaults',panel.reset_generation_defaults)
                 panel.mode_changed()
             elif panel in (owner.chat_studio,owner.persona_studio):
