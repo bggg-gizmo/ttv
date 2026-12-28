@@ -479,7 +479,7 @@
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "Actual shared controls, collapsible sections and sidebar ownership pass native-workflow tests. Mouse-driven packaged layout review is pending."
+          "verification_detail": "One scrolling sidebar with actual model/style/settings widgets; no section splitters or nested section scrollers. Overall sidebar width remains resizable. Owner visual review pending."
         },
         "T03": {
           "description": "Controls",
@@ -631,7 +631,7 @@
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "Owned sidebar restoration timer stops on close; destroyed windows cannot receive its deferred callback. Native persistence and splitter tests pass."
+          "verification_detail": "Per-tab sidebar widths/collapse states and per-workflow main prompt/preview/details splitter sizes persist. Earlier sidebar section heights are not applied."
         },
         "T22": {
           "description": "Resources",
@@ -667,11 +667,11 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "PARTIALLY VERIFIED",
+          "status": "IN PROGRESS",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
           ],
-          "verification_detail": "4f7440f frozen masked/preview path passed. New source will receive separate frozen multi/outpaint/cancel/failure/inpaint verification; no public release."
+          "verification_detail": "Corrected UI awaits CMD development rebuild and packaged verification; previous USB executable is 4f7440f."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -681,6 +681,11 @@
           ],
           "verification_detail": "Sanitized frozen, LCM, multi-adapter and outpaint benchmark reports committed with explicit source/frozen/quality limits. Release gate remains open."
         }
+      },
+      "owner_acceptance": {
+        "status": "AWAITING CORRECTED APP REVIEW",
+        "initial_acceptance_withdrawn": true,
+        "next_action": "Open corrected USB app; owner must approve before moving directly to Image to Image."
       }
     },
     {

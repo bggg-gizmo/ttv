@@ -1,5 +1,38 @@
 # TTV development checkpoint — active, not a release
 
+## Sidebar correction — owner review required before Image to Image
+
+Source baseline is 5f87c1e; its interrupted executable build was not started.
+The owner rejected independently resizable sidebar sections and withdrew their
+initial acceptance. The latest explicit interpretation supersedes that part of
+the attached continuation: settings stay in a single scrolling sidebar; its
+overall width remains resizable. Only the main prompt, preview and generation
+details areas get vertical resize handles. Do not move settings back into the
+main workspace and do not reintroduce nested sidebar scroll/resize panels.
+
+This correction is implemented using the same actual controls. Model paths,
+LoRAs, embeddings, styles, camera, sampling and source/mask settings remain in the
+sidebar. Main prompt/preview/details use a three-pane splitter with independent
+per-workflow saved sizes; sidebar width and collapsed sections persist per tab.
+Unused earlier sidebar-height preferences are preserved but not applied.
+The compact image header retains branding; optional phone controls remain
+available without enabling the server. Normal audio playback remains enabled.
+Headless visual tests explicitly avoid repeatedly creating physical audio sinks;
+the packaged startup check still verifies the normal audio output connection.
+
+39 focused regression tests and three targeted mouse/layout/persistence tests
+passed before final integration. A broader final integration run is recorded
+in the journal. Next: inspect that result, commit/push the corrected milestone,
+compile through CMD with the existing icon and run packaged verification. The
+4f7440f executable, manifest and external worker were already backed up and
+hash-verified in Old_Builds/4f7440f-before-dedicated-inpaint.
+
+Then OPEN the updated USB application for the owner. Do not check off Image
+Studio or advance to Image to Image until they agree after this new review.
+Remaining Image Studio expansion may be roadmapped only under that conditional
+owner acceptance. Shared models/components remain required for other studios;
+Image to Image retains its full release scope in IMAGE_TO_IMAGE_DIRECTIVE.md.
+
 ## Latest source milestone — dedicated inpaint, inspection/export, cancellation
 
 Previous coherent milestone 526fc63 is committed and pushed to feature/main.

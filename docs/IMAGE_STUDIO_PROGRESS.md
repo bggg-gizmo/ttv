@@ -1,5 +1,14 @@
 # Image Studio — active primary acceptance workstream
 
+Latest sidebar correction: settings remain in one scrolling sidebar with no
+internal splitters or section scroll panes. Sidebar width can still be dragged.
+The main prompt, image preview and generation details are independently resizable
+and save their sizes per workflow. The owner's initial acceptance was withdrawn;
+they explicitly require opening the corrected packaged app for another personal
+review before checking off this tab and advancing directly to Image to Image.
+Conditional follow-up scope is recorded in IMAGE_STUDIO_POST_RELEASE.md; no shared
+Image to Image requirement is deferred by that roadmap.
+
 The tab-by-tab directive makes this the primary workstream. Existing audio is
 owner-accepted and preserved. All image requirements and model candidates remain
 binding; this tab is not fully accepted yet.

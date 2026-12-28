@@ -1,0 +1,22 @@
+# Image Studio expansion — conditional post-release roadmap
+
+The owner permits a reduced initial Image Studio release gate **only after
+personally accepting the corrected application**. Current state: awaiting that
+review. The first acceptance was withdrawn after the cluttered sidebar appeared.
+
+This roadmap preserves the existing registry and requirements. It does not defer
+the same models, specialist components or functionality where required by Image
+to Image, Photo Retouch, another studio or a global release requirement.
+
+After owner acceptance, retain the remaining Image Studio expansion here:
+
+- Additional image-model and quantized backend research from the existing list.
+- ControlNet, IP-Adapter and other specialist conditioning in Image Studio.
+- Independent compatible VAE, text-encoder and transformer component selection.
+- Further restoration, segmentation and enhancement integrations in Image Studio.
+- Additional image-specific UI, comparison and quality refinements beyond the
+  agreed initial gate; preserve all functioning controls and empirical evidence.
+
+All original requirement IDs remain in requirements.json. The full Image to Image
+workstream is separately binding in IMAGE_TO_IMAGE_DIRECTIVE.md and is next after
+owner approval. No whole-application release is authorized by one tab's acceptance.

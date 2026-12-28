@@ -19291,24 +19291,25 @@
       "description": "The side menu should update depending on the active tab and free UI space with controls for each workflow.",
       "dependencies": [],
       "implementation_status": "IN PROGRESS",
-      "verification_status": "UNVERIFIED",
+      "verification_status": "VERIFIED WITH LIMITATIONS",
       "source_files": [
         "workflow_sidebar.py",
-        "main.py",
-        "agent_panel.py",
-        "image_panel.py"
+        "sidebar_sections.py",
+        "image_panel.py",
+        "main.py"
       ],
       "tests": [
+        "tests/test_sidebar_sections.py",
         "tests/test_native_workflows.py"
       ],
       "evidence": [
-        "docs/WORKFLOW_SIDEBAR.md"
+        "docs/IMAGE_STUDIO_PROGRESS.md"
       ],
       "limitations": [
-        "Source control ownership and tab switching verified; packaged visual acceptance pending."
+        "Source layout/wiring verified; owner withdrew acceptance of the earlier resizable sidebar. Corrected packaged UI must be personally reviewed."
       ],
       "blockers": [],
-      "next_action": "Rebuild and check the contextual sidebar in the packaged application.",
+      "next_action": "Build, verify and open corrected application; await owner acceptance before Image to Image.",
       "release_implications": "Required additive UX request; preserve all existing workflows and controls."
     }
   ],
@@ -19319,6 +19320,9 @@
     "accepted_audio": "Preserve owner-accepted existing audio; modify only evidenced regressions or approved additions",
     "reuse_authorization": "Owner confirms BGGG Harnessman ownership and K0B0L co-development/express reuse permission; preserve upstream notices and third-party terms",
     "agent_authorization_request": "Operator-approved broad filesystem/network/system grants and unattended YOLO with completion chime; current limited file broker is not full acceptance",
-    "continuation_authority": "Owner attachment 46397b66-07c4-4b7d-9e1d-ee2b20d4c799; original scope retained."
+    "continuation_authority": "Owner attachment 46397b66-07c4-4b7d-9e1d-ee2b20d4c799; original scope retained.",
+    "image_sidebar": "One scrolling sidebar; width resizable; prompt/preview/progress main working areas resizable. Owner rejected internal sidebar resize panes.",
+    "image_studio_acceptance": "Owner review of corrected packaged UI required. Do not advance before approval.",
+    "next_workstream_authority": "docs/IMAGE_TO_IMAGE_DIRECTIVE.md"
   }
 }

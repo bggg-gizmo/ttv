@@ -13,15 +13,20 @@ class WorkflowSidebar(QStackedWidget):
             panel=owner.studio_tabs.widget(index);name=owner.studio_tabs.tabText(index)
             page=QWidget();layout=QVBoxLayout(page);layout.setContentsMargins(0,0,0,0)
             base=layout
+            image_panel=panel in owner.image_studios
+            rows=[];output_buttons=[]
             title=QLabel(name);title.setWordWrap(True);title.setObjectName('eyebrow');layout.addWidget(title)
-            def control(label,widget):
+            def control(label,widget,visible=None):
                 for mapping in ('parameter_captions','style_captions'):
                     old=getattr(panel,mapping,{}).get(widget)
                     if old is not None:old.hide()
-                caption=QLabel(label);caption.setWordWrap(True);layout.addWidget(caption)
-                layout.addWidget(widget);widget.setMinimumWidth(0)
+                row=QWidget();inner=QVBoxLayout(row);inner.setContentsMargins(0,0,0,0);inner.setSpacing(3)
+                caption=QLabel(label);caption.setWordWrap(True);inner.addWidget(caption)
+                inner.addWidget(widget);layout.addWidget(row);widget.setMinimumWidth(0)
+                if visible:rows.append((row,visible))
             def action(label,handler):
                 button=QPushButton(label);button.setObjectName('quiet');button.clicked.connect(handler);layout.addWidget(button)
+                return button
             def section(label):
                 key=name+'/'+label
                 toggle=QToolButton();toggle.setText(label);toggle.setCheckable(True)
@@ -32,36 +37,61 @@ class WorkflowSidebar(QStackedWidget):
                 toggle.toggled.connect(lambda value,k=key:owner.persist_sidebar_section(k,value))
                 return inner
             if panel in owner.image_studios:
+                from sidebar_sections import SectionDeck
+                deck=SectionDeck(owner,name);base.addWidget(deck,1);panel.sidebar_sections=deck
+                def section(label,expanded=True):return deck.add_section(label,expanded)
                 panel.batch_caption.hide();panel.adapter_caption.hide()
+                panel.lora_weight_caption.hide();panel.embedding_caption.hide()
                 layout=section('Model and extensions')
                 control('Image model',panel.pipeline_pick)
                 layout.addWidget(panel.capability_info)
-                control('Installed adapter',panel.adapter_pick)
-                control('Adapter weight',panel.lora_scale)
-                control('Additional SD 1.5 LoRAs · independent weights',panel.extra_adapters)
+                layout.addWidget(panel.install)
+                control('Custom model folder',panel.model_dir);layout.addWidget(panel.model_folder_button)
+                control('Installed adapter',panel.adapter_pick,lambda p=panel:p.adapter_pick.isEnabled())
+                control('Local LoRA file',panel.lora,lambda p=panel:p.lora.isEnabled());layout.addWidget(panel.lora_file_button)
+                control('Adapter weight',panel.lora_scale,lambda p=panel:p.lora_scale.isEnabled())
+                control('Additional SD 1.5 LoRAs · independent weights',panel.extra_adapters,lambda p=panel:p.extra_adapters.isEnabled())
+                control('Textual inversion · use its token in the prompt',panel.embedding_pick,lambda p=panel:p.embedding_pick.isEnabled())
                 layout=section('Generation')
-                control('Mode',panel.mode);control('Steps',panel.steps);control('Sampler / scheduler',panel.sampler_pick)
-                control('CFG',panel.guidance);control('Seed · -1 is random',panel.seed)
+                control('Mode',panel.mode);control('Sampling preset',panel.look,lambda p=panel:p.look.isEnabled())
+                control('Steps',panel.steps,lambda p=panel:p.steps.isEnabled());control('Sampler / scheduler',panel.sampler_pick,lambda p=panel:p.sampler_pick.isEnabled())
+                control('CFG',panel.guidance,lambda p=panel:p.guidance.isEnabled());control('Seed · -1 is random',panel.seed)
                 control('Images per batch',panel.batch_count)
+                control('Resolution preset',panel.size)
                 panel.style_captions[panel.shape_pick].hide();control('Aspect preset',panel.shape_pick)
-                layout.addWidget(panel.custom_dimensions);control('Width',panel.width_px);control('Height',panel.height_px)
+                layout.addWidget(panel.custom_dimensions);control('Width',panel.width_px,lambda p=panel:p.custom_dimensions.isChecked());control('Height',panel.height_px,lambda p=panel:p.custom_dimensions.isChecked())
                 control('CPU threads',panel.cpu_threads)
+                control('GIF frames per second',panel.fps,lambda p=panel:p.mode.currentData()=='unremember')
+                control('Unremembering method',panel.unmem_method,lambda p=panel:p.mode.currentData()=='unremember')
+                control('Forget depth',panel.unmem_depth,lambda p=panel:p.mode.currentData()=='unremember')
+                action('Check prompt / request…',panel.review_prompt)
+                layout=section('Style and camera',False)
+                for label,key in [('Art style','style'),('Style mixing','mix'),('Photo style','photo'),('Camera','camera'),('Film stock','film'),('Lighting','light'),('Shot','shot'),('Colour','color'),('Effect','effect')]:control(label,getattr(panel,key+'_pick'))
                 layout=section('Source and mask')
-                action('Check prompt…',panel.review_prompt)
-                action('Choose source image…',panel.choose_source)
-                control('Denoising strength',panel.strength);control('Instruction image guidance',panel.image_guidance)
+                layout.addWidget(panel.pick);panel.filename.setWordWrap(True);layout.addWidget(panel.filename)
+                control('Denoising strength',panel.strength,lambda p=panel:p.strength.isEnabled());control('Instruction image guidance',panel.image_guidance,lambda p=panel:p.image_guidance.isEnabled())
+                source_presets=QWidget();presets=QVBoxLayout(source_presets);presets.setContentsMargins(0,0,0,0)
+                for button in panel.preserve_buttons:presets.addWidget(button)
+                control('Source retention presets',source_presets,lambda p=panel:p.mode.currentData()=='edit' and p.strength.isEnabled())
                 layout.addWidget(panel.mask_path);layout.addWidget(panel.mask_button);layout.addWidget(panel.mask_blur)
                 layout.addWidget(panel.paint_mask_button)
-                control('Canvas expansion margins · source uses the chosen generation size',panel.outpaint_controls)
+                control('Canvas expansion margins · source uses the chosen generation size',panel.outpaint_controls,lambda p=panel:p.mode.currentData()=='outpaint')
                 layout=section('Output')
-                control('Saved outputs this session',panel.history)
-                control('Preview interval',panel.preview_interval);layout.addWidget(panel.save_intermediates)
+                control('Saved outputs this session',panel.history,lambda p=panel:p.history.count()>0)
+                control('Preview interval',panel.preview_interval,lambda p=panel:p.preview_interval.isEnabled());layout.addWidget(panel.save_intermediates)
                 layout.addWidget(panel.save_metadata)
-                action('Reuse selected image seed',panel.reuse_last_seed)
-                action('Open selected output',panel.open_last_output)
-                action('Inspect / compare / export…',panel.inspect_last_output)
+                output_buttons.extend([action('Reuse selected image seed',panel.reuse_last_seed),action('Open selected output',panel.open_last_output),action('Inspect / compare / export…',panel.inspect_last_output)])
                 action('Reset generation defaults',panel.reset_generation_defaults)
+                def refresh(p=panel,d=deck,entries=rows,buttons=output_buttons):
+                    for row,predicate in entries:row.setVisible(bool(predicate()))
+                    d.sections['Source and mask'][0].setVisible(p.mode.currentData()!='text')
+                    p.lora_file_button.setVisible(p.lora.isEnabled())
+                    p.save_intermediates.setVisible(p.preview_interval.isEnabled())
+                    for button in buttons:button.setEnabled(bool(getattr(p,'last_output',None)))
+                panel.sidebar_refresh=refresh
+                panel.custom_dimensions.toggled.connect(panel.refresh_sidebar_layout)
                 panel.mode_changed()
+                panel.organize_workspace()
             elif panel in (owner.chat_studio,owner.persona_studio):
                 control('Saved conversations',panel.saved)
                 model=QLabel(panel.models.currentText());model.setWordWrap(True);layout.addWidget(model)
@@ -90,9 +120,10 @@ class WorkflowSidebar(QStackedWidget):
                 note=QLabel('Phone access is optional. Use the controls in this tab to enable or disable it.');note.setWordWrap(True);layout.addWidget(note)
             else:
                 note=QLabel('Local workspace · use this studio’s creation and export controls.');note.setWordWrap(True);layout.addWidget(note)
-            base.addStretch();self.pages[panel]=self.addWidget(page)
+            if not image_panel:base.addStretch()
+            self.pages[panel]=self.addWidget(page)
     def select(self,panel):
         if panel in self.pages:self.setCurrentIndex(self.pages[panel]);self.updateGeometry()
     def sizeHint(self):
         return self.currentWidget().sizeHint() if self.currentWidget() else QSize(190,0)
-    def minimumSizeHint(self):return self.sizeHint()
+    def minimumSizeHint(self):return self.currentWidget().minimumSizeHint() if self.currentWidget() else QSize(190,0)

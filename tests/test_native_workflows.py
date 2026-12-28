@@ -25,7 +25,7 @@ class NativeWorkflows(unittest.TestCase):
         self.environment.start();self.addCleanup(self.environment.stop)
         from main import Studio
         with patch("socket.socket.bind",side_effect=AssertionError("Native startup must not bind a listener")):
-            self.window=Studio()
+            self.window=Studio(playback_device=False)
         self.addCleanup(self.dispose_window,self.window)
     def dispose_window(self,window):
         # close() hides a Qt top-level window; it does not destroy its native
@@ -57,23 +57,60 @@ class NativeWorkflows(unittest.TestCase):
         self.assertFalse(self.window.voice_sidebar.isHidden())
         self.assertFalse(self.window.phone.is_on)
 
+    def test_image_sidebar_reclaims_hidden_controls_and_preserves_actual_widgets(self):
+        panel=self.window.image_studio;self.window.studio_tabs.setCurrentWidget(panel)
+        self.app.processEvents();page=self.window.workflow_sidebar.currentWidget()
+        self.assertTrue(page.isAncestorOf(panel.style_pick));self.assertTrue(page.isAncestorOf(panel.model_dir))
+        self.assertTrue(page.isAncestorOf(panel.embedding_pick));self.assertTrue(page.isAncestorOf(panel.look))
+        panel.mode.setCurrentIndex(panel.mode.findData('text'));panel.custom_dimensions.setChecked(False)
+        self.assertTrue(panel.sidebar_sections.sections['Source and mask'][0].isHidden())
+        self.assertTrue(panel.width_px.parentWidget().isHidden())
+        panel.custom_dimensions.setChecked(True);self.assertFalse(panel.width_px.parentWidget().isHidden())
+        panel.mode.setCurrentIndex(panel.mode.findData('masked'))
+        self.assertFalse(panel.sidebar_sections.sections['Source and mask'][0].isHidden())
+        self.assertEqual(self.window.sidebar_logo.height(),52);self.assertTrue(self.window.phone_sidebar_group.isHidden())
+        self.window.phone_sidebar_toggle.setChecked(True);self.assertFalse(self.window.phone_sidebar_group.isHidden())
+        self.assertFalse(self.window.phone.is_on)
+        self.window.studio_tabs.setCurrentIndex(0);self.assertEqual(self.window.sidebar_logo.height(),184)
+
+    def test_sidebar_scrolls_while_main_working_areas_resize_with_mouse(self):
+        from PySide6.QtTest import QTest
+        from PySide6.QtWidgets import QSplitter,QScrollArea
+        panel=self.window.image_studio;self.window.resize(1250,850);self.window.show()
+        self.window.studio_tabs.setCurrentWidget(panel);self.app.processEvents()
+        page=self.window.workflow_sidebar.currentWidget()
+        self.assertEqual(page.findChildren(QSplitter),[]);self.assertEqual(page.findChildren(QScrollArea),[])
+        self.assertGreater(self.window.sidebar_scroll.verticalScrollBar().maximum(),0)
+        before=panel.workspace_splitter.sizes();handle=panel.workspace_splitter.handle(1);start=handle.rect().center()
+        QTest.mousePress(handle,Qt.MouseButton.LeftButton,pos=start)
+        QTest.mouseMove(handle,start+QPoint(0,40),delay=30)
+        QTest.mouseRelease(handle,Qt.MouseButton.LeftButton,pos=start+QPoint(0,40));self.app.processEvents()
+        after=panel.workspace_splitter.sizes()
+        self.assertGreater(after[0],before[0]);self.assertLess(after[1],before[1])
+        self.assertTrue(page.isAncestorOf(panel.pipeline_pick));self.assertTrue(page.isAncestorOf(panel.style_pick))
+
     def test_image_options_and_sidebar_sections_survive_restart(self):
         panel=self.window.image_studio;edit=self.window.image_edit_studio
         panel.steps.setValue(17);panel.cpu_threads.setValue(1);panel.custom_dimensions.setChecked(True)
         panel.width_px.setValue(320);panel.height_px.setValue(256);panel.save_draft()
         panel.extra_adapters.add_row(dict(file='test-extra.safetensors',scale=.6))
         panel.outpaint_margins['left'].setValue(96);panel.save_draft()
+        panel.workspace_splitter.setSizes([180,320,130]);panel.save_draft()
+        edit.workspace_splitter.setSizes([220,250,160]);edit.save_draft()
+        saved_workspace=panel.workspace_splitter.sizes();saved_edit_workspace=edit.workspace_splitter.sizes()
         edit.steps.setValue(23);edit.save_draft()
         self.window.persist_sidebar_section('Image Studio/Generation',False)
         self.window.close()
         from main import Studio
         from PySide6.QtWidgets import QToolButton
-        other=Studio();self.addCleanup(self.dispose_window,other)
+        other=Studio(playback_device=False);self.addCleanup(self.dispose_window,other)
         self.assertEqual(other.image_studio.steps.value(),17);self.assertEqual(other.image_edit_studio.steps.value(),23)
         self.assertEqual(other.image_studio.dimensions(),(320,256));self.assertEqual(other.image_studio.cpu_threads.value(),1)
         self.assertEqual(other.image_studio.extra_adapters.draft_entries(),[dict(file='test-extra.safetensors',scale=.6)])
         self.assertEqual(other.image_studio.outpaint_margins['left'].value(),96)
         self.assertEqual(other.image_edit_studio.extra_adapters.draft_entries(),[])
+        self.assertEqual(other.image_studio.saved_workspace_sizes,saved_workspace)
+        self.assertEqual(other.image_edit_studio.saved_workspace_sizes,saved_edit_workspace)
         page=other.workflow_sidebar.widget(other.workflow_sidebar.pages[other.image_studio])
         toggle=next(button for button in page.findChildren(QToolButton) if button.text()=='Generation')
         self.assertFalse(toggle.isChecked());self.assertFalse(other.image_studio.save_metadata.isChecked())

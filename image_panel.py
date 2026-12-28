@@ -9,9 +9,20 @@ from PySide6.QtGui import QPixmap, QDesktopServices
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QFileDialog, QTextEdit, QLineEdit, QDoubleSpinBox, QSpinBox, QComboBox, QProgressBar,
     QGridLayout,QListWidget,QListWidgetItem,QCheckBox,QPlainTextEdit,
-    QMessageBox, QScrollArea)
+    QMessageBox, QScrollArea,QSplitter,QSizePolicy)
 
 from image_engine import image_ready, install_image_engine, generate_image, unremember_image
+
+
+class ImagePreview(QLabel):
+    def set_preview(self,pixmap):
+        self.original=pixmap;self.fit_image()
+    def fit_image(self):
+        original=getattr(self,'original',None)
+        if original is not None and not original.isNull():
+            self.setPixmap(original.scaled(self.contentsRect().size(),Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
+    def resizeEvent(self,event):
+        super().resizeEvent(event);self.fit_image()
 
 
 class ImageJob(QThread):
@@ -122,11 +133,13 @@ class ImageStudio(QScrollArea):
         from ttv_core import read_settings
         saved = read_settings()
         options=saved.get('image_workflows',{}).get(self.workflow_id,{})
+        self.saved_workspace_sizes=options.get('workspace_sizes',[200,330,150])
         for old,new in [('image_prompt','prompt'),('image_negative','negative'),('image_look','look'),('image_model_dir','model_dir'),('image_lora','lora')]:
             if new in options:saved[old]=options[new]
         self.model_dir = QLineEdit(saved.get("image_model_dir", ""))
         self.model_dir.setPlaceholderText("Bundled DreamShaper 8 (or select a local SD 1.5 Diffusers folder)")
         model_pick = QPushButton("Choose model folder…")
+        self.model_folder_button=model_pick
         model_pick.clicked.connect(lambda: self.choose_asset(self.model_dir, True))
         model_row = QHBoxLayout()
         model_row.addWidget(self.model_dir, 1)
@@ -145,6 +158,7 @@ class ImageStudio(QScrollArea):
         self.lora = QLineEdit(saved.get("image_lora", ""))
         self.lora.setPlaceholderText("Optional local SD 1.5 LoRA .safetensors")
         lora_pick = QPushButton("Choose LoRA…")
+        self.lora_file_button=lora_pick
         lora_pick.clicked.connect(lambda: self.choose_asset(self.lora, False))
         self.lora_scale = QDoubleSpinBox()
         self.lora_scale.setRange(0, 2)
@@ -153,7 +167,7 @@ class ImageStudio(QScrollArea):
         lora_row = QHBoxLayout()
         lora_row.addWidget(self.lora, 1)
         lora_row.addWidget(lora_pick)
-        lora_row.addWidget(QLabel("Weight"))
+        self.lora_weight_caption=QLabel('Weight');lora_row.addWidget(self.lora_weight_caption)
         lora_row.addWidget(self.lora_scale)
         layout.addLayout(lora_row)
         # Every adapter sitting in the engine's lora folder, so a downloaded LoRA
@@ -177,7 +191,8 @@ class ImageStudio(QScrollArea):
         selected_adapter=self.adapter_pick.findData(self.lora.text().strip())
         if selected_adapter>=0:self.adapter_pick.setCurrentIndex(selected_adapter)
         self.embedding_pick=QListWidget();self.embedding_pick.setMaximumHeight(95)
-        layout.addWidget(QLabel("Textual inversion embeddings · include the displayed token in your prompt"))
+        self.embedding_caption=QLabel('Textual inversion embeddings · include the displayed token in your prompt')
+        layout.addWidget(self.embedding_caption)
         layout.addWidget(self.embedding_pick)
         self.refresh_embeddings()
         self.save_metadata = QCheckBox("Save prompt and settings as JSON beside each image")
@@ -215,7 +230,7 @@ class ImageStudio(QScrollArea):
         layout.addWidget(self.pick)
         self.filename = QLabel("No source image selected")
         layout.addWidget(self.filename)
-        self.preview = QLabel()
+        self.preview = ImagePreview()
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview.setMinimumHeight(260)
         layout.addWidget(self.preview)
@@ -441,6 +456,7 @@ class ImageStudio(QScrollArea):
                 custom_dimensions=self.custom_dimensions.isChecked(),save_metadata=self.save_metadata.isChecked(),save_intermediates=self.save_intermediates.isChecked(),
                 **{key:field.currentData() for key,field in getattr(self,'option_combos',{}).items()},
                 **{key:field.value() for key,field in getattr(self,'option_fields',{}).items()})
+            if hasattr(self,'workspace_splitter'):workflows[self.workflow_id]['workspace_sizes']=self.workspace_splitter.sizes()
             settings['image_workflows']=workflows
             save_settings(settings)
             owner=self.window()
@@ -492,6 +508,7 @@ class ImageStudio(QScrollArea):
         path=Path(item.data(Qt.ItemDataRole.UserRole))
         if path.is_file():
             self.last_output=path;self.last_seed=self.output_seeds.get(str(path));self.show_preview(path)
+            self.refresh_sidebar_layout()
     def reuse_last_seed(self):
         if self.last_seed is not None:self.seed.setValue(self.last_seed)
         else:self.status.setText('No resolved image seed is available yet. Generate or select an output first.')
@@ -745,6 +762,11 @@ class ImageStudio(QScrollArea):
                 self.fps.setValue(3)
         self.render.setText("Generate unremembering GIF…" if mode == "unremember" else "Generate image…")
         self.sync_sampler()
+        self.refresh_sidebar_layout()
+
+    def refresh_sidebar_layout(self,*_):
+        callback=getattr(self,'sidebar_refresh',None)
+        if callback:callback()
 
     def choose_asset(self, field, folder):
         if self.job is not None:return
@@ -773,8 +795,36 @@ class ImageStudio(QScrollArea):
 
     def show_preview(self, path):
         pixmap = QPixmap(str(path))
-        self.preview.setPixmap(pixmap.scaled(560, 350, Qt.AspectRatioMode.KeepAspectRatio,
-                                             Qt.TransformationMode.SmoothTransformation))
+        self.preview.set_preview(pixmap)
+
+    def organize_workspace(self):
+        """Keep settings in the sidebar; resize only the main working surfaces."""
+        if hasattr(self,'workspace_splitter'):return
+        old=self.takeWidget();content=QWidget();outer=QVBoxLayout(content);outer.setContentsMargins(16,12,16,12)
+        self.legacy_form=old;old.setParent(content);old.hide()
+        title=QLabel({'image':'Image Studio','image-edit':'Image to Image','unremember':'Unremembering'}.get(self.workflow_id,'Image Studio'))
+        title.setObjectName('heading');outer.addWidget(title)
+        self.selected_model.setWordWrap(True);outer.addWidget(self.selected_model)
+        self.workspace_splitter=QSplitter(Qt.Orientation.Vertical);self.workspace_splitter.setObjectName('imageWorkspaceSplitter')
+        self.workspace_splitter.setChildrenCollapsible(False);self.workspace_splitter.setHandleWidth(8)
+        self.workspace_splitter.setStyleSheet('QSplitter#imageWorkspaceSplitter::handle:vertical { background: #3A284D; border-top: 2px solid #100D17; border-bottom: 2px solid #100D17; }')
+        composer=QWidget();form=QVBoxLayout(composer);form.setContentsMargins(0,0,0,0);form.addWidget(QLabel('Prompt'))
+        self.prompt.setMaximumHeight(16777215);self.prompt.setMinimumHeight(60);form.addWidget(self.prompt,1);form.addWidget(self.negative)
+        actions=QHBoxLayout()
+        for button in (self.render,self.check_prompt,self.cancel):actions.addWidget(button)
+        form.addLayout(actions);composer.setMinimumHeight(155)
+        preview=QWidget();viewer=QVBoxLayout(preview);viewer.setContentsMargins(0,0,0,0);viewer.addWidget(QLabel('Image preview'))
+        self.preview.setMinimumHeight(70);self.preview.setMinimumWidth(0);self.preview.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Ignored)
+        viewer.addWidget(self.preview,1);viewer.addWidget(self.persona_button);preview.setMinimumHeight(125)
+        details=QWidget();progress=QVBoxLayout(details);progress.setContentsMargins(0,0,0,0)
+        progress.addWidget(self.status);progress.addWidget(self.progress)
+        self.progress_log.setMaximumHeight(16777215);self.progress_log.setMinimumHeight(40);progress.addWidget(self.progress_log,1);details.setMinimumHeight(95)
+        for index,pane in enumerate((composer,preview,details)):
+            self.workspace_splitter.addWidget(pane);self.workspace_splitter.setStretchFactor(index,3 if index==1 else 1)
+        outer.addWidget(self.workspace_splitter,1);self.setWidget(content)
+        self.workspace_restore_timer=QTimer(self);self.workspace_restore_timer.setSingleShot(True)
+        self.workspace_restore_timer.timeout.connect(lambda:self.workspace_splitter.setSizes(self.saved_workspace_sizes));self.workspace_restore_timer.start(0)
+        self.workspace_splitter.splitterMoved.connect(lambda *_:self.draft_timer.start(400))
 
     def install_model(self):
         if self.job is None:
@@ -873,6 +923,7 @@ class ImageStudio(QScrollArea):
         controls=[self.pipeline_pick,self.model_dir,self.lora,self.adapter_pick,self.extra_adapters,self.embedding_pick,
                   self.mode,self.look,self.sampler_pick,self.save_metadata,self.save_intermediates,self.custom_dimensions,
                   self.mask_button,self.paint_mask_button,self.outpaint_controls,self.unmem_method,self.unmem_depth,
+                  self.model_folder_button,self.lora_file_button,*self.preserve_buttons,
                   *self.option_fields.values(),*self.option_combos.values()]
         self.busy_controls=[(control,control.isEnabled()) for control in controls]
         for control,_ in self.busy_controls:control.setEnabled(False)
@@ -938,6 +989,7 @@ class ImageStudio(QScrollArea):
                     self.output_sources[str(path)]=self.job.settings.get('source') if self.job and self.job.settings else None
                     item=QListWidgetItem(path.name);item.setData(Qt.ItemDataRole.UserRole,str(path));self.history.addItem(item)
             if self.history.count()>start:self.history.setCurrentRow(start)
+        self.refresh_sidebar_layout()
 
     def failed(self, message):
         self.job_succeeded=False

@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog,
     QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QInputDialog,
     QMessageBox, QProgressBar, QPushButton, QScrollArea, QSizePolicy,
-    QSpacerItem, QSplitter, QTabWidget, QTextEdit, QVBoxLayout, QWidget,
+    QSpacerItem, QSplitter, QTabWidget, QTextEdit, QToolButton, QVBoxLayout, QWidget,
 )
 
 from ttv_core import (
@@ -320,7 +320,7 @@ class AvatarPhotoPreview(QLabel):
 
 
 class Studio(QMainWindow):
-    def __init__(self):
+    def __init__(self, *, playback_device=True):
         install_combo_wheel_guard()
         super().__init__()
         self.config = read_settings()
@@ -362,8 +362,10 @@ class Studio(QMainWindow):
         except (ValueError, OSError, TypeError, KeyError) as error:
             # An invalid avatar index must not break voice and actor rendering.
             self.avatar_library_error = str(error)
-        self.audio_output = QAudioOutput(self)
-        self.audio_output.setVolume(0.9)
+        # Headless/visual QA can exercise unrelated studios without repeatedly
+        # opening physical Windows audio endpoints. Normal launches keep playback.
+        self.audio_output = QAudioOutput(self) if playback_device else None
+        if self.audio_output is not None:self.audio_output.setVolume(0.9)
         self.player = QMediaPlayer(self)
         self.player.setAudioOutput(self.audio_output)
         self.player.playbackStateChanged.connect(self._playback_changed)
@@ -409,11 +411,14 @@ class Studio(QMainWindow):
         sidebar = QWidget(objectName="sidebar")
         sidebar.setMinimumWidth(180)
         side = QVBoxLayout(sidebar)
+        self.sidebar_layout=side
         side.setContentsMargins(24, 26, 24, 25)
         side.setSpacing(17)
         logo = QLabel()
+        self.sidebar_logo=logo
         logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
         pix = branded_pixmap()
+        self.sidebar_brand_pixmap=pix
         if not pix.isNull():
             logo.setPixmap(pix.scaled(184, 184, Qt.AspectRatioMode.KeepAspectRatio,
                                       Qt.TransformationMode.SmoothTransformation))
@@ -422,8 +427,8 @@ class Studio(QMainWindow):
         logo.setFixedHeight(184)
         side.addWidget(logo)
         side.addWidget(self._label("BG GREMLIN GROUP", "eyebrow"))
-        side.addWidget(self._label("TEXT TO VARIOUS", "title"))
-        side.addWidget(self._label("Offline creative and intelligence workflows."))
+        self.sidebar_title=self._label('TEXT TO VARIOUS','title');side.addWidget(self.sidebar_title)
+        self.sidebar_tagline=self._label('Offline creative and intelligence workflows.');side.addWidget(self.sidebar_tagline)
         from workflow_sidebar import WorkflowSidebar
         self.workflow_sidebar=WorkflowSidebar(self);side.addWidget(self.workflow_sidebar)
         side.addSpacing(12)
@@ -447,24 +452,30 @@ class Studio(QMainWindow):
         import_pt.setObjectName("quiet")
         import_pt.clicked.connect(self._choose_pt_import)
         voice_side.addWidget(import_pt)
-        side.addWidget(self._label("PHONE ACCESS", "eyebrow"))
+        self.phone_sidebar_toggle=QToolButton();self.phone_sidebar_toggle.setText('Phone access · optional')
+        self.phone_sidebar_toggle.setCheckable(True);self.phone_sidebar_toggle.setChecked(False)
+        self.phone_sidebar_toggle.toggled.connect(self.toggle_sidebar_phone);side.addWidget(self.phone_sidebar_toggle)
+        self.phone_sidebar_group=QWidget();phone_side=QVBoxLayout(self.phone_sidebar_group);phone_side.setContentsMargins(0,0,0,0)
+        side.addWidget(self.phone_sidebar_group)
+        phone_side.addWidget(self._label("PHONE ACCESS", "eyebrow"))
         self.phone_status = self._label(self.phone.status())
         self.phone_status.setWordWrap(True)
-        side.addWidget(self.phone_status)
+        phone_side.addWidget(self.phone_status)
         self.phone_toggle = QPushButton("Turn phone access on")
         self.phone_toggle.setObjectName("quiet")
         self.phone_toggle.clicked.connect(self._toggle_phone_access)
-        side.addWidget(self.phone_toggle)
+        phone_side.addWidget(self.phone_toggle)
         phone = QPushButton("Phone access settings…")
         phone.setObjectName("quiet")
         phone.clicked.connect(self._open_phone_access)
-        side.addWidget(phone)
-        side.addStretch()
+        phone_side.addWidget(phone)
+        self.sidebar_tail_stretch_index=side.count();side.addStretch()
         side.addWidget(self._label("MODEL SOURCES", "eyebrow"))
         self.context_sources=self._label("Local CPU engines and installed models.")
         side.addWidget(self.context_sources)
         side.addWidget(self._label("TTV / BG Gremlin Group  •  v1.0"))
         sidebar_scroll = QScrollArea()
+        self.sidebar_scroll=sidebar_scroll
         sidebar_scroll.setObjectName("sidebarScroll")
         sidebar_scroll.setWidgetResizable(True)
         sidebar_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -734,6 +745,17 @@ class Studio(QMainWindow):
         panel=self.studio_tabs.widget(index)
         self.workflow_sidebar.select(panel)
         label=self.studio_tabs.tabText(index)
+        image_mode=panel in self.image_studios
+        self.sidebar_layout.setSpacing(6 if image_mode else 17)
+        self.sidebar_layout.setStretchFactor(self.workflow_sidebar,0)
+        self.sidebar_layout.setStretch(self.sidebar_tail_stretch_index,1)
+        self.sidebar_logo.setFixedHeight(52 if image_mode else 184)
+        if not self.sidebar_brand_pixmap.isNull():self.sidebar_logo.setPixmap(self.sidebar_brand_pixmap.scaled(52 if image_mode else 184,52 if image_mode else 184,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
+        self.sidebar_title.setVisible(not image_mode);self.sidebar_tagline.setVisible(not image_mode)
+        self.phone_sidebar_toggle.setVisible(image_mode)
+        expanded=self.config.get('sidebar_sections',{}).get(label+'/Phone controls',False)
+        self.phone_sidebar_toggle.blockSignals(True);self.phone_sidebar_toggle.setChecked(expanded);self.phone_sidebar_toggle.blockSignals(False)
+        self.phone_sidebar_group.setVisible(not image_mode or expanded)
         self.voice_sidebar.setVisible(label in ('Voiceover Studio','Voice Cloning','Character Actor Studio','Avatar Studio'))
         if panel in self.image_studios:text='Installed SD and FLUX CPU pipelines. This studio uses the model and adapter selected above.'
         elif panel in (self.chat_studio,self.persona_studio):text='Installed GGUF models with persistent conversation memory. No image is required.'
@@ -747,6 +769,11 @@ class Studio(QMainWindow):
             width=int(self.config.get('sidebar_widths',{}).get(label,237))
             available=self.workflow_splitter.width()-self.workflow_splitter.handleWidth()
             if available>=610:self.workflow_splitter.setSizes([max(210,min(560,width)),max(360,available-width)])
+
+    def toggle_sidebar_phone(self,expanded):
+        label=self.studio_tabs.tabText(self.studio_tabs.currentIndex())
+        self.phone_sidebar_group.setVisible(expanded)
+        self.persist_sidebar_section(label+'/Phone controls',expanded)
 
     def persist_sidebar_width(self,*_):
         name=self.studio_tabs.tabText(self.studio_tabs.currentIndex())

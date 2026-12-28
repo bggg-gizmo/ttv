@@ -3,6 +3,7 @@ from __future__ import annotations
 import http.cookiejar
 import io
 import json
+import os
 from pathlib import Path
 import secrets
 import time
@@ -13,10 +14,11 @@ import urllib.request
 def verify(destination, serve=False):
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
+    os.environ.update(APPDATA=str(destination/'settings'),LOCALAPPDATA=str(destination/'local'),QT_QPA_PLATFORM='offscreen')
     report = {"ok": False, "checks": [], "external_phone_connection_verified": False}
     door = None
     try:
-        from PySide6.QtWidgets import QApplication, QTabWidget
+        from PySide6.QtWidgets import QApplication, QTabWidget,QSplitter,QScrollArea
         import sys
         Studio=getattr(sys.modules.get("__main__"),"Studio",None)
         if Studio is None:
@@ -29,10 +31,21 @@ def verify(destination, serve=False):
         assert report["tabs"] == TAB_NAMES
         assert not window.phone.is_on
         assert not window.agent_studio.read.isChecked() and not window.agent_studio.write.isChecked()
+        assert window.audio_output is not None and window.player.audioOutput()==window.audio_output
         adapters=window.image_studio.adapter_pick
         report["image_adapters"]=[adapters.itemText(i) for i in range(1,adapters.count())]
         assert any("Hyper-SD15" in name for name in report["image_adapters"]),report["image_adapters"]
         report["checks"].append("Bundled LoRA appears in the native Image Studio dropdown")
+        window.resize(1250,850);window.show();window.studio_tabs.setCurrentWidget(window.image_studio);app.processEvents()
+        page=window.workflow_sidebar.currentWidget();panel=window.image_studio
+        assert not page.findChildren(QSplitter) and not page.findChildren(QScrollArea)
+        assert page.isAncestorOf(panel.pipeline_pick) and page.isAncestorOf(panel.style_pick)
+        assert page.isAncestorOf(panel.lora) and page.isAncestorOf(panel.embedding_pick)
+        assert panel.workspace_splitter.count()==3 and window.sidebar_scroll.verticalScrollBar().maximum()>0
+        before=panel.workspace_splitter.sizes();handle=panel.workspace_splitter.handle(1)
+        panel.workspace_splitter.moveSplitter(handle.y()+30,1);app.processEvents()
+        assert panel.workspace_splitter.sizes()[0]>before[0]
+        report['checks'].append('One scrolling settings sidebar; settings remain there; three resizable main working areas; normal audio output remains enabled')
         window.close()
         report["checks"].append(f"All {len(TAB_NAMES)} native Qt studios loaded with phone access OFF")
 
