@@ -1,0 +1,19 @@
+{
+  "model": "dreamshaper-8",
+  "adapter": "lcm-sd15.safetensors",
+  "steps": 4,
+  "seed": 42,
+  "cpu_threads": 4,
+  "seconds": 36.6,
+  "dimensions": [
+    320,
+    256
+  ],
+  "source_unchanged": true,
+  "center_preserved_exact": true,
+  "extension_changed": true,
+  "metadata_written": false,
+  "output_bytes": 72263,
+  "output_sha256": "259a3de9b01bbf0a378612d76a3e18868784c6ef2dc6b555879805fd6cd58423",
+  "ok": true
+}

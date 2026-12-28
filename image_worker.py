@@ -143,16 +143,81 @@ def prepare_source(source, edge, width=None, height=None):
     return image.resize(size, Image.Resampling.LANCZOS)
 
 
+def normalize_adapters(lora=None, lora_scale=1., adapters=None):
+    """Resolve an explicit SD adapter stack; reject omissions and duplicates."""
+    import math
+    entries = ([dict(file=str(lora), scale=lora_scale)] if lora else []) + list(adapters or [])
+    if len(entries) > 4:
+        raise ValueError('Use at most four LoRA adapters per render')
+    result = []
+    seen = set()
+    for entry in entries:
+        path = Path(entry.get('file') or '')
+        if path.suffix.lower() != '.safetensors' or not path.is_file():
+            raise ValueError('Choose an existing LoRA .safetensors file')
+        key = os.path.normcase(str(path.resolve()))
+        if key in seen:
+            raise ValueError('The same LoRA cannot appear twice in the adapter stack')
+        scale = float(entry.get('scale', 1.))
+        if not math.isfinite(scale) or not 0 <= scale <= 2:
+            raise ValueError('Each LoRA weight must be between 0 and 2')
+        result.append(dict(file=str(path.resolve()), scale=scale))
+        seen.add(key)
+    return result
+
+
+def outpaint_canvas(image, margins):
+    """Pad a prepared source and mask only the new canvas; never alter the input."""
+    from PIL import Image, ImageOps
+    values = [int(margins.get(side, 0)) for side in ('left', 'top', 'right', 'bottom')]
+    if any(value < 0 or value > 512 or value % 8 for value in values) or not any(values):
+        raise ValueError('Outpainting needs a nonzero margin; use 0–512 pixels in multiples of 8')
+    left, top, right, bottom = values
+    width, height = image.width + left + right, image.height + top + bottom
+    if width > 1024 or height > 1024 or width*height > 786432:
+        raise ValueError('Expanded canvas exceeds the CPU image limit; reduce source dimensions or margins')
+    canvas = ImageOps.expand(image.convert('RGB'), border=tuple(values), fill=(127,127,127))
+    mask = Image.new('L', (width,height), 255)
+    mask.paste(0, (left,top,left+image.width,top+image.height))
+    return canvas, mask
+
+
+def configure_adapters(pipe, request):
+    """Apply every requested adapter and weight to the reused pipeline."""
+    entries = normalize_adapters(request.get('lora'), request.get('lora_scale', 1.), request.get('adapters'))
+    files = tuple(entry['file'] for entry in entries)
+    previous = getattr(pipe, '_ttv_adapter_files', ())
+    if files != previous:
+        if previous:
+            pipe.unload_lora_weights()
+        from safetensors.torch import load_file
+        for index, entry in enumerate(entries):
+            report('Loading SD 1.5 adapter ' + Path(entry['file']).name)
+            pipe.load_lora_weights(load_file(entry['file'], device='cpu'),
+                                   adapter_name='local' if index == 0 else f'local_{index}')
+        pipe._ttv_adapter_files = files
+    if entries:
+        names = ['local' if i == 0 else f'local_{i}' for i in range(len(entries))]
+        weights = [entry['scale'] for entry in entries]
+        pipe.set_adapters(names, adapter_weights=weights)
+        print('TTV_ADAPTERS ' + json.dumps([dict(name=name, file=Path(entry['file']).name, scale=entry['scale'])
+                                          for name, entry in zip(names, entries)]), flush=True)
+
+
 def render(request, pipeline=None):
     from PIL import Image, ImageOps
     import torch
     source = Path(request["source"]) if request.get("source") else None
+    if request.get('outpaint') and not source:
+        raise ValueError('Canvas expansion requires a source image')
     output = Path(request["output"])
     if output.exists() or output.with_suffix(".json").exists() or (source and output.resolve() == source.resolve()):
         raise ValueError("Output must be a new file")
     edge = int(request.get("max_edge", 512))
     if source:
         image = prepare_source(source, edge, request.get("width"), request.get("height"))
+        if request.get('outpaint'):
+            image, outpaint_mask = outpaint_canvas(image,request['outpaint'])
         width, height = image.size
         inputs = {"image": image, "strength": float(request.get("strength", .35))}
         report(f"Editing source {source.name} at {width}×{height}; change strength {inputs['strength']:.2f}")
@@ -163,13 +228,14 @@ def render(request, pipeline=None):
     seed = int(request.get("seed", -1))
     seed = secrets.randbelow(2**31) if seed < 0 else seed
     print('TTV_IMAGE_INFO '+json.dumps(dict(seed=seed,output=str(output))),flush=True)
-    pipe = pipeline or load_pipeline(request["model_dir"], editing=bool(source),masked=bool(request.get('mask')),threads=request.get('cpu_threads'))
-    mask_image=None
-    if request.get('mask'):
+    pipe = pipeline or load_pipeline(request["model_dir"], editing=bool(source),masked=bool(request.get('mask') or request.get('outpaint')),threads=request.get('cpu_threads'))
+    mask_image=outpaint_mask if request.get('outpaint') else None
+    if request.get('mask') or request.get('outpaint'):
         from PIL import ImageFilter
-        with Image.open(request['mask']) as mask:
-            if mask.width*mask.height>60_000_000:raise ValueError('Mask exceeds 60 million pixels')
-            mask_image=ImageOps.fit(ImageOps.exif_transpose(mask).convert('L'),image.size,Image.Resampling.NEAREST)
+        if request.get('mask'):
+            with Image.open(request['mask']) as mask:
+                if mask.width*mask.height>60_000_000:raise ValueError('Mask exceeds 60 million pixels')
+                mask_image=ImageOps.fit(ImageOps.exif_transpose(mask).convert('L'),image.size,Image.Resampling.NEAREST)
         if request.get('mask_blur'):mask_image=mask_image.filter(ImageFilter.GaussianBlur(float(request['mask_blur'])))
         inputs['mask_image']=mask_image
         inputs.update(width=width,height=height)
@@ -192,12 +258,7 @@ def render(request, pipeline=None):
         import math
         steps = max(steps, math.ceil(1 / strength))
     total = max(1, int(steps * strength)) if source and not instruct else steps
-    if request.get("lora") and getattr(pipe, "_ttv_lora", None) != request["lora"]:
-        from safetensors.torch import load_file
-        report("Loading local SD 1.5 LoRA adapter")
-        pipe.load_lora_weights(load_file(request["lora"], device="cpu"), adapter_name="local")
-        pipe.set_adapters("local", adapter_weights=float(request.get("lora_scale", 1.)))
-        pipe._ttv_lora = request["lora"]
+    configure_adapters(pipe, request)
     def step_callback(pipe, step, timestep, callback_kwargs):
         batch_index = int(request.get("_batch_index", 0))
         batch_count = int(request.get("_batch_count", 1))
@@ -269,7 +330,7 @@ def render_batch(request):
     outputs = [first if i == 0 else first.with_name(f"{first.stem}-{i+1:02d}.png") for i in range(count)]
     if any(p.exists() or p.with_suffix(".json").exists() for p in outputs):
         raise FileExistsError("A batch output filename is already in use")
-    pipeline = load_pipeline(request["model_dir"], editing=bool(request.get("source")),masked=bool(request.get('mask')),threads=request.get('cpu_threads'))
+    pipeline = load_pipeline(request["model_dir"], editing=bool(request.get("source")),masked=bool(request.get('mask') or request.get('outpaint')),threads=request.get('cpu_threads'))
     seed = int(request.get("seed", -1))
     seed = secrets.randbelow(2**31 - count) if seed < 0 else seed
     for i, path in enumerate(outputs):

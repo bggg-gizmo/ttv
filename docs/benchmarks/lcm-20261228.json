@@ -1,0 +1,33 @@
+{
+  "model": "dreamshaper-8",
+  "adapter": "lcm-sd15.safetensors",
+  "adapter_sha256": "8f90d840e075ff588a58e22c6586e2ae9a6f7922996ee6649a7f01072333afe4",
+  "active_adapters": [
+    "local"
+  ],
+  "active_unet_layer_count": 278,
+  "unet_scaling_values": [
+    0.125
+  ],
+  "scheduler": "LCMScheduler",
+  "steps": 4,
+  "seed": 42,
+  "guidance": 1.5,
+  "cpu_threads": 4,
+  "dimensions": [
+    256,
+    256
+  ],
+  "seconds": 33.6,
+  "resources": {
+    "scope": "image inference worker process",
+    "peak_working_set_bytes": 6349467648,
+    "working_set_bytes": 5366140928,
+    "page_faults": 1884018
+  },
+  "pixel_stddev": 84.43284862786484,
+  "image_sha256": "bfb682e9ac9ee2b78b38f48c0e578bd27e3f08cb4db829ad3e0ad8ce049c6a96",
+  "image_bytes": 82435,
+  "metadata_written": false,
+  "ok": true
+}

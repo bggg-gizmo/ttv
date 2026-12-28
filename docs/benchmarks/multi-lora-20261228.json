@@ -1,0 +1,46 @@
+{
+  "model": "dreamshaper-8",
+  "adapter": "lcm-sd15.safetensors",
+  "adapter_sha256": "8f90d840e075ff588a58e22c6586e2ae9a6f7922996ee6649a7f01072333afe4",
+  "active_adapters": [
+    "local",
+    "local_1"
+  ],
+  "active_unet_layer_count": 278,
+  "requested_weights": {
+    "local": 0.8,
+    "local_1": 0.3
+  },
+  "effective_weights": {
+    "local": [
+      0.8
+    ],
+    "local_1": [
+      0.3
+    ]
+  },
+  "unet_scaling_values": [
+    0.1
+  ],
+  "scheduler": "LCMScheduler",
+  "steps": 4,
+  "seed": 42,
+  "guidance": 1.5,
+  "cpu_threads": 4,
+  "dimensions": [
+    256,
+    256
+  ],
+  "seconds": 41.6,
+  "resources": {
+    "scope": "image inference worker process",
+    "peak_working_set_bytes": 6010056704,
+    "working_set_bytes": 5651963904,
+    "page_faults": 2016483
+  },
+  "pixel_stddev": 82.01554834146276,
+  "image_sha256": "6f62cba25009a924c0aa0c222a5a2b690b9d6930942253be021294ec0a444fb4",
+  "image_bytes": 83813,
+  "metadata_written": false,
+  "ok": true
+}

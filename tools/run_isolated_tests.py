@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -11,16 +12,24 @@ import unittest
 project = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(project))
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--engines', type=Path,
+                    help='Explicit read-only installed-engine discovery; settings remain temporary')
+parser.add_argument('tests', nargs='*')
+args = parser.parse_args()
+if args.engines and not args.engines.is_dir():
+    parser.error('The explicitly selected engine directory does not exist')
+
 with tempfile.TemporaryDirectory(prefix="ttv-tests-", dir=project.parent) as location:
     state = Path(location)
     os.environ.update(
         APPDATA=str(state / "settings"),
         LOCALAPPDATA=str(state / "local"),
-        TTV_ENGINE_ROOT=str(state / "engines"),
+        TTV_ENGINE_ROOT=str(args.engines.resolve() if args.engines else state / "engines"),
         QT_QPA_PLATFORM="offscreen",
     )
     os.environ.pop("TTV_OUTPUT_ROOT", None)
-    suite = (unittest.defaultTestLoader.loadTestsFromNames(sys.argv[1:]) if len(sys.argv)>1
+    suite = (unittest.defaultTestLoader.loadTestsFromNames(args.tests) if args.tests
              else unittest.defaultTestLoader.discover(str(project / "tests")))
     result = unittest.TextTestRunner(verbosity=1).run(suite)
     print('TTV_TEST_SUMMARY '+json.dumps(dict(tests_run=result.testsRun,

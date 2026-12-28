@@ -4,6 +4,36 @@ The tab-by-tab directive makes this the primary workstream. Existing audio is
 owner-accepted and preserved. All image requirements and model candidates remain
 binding; this tab is not fully accepted yet.
 
+Resumed continuation evidence:
+
+- Development commit 4f7440f is pushed and packaged on USB. Its frozen native
+  Image Studio handler ran actual masked CPU inference, saved three genuine
+  denoising previews, preserved the source/unmasked pixels and reused seed 42.
+  The 64-second test is structural, not visual quality acceptance.
+- LCM was already installed. The default hermetic test runner intentionally
+  hides real engines; an explicit --engines mode resolves discovery while still
+  isolating all test settings. All five look tests pass without skips.
+- Actual LCM produced a recognizable red teapot in 33.6 seconds; active adapter
+  and all 278 affected UNet layers verified. Peak worker working set about
+  5.91 GiB, excluding the GUI process. No new models downloaded.
+- New additional-adapter rows preserve the original primary adapter, with separate
+  weights, remove controls, custom file selection and per-workflow drafts. Real
+  LCM+Hyper inference passed with effective weights 0.8/0.3. This verifies actual
+  multi-adapter execution, not that combining acceleration adapters is a preferred
+  artistic recipe. Invalid, duplicate and empty rows cannot be silently dropped.
+- New native mask canvas supports paint, right-drag erase, brush width, bounded
+  undo, clear, select-all, invert and grayscale PNG saving. Source files are never
+  overwritten by mask saving. Qt mouse tests caught/fixed single-click strokes.
+- New canvas extension uses per-side margins and an actual generated-region mask.
+  Selected generation dimensions size the source first; margins are added to that
+  canvas. CPU limits apply to the final expanded area. With zero feathering,
+  unmasked source pixels remain exact. A real 320x256 LCM test generated both
+  borders in 36.6 seconds while preserving the 256x256 center. Borders have
+  visible seams; dedicated inpaint quality remains open.
+- Reports: benchmarks/frozen-image-4f7440f.json, lcm-20261228.json,
+  multi-lora-20261228.json and outpaint-20261228.json. New multi-adapter, painting
+  and canvas controls postdate the packaged 4f7440f build.
+
 Implemented in this continuation:
 
 - Declared model capabilities and visible family/revision/quantization/backend.

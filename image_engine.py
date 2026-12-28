@@ -302,15 +302,16 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
                    photo: bool = False, image_guidance: float = 1.5, count: int = 1, embeddings: list | None = None,
                    save_metadata: bool = False, mask: Path | None = None,
                    mask_blur: float = 0., cpu_threads: int | None = None,
-                   preview_interval: int = 0, save_intermediates: bool = False) -> None:
+                   preview_interval: int = 0, save_intermediates: bool = False,
+                   adapters: list | None = None, outpaint: dict | None = None) -> None:
     if not 1 <= count <= 6:
         raise ValueError("Choose 1–6 images")
     from flux_backend import is_flux_model
     if model_dir and is_flux_model(Path(model_dir)):
-        if mask:raise ValueError('Masked editing requires a compatible SD 1.5 model; FLUX masking is not implemented')
+        if mask or outpaint:raise ValueError('Masked editing requires a compatible SD 1.5 model; FLUX masking is not implemented')
         if preview_interval or save_intermediates:raise ValueError('Intermediate previews are not implemented for the FLUX CPU backend')
         if not prompt.strip():raise ValueError("Describe the FLUX image or edit")
-        if lora or embeddings:raise ValueError("SD 1.5 LoRAs and embeddings are not compatible with FLUX.2 Klein")
+        if lora or adapters or embeddings:raise ValueError("SD 1.5 LoRAs and embeddings are not compatible with FLUX.2 Klein")
         width,height=_check_size(width,height)
         width,height=width or max_edge,height or max_edge
         if width%16 or height%16:raise ValueError("FLUX image dimensions must be multiples of 16")
@@ -326,8 +327,9 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
     source, output = Path(source) if source is not None else None, Path(output)
     if source is not None and not source.is_file():
         raise ValueError("Choose an existing source image")
-    if mask:
-        if source is None or not Path(mask).is_file():raise ValueError('Masked editing requires a source image and an existing mask')
+    if mask or outpaint:
+        if source is None or (mask and not Path(mask).is_file()):raise ValueError('Masked editing requires a source image and an existing mask')
+        if mask and outpaint:raise ValueError('Choose mask editing or canvas expansion, not both')
         config=json.loads((Path(model_dir or image_home()/'model')/'model_index.json').read_text())
         if config.get('_class_name') not in ('StableDiffusionPipeline','StableDiffusionImg2ImgPipeline'):
             raise ValueError('Choose a compatible SD 1.5 pipeline for masked editing')
@@ -344,6 +346,9 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
     if not .1 <= strength <= .95 or not 1 <= steps <= 60 or not 0 <= guidance <= 15:
         raise ValueError("Image settings are outside the supported range")
     width, height = _check_size(width, height)
+    if outpaint:
+        from image_worker import prepare_source,outpaint_canvas
+        outpaint_canvas(prepare_source(source,max_edge,width,height),outpaint)
     if width is None and max_edge not in (256, 384, 512, 640, 768):
         raise ValueError("Invalid image size or seed")
     if seed < -1 or seed > 2**31 - 1:
@@ -352,7 +357,13 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
         raise ValueError("Choose a local SD 1.5 Diffusers model folder with model_index.json")
     if lora and (not Path(lora).is_file() or Path(lora).suffix.lower() != ".safetensors"):
         raise ValueError("Choose a local SD 1.5 LoRA .safetensors file")
-    if scheduler=='lcm' and not lora:raise ValueError('LCM sampling requires a compatible LoRA adapter')
+    from image_worker import normalize_adapters
+    selected_adapters=normalize_adapters(lora,lora_scale,adapters)
+    if selected_adapters:
+        from image_capabilities import describe
+        if not describe(None,model_dir or image_home()/'model')['lora']:
+            raise ValueError('The selected model does not support SD 1.5 LoRA adapters')
+    if scheduler=='lcm' and not selected_adapters:raise ValueError('LCM sampling requires a compatible LoRA adapter')
     if not 0 <= lora_scale <= 2:
         raise ValueError("LoRA weight must be between 0 and 2")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -362,9 +373,11 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
         "width": width, "height": height,
         "model_dir": str(model_dir or image_home() / "model"),
         "lora": str(lora) if lora else None, "lora_scale": lora_scale,
+        "adapters": list(adapters or []),
         "scheduler": scheduler, "photo": bool(photo), "image_guidance": image_guidance,
         "count": count,"embeddings": embeddings or [],"save_metadata":save_metadata,
         "mask":str(mask) if mask else None,"mask_blur":float(mask_blur),"cpu_threads":cpu_threads,
+        "outpaint":dict(outpaint) if outpaint else None,
         "preview_interval":int(preview_interval),
         "preview_dir":str(output.with_name(output.stem+'-intermediates')) if save_intermediates else None,
         "save_intermediates":bool(save_intermediates)}, progress, cancelled)

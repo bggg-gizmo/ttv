@@ -1,5 +1,52 @@
 # TTV development checkpoint — active, not a release
 
+## Resumed continuation — 4f7440f packaged, LCM and Image Studio additions
+
+Latest attachment `46397b66-07c4-4b7d-9e1d-ee2b20d4c799` read in full. Original
+scope and registry preserved. No initial audit or requirement regeneration.
+Image Studio remains primary; accepted audio and every model remain intact.
+
+The interrupted milestone was committed/pushed as `4f7440f` to feature and main.
+CMD development packaging succeeded. USB EXE: 86,644,413 bytes, SHA-256
+`f2252bbc39ed98ab40667b1f5e67b0ea37b6e65317338a13efc455af479425aa`.
+Manifest agrees; image_verification module included. Source ZIP CRC passed,
+SHA-256 `5d2a29392da2090b6daaafb9160fb991bac720d1b4380bf185bc37cc4d404c81`.
+Packaged check loaded 16 tabs, phone OFF, existing engines and model catalogue.
+Frozen native masked generation took 64 seconds, saved three real previews,
+preserved unmasked pixels/source, reused seed 42 and omitted JSON by default.
+This is native-handler execution, not mouse-driven visual acceptance.
+
+Previous 4d56f6a EXE/hash preserved in USB Old_Builds/4d56f6a-before-image-studio.
+Its rollback note correctly says shared runtime/engines are required; these were
+not duplicated or deleted. No public release created.
+
+LCM skip was an intentionally empty isolated engine root. Existing 134,621,556-byte
+LCM and 269,127,064-byte Hyper assets found on USB; no download required.
+Explicit --engines testing keeps settings temporary. Five look tests pass with
+zero skips. Actual LCM: 33.6 seconds, 278 active UNet layers, real PNG inspected.
+Actual two-adapter render: 41.6 seconds, PEFT effective weights exactly 0.8/0.3.
+New source supports additional independently weighted adapters, detects duplicate,
+empty and invalid selections, updates reused-pipeline weights and unloads stale
+adapters. All original primary-adapter controls remain.
+
+New source also provides mask painting/erasing/undo/invert/PNG export and canvas
+extension margins. Real 320x256 outpainting: 36.6 seconds, original center exact,
+source unchanged, generated borders and metadata OFF. Visible seams remain;
+neither this nor the low-step masked result is accepted visual quality.
+First mouse test caught a zero-length single-click brush stroke; fixed with an
+explicit point. First combined suite also exited with a native access violation;
+receipt retained. After the fix, 21 focused tests and native suite passed
+separately. Combined post-fix integration then passed all 43 tests with zero
+failures/errors/skips (receipt 7f824e8660fc4a0a9c5c895d39700419).
+
+Latest additions are not yet in the USB EXE. Preserve source/frozen distinction.
+Benchmark JSONs are sanitized in docs/benchmarks. Individual tab acceptance
+entries now carry different statuses and exact limitations. Next: commit/push
+this coherent source milestone, dedicated inpaint compatibility/quality, then a
+meaningful new development package with actual new-workflow verification.
+
+The sections below are historical; pending notes there are superseded above.
+
 ## Latest continuation — tab-by-tab directive, Image Studio primary
 
 Read/preserved the full new directive in `TAB_BY_TAB_DIRECTIVE.md`. Existing

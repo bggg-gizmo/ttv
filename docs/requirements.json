@@ -2749,14 +2749,25 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
-      "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "implementation_status": "VERIFIED WITH LIMITATIONS",
+      "verification_status": "VERIFIED WITH LIMITATIONS",
+      "source_files": [
+        "image_panel.py",
+        "image_engine.py",
+        "image_worker.py"
+      ],
+      "tests": [
+        "tests/test_image_adapters.py",
+        "tests/test_image_mask_editor.py"
+      ],
+      "evidence": [
+        "docs/benchmarks/lcm-20261228.json"
+      ],
+      "limitations": [
+        "Installed adapters discovered; unsupported model families remain explicitly disabled."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Verify refreshed/custom adapter selection in frozen UI.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M10.001",
       "original_item": "1",
@@ -2834,14 +2845,25 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
-      "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "implementation_status": "VERIFIED WITH LIMITATIONS",
+      "verification_status": "VERIFIED WITH LIMITATIONS",
+      "source_files": [
+        "image_panel.py",
+        "image_engine.py",
+        "image_worker.py"
+      ],
+      "tests": [
+        "tests/test_image_adapters.py",
+        "tests/test_image_mask_editor.py"
+      ],
+      "evidence": [
+        "docs/benchmarks/lcm-20261228.json"
+      ],
+      "limitations": [
+        "LCM DreamShaper 256px CPU test; not universal model or quality acceptance."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Preserve this evidence; verify next packaged multi-adapter workflow.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M10.006",
       "original_item": "1",
@@ -2851,14 +2873,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
-      "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "implementation_status": "VERIFIED WITH LIMITATIONS",
+      "verification_status": "VERIFIED WITH LIMITATIONS",
+      "source_files": [
+        "image_panel.py",
+        "image_engine.py",
+        "image_worker.py"
+      ],
+      "tests": [
+        "tests/test_image_adapters.py",
+        "tests/test_image_mask_editor.py"
+      ],
+      "evidence": [
+        "docs/benchmarks/lcm-20261228.json",
+        "docs/benchmarks/multi-lora-20261228.json"
+      ],
+      "limitations": [
+        "Actual active adapters and layer scales measured; frozen multi-adapter acceptance pending."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Run next packaged native handler with a deliberate adapter stack.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M10.007",
       "original_item": "1",
@@ -2885,14 +2919,25 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
-      "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "implementation_status": "VERIFIED WITH LIMITATIONS",
+      "verification_status": "VERIFIED WITH LIMITATIONS",
+      "source_files": [
+        "image_panel.py",
+        "image_engine.py",
+        "image_worker.py"
+      ],
+      "tests": [
+        "tests/test_image_adapters.py",
+        "tests/test_image_mask_editor.py"
+      ],
+      "evidence": [
+        "docs/benchmarks/multi-lora-20261228.json"
+      ],
+      "limitations": [
+        "Two effective PEFT weights exactly 0.8/0.3. Rank/alpha scaling accounted for."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Verify weights survive independent per-tab restart and frozen execution.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M10.009",
       "original_item": "1",
@@ -2902,14 +2947,25 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
-      "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "implementation_status": "VERIFIED WITH LIMITATIONS",
+      "verification_status": "VERIFIED WITH LIMITATIONS",
+      "source_files": [
+        "image_panel.py",
+        "image_engine.py",
+        "image_worker.py"
+      ],
+      "tests": [
+        "tests/test_image_adapters.py",
+        "tests/test_image_mask_editor.py"
+      ],
+      "evidence": [
+        "tests/test_image_adapters.py"
+      ],
+      "limitations": [
+        "Reused pipeline updates weights and unloads stale adapters; actual base-after-adapter render not measured."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Verify actual clearing in packaged UI.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M10.010",
       "original_item": "1",
@@ -2919,14 +2975,25 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
-      "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "implementation_status": "VERIFIED WITH LIMITATIONS",
+      "verification_status": "VERIFIED WITH LIMITATIONS",
+      "source_files": [
+        "image_panel.py",
+        "image_engine.py",
+        "image_worker.py"
+      ],
+      "tests": [
+        "tests/test_image_adapters.py",
+        "tests/test_image_mask_editor.py"
+      ],
+      "evidence": [
+        "docs/benchmarks/multi-lora-20261228.json"
+      ],
+      "limitations": [
+        "Existing LCM plus Hyper load and render together; mixing acceleration adapters is structural proof, not recommended visual-quality acceptance."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Verify frozen adapter stack; add family-compatible style adapters through existing provisioning.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M10.011",
       "original_item": "1",
@@ -2936,14 +3003,26 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
-      "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "implementation_status": "VERIFIED WITH LIMITATIONS",
+      "verification_status": "VERIFIED WITH LIMITATIONS",
+      "source_files": [
+        "image_panel.py",
+        "image_engine.py",
+        "image_worker.py"
+      ],
+      "tests": [
+        "tests/test_image_adapters.py",
+        "tests/test_image_mask_editor.py"
+      ],
+      "evidence": [
+        "tests/test_image_adapters.py",
+        "tests/test_image_tab_expansion.py"
+      ],
+      "limitations": [
+        "File/duplicate/weight/family guards; architectural incompatibility also fails explicitly in Diffusers."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Expand architecture-level imported adapter metadata checks.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M10.012",
       "original_item": "1",
@@ -5240,27 +5319,25 @@
     {
       "dependencies": [],
       "implementation_status": "IN PROGRESS",
-      "verification_status": "UNVERIFIED",
+      "verification_status": "PARTIALLY VERIFIED",
       "source_files": [
         "image_panel.py",
-        "image_capabilities.py",
         "image_engine.py",
-        "image_worker.py",
-        "workflow_sidebar.py"
+        "image_worker.py"
       ],
       "tests": [
-        "tests/test_image_tab_expansion.py",
-        "tests/test_image_panel_wiring.py",
-        "tests/test_native_workflows.py"
+        "tests/test_image_adapters.py",
+        "tests/test_image_mask_editor.py"
       ],
       "evidence": [
-        "docs/IMAGE_STUDIO_PROGRESS.md"
+        "docs/benchmarks/frozen-image-4f7440f.json",
+        "docs/benchmarks/outpaint-20261228.json"
       ],
       "limitations": [
-        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+        "Masked editing, feather control and source-preserving canvas expansion implemented; four-step results show seams. Dedicated inpaint quality and specialists remain open."
       ],
       "blockers": [],
-      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
+      "next_action": "Integrate a pinned dedicated inpaint pipeline and improve visual quality; preserve originals.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M24.003",
       "original_item": "15",
@@ -19238,6 +19315,7 @@
     "primary_tab": "Image Studio",
     "accepted_audio": "Preserve owner-accepted existing audio; modify only evidenced regressions or approved additions",
     "reuse_authorization": "Owner confirms BGGG Harnessman ownership and K0B0L co-development/express reuse permission; preserve upstream notices and third-party terms",
-    "agent_authorization_request": "Operator-approved broad filesystem/network/system grants and unattended YOLO with completion chime; current limited file broker is not full acceptance"
+    "agent_authorization_request": "Operator-approved broad filesystem/network/system grants and unattended YOLO with completion chime; current limited file broker is not full acceptance",
+    "continuation_authority": "Owner attachment 46397b66-07c4-4b7d-9e1d-ee2b20d4c799; original scope retained."
   }
 }

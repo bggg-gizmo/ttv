@@ -467,192 +467,219 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "IN PROGRESS",
+          "status": "PARTIALLY VERIFIED",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "All 16 frozen native tabs loaded in 4f7440f; full visual, DPI and keyboard acceptance remains open."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "IN PROGRESS",
+          "status": "VERIFIED SOURCE",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Actual shared controls, collapsible sections and sidebar ownership pass native-workflow tests. Mouse-driven packaged layout review is pending."
         },
         "T03": {
           "description": "Controls",
-          "status": "IN PROGRESS",
+          "status": "PARTIALLY VERIFIED",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Source routing tests cover styles, shapes, exact pipeline, mask, batch and parameters; specialist controls remain incomplete."
         },
         "T04": {
           "description": "Approved additions",
           "status": "IN PROGRESS",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Paint/erase/undo/invert masks, canvas margins and independent additional LoRAs implemented. ControlNet/IP-Adapter and component selection remain open."
         },
         "T05": {
           "description": "Model discovery",
-          "status": "IN PROGRESS",
+          "status": "VERIFIED PACKAGED",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "4f7440f discovers bundled Hyper and LCM plus all 15 catalogue entries; five installed-engine look tests pass without skips."
         },
         "T06": {
           "description": "Exact model selection",
-          "status": "IN PROGRESS",
+          "status": "PARTIALLY VERIFIED",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Frozen native-handler DreamShaper masked inference passed; prior frozen FLUX distilled text/reference evidence preserved. Every other model still needs its own acceptance."
         },
         "T07": {
           "description": "Compatibility",
-          "status": "IN PROGRESS",
+          "status": "PARTIALLY VERIFIED",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "SD/FLUX family guards and duplicate/missing/invalid LoRA weights tested. Every imported architecture is not yet supported."
         },
         "T08": {
           "description": "Backend selection",
-          "status": "IN PROGRESS",
+          "status": "VERIFIED EXISTING PATHS",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Existing Diffusers CPU and FLUX CPU dispatch verified; no new acceleration backend claimed."
         },
         "T09": {
           "description": "Inputs",
-          "status": "IN PROGRESS",
+          "status": "PARTIALLY VERIFIED",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Real source and mask tested, source file unchanged. Qt mouse paint/erase/undo and grayscale mask export pass. Expanded formats and DPI remain open."
         },
         "T10": {
           "description": "Parameters",
-          "status": "IN PROGRESS",
+          "status": "PARTIALLY VERIFIED",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Actual CPU threads, LCM scheduler and two independent adapter weights verified; specialist controls and all combinations remain open."
         },
         "T11": {
           "description": "Backend execution",
-          "status": "IN PROGRESS",
+          "status": "PARTIALLY VERIFIED",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Real frozen masked edit, source LCM, two-adapter and outpaint CPU outputs passed. Full model inventory and quality acceptance remain open."
         },
         "T12": {
           "description": "Preview",
-          "status": "IN PROGRESS",
+          "status": "VERIFIED EXISTING PATH",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Frozen native masked workflow produced three real denoising previews. FLUX previews remain unavailable; image comparison still open."
         },
         "T13": {
           "description": "Generated outputs",
-          "status": "IN PROGRESS",
+          "status": "PARTIALLY VERIFIED",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Physical PNGs, dimensions and SHA-256 inspected. Low-step masks and outpaint have visible boundary artifacts; quality is not accepted."
         },
         "T14": {
           "description": "Output inspection",
           "status": "IN PROGRESS",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Output selection/history exists; full inspection, zoom/comparison and expanded formats are not yet accepted."
         },
         "T15": {
           "description": "Saving",
-          "status": "IN PROGRESS",
+          "status": "VERIFIED PNG PATH",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Actual frozen PNG saved with metadata off; source preservation verified. Expanded export formats remain open."
         },
         "T16": {
           "description": "Opening outputs",
-          "status": "IN PROGRESS",
+          "status": "UNVERIFIED GUI",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Output-opening action exists; actual OS image-viewer launch has not been observed for the new build."
         },
         "T17": {
           "description": "Progress",
-          "status": "IN PROGRESS",
+          "status": "PARTIALLY VERIFIED",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Actual step/seed/adapter/resource messages reach progress logging and live previews. Mouse-driven pulse/cancellation acceptance pending."
         },
         "T18": {
           "description": "Cancellation",
-          "status": "IN PROGRESS",
+          "status": "UNVERIFIED ACTUAL",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Cancellation infrastructure exists; no new actual inference interruption trial recorded."
         },
         "T19": {
           "description": "Errors",
-          "status": "IN PROGRESS",
+          "status": "PARTIALLY VERIFIED",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Missing/duplicate LoRAs, unsupported FLUX masks and invalid margins rejected in tests. Native failure recovery trial remains open."
         },
         "T20": {
           "description": "Persistent settings",
-          "status": "IN PROGRESS",
+          "status": "VERIFIED SOURCE",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Independent image/edit drafts, dimensions, threads and sampling settings survive native restart tests. New adapter rows and margins need dedicated restart coverage."
         },
         "T21": {
           "description": "Layout persistence",
-          "status": "IN PROGRESS",
+          "status": "VERIFIED SOURCE",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Collapsed sections and stable repeated-switch splitter widths pass source native tests; packaged mouse resize/DPI remains open."
         },
         "T22": {
           "description": "Resources",
-          "status": "IN PROGRESS",
+          "status": "MEASURED PARTIALLY",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Actual LCM worker peak 6,349,467,648 bytes; two-adapter peak 6,010,056,704. These exclude the GUI parent. Whole-app limit/scheduling work remains."
         },
         "T23": {
           "description": "Permissions",
-          "status": "IN PROGRESS",
+          "status": "VERIFIED LOCAL STARTUP",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Native startup test rejects socket binding; packaged phone access starts OFF. No remote filesystem grant is required for Image Studio."
         },
         "T24": {
           "description": "Cross-studio integration",
           "status": "IN PROGRESS",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Existing persona image handoff preserved. Full video/retouch/print cross-studio acceptance is incomplete."
         },
         "T25": {
           "description": "Focused regression",
-          "status": "IN PROGRESS",
+          "status": "VERIFIED FOCUSED",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "27 adapter/routing tests passed before mask editor; 21 mask/adapter/routing tests passed after single-click correction; native suite passed separately. One earlier combined native crash remains recorded."
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "IN PROGRESS",
+          "status": "PARTIALLY VERIFIED",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "4f7440f frozen native masked/preview/seed/history passed. Painted masks, multiple adapters and outpainting are newer source changes awaiting the next development package."
         },
         "T27": {
           "description": "Evidence and docs",
           "status": "IN PROGRESS",
           "evidence": [
             "docs/IMAGE_STUDIO_PROGRESS.md"
-          ]
+          ],
+          "verification_detail": "Sanitized frozen, LCM, multi-adapter and outpaint benchmark reports committed with explicit source/frozen/quality limits. Release gate remains open."
         }
       }
     },

@@ -68,6 +68,7 @@ class ImageStudio(QScrollArea):
         self.mode.addItem("Text → image", "text")
         self.mode.addItem("Image → image", "edit")
         self.mode.addItem('Masked image editing','masked')
+        self.mode.addItem('Expand canvas / outpaint','outpaint')
         self.mode.addItem("Unremembering photograph", "unremember")
         layout.addWidget(self.mode)
         batch_row = QHBoxLayout()
@@ -166,6 +167,10 @@ class ImageStudio(QScrollArea):
         self.lora.textChanged.connect(self.sync_adapter_selection)
         adapter_row.addWidget(self.adapter_pick, 1)
         layout.addLayout(adapter_row)
+        from image_adapter_controls import AdapterStack
+        self.extra_adapters=AdapterStack(self.installed_loras)
+        for entry in options.get('adapters',[]):self.extra_adapters.add_row(entry)
+        layout.addWidget(self.extra_adapters)
         selected_adapter=self.adapter_pick.findData(self.lora.text().strip())
         if selected_adapter>=0:self.adapter_pick.setCurrentIndex(selected_adapter)
         self.embedding_pick=QListWidget();self.embedding_pick.setMaximumHeight(95)
@@ -176,8 +181,17 @@ class ImageStudio(QScrollArea):
         layout.addWidget(self.save_metadata)
         self.mask_path=QLineEdit();self.mask_path.setReadOnly(True);self.mask_path.setPlaceholderText('White edits; black preserves the source')
         self.mask_button=QPushButton('Choose edit mask…');self.mask_button.clicked.connect(self.choose_mask)
+        self.paint_mask_button=QPushButton('Paint / edit mask…');self.paint_mask_button.clicked.connect(self.paint_mask)
         layout.addWidget(self.mask_path);layout.addWidget(self.mask_button)
+        layout.addWidget(self.paint_mask_button)
         self.mask_blur=QDoubleSpinBox();self.mask_blur.setRange(0,64);self.mask_blur.setSuffix(' px feather');layout.addWidget(self.mask_blur)
+        self.outpaint_controls=QWidget();margin_layout=QGridLayout(self.outpaint_controls);margin_layout.setContentsMargins(0,0,0,0)
+        self.outpaint_margins={}
+        for index,side in enumerate(('left','top','right','bottom')):
+            field=QSpinBox();field.setRange(0,512);field.setSingleStep(8);field.setValue(64);field.setSuffix(' px')
+            margin_layout.addWidget(QLabel(side.title()),index//2*2,index%2);margin_layout.addWidget(field,index//2*2+1,index%2)
+            self.outpaint_margins[side]=field
+        layout.addWidget(self.outpaint_controls)
         self.cpu_threads=QSpinBox();self.cpu_threads.setRange(1,max(1,os.cpu_count() or 1));self.cpu_threads.setValue(max(1,min(7,(os.cpu_count() or 4)-1)))
         self.custom_dimensions=QCheckBox('Use custom width and height')
         self.width_px=QSpinBox();self.height_px=QSpinBox()
@@ -340,6 +354,7 @@ class ImageStudio(QScrollArea):
         self.option_fields={'steps':self.steps,'guidance':self.guidance,'strength':self.strength,'seed':self.seed,
                             'batch_count':self.batch_count,'mask_blur':self.mask_blur,'cpu_threads':self.cpu_threads,
                             'width':self.width_px,'height':self.height_px,'image_guidance':self.image_guidance,'lora_scale':self.lora_scale,'preview_interval':self.preview_interval}
+        self.option_fields.update({'outpaint_'+side:field for side,field in self.outpaint_margins.items()})
         for key,field in self.option_fields.items():
             if key in options:field.setValue(options[key])
         self.custom_dimensions.setChecked(bool(options.get('custom_dimensions',False)))
@@ -361,6 +376,7 @@ class ImageStudio(QScrollArea):
         for field in (self.mode,self.look,self.sampler_pick,*self.option_combos.values()):field.currentIndexChanged.connect(schedule)
         self.custom_dimensions.toggled.connect(schedule);self.save_metadata.toggled.connect(schedule)
         self.save_intermediates.toggled.connect(schedule)
+        self.extra_adapters.changed.connect(schedule)
 
     def sync_adapter_selection(self, *_):
         """Keep preset/manual adapter changes visible in the model selector."""
@@ -373,6 +389,22 @@ class ImageStudio(QScrollArea):
                 index=self.adapter_pick.count()-1
             self.adapter_pick.setCurrentIndex(index)
         finally:self.adapter_pick.blockSignals(False)
+
+    def paint_mask(self):
+        if not self.source or not Path(self.source).is_file():
+            QMessageBox.information(self,'Source image required','Choose the source image before painting its edit mask.');return
+        from mask_editor import MaskEditor
+        try:
+            editor=MaskEditor(self.source,self.mask_path.text() or None,self)
+            if editor.exec()!=editor.DialogCode.Accepted:return
+            from output_paths import default_target
+            from ttv_core import read_settings
+            name,_=QFileDialog.getSaveFileName(self,'Save edit mask',str(default_target('image','TTV-mask-'+datetime.now().strftime('%Y%m%d-%H%M%S')+'.png',read_settings().get('output_root'))),'PNG mask (*.png)')
+            if name:
+                target=Path(name)
+                if target.resolve()==Path(self.source).resolve():raise ValueError('Save the mask separately from the source image')
+                target.parent.mkdir(parents=True,exist_ok=True);editor.canvas.save_mask(target);self.mask_path.setText(str(target))
+        except Exception as error:QMessageBox.warning(self,'Mask editor',str(error))
 
     def restore_draft(self, saved: dict) -> None:
         """Bring back the prompt and negative text from the last session.
@@ -400,7 +432,7 @@ class ImageStudio(QScrollArea):
                              "image_look": self.look.currentText()})
             workflows=dict(settings.get('image_workflows',{}))
             workflows[self.workflow_id]=dict(prompt=self.prompt.toPlainText(),negative=self.negative.text(),look=self.look.currentText(),
-                model_dir=self.model_dir.text().strip(),lora=self.lora.text().strip(),mode=self.mode.currentData(),
+                model_dir=self.model_dir.text().strip(),lora=self.lora.text().strip(),adapters=self.extra_adapters.draft_entries(),mode=self.mode.currentData(),
                 scheduler=getattr(self,'scheduler','dpmpp2m'),mask=self.mask_path.text(),source=str(self.source) if self.source else '',
                 custom_dimensions=self.custom_dimensions.isChecked(),save_metadata=self.save_metadata.isChecked(),save_intermediates=self.save_intermediates.isChecked(),
                 **{key:field.currentData() for key,field in getattr(self,'option_combos',{}).items()},
@@ -652,10 +684,10 @@ class ImageStudio(QScrollArea):
         cap=describe(self.pipeline_pick.currentData(),self.model_dir.text().strip() or None)
         self.guidance.setRange(0 if cap['family']=='sd2-turbo' else 1,1 if cap['family']=='sd2-turbo' else 15)
         flux=str(self.pipeline_pick.currentData() or "").startswith("flux-")
-        shows_source = mode in ("edit", "masked", "unremember")
+        shows_source = mode in ("edit", "masked", "outpaint", "unremember")
         self.pick.setVisible(shows_source)
         self.filename.setVisible(shows_source)
-        self.strength.setEnabled(mode in ("edit","masked") and cap['strength'])
+        self.strength.setEnabled(mode in ("edit","masked","outpaint") and cap['strength'])
         instruct = self.pipeline_pick.currentData() == "instruct-pix2pix"
         self.image_guidance.setEnabled(mode == "edit" and instruct)
         for preset in self.preserve_buttons:preset.setEnabled(mode == "edit" and not instruct and not flux)
@@ -664,8 +696,10 @@ class ImageStudio(QScrollArea):
         self.fps.setEnabled(mode == "unremember")
         self.unmem_method.setVisible(mode == "unremember")
         self.unmem_depth.setEnabled(mode == "unremember")
-        self.mask_path.setVisible(mode=='masked');self.mask_button.setVisible(mode=='masked');self.mask_blur.setVisible(mode=='masked')
+        self.mask_path.setVisible(mode=='masked');self.mask_button.setVisible(mode=='masked');self.mask_blur.setVisible(mode in ('masked','outpaint'))
+        self.outpaint_controls.setVisible(mode=='outpaint');self.outpaint_controls.setEnabled(cap['mask'])
         self.mask_button.setEnabled(cap['mask']);self.mask_blur.setEnabled(cap['mask'])
+        self.paint_mask_button.setVisible(mode=='masked');self.paint_mask_button.setEnabled(cap['mask'])
         self.guidance.setEnabled(cap['guidance']);self.look.setEnabled(cap['scheduler'])
         self.sampler_pick.setEnabled(cap['scheduler'])
         self.preview_interval.setEnabled(not flux and mode!='unremember');self.save_intermediates.setEnabled(not flux and mode!='unremember')
@@ -673,10 +707,11 @@ class ImageStudio(QScrollArea):
         if flux:self.guidance.setValue(4. if self.pipeline_pick.currentData()=='flux-klein-base-4b-q4' else 1.)
         self.steps.setEnabled(cap['steps']);self.steps.setRange(cap['step_min'],cap['step_max'])
         self.lora.setEnabled(cap['lora']);self.adapter_pick.setEnabled(cap['lora']);self.lora_scale.setEnabled(cap['lora']);self.embedding_pick.setEnabled(cap['embeddings'])
+        self.extra_adapters.setEnabled(cap['lora'] and mode!='unremember')
         if not cap['steps']:self.steps.setValue(4)
         self.capability_info.setText(f"{cap['backend']}\n{cap['family']} · {cap['quantization']}\nRevision: {cap['revision']}")
         if not cap['lora']:self.capability_info.setText(self.capability_info.text()+'\nSD 1.5 adapters are unavailable here; disabled selections are not applied.')
-        unsupported=(mode=='masked' and not cap['mask']) or (mode=='unremember' and flux)
+        unsupported=(mode in ('masked','outpaint') and not cap['mask']) or (mode=='unremember' and flux)
         self.render.setEnabled(not unsupported and self.job is None)
         if unsupported:self.capability_info.setText(self.capability_info.text()+'\nSelect a compatible SD 1.5 model for this workflow.')
         if mode == "unremember":
@@ -729,8 +764,8 @@ class ImageStudio(QScrollArea):
             QMessageBox.information(self, "Image setup required", "Install the local image model first.")
             return
         mode = self.mode.currentData()
-        editing = mode in ("edit", "masked", "unremember")
-        needs_source = mode in ("edit","masked")
+        editing = mode in ("edit", "masked", "outpaint", "unremember")
+        needs_source = mode in ("edit","masked","outpaint")
         if (needs_source and self.source is None) or not self.prompt.toPlainText().strip():
             QMessageBox.information(self, "Image prompt required", "Enter a prompt; image editing also needs a source image.")
             return
@@ -763,9 +798,14 @@ class ImageStudio(QScrollArea):
         if mode!='unremember':
             shared.update(mask=Path(self.mask_path.text()) if mode=='masked' and self.mask_path.text() else None,
                           mask_blur=self.mask_blur.value(),cpu_threads=self.cpu_threads.value())
+            if mode=='outpaint':shared['outpaint']={side:field.value() for side,field in self.outpaint_margins.items()}
             from image_capabilities import describe
             cap=describe(self.pipeline_pick.currentData(),self.model_dir.text() or None)
             if not cap['lora']:shared['lora']=None
+            try:
+                shared['adapters']=self.extra_adapters.entries() if cap['lora'] else []
+            except ValueError as error:
+                QMessageBox.information(self,'Adapter selection required',str(error));return
             if cap['family']!='flux2-klein-4b':shared.update(preview_interval=self.preview_interval.value() or (1 if self.save_intermediates.isChecked() else 0),save_intermediates=self.save_intermediates.isChecked())
         if mode=='masked':
             from image_capabilities import describe
