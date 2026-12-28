@@ -4,17 +4,19 @@ from pathlib import Path
 
 def validate_image_request(*, prompt, mode, source=None, model=None, lora=None,
                            width=512, height=512, count=1, steps=20, ready=True,
-                           flux=False, family=None):
+                           flux=False, family=None, mask=None):
     findings=[]
     if not str(prompt).strip():findings.append('Enter an image prompt.')
-    if mode not in {'generate','edit','unremember'}:findings.append('Choose a supported image workflow.')
-    if mode=='edit' and (not source or not Path(source).is_file()):
+    if mode not in {'generate','text','edit','masked','unremember'}:findings.append('Choose a supported image workflow.')
+    if mode in ('edit','masked') and (not source or not Path(source).is_file()):
         findings.append('Choose an existing source image for editing.')
     if source and not Path(source).is_file():findings.append('The selected source image no longer exists.')
     if not ready:findings.append('Install the selected model and its CPU runtime in Models.')
     if model and not Path(model).is_dir():findings.append('The selected model folder is missing.')
     if lora and not Path(lora).is_file():findings.append('The selected LoRA file is missing.')
     if flux and lora:findings.append('SD 1.5 LoRAs do not match FLUX. Clear the adapter or choose its compatible base model.')
+    if mode=='masked' and (not mask or not Path(mask).is_file()):findings.append('Choose an existing white/black edit mask.')
+    if mode=='masked' and (flux or family in ('pix2pix','sd2-turbo')):findings.append('Masked editing currently requires a compatible SD 1.5 pipeline.')
     if family in {'sd2-turbo','pix2pix'} and lora:
         findings.append('This workflow does not support the selected SD 1.5 adapter; choose a compatible SD 1.5 base.')
     if flux and mode=='unremember':findings.append('FLUX denoising trace capture is not supported by this backend; select an SD pipeline for Unremembering.')

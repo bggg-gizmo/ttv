@@ -1,0 +1,17 @@
+{
+  "model": "dreamshaper-8",
+  "seconds": 25.0,
+  "source_unchanged": true,
+  "preserved_region_exact": true,
+  "edited_region_mean_change": 45.04893275669643,
+  "json_metadata_written": false,
+  "output_bytes": 65438,
+  "output_sha256": "11e9a7a637b4f156f79423405f1754c1c62ee2b16bbc7b5a3f967e8834083865",
+  "method": "Source invocation through actual isolated Diffusers CPU worker; not frozen GUI acceptance",
+  "quality": "Four-step structural mask test; visual quality not accepted",
+  "steps": 4,
+  "strength": 0.8,
+  "width": 256,
+  "height": 256,
+  "cpu_threads": 4
+}

@@ -50,6 +50,33 @@ class NativeWorkflows(unittest.TestCase):
         self.window.studio_tabs.setCurrentIndex(0)
         self.assertFalse(self.window.voice_sidebar.isHidden())
         self.assertFalse(self.window.phone.is_on)
+
+    def test_image_options_and_sidebar_sections_survive_restart(self):
+        panel=self.window.image_studio;edit=self.window.image_edit_studio
+        panel.steps.setValue(17);panel.cpu_threads.setValue(1);panel.custom_dimensions.setChecked(True)
+        panel.width_px.setValue(320);panel.height_px.setValue(256);panel.save_draft()
+        edit.steps.setValue(23);edit.save_draft()
+        self.window.persist_sidebar_section('Image Studio/Generation',False)
+        self.window.close()
+        from main import Studio
+        from PySide6.QtWidgets import QToolButton
+        other=Studio();self.addCleanup(other.close)
+        self.assertEqual(other.image_studio.steps.value(),17);self.assertEqual(other.image_edit_studio.steps.value(),23)
+        self.assertEqual(other.image_studio.dimensions(),(320,256));self.assertEqual(other.image_studio.cpu_threads.value(),1)
+        page=other.workflow_sidebar.widget(other.workflow_sidebar.pages[other.image_studio])
+        toggle=next(button for button in page.findChildren(QToolButton) if button.text()=='Generation')
+        self.assertFalse(toggle.isChecked());self.assertFalse(other.image_studio.save_metadata.isChecked())
+
+    def test_saved_sidebar_width_does_not_shrink_between_tab_changes(self):
+        self.window.resize(1214,800);self.window.show();self.app.processEvents()
+        self.window.studio_tabs.setCurrentWidget(self.window.image_studio);self.app.processEvents()
+        available=self.window.workflow_splitter.width()-self.window.workflow_splitter.handleWidth()
+        self.window.workflow_splitter.setSizes([310,available-310]);self.window.persist_sidebar_width()
+        saved=self.window.workflow_splitter.sizes()[0]
+        for _ in range(3):
+            self.window.studio_tabs.setCurrentWidget(self.window.chat_studio)
+            self.window.studio_tabs.setCurrentWidget(self.window.image_studio);self.app.processEvents()
+        self.assertLessEqual(abs(self.window.workflow_splitter.sizes()[0]-saved),2)
     def test_agent_tab_dispatch_and_session_permissions(self):
         panel=self.window.agent_studio
         workspace=self.root/'approved-agent-workspace';workspace.mkdir()

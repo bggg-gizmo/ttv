@@ -156,6 +156,8 @@ def _worker(mode: str, request: dict, progress, cancelled) -> None:
         bundled = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "image_worker.py"
         script = Path(temp) / "image_worker.py"
         script.write_text(bundled.read_text(encoding="utf-8"), encoding="utf-8")
+        if request.get('preview_interval') and not request.get('preview_dir'):
+            request=dict(request,preview_dir=str(Path(temp)/'previews'))
         job = Path(temp) / "request.json"
         job.write_text(json.dumps(request), encoding="utf-8")
         # The job directory is temporary, so a failure leaves nothing to inspect.
@@ -262,6 +264,7 @@ def unremember_image(source: Path | None, gif: Path, prompt: str, negative: str,
         raise ValueError("Choose a local SD 1.5 Diffusers model folder with model_index.json")
     if lora and (not Path(lora).is_file() or Path(lora).suffix.lower() != ".safetensors"):
         raise ValueError("Choose a local SD 1.5 LoRA .safetensors file")
+    if scheduler=='lcm' and not lora:raise ValueError('LCM sampling requires a compatible LoRA adapter')
     gif.parent.mkdir(parents=True, exist_ok=True)
     ffmpeg = _ffmpeg()
     _worker("unremember", {"source": str(source) if source else None, "gif": str(gif),
@@ -297,11 +300,15 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
                    lora_scale: float = 1., width: int | None = None,
                    height: int | None = None, scheduler: str = "dpmpp2m",
                    photo: bool = False, image_guidance: float = 1.5, count: int = 1, embeddings: list | None = None,
-                   save_metadata: bool = True) -> None:
+                   save_metadata: bool = False, mask: Path | None = None,
+                   mask_blur: float = 0., cpu_threads: int | None = None,
+                   preview_interval: int = 0, save_intermediates: bool = False) -> None:
     if not 1 <= count <= 6:
         raise ValueError("Choose 1–6 images")
     from flux_backend import is_flux_model
     if model_dir and is_flux_model(Path(model_dir)):
+        if mask:raise ValueError('Masked editing requires a compatible SD 1.5 model; FLUX masking is not implemented')
+        if preview_interval or save_intermediates:raise ValueError('Intermediate previews are not implemented for the FLUX CPU backend')
         if not prompt.strip():raise ValueError("Describe the FLUX image or edit")
         if lora or embeddings:raise ValueError("SD 1.5 LoRAs and embeddings are not compatible with FLUX.2 Klein")
         width,height=_check_size(width,height)
@@ -312,20 +319,29 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
         if seed < -1 or seed > 2**31-1:raise ValueError("Invalid FLUX seed")
         from flux_backend import generate as generate_flux
         generate_flux(source,output,prompt,negative,seed,width,height,count,progress,cancelled,
-                      model_dir_path=Path(model_dir),steps=steps,save_metadata=save_metadata)
+                      model_dir_path=Path(model_dir),steps=steps,save_metadata=save_metadata,cpu_threads=cpu_threads)
         return
     if not image_ready(model_dir):
         raise RuntimeError("Install the local image model first")
     source, output = Path(source) if source is not None else None, Path(output)
     if source is not None and not source.is_file():
         raise ValueError("Choose an existing source image")
+    if mask:
+        if source is None or not Path(mask).is_file():raise ValueError('Masked editing requires a source image and an existing mask')
+        config=json.loads((Path(model_dir or image_home()/'model')/'model_index.json').read_text())
+        if config.get('_class_name') not in ('StableDiffusionPipeline','StableDiffusionImg2ImgPipeline'):
+            raise ValueError('Choose a compatible SD 1.5 pipeline for masked editing')
+        if not 0<=float(mask_blur)<=64:raise ValueError('Mask feather must be between 0 and 64 pixels')
+    if cpu_threads is not None and not 1<=int(cpu_threads)<=max(1,os.cpu_count() or 1):raise ValueError('Invalid CPU thread allocation')
+    if not 0<=int(preview_interval)<=60:raise ValueError('Preview interval must be between 0 and 60')
+    if save_intermediates and not preview_interval:preview_interval=1
     if output.exists() or output.with_suffix(".json").exists() or (source and source.resolve() == output.resolve()):
         raise ValueError("Choose a new output filename")
     if output.suffix.lower() != ".png":
         raise ValueError("Save edited images as PNG")
     if not prompt.strip():
         raise ValueError("Describe the edit you want")
-    if not .1 <= strength <= .95 or not 4 <= steps <= 60 or not 1 <= guidance <= 15:
+    if not .1 <= strength <= .95 or not 1 <= steps <= 60 or not 0 <= guidance <= 15:
         raise ValueError("Image settings are outside the supported range")
     width, height = _check_size(width, height)
     if width is None and max_edge not in (256, 384, 512, 640, 768):
@@ -336,6 +352,7 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
         raise ValueError("Choose a local SD 1.5 Diffusers model folder with model_index.json")
     if lora and (not Path(lora).is_file() or Path(lora).suffix.lower() != ".safetensors"):
         raise ValueError("Choose a local SD 1.5 LoRA .safetensors file")
+    if scheduler=='lcm' and not lora:raise ValueError('LCM sampling requires a compatible LoRA adapter')
     if not 0 <= lora_scale <= 2:
         raise ValueError("LoRA weight must be between 0 and 2")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -346,6 +363,10 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
         "model_dir": str(model_dir or image_home() / "model"),
         "lora": str(lora) if lora else None, "lora_scale": lora_scale,
         "scheduler": scheduler, "photo": bool(photo), "image_guidance": image_guidance,
-        "count": count,"embeddings": embeddings or [],"save_metadata":save_metadata}, progress, cancelled)
+        "count": count,"embeddings": embeddings or [],"save_metadata":save_metadata,
+        "mask":str(mask) if mask else None,"mask_blur":float(mask_blur),"cpu_threads":cpu_threads,
+        "preview_interval":int(preview_interval),
+        "preview_dir":str(output.with_name(output.stem+'-intermediates')) if save_intermediates else None,
+        "save_intermediates":bool(save_intermediates)}, progress, cancelled)
     if not output.is_file() or output.stat().st_size < 100:
         raise RuntimeError("The image engine did not produce an output")

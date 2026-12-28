@@ -86,13 +86,14 @@ def apply_scheduler(pipeline, name):
         report(f"Sampler left at default ({error.__class__.__name__})")
 
 
-def load_pipeline(model_dir, editing=True):
+def load_pipeline(model_dir, editing=True, masked=False, threads=None):
     import torch
     from diffusers import StableDiffusionImg2ImgPipeline, StableDiffusionPipeline, StableDiffusionInstructPix2PixPipeline
     assert torch.version.cuda is None, "A CPU-only PyTorch build is required"
     # Use every logical core but one, so the UI thread stays responsive. The old
     # hardcoded 4 left half of an 8-thread CPU idle during every render.
-    threads = max(2, min(7, (os.cpu_count() or 4) - 1))
+    threads = int(threads) if threads is not None else max(2, min(7, (os.cpu_count() or 4) - 1))
+    if not 1<=threads<=max(1,os.cpu_count() or 1):raise ValueError('Invalid CPU thread allocation')
     torch.set_num_threads(threads)
     report(f"CPU inference on {threads} threads")
     report(f"Loading {Path(model_dir).name} locally on CPU")
@@ -101,6 +102,10 @@ def load_pipeline(model_dir, editing=True):
     if instruct and not editing:
         raise ValueError("InstructPix2Pix needs a source image. Select Image → image.")
     pipeline_class = StableDiffusionInstructPix2PixPipeline if instruct else (StableDiffusionImg2ImgPipeline if editing else StableDiffusionPipeline)
+    if masked:
+        if instruct:raise ValueError('InstructPix2Pix does not support this mask workflow')
+        from diffusers import StableDiffusionInpaintPipeline
+        pipeline_class=StableDiffusionInpaintPipeline
     variant = {"variant": "fp16"} if (Path(model_dir) / "unet/diffusion_pytorch_model.fp16.safetensors").is_file() else {}
     pipeline = pipeline_class.from_pretrained(
         model_dir, torch_dtype=torch.float32, **variant, use_safetensors=True,
@@ -157,7 +162,17 @@ def render(request, pipeline=None):
         inputs = {"width": width, "height": height}
     seed = int(request.get("seed", -1))
     seed = secrets.randbelow(2**31) if seed < 0 else seed
-    pipe = pipeline or load_pipeline(request["model_dir"], editing=bool(source))
+    print('TTV_IMAGE_INFO '+json.dumps(dict(seed=seed,output=str(output))),flush=True)
+    pipe = pipeline or load_pipeline(request["model_dir"], editing=bool(source),masked=bool(request.get('mask')),threads=request.get('cpu_threads'))
+    mask_image=None
+    if request.get('mask'):
+        from PIL import ImageFilter
+        with Image.open(request['mask']) as mask:
+            if mask.width*mask.height>60_000_000:raise ValueError('Mask exceeds 60 million pixels')
+            mask_image=ImageOps.fit(ImageOps.exif_transpose(mask).convert('L'),image.size,Image.Resampling.NEAREST)
+        if request.get('mask_blur'):mask_image=mask_image.filter(ImageFilter.GaussianBlur(float(request['mask_blur'])))
+        inputs['mask_image']=mask_image
+        inputs.update(width=width,height=height)
     if request.get("embeddings") and not getattr(pipe,"_ttv_embeddings",False):
         for embedding in request["embeddings"]:
             report("Loading textual inversion "+embedding["token"])
@@ -187,16 +202,25 @@ def render(request, pipeline=None):
         batch_index = int(request.get("_batch_index", 0))
         batch_count = int(request.get("_batch_count", 1))
         report(f"Generating image {batch_index + 1}/{batch_count} · denoising step {batch_index * total + step + 1} of {batch_count * total}")
+        interval=int(request.get('preview_interval',0))
+        if interval and (step+1)%interval==0 and callback_kwargs.get('latents') is not None:
+            preview=_decode_latents(pipe,callback_kwargs['latents'])
+            folder=Path(request['preview_dir']);folder.mkdir(parents=True,exist_ok=True)
+            path=folder/(f'image-{batch_index+1:02d}-step-{step+1:03d}.png' if request.get('save_intermediates') else 'latest.png')
+            temporary=path.with_suffix('.partial');preview.save(temporary,format='PNG');temporary.replace(path)
+            print('TTV_PREVIEW '+str(path),flush=True)
         return callback_kwargs
     import inspect
     modern = "callback_on_step_end" in inspect.signature(pipe.__call__).parameters
-    callbacks = {"callback_on_step_end": step_callback} if modern else {"callback": lambda step,t,latents: step_callback(pipe,step,t,{}) , "callback_steps": 1}
+    callbacks = {"callback_on_step_end": step_callback} if modern else {"callback": lambda step,t,latents: step_callback(pipe,step,t,{'latents':latents}) , "callback_steps": 1}
     result = pipe(prompt=request["prompt"], negative_prompt=default_negative(request),
         **inputs,
         num_inference_steps=steps,
         guidance_scale=float(request.get("guidance", 7)),
         generator=torch.Generator(device="cpu").manual_seed(seed),
         **callbacks).images[0]
+    if mask_image is not None:
+        result=Image.composite(result.convert('RGB'),image,mask_image)
     partial = output.with_name(output.name + ".partial")
     try:
         result.save(partial, format="PNG")
@@ -210,9 +234,31 @@ def render(request, pipeline=None):
                      "effective_steps": total, "steps": steps,
                      "model": request["model_dir"], "device": "cpu",
                      "mode": "image-to-image" if source else "text-to-image"})
-    if request.get("save_metadata",True):
+    if request.get("save_metadata",False):
         output.with_suffix(".json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
     report(f"Saved image · seed {seed}")
+
+
+def report_memory():
+    try:
+        if os.name=='nt':
+            import ctypes
+            from ctypes import wintypes
+            class Counters(ctypes.Structure):
+                _fields_=[('cb',wintypes.DWORD),('PageFaultCount',wintypes.DWORD)]+[(name,ctypes.c_size_t) for name in
+                    ('PeakWorkingSetSize','WorkingSetSize','QuotaPeakPagedPoolUsage','QuotaPagedPoolUsage',
+                     'QuotaPeakNonPagedPoolUsage','QuotaNonPagedPoolUsage','PagefileUsage','PeakPagefileUsage')]
+            counters=Counters();counters.cb=ctypes.sizeof(counters)
+            kernel=ctypes.WinDLL('kernel32',use_last_error=True);kernel.GetCurrentProcess.restype=ctypes.c_void_p
+            query=ctypes.WinDLL('psapi',use_last_error=True).GetProcessMemoryInfo
+            query.argtypes=[ctypes.c_void_p,ctypes.POINTER(Counters),wintypes.DWORD]
+            if not query(kernel.GetCurrentProcess(),ctypes.byref(counters),counters.cb):raise ctypes.WinError(ctypes.get_last_error())
+            metrics=dict(peak_working_set_bytes=counters.PeakWorkingSetSize,working_set_bytes=counters.WorkingSetSize,page_faults=counters.PageFaultCount)
+        else:
+            import resource,sys
+            metrics=dict(peak_working_set_bytes=int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*(1 if sys.platform=='darwin' else 1024)))
+        print('TTV_RESOURCE '+json.dumps(dict(scope='image inference worker process',**metrics)),flush=True)
+    except Exception as error:print('TTV_RESOURCE '+json.dumps(dict(available=False,error=type(error).__name__)),flush=True)
 
 
 def render_batch(request):
@@ -223,13 +269,14 @@ def render_batch(request):
     outputs = [first if i == 0 else first.with_name(f"{first.stem}-{i+1:02d}.png") for i in range(count)]
     if any(p.exists() or p.with_suffix(".json").exists() for p in outputs):
         raise FileExistsError("A batch output filename is already in use")
-    pipeline = load_pipeline(request["model_dir"], editing=bool(request.get("source")))
+    pipeline = load_pipeline(request["model_dir"], editing=bool(request.get("source")),masked=bool(request.get('mask')),threads=request.get('cpu_threads'))
     seed = int(request.get("seed", -1))
     seed = secrets.randbelow(2**31 - count) if seed < 0 else seed
     for i, path in enumerate(outputs):
         report(f"Batch image {i+1} of {count}")
         render(dict(request, output=str(path), seed=(seed+i) % (2**31), _batch_index=i, _batch_count=count), pipeline)
     report(f"Saved all {count} images")
+    report_memory()
 
 
 def _decode_latents(pipe, latents):

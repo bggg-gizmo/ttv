@@ -63,6 +63,13 @@ class ImagePanelWiringTests(unittest.TestCase):
         self.assertEqual(panel.adapter_pick.currentData(),'')
         self.assertEqual(panel.adapter_pick.currentIndex(),0)
 
+    def test_masked_mode_and_custom_dimensions_are_real_request_settings(self):
+        panel=self.make_panel();panel.mode.setCurrentIndex(panel.mode.findData('masked'))
+        panel.custom_dimensions.setChecked(True);panel.width_px.setValue(320);panel.height_px.setValue(256)
+        self.assertEqual(panel.dimensions(),(320,256))
+        self.assertFalse(panel.mask_button.isHidden())
+        self.assertTrue(panel.strength.isEnabled())
+
     def test_flux_selection_reaches_cpu_job_without_loading_dreamshaper(self):
         panel=self.make_panel()
         panel.pipeline_pick.addItem("FLUX.2 Klein 4B Q4", "flux-klein-4b-q4")

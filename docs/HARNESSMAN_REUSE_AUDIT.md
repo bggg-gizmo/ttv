@@ -1,5 +1,18 @@
 # Harnessman source audit and reuse decisions
 
+## Owner authorization clarification
+
+The owner identifies as the developer of Harnessman and co-developer of K0B0L,
+and expressly authorizes reuse/adaptation/forking of both for TTV. The owner also
+confirms the lead K0B0L developer's permission. This resolves the earlier owner
+authorization question; do not repeatedly reopen it without contradictory
+evidence. Preserve source provenance, upstream attribution and third-party
+notices. The K0B0L README was checked for terms once during this continuation;
+no license/permission keyword section was returned by that read. This does not
+negate the owner's explicit authorization. Original repositories remain read
+only unless separately authorized. Historical uncertainty below is superseded
+by this clarification for owner-authorized reuse.
+
 Read-only GitHub audit on 2026-12-27: child draft PR 5 remains open against
 `integration/k0b0l` at `4d38751d360280108fa952a8e3713b54993ed884`, branch
 `feature/cpu-local-multimodal-agents`. Historical tests are not TTV evidence.

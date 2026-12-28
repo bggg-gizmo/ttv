@@ -131,7 +131,7 @@ def install(identifier: str, progress=lambda *_: None, cancelled=lambda: False) 
 
 @serialized
 def generate(source, output, prompt, negative, seed, width, height, count, progress, cancelled,
-             *, model_dir_path, steps=4, save_metadata=False):
+             *, model_dir_path, steps=4, save_metadata=False, cpu_threads=None):
     from datetime import datetime
     from PIL import Image
     from optional_engines import _run
@@ -159,7 +159,11 @@ def generate(source, output, prompt, negative, seed, width, height, count, progr
                    "--steps",str(total_steps),"--seed",str(seed+index),"-W",str(width),"-H",str(height),
                    "-o",str(partial),"-v"]
         if source:command.extend(["-r",str(source)])
+        if cpu_threads is not None:
+            if not 1<=int(cpu_threads)<=max(1,os.cpu_count() or 1):raise ValueError('Invalid CPU thread allocation')
+            command.extend(['--threads',str(int(cpu_threads))])
         emit(index/count,f"FLUX {identifier}: image {index+1}/{count}; {total_steps} steps on CPU")
+        emit(index/count,'TTV_IMAGE_INFO '+json.dumps(dict(seed=seed+index,output=str(target))))
         try:
             sampling_fraction=0.
             def report(fraction,message):

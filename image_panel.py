@@ -4,8 +4,8 @@ import time
 from pathlib import Path
 from datetime import datetime
 
-from PySide6.QtCore import Qt, QThread, Signal
-from PySide6.QtGui import QPixmap
+from PySide6.QtCore import Qt, QThread, Signal, QTimer, QUrl
+from PySide6.QtGui import QPixmap, QDesktopServices
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QFileDialog, QTextEdit, QLineEdit, QDoubleSpinBox, QSpinBox, QComboBox, QProgressBar,
     QGridLayout,QListWidget,QListWidgetItem,QCheckBox,QPlainTextEdit,
@@ -42,8 +42,10 @@ class ImageJob(QThread):
 
 
 class ImageStudio(QScrollArea):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, workflow_id='image', default_mode='text'):
         super().__init__(parent)
+        self.workflow_id=workflow_id
+        self.output_seeds={};self.last_seed=None
         self.setWidgetResizable(True)
         self.source = None
         self.job = None
@@ -65,6 +67,7 @@ class ImageStudio(QScrollArea):
         self.mode = QComboBox()
         self.mode.addItem("Text → image", "text")
         self.mode.addItem("Image → image", "edit")
+        self.mode.addItem('Masked image editing','masked')
         self.mode.addItem("Unremembering photograph", "unremember")
         layout.addWidget(self.mode)
         batch_row = QHBoxLayout()
@@ -77,6 +80,7 @@ class ImageStudio(QScrollArea):
         from style_library import (ART_STYLES, MIX_STYLES, SHOT_TYPES, COLORS, EFFECTS, SHAPES,
                                    PHOTO_STYLES, CAMERAS, FILM_STOCKS, LIGHTING)
         style_row = QGridLayout()
+        self.style_captions={}
         style_row.setHorizontalSpacing(10)
         def _pick(label, entries, placeholder, row=None):
             box = QComboBox()
@@ -85,7 +89,7 @@ class ImageStudio(QScrollArea):
                 box.addItem(entry.name if hasattr(entry, "name") else entry[0],
                             entry.name if hasattr(entry, "name") else entry[0])
             group = QVBoxLayout()
-            group.addWidget(QLabel(label))
+            caption=QLabel(label);self.style_captions[box]=caption;group.addWidget(caption)
             group.addWidget(box)
             target = row if row is not None else style_row
             if isinstance(target, QGridLayout):
@@ -113,6 +117,9 @@ class ImageStudio(QScrollArea):
         layout.addLayout(photo_row)
         from ttv_core import read_settings
         saved = read_settings()
+        options=saved.get('image_workflows',{}).get(self.workflow_id,{})
+        for old,new in [('image_prompt','prompt'),('image_negative','negative'),('image_look','look'),('image_model_dir','model_dir'),('image_lora','lora')]:
+            if new in options:saved[old]=options[new]
         self.model_dir = QLineEdit(saved.get("image_model_dir", ""))
         self.model_dir.setPlaceholderText("Bundled DreamShaper 8 (or select a local SD 1.5 Diffusers folder)")
         model_pick = QPushButton("Choose model folder…")
@@ -167,6 +174,25 @@ class ImageStudio(QScrollArea):
         self.refresh_embeddings()
         self.save_metadata = QCheckBox("Save prompt and settings as JSON beside each image")
         layout.addWidget(self.save_metadata)
+        self.mask_path=QLineEdit();self.mask_path.setReadOnly(True);self.mask_path.setPlaceholderText('White edits; black preserves the source')
+        self.mask_button=QPushButton('Choose edit mask…');self.mask_button.clicked.connect(self.choose_mask)
+        layout.addWidget(self.mask_path);layout.addWidget(self.mask_button)
+        self.mask_blur=QDoubleSpinBox();self.mask_blur.setRange(0,64);self.mask_blur.setSuffix(' px feather');layout.addWidget(self.mask_blur)
+        self.cpu_threads=QSpinBox();self.cpu_threads.setRange(1,max(1,os.cpu_count() or 1));self.cpu_threads.setValue(max(1,min(7,(os.cpu_count() or 4)-1)))
+        self.custom_dimensions=QCheckBox('Use custom width and height')
+        self.width_px=QSpinBox();self.height_px=QSpinBox()
+        for field in (self.width_px,self.height_px):field.setRange(64,1024);field.setSingleStep(8);field.setValue(512)
+        self.custom_dimensions.toggled.connect(self.width_px.setEnabled);self.custom_dimensions.toggled.connect(self.height_px.setEnabled)
+        self.width_px.setEnabled(False);self.height_px.setEnabled(False)
+        for widget in (self.cpu_threads,self.custom_dimensions,self.width_px,self.height_px):layout.addWidget(widget)
+        self.capability_info=QLabel();self.capability_info.setWordWrap(True);layout.addWidget(self.capability_info)
+        self.preview_interval=QSpinBox();self.preview_interval.setRange(0,60);self.preview_interval.setSpecialValueText('Off');self.preview_interval.setSuffix(' steps')
+        self.save_intermediates=QCheckBox('Save actual intermediate frames')
+        layout.addWidget(self.preview_interval);layout.addWidget(self.save_intermediates)
+        self.sampler_pick=QComboBox()
+        for label,value in [('DPM++ 2M Karras','dpmpp2m'),('Euler','euler'),('Euler ancestral','euler_a'),('LCM · requires compatible adapter','lcm')]:self.sampler_pick.addItem(label,value)
+        self.sampler_pick.currentIndexChanged.connect(lambda:self.set_sampler())
+        layout.addWidget(self.sampler_pick)
         self.pick = QPushButton("Choose source image…")
         self.pick.clicked.connect(self.choose_source)
         layout.addWidget(self.pick)
@@ -176,6 +202,7 @@ class ImageStudio(QScrollArea):
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview.setMinimumHeight(260)
         layout.addWidget(self.preview)
+        self.history=QListWidget();self.history.setMaximumHeight(95);self.history.currentItemChanged.connect(self.select_history);layout.addWidget(self.history)
         layout.addWidget(QLabel("Describe the result you want"))
         self.prompt = QTextEdit()
         self.prompt.setPlaceholderText("For example: turn this portrait into a watercolor illustration")
@@ -233,6 +260,7 @@ class ImageStudio(QScrollArea):
         self.unmem_method.setToolTip(
             "Remembered steps: the real denoising steps of one render, played in reverse. "
             "Fading memory: separate complete renders, each given fewer steps to remember with.")
+        self.parameter_captions={}
         for position, (label, widget) in enumerate((("Change strength", self.strength),
                                                     ("Steps", self.steps),
                                                     ("Guidance", self.guidance),
@@ -243,7 +271,7 @@ class ImageStudio(QScrollArea):
                                                     ("Unremembering", self.unmem_method),
                                                     ("Forget depth", self.unmem_depth))):
             group = QVBoxLayout()
-            group.addWidget(QLabel(label))
+            caption=QLabel(label);self.parameter_captions[widget]=caption;group.addWidget(caption)
             group.addWidget(widget)
             # Two rows of three: a single row clipped "GIF fps" off the right edge.
             controls.addLayout(group, position // 3, position % 3)
@@ -269,6 +297,7 @@ class ImageStudio(QScrollArea):
                 ("Forget a face · 384 / 40 steps", 384, 40, 3, "dpmpp2m", False)):
             self.look.addItem(label, (edge, step_count, preset_fps, scheduler, photo))
         self.look.currentIndexChanged.connect(self.apply_look)
+        self.look.currentIndexChanged.connect(self.sync_sampler)
         self.apply_look()  # the shown look must be the applied look from the first render
         looks.addWidget(self.look, 1)
         layout.addLayout(looks)
@@ -304,6 +333,34 @@ class ImageStudio(QScrollArea):
                     self.pipeline_pick.setCurrentIndex(index)
                     break
             self.selected_model.setText("Selected model: "+self.pipeline_pick.currentText() if self.pipeline_pick.currentIndex() else "Selected custom folder: "+saved_path)
+        elif self.pipeline_pick.count()>1:
+            default_index=self.pipeline_pick.findData('dreamshaper-8')
+            self.pipeline_pick.setCurrentIndex(default_index if default_index>=0 else 1)
+        self.mode.setCurrentIndex(max(0,self.mode.findData(options.get('mode',default_mode))))
+        self.option_fields={'steps':self.steps,'guidance':self.guidance,'strength':self.strength,'seed':self.seed,
+                            'batch_count':self.batch_count,'mask_blur':self.mask_blur,'cpu_threads':self.cpu_threads,
+                            'width':self.width_px,'height':self.height_px,'image_guidance':self.image_guidance,'lora_scale':self.lora_scale,'preview_interval':self.preview_interval}
+        for key,field in self.option_fields.items():
+            if key in options:field.setValue(options[key])
+        self.custom_dimensions.setChecked(bool(options.get('custom_dimensions',False)))
+        self.save_metadata.setChecked(bool(options.get('save_metadata',False)))
+        self.save_intermediates.setChecked(bool(options.get('save_intermediates',False)))
+        self.mask_path.setText(options.get('mask',''))
+        if options.get('source'):
+            self.source=Path(options['source']);self.filename.setText(str(self.source))
+        if options.get('scheduler'):self.scheduler=options['scheduler']
+        self.option_combos={key:getattr(self,key+'_pick') for key in ('shape','shot','color','effect','style','mix','photo','camera','film','light')}
+        for key,field in self.option_combos.items():
+            index=field.findData(options.get(key))
+            if index>=0:field.setCurrentIndex(index)
+        self.mode_changed()
+        self.draft_timer=QTimer(self);self.draft_timer.setSingleShot(True);self.draft_timer.timeout.connect(self.save_draft)
+        def schedule(*_):self.draft_timer.start(400)
+        for field in self.option_fields.values():field.valueChanged.connect(schedule)
+        for field in (self.prompt,self.negative,self.model_dir,self.lora,self.mask_path):field.textChanged.connect(schedule)
+        for field in (self.mode,self.look,self.sampler_pick,*self.option_combos.values()):field.currentIndexChanged.connect(schedule)
+        self.custom_dimensions.toggled.connect(schedule);self.save_metadata.toggled.connect(schedule)
+        self.save_intermediates.toggled.connect(schedule)
 
     def sync_adapter_selection(self, *_):
         """Keep preset/manual adapter changes visible in the model selector."""
@@ -336,11 +393,22 @@ class ImageStudio(QScrollArea):
     def save_draft(self) -> None:
         from ttv_core import read_settings, save_settings
         try:
+            if hasattr(self,'draft_timer'):self.draft_timer.stop()
             settings = dict(read_settings())
-            settings.update({"image_prompt": self.prompt.toPlainText(),
+            if self.workflow_id=='image':settings.update({"image_prompt": self.prompt.toPlainText(),
                              "image_negative": self.negative.text(),
                              "image_look": self.look.currentText()})
+            workflows=dict(settings.get('image_workflows',{}))
+            workflows[self.workflow_id]=dict(prompt=self.prompt.toPlainText(),negative=self.negative.text(),look=self.look.currentText(),
+                model_dir=self.model_dir.text().strip(),lora=self.lora.text().strip(),mode=self.mode.currentData(),
+                scheduler=getattr(self,'scheduler','dpmpp2m'),mask=self.mask_path.text(),source=str(self.source) if self.source else '',
+                custom_dimensions=self.custom_dimensions.isChecked(),save_metadata=self.save_metadata.isChecked(),save_intermediates=self.save_intermediates.isChecked(),
+                **{key:field.currentData() for key,field in getattr(self,'option_combos',{}).items()},
+                **{key:field.value() for key,field in getattr(self,'option_fields',{}).items()})
+            settings['image_workflows']=workflows
             save_settings(settings)
+            owner=self.window()
+            if hasattr(owner,'config'):owner.config.update(settings)
         except Exception:
             pass
 
@@ -352,12 +420,45 @@ class ImageStudio(QScrollArea):
         folder=Path(self.model_dir.text().strip()) if self.model_dir.text().strip() else None
         identifier=self.pipeline_pick.currentData()
         flux=bool(folder and is_flux_model(folder))
-        width,height=shape(self.shape_pick.currentData()) or (self.size.currentData(),self.size.currentData())
+        width,height=self.dimensions() or (self.size.currentData(),self.size.currentData())
         return validate_image_request(prompt=self.prompt.toPlainText(),mode=self.mode.currentData(),
-            source=self.source,model=folder,lora=self.lora.text().strip() or None,
+            source=self.source,model=folder,lora=(self.lora.text().strip() or None) if self.lora.isEnabled() else None,
             width=width,height=height,count=self.batch_count.value(),steps=self.steps.value(),
             ready=flux_installed(identifier) if flux else image_ready(folder),flux=flux,
-            family=MODELS.get(identifier,{}).get('family'))
+            family=MODELS.get(identifier,{}).get('family'),mask=self.mask_path.text() if self.mode.currentData()=='masked' else None)
+
+    def dimensions(self):
+        from style_library import shape
+        return (self.width_px.value(),self.height_px.value()) if self.custom_dimensions.isChecked() else shape(self.shape_pick.currentData())
+
+    def set_sampler(self):self.scheduler=self.sampler_pick.currentData() or 'dpmpp2m'
+    def sync_sampler(self,*_):
+        self.sampler_pick.blockSignals(True)
+        self.sampler_pick.setCurrentIndex(max(0,self.sampler_pick.findData(getattr(self,'scheduler','dpmpp2m'))))
+        self.sampler_pick.blockSignals(False)
+    def reset_generation_defaults(self):
+        self.steps.setValue(20);self.guidance.setValue(7.);self.strength.setValue(.35);self.seed.setValue(-1)
+        self.batch_count.setValue(1);self.mask_blur.setValue(0);self.custom_dimensions.setChecked(False)
+        self.cpu_threads.setValue(max(1,min(7,(os.cpu_count() or 4)-1)));self.preview_interval.setValue(0);self.save_intermediates.setChecked(False)
+        self.width_px.setValue(512);self.height_px.setValue(512);self.save_metadata.setChecked(False)
+        self.scheduler='dpmpp2m';self.mode_changed();self.sync_sampler()
+
+    def select_history(self,item,*_):
+        if item is None:return
+        path=Path(item.data(Qt.ItemDataRole.UserRole))
+        if path.is_file():
+            self.last_output=path;self.last_seed=self.output_seeds.get(str(path));self.show_preview(path)
+    def reuse_last_seed(self):
+        if self.last_seed is not None:self.seed.setValue(self.last_seed)
+        else:self.status.setText('No resolved image seed is available yet. Generate or select an output first.')
+    def open_last_output(self):
+        path=getattr(self,'last_output',None)
+        if path and Path(path).is_file():QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(path).resolve())))
+        else:self.status.setText('No saved output is selected.')
+
+    def choose_mask(self):
+        path,_=QFileDialog.getOpenFileName(self,'Choose mask · white edits, black preserves','','Images (*.png *.jpg *.bmp *.webp)')
+        if path:self.mask_path.setText(path)
 
     def review_prompt(self):
         """Show what the model will misread, and let the user pick fixes."""
@@ -547,11 +648,14 @@ class ImageStudio(QScrollArea):
 
     def mode_changed(self):
         mode = self.mode.currentData()
+        from image_capabilities import describe
+        cap=describe(self.pipeline_pick.currentData(),self.model_dir.text().strip() or None)
+        self.guidance.setRange(0 if cap['family']=='sd2-turbo' else 1,1 if cap['family']=='sd2-turbo' else 15)
         flux=str(self.pipeline_pick.currentData() or "").startswith("flux-")
-        shows_source = mode in ("edit", "unremember")
+        shows_source = mode in ("edit", "masked", "unremember")
         self.pick.setVisible(shows_source)
         self.filename.setVisible(shows_source)
-        self.strength.setEnabled(mode == "edit" and not flux)
+        self.strength.setEnabled(mode in ("edit","masked") and cap['strength'])
         instruct = self.pipeline_pick.currentData() == "instruct-pix2pix"
         self.image_guidance.setEnabled(mode == "edit" and instruct)
         for preset in self.preserve_buttons:preset.setEnabled(mode == "edit" and not instruct and not flux)
@@ -560,6 +664,21 @@ class ImageStudio(QScrollArea):
         self.fps.setEnabled(mode == "unremember")
         self.unmem_method.setVisible(mode == "unremember")
         self.unmem_depth.setEnabled(mode == "unremember")
+        self.mask_path.setVisible(mode=='masked');self.mask_button.setVisible(mode=='masked');self.mask_blur.setVisible(mode=='masked')
+        self.mask_button.setEnabled(cap['mask']);self.mask_blur.setEnabled(cap['mask'])
+        self.guidance.setEnabled(cap['guidance']);self.look.setEnabled(cap['scheduler'])
+        self.sampler_pick.setEnabled(cap['scheduler'])
+        self.preview_interval.setEnabled(not flux and mode!='unremember');self.save_intermediates.setEnabled(not flux and mode!='unremember')
+        self.cpu_threads.setEnabled(mode!='unremember')
+        if flux:self.guidance.setValue(4. if self.pipeline_pick.currentData()=='flux-klein-base-4b-q4' else 1.)
+        self.steps.setEnabled(cap['steps']);self.steps.setRange(cap['step_min'],cap['step_max'])
+        self.lora.setEnabled(cap['lora']);self.adapter_pick.setEnabled(cap['lora']);self.lora_scale.setEnabled(cap['lora']);self.embedding_pick.setEnabled(cap['embeddings'])
+        if not cap['steps']:self.steps.setValue(4)
+        self.capability_info.setText(f"{cap['backend']}\n{cap['family']} · {cap['quantization']}\nRevision: {cap['revision']}")
+        if not cap['lora']:self.capability_info.setText(self.capability_info.text()+'\nSD 1.5 adapters are unavailable here; disabled selections are not applied.')
+        unsupported=(mode=='masked' and not cap['mask']) or (mode=='unremember' and flux)
+        self.render.setEnabled(not unsupported and self.job is None)
+        if unsupported:self.capability_info.setText(self.capability_info.text()+'\nSelect a compatible SD 1.5 model for this workflow.')
         if mode == "unremember":
             # One frame per denoising step, so few steps read as corruption: keep it dense and slow.
             if self.steps.value() < 10:
@@ -567,6 +686,7 @@ class ImageStudio(QScrollArea):
             if self.fps.value() > 4:
                 self.fps.setValue(3)
         self.render.setText("Generate unremembering GIF…" if mode == "unremember" else "Generate image…")
+        self.sync_sampler()
 
     def choose_asset(self, field, folder):
         if folder:
@@ -589,6 +709,7 @@ class ImageStudio(QScrollArea):
             self.source = Path(name)
             self.filename.setText(name)
             self.show_preview(self.source)
+            self.save_draft()
 
     def show_preview(self, path):
         pixmap = QPixmap(str(path))
@@ -608,8 +729,8 @@ class ImageStudio(QScrollArea):
             QMessageBox.information(self, "Image setup required", "Install the local image model first.")
             return
         mode = self.mode.currentData()
-        editing = mode in ("edit", "unremember")
-        needs_source = mode == "edit"
+        editing = mode in ("edit", "masked", "unremember")
+        needs_source = mode in ("edit","masked")
         if (needs_source and self.source is None) or not self.prompt.toPlainText().strip():
             QMessageBox.information(self, "Image prompt required", "Enter a prompt; image editing also needs a source image.")
             return
@@ -625,7 +746,7 @@ class ImageStudio(QScrollArea):
                            self.camera_pick.currentData() or "",
                            self.film_pick.currentData() or "",
                            self.light_pick.currentData() or "")
-        width, height = shape(self.shape_pick.currentData()) or (None, None)
+        width, height = self.dimensions() or (None, None)
         from style_library import style as lookup_style
         chosen_style = lookup_style(picked["style"])
         photographic = ("photo" in chosen_style.tags) if chosen_style else bool(getattr(self, "photo", False))
@@ -639,6 +760,17 @@ class ImageStudio(QScrollArea):
                   "model_dir": Path(self.model_dir.text().strip()) if self.model_dir.text().strip() else None,
                   "lora": Path(self.lora.text().strip()) if self.lora.text().strip() else None,
                   "lora_scale": self.lora_scale.value()}
+        if mode!='unremember':
+            shared.update(mask=Path(self.mask_path.text()) if mode=='masked' and self.mask_path.text() else None,
+                          mask_blur=self.mask_blur.value(),cpu_threads=self.cpu_threads.value())
+            from image_capabilities import describe
+            cap=describe(self.pipeline_pick.currentData(),self.model_dir.text() or None)
+            if not cap['lora']:shared['lora']=None
+            if cap['family']!='flux2-klein-4b':shared.update(preview_interval=self.preview_interval.value() or (1 if self.save_intermediates.isChecked() else 0),save_intermediates=self.save_intermediates.isChecked())
+        if mode=='masked':
+            from image_capabilities import describe
+            if not self.mask_path.text() or not describe(self.pipeline_pick.currentData(),self.model_dir.text() or None)['mask']:
+                QMessageBox.information(self,'Mask setup required','Choose a compatible SD 1.5 model and an edit mask.');return
         if mode == "unremember":
             from output_paths import default_target
             default = "TTV-unremember-" + datetime.now().strftime("%Y%m%d-%H%M%S") + ".gif"
@@ -661,7 +793,7 @@ class ImageStudio(QScrollArea):
             settings.update({"image_model_dir": self.model_dir.text().strip(),
                              "image_lora": self.lora.text().strip()})
             save_settings(settings)
-            self.start_job(ImageJob(shared | {"output": Path(name), "count": self.batch_count.value(), "save_metadata":self.save_metadata.isChecked(), "image_guidance":self.image_guidance.value(), "embeddings":[self.embedding_pick.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.embedding_pick.count()) if self.embedding_pick.item(i).checkState()==Qt.CheckState.Checked]}))
+            self.start_job(ImageJob(shared | {"output": Path(name), "count": self.batch_count.value(), "save_metadata":self.save_metadata.isChecked(), "image_guidance":self.image_guidance.value(), "embeddings":[self.embedding_pick.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.embedding_pick.count()) if self.embedding_pick.item(i).checkState()==Qt.CheckState.Checked and self.embedding_pick.isEnabled()]}))
 
     def start_job(self, job):
         owner = self.window()
@@ -696,6 +828,14 @@ class ImageStudio(QScrollArea):
         """
         fraction = max(0.0, min(1.0, float(fraction or 0.0)))
         self.progress_log.appendPlainText(message)
+        if message.startswith('TTV_IMAGE_INFO '):
+            import json
+            try:
+                info=json.loads(message[len('TTV_IMAGE_INFO '):]);self.output_seeds[info['output']]=int(info['seed'])
+            except (ValueError,KeyError,TypeError):pass
+        if message.startswith('TTV_PREVIEW '):
+            path=Path(message[len('TTV_PREVIEW '):])
+            if path.is_file():self.show_preview(path)
         self.progress.setValue(int(fraction * 100))
         started = getattr(self, "job_started", None)
         if started is None:
@@ -716,6 +856,13 @@ class ImageStudio(QScrollArea):
             self.last_output = Path(output)
             self.persona_button.setEnabled(self.last_output.suffix.lower() != ".gif")
             self.show_preview(output)
+            first=Path(output);count=self.job.settings.get('count',1) if self.job and self.job.settings else 1
+            start=self.history.count()
+            for index in range(count):
+                path=first if index==0 else first.with_name(f'{first.stem}-{index+1:02d}.png')
+                if path.is_file():
+                    item=QListWidgetItem(path.name);item.setData(Qt.ItemDataRole.UserRole,str(path));self.history.addItem(item)
+            if self.history.count()>start:self.history.setCurrentRow(start)
 
     def failed(self, message):
         self.status.setText(message)
@@ -732,3 +879,4 @@ class ImageStudio(QScrollArea):
         self.cancel.setEnabled(False)
         self.progress.setRange(0,100)
         self.progress.setValue(100 if image_ready() else 0)
+        self.mode_changed()

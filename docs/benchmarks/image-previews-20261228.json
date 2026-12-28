@@ -1,0 +1,22 @@
+{
+  "model": "dreamshaper-8",
+  "steps": 4,
+  "seed": 42,
+  "width": 256,
+  "height": 256,
+  "cpu_threads": 4,
+  "seconds": 41.9,
+  "preview_frames": 4,
+  "distinct_preview_frames": 4,
+  "final_frame_mean_error": 0.0,
+  "json_metadata_written": false,
+  "resources": [
+    {
+      "scope": "image inference worker process",
+      "peak_working_set_bytes": 5986443264,
+      "working_set_bytes": 4981854208,
+      "page_faults": 2225769
+    }
+  ],
+  "method": "Actual source CPU worker inference; frozen UI acceptance separate"
+}

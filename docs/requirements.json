@@ -3531,14 +3531,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M15.001",
       "original_item": "6",
@@ -3548,14 +3562,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M15.002",
       "original_item": "6",
@@ -3565,14 +3593,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M15.003",
       "original_item": "6",
@@ -3582,14 +3624,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M15.004",
       "original_item": "6",
@@ -3599,14 +3655,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M15.005",
       "original_item": "6",
@@ -4859,14 +4929,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M23.001",
       "original_item": "14",
@@ -4876,14 +4960,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M23.002",
       "original_item": "14",
@@ -4893,14 +4991,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M23.003",
       "original_item": "14",
@@ -4910,14 +5022,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M23.004",
       "original_item": "14",
@@ -4927,14 +5053,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M23.005",
       "original_item": "14",
@@ -4944,14 +5084,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M23.006",
       "original_item": "14",
@@ -4961,14 +5115,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M23.007",
       "original_item": "14",
@@ -4978,14 +5146,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M23.008",
       "original_item": "14",
@@ -4995,14 +5177,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M24.001",
       "original_item": "15",
@@ -5012,14 +5208,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M24.002",
       "original_item": "15",
@@ -5029,14 +5239,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M24.003",
       "original_item": "15",
@@ -5046,14 +5270,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M24.004",
       "original_item": "15",
@@ -5063,14 +5301,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M24.005",
       "original_item": "15",
@@ -5080,14 +5332,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M24.006",
       "original_item": "15",
@@ -5097,14 +5363,28 @@
     },
     {
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
+      "implementation_status": "IN PROGRESS",
       "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
-      "limitations": [],
+      "source_files": [
+        "image_panel.py",
+        "image_capabilities.py",
+        "image_engine.py",
+        "image_worker.py",
+        "workflow_sidebar.py"
+      ],
+      "tests": [
+        "tests/test_image_tab_expansion.py",
+        "tests/test_image_panel_wiring.py",
+        "tests/test_native_workflows.py"
+      ],
+      "evidence": [
+        "docs/IMAGE_STUDIO_PROGRESS.md"
+      ],
+      "limitations": [
+        "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
+      ],
       "blockers": [],
-      "next_action": "Inspect existing code and evidence for this requirement.",
+      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M24.007",
       "original_item": "15",
@@ -7870,9 +8150,7 @@
       "limitations": [
         "Section has partial implementation evidence only; individual acceptance remains open."
       ],
-      "blockers": [
-        "Redistribution licensing is unresolved; inspect module/upstream notices before vendoring."
-      ],
+      "blockers": [],
       "next_action": "Complete approval/mode/test/license audit before importing any reusable code.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M44.025",
@@ -18953,5 +19231,13 @@
       "next_action": "Rebuild and check the contextual sidebar in the packaged application.",
       "release_implications": "Required additive UX request; preserve all existing workflows and controls."
     }
-  ]
+  ],
+  "execution_policy": {
+    "directive": "docs/TAB_BY_TAB_DIRECTIVE.md",
+    "matrix": "docs/tab_acceptance.json",
+    "primary_tab": "Image Studio",
+    "accepted_audio": "Preserve owner-accepted existing audio; modify only evidenced regressions or approved additions",
+    "reuse_authorization": "Owner confirms BGGG Harnessman ownership and K0B0L co-development/express reuse permission; preserve upstream notices and third-party terms",
+    "agent_authorization_request": "Operator-approved broad filesystem/network/system grants and unattended YOLO with completion chime; current limited file broker is not full acceptance"
+  }
 }

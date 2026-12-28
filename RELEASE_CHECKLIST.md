@@ -1,5 +1,7 @@
 # TTV release checklist (living acceptance record)
 
+The owner now requires [tab-by-tab acceptance](docs/TAB_BY_TAB_DIRECTIVE.md), beginning with Image Studio; see [tab_acceptance.json](docs/tab_acceptance.json). Existing audio functionality is owner-accepted and should receive preservation/regression protection, not unnecessary redesign. This sequencing does not waive any original or expanded requirement.
+
 The additive [unified master directive](docs/MASTER_DIRECTIVE_2026-12-27.md) is preserved verbatim. [requirements.json](docs/requirements.json) is the machine-readable status/evidence index for original and expanded scope; this checklist retains its original IDs and historical evidence. Master items 19A and 19B are separate records. Unverified historical claims are not promoted automatically.
 
 Status: **in progress; no release copy until every item and the original specs pass**. A control, model catalogue entry, or source test is not proof of a working portable feature. Check an item only after it works from the USB executable on the reference CPU, saves correctly, and has a clean peer distribution path. The full requirements are in `GOAL.md`, the two earlier user attachments, and the verbatim [full-spectrum requirements](docs/FULL_SPECTRUM_REQUIREMENTS.md). This list tracks the release checks.

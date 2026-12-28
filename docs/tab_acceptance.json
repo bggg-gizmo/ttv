@@ -1,0 +1,2465 @@
+{
+  "schema": 1,
+  "authority": "docs/TAB_BY_TAB_DIRECTIVE.md",
+  "primary_workstream": "Image Studio",
+  "audio_owner_accepted": true,
+  "tabs": [
+    {
+      "name": "Voiceover Studio",
+      "files": [
+        "main.py"
+      ],
+      "requirement_prefixes": [
+        "M40"
+      ],
+      "owner_accepted": true,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "Voice Cloning",
+      "files": [
+        "native_studios.py",
+        "voice_cards.py"
+      ],
+      "requirement_prefixes": [
+        "M26",
+        "M40"
+      ],
+      "owner_accepted": true,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "Character Actor Studio",
+      "files": [
+        "main.py",
+        "character_studio.py"
+      ],
+      "requirement_prefixes": [
+        "M40"
+      ],
+      "owner_accepted": true,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "Image Studio",
+      "files": [
+        "image_panel.py",
+        "image_engine.py",
+        "image_worker.py",
+        "flux_backend.py"
+      ],
+      "requirement_prefixes": [
+        "M10",
+        "M23",
+        "M24",
+        "M41",
+        "M42"
+      ],
+      "owner_accepted": false,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_STUDIO_PROGRESS.md"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Image to Image",
+      "files": [
+        "image_panel.py",
+        "image_worker.py"
+      ],
+      "requirement_prefixes": [
+        "M24"
+      ],
+      "owner_accepted": false,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "Avatar Studio",
+      "files": [
+        "main.py",
+        "neural_avatar.py"
+      ],
+      "requirement_prefixes": [
+        "M40"
+      ],
+      "owner_accepted": false,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "Meme Maker",
+      "files": [
+        "native_studios.py",
+        "media_studio.py"
+      ],
+      "requirement_prefixes": [
+        "M11"
+      ],
+      "owner_accepted": false,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "GIF Maker",
+      "files": [
+        "native_studios.py",
+        "media_studio.py"
+      ],
+      "requirement_prefixes": [
+        "M27"
+      ],
+      "owner_accepted": false,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "Unremembering",
+      "files": [
+        "image_panel.py",
+        "image_worker.py"
+      ],
+      "requirement_prefixes": [
+        "M23"
+      ],
+      "owner_accepted": false,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "GGUF Chat",
+      "files": [
+        "native_studios.py",
+        "persona_chat.py"
+      ],
+      "requirement_prefixes": [
+        "M18",
+        "M19",
+        "M21"
+      ],
+      "owner_accepted": false,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "Personas",
+      "files": [
+        "native_studios.py",
+        "persona_chat.py"
+      ],
+      "requirement_prefixes": [
+        "M18",
+        "M19"
+      ],
+      "owner_accepted": false,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "Agent Studio",
+      "files": [
+        "agent_panel.py",
+        "local_agents.py"
+      ],
+      "requirement_prefixes": [
+        "M16",
+        "M20",
+        "M43",
+        "M51",
+        "M52"
+      ],
+      "owner_accepted": false,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "Print Studio",
+      "files": [
+        "print_panel.py",
+        "print_studio.py"
+      ],
+      "requirement_prefixes": [
+        "M25",
+        "M32"
+      ],
+      "owner_accepted": false,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "Models",
+      "files": [
+        "native_studios.py",
+        "studio_models.py",
+        "model_library.py"
+      ],
+      "requirement_prefixes": [
+        "M14",
+        "M46",
+        "M83"
+      ],
+      "owner_accepted": false,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "Outputs",
+      "files": [
+        "native_studios.py",
+        "output_paths.py"
+      ],
+      "requirement_prefixes": [
+        "M37",
+        "M65"
+      ],
+      "owner_accepted": false,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "Phone Access",
+      "files": [
+        "phone_panel.py",
+        "phone_server.py",
+        "web_studio.py"
+      ],
+      "requirement_prefixes": [
+        "M59",
+        "M60"
+      ],
+      "owner_accepted": false,
+      "checks": {
+        "T01": {
+          "description": "Main workspace",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T02": {
+          "description": "Contextual sidebar",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T03": {
+          "description": "Controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T04": {
+          "description": "Approved additions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T05": {
+          "description": "Model discovery",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T06": {
+          "description": "Exact model selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T07": {
+          "description": "Compatibility",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T08": {
+          "description": "Backend selection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T09": {
+          "description": "Inputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T10": {
+          "description": "Parameters",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T11": {
+          "description": "Backend execution",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T12": {
+          "description": "Preview",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T13": {
+          "description": "Generated outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T14": {
+          "description": "Output inspection",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T15": {
+          "description": "Saving",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T16": {
+          "description": "Opening outputs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T17": {
+          "description": "Progress",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T18": {
+          "description": "Cancellation",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T19": {
+          "description": "Errors",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T20": {
+          "description": "Persistent settings",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T21": {
+          "description": "Layout persistence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T22": {
+          "description": "Resources",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T23": {
+          "description": "Permissions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T24": {
+          "description": "Cross-studio integration",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T25": {
+          "description": "Focused regression",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T26": {
+          "description": "Packaged verification",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        "T27": {
+          "description": "Evidence and docs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      }
+    }
+  ],
+  "global_requirements": [
+    "M04",
+    "M05",
+    "M07",
+    "M54",
+    "M65",
+    "M74",
+    "M76",
+    "M78",
+    "M84",
+    "M85",
+    "M86",
+    "M87",
+    "M88"
+  ]
+}

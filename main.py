@@ -401,11 +401,13 @@ class Studio(QMainWindow):
         canvas = CarbonBackground()
         self.setCentralWidget(canvas)
         outer = QHBoxLayout(canvas)
+        self.workflow_splitter=QSplitter(Qt.Orientation.Horizontal)
+        self.workflow_splitter.setChildrenCollapsible(False);outer.addWidget(self.workflow_splitter)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
 
         sidebar = QWidget(objectName="sidebar")
-        sidebar.setFixedWidth(237)
+        sidebar.setMinimumWidth(180)
         side = QVBoxLayout(sidebar)
         side.setContentsMargins(24, 26, 24, 25)
         side.setSpacing(17)
@@ -467,7 +469,7 @@ class Studio(QMainWindow):
         sidebar_scroll.setWidgetResizable(True)
         sidebar_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         sidebar_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        sidebar_scroll.setFixedWidth(237)
+        sidebar_scroll.setMinimumWidth(210);sidebar_scroll.setMaximumWidth(560)
         sidebar_scroll.setWidget(sidebar)
         # The sidebar can scroll vertically at 125-200% display scaling or
         # when the window is shortened; logo and controls are never clipped.
@@ -475,7 +477,7 @@ class Studio(QMainWindow):
             "QScrollArea#sidebarScroll { background: #100D17; border: none;"
             " border-right: 1px solid #3A284D; }"
         )
-        outer.addWidget(sidebar_scroll)
+        self.workflow_splitter.addWidget(sidebar_scroll)
 
         area = QScrollArea()
         area.setWidgetResizable(True)
@@ -677,8 +679,8 @@ class Studio(QMainWindow):
         self.web_studio = WebStudioPanel(self)
         from native_studios import ChatPane,ModelsPane,OutputsPane,MemePane,GifPane,ClonePane
         self.clone_studio=ClonePane(self);tabs.addTab(self.clone_studio,"Voice Cloning")
-        self.image_edit_studio=ImageStudio(self);self.image_edit_studio.mode.setCurrentIndex(self.image_edit_studio.mode.findData("edit"));tabs.addTab(self.image_edit_studio,"Image to Image")
-        self.unremember_studio=ImageStudio(self);self.unremember_studio.mode.setCurrentIndex(self.unremember_studio.mode.findData("unremember"));tabs.addTab(self.unremember_studio,"Unremembering")
+        self.image_edit_studio=ImageStudio(self,workflow_id='image-edit',default_mode='edit');tabs.addTab(self.image_edit_studio,"Image to Image")
+        self.unremember_studio=ImageStudio(self,workflow_id='unremember',default_mode='unremember');tabs.addTab(self.unremember_studio,"Unremembering")
         self.image_studios=[self.image_studio,self.image_edit_studio,self.unremember_studio]
         self.chat_studio=ChatPane(self);tabs.addTab(self.chat_studio,"GGUF Chat")
         self.persona_studio=ChatPane(self,persona=True);tabs.addTab(self.persona_studio,"Personas")
@@ -712,8 +714,11 @@ class Studio(QMainWindow):
         self.tool_picker.currentIndexChanged.connect(tabs.setCurrentIndex)
         tabs.currentChanged.connect(self.tool_picker.setCurrentIndex)
         tabs.currentChanged.connect(self.refresh_active_tool)
+        self.workflow_splitter.addWidget(workspace)
+        self.workflow_splitter.setStretchFactor(0,0);self.workflow_splitter.setStretchFactor(1,1)
         self.update_workflow_sidebar(tabs.currentIndex())
-        outer.addWidget(workspace, stretch=1)
+        self.workflow_splitter.splitterMoved.connect(self.persist_sidebar_width)
+        QTimer.singleShot(0,lambda:self.update_workflow_sidebar(self.studio_tabs.currentIndex()))
 
 
     def refresh_active_tool(self,index):
@@ -736,6 +741,21 @@ class Studio(QMainWindow):
         elif label in ('Models','Outputs','Phone Access'):text='Local models, visible outputs and optional user-enabled remote access.'
         else:text='Kokoro, Piper, Chatterbox, OpenVoice and local avatar engines. Existing voice assets are preserved.'
         self.context_sources.setText(text)
+        if self.workflow_splitter.count()==2:
+            width=int(self.config.get('sidebar_widths',{}).get(label,237))
+            available=self.workflow_splitter.width()-self.workflow_splitter.handleWidth()
+            if available>=610:self.workflow_splitter.setSizes([max(210,min(560,width)),max(360,available-width)])
+
+    def persist_sidebar_width(self,*_):
+        name=self.studio_tabs.tabText(self.studio_tabs.currentIndex())
+        from ttv_core import read_settings,save_settings
+        settings=dict(read_settings());widths=dict(settings.get('sidebar_widths',{}));widths[name]=self.workflow_splitter.sizes()[0]
+        settings['sidebar_widths']=widths;self.config['sidebar_widths']=widths;save_settings(settings)
+
+    def persist_sidebar_section(self,key,expanded):
+        from ttv_core import read_settings,save_settings
+        settings=dict(read_settings());sections=dict(settings.get('sidebar_sections',{}));sections[key]=bool(expanded)
+        settings['sidebar_sections']=sections;self.config['sidebar_sections']=sections;save_settings(settings)
 
     def focus_tool(self,page,image=None):
         panels={"images":self.image_studio,"personas":self.persona_studio,"chat":self.chat_studio,"meme":self.meme_studio,"gif":self.gif_studio,"models":self.models_studio,"gallery":self.outputs_studio,"voice":self.clone_studio}
@@ -2129,6 +2149,7 @@ class Studio(QMainWindow):
                 self.preview.unlink(missing_ok=True)
             except OSError:
                 pass
+        for panel in getattr(self,'image_studios',[]):panel.save_draft()
         self._save_preferences()
         super().closeEvent(event)
 
@@ -2239,6 +2260,9 @@ if __name__ == "__main__":
     elif len(sys.argv) > 3 and sys.argv[1] == "--ttv-agent-check":
         from agent_verification import verify as verify_agent
         raise SystemExit(verify_agent(Path(sys.argv[2]),sys.argv[3]))
+    elif len(sys.argv) > 3 and sys.argv[1] == '--ttv-image-check':
+        from image_verification import verify as verify_image
+        raise SystemExit(verify_image(Path(sys.argv[2]),Path(sys.argv[3])))
     if len(sys.argv) > 2 and sys.argv[1] == "--ttv-self-test":
         from offline_selftest import verify
         raise SystemExit(verify(Path(sys.argv[2])))

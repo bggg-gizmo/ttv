@@ -17,6 +17,7 @@ from execution_journal import ExecutionJournal
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--portable',type=Path,required=True)
 parser.add_argument('--base',type=Path,required=True)
+parser.add_argument('--image-source',type=Path)
 args=parser.parse_args()
 journal=ExecutionJournal(ROOT/'.private/development-journal')
 deadline=time.monotonic()+3600
@@ -41,6 +42,14 @@ record=journal.run('M87','final-packaged-check-'+commit[:7],
                    [str(exe),'--ttv-studio-check',str(destination)],cwd=ROOT,timeout=900,artifacts=[report])
 if record['state']!='SUCCEEDED' or not json.loads(report.read_text())['ok']:
     raise RuntimeError('Packaged development check failed')
+if args.image_source:
+    image_destination=destination/'native-image'
+    image_report=image_destination/'image-verification.json'
+    record=journal.run('M24','frozen-native-image-'+commit[:7],
+        [str(exe),'--ttv-image-check',str(image_destination),str(args.image_source.resolve())],cwd=ROOT,timeout=1200,
+        artifacts=[image_report,image_destination/'image.png'])
+    if record['state']!='SUCCEEDED' or not json.loads(image_report.read_text())['ok']:
+        raise RuntimeError('Frozen native Image Studio check failed')
 archive=args.portable/'source'/('TTV-source-development-'+commit[:7]+'.zip')
 archive.parent.mkdir(parents=True,exist_ok=True)
 record=journal.run('M88','development-source-snapshot-'+commit[:7],
@@ -52,6 +61,7 @@ status=dict(development_only=True,release_approved=False,source_commit=commit,
             reference_edit='passed; inspect its PNG for visual quality',packaged_check='passed',
             source_archive=archive.name,exe=exe.name,
             remaining_scope='See GOAL.md, RELEASE_CHECKLIST.md and docs/requirements.json')
+if args.image_source:status['native_image_check']='passed'
 target=args.portable/'verification/development-verification-latest.json'
 temporary=target.with_suffix('.partial')
 temporary.write_text(json.dumps(status,indent=2)+'\n');temporary.replace(target)

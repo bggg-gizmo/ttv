@@ -1,5 +1,40 @@
 # TTV development checkpoint — active, not a release
 
+## Latest continuation — tab-by-tab directive, Image Studio primary
+
+Read/preserved the full new directive in `TAB_BY_TAB_DIRECTIVE.md`. Existing
+audio is owner-accepted; preserve it, avoid unnecessary redesign/inference.
+Owner confirmed Harnessman development ownership and K0B0L co-development and
+express reuse permission. Authorization is established; retain attribution and
+third-party notices. Do not repeatedly reopen it. No upstream repository changed.
+`tab_acceptance.json` maps 16 native tabs/files/requirement prefixes and 27 checks
+per tab. Existing registry retained, sequencing metadata added; no regeneration.
+
+Primary work is Image Studio. New capabilities/sidebar/masked editing/thread/
+dimension/preview/history/seed/persistence changes are detailed in
+`IMAGE_STUDIO_PROGRESS.md`. Actual masked inference passed in 25.0 seconds with
+exact outside-mask/source preservation and metadata off. Four-step visual quality
+is not accepted. Actual previews: four distinct states, final frame exactly
+matching final output, 41.9 seconds, peak worker working set about 5.58 GiB.
+Failed legacy/dimension experiments are in the private journal, with fixes tested.
+Focused routing/control and restart/sidebar-width tests passed. Source integration
+passed under `image-tab-integration`: 70 run, 69 passed, 1 isolated LCM asset
+skip, zero failures/errors. Actual mask/preview source benchmarks remain valid;
+do not rerun unchanged paths. Next operations: commit/push this coherent source
+milestone, run CMD development build with native Image Studio verification, then
+resolve the LCM test environment against already installed USB assets.
+
+New source requires a development rebuild and actual native ImageStudio handler
+check. `tools/finish_development_verification.py --image-source <existing synthetic
+teapot PNG>` builds, checks packaged studios, runs masked/preview/seed/history
+inference from native widgets, archives source and records status. No release.
+Run through CMD/journal. Inspect actual child report, not wrapper exit alone.
+
+Agent broad filesystem/network/system grants and unattended YOLO/chime are
+recorded for its later workstream. Current file-only broker lacks model-callable
+folder opening; do not claim it meets that clarified scope. Image Studio remains
+the priority, followed by the directive's order. No new model weights downloaded.
+
 ## Verified delivery checkpoint — sidebar build `4d56f6a`
 
 The USB development rebuild and its actual packaged report passed. There are

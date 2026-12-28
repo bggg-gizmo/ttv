@@ -1,5 +1,7 @@
 # Delivery gates — work in progress
 
+Current sequencing: [tab-by-tab directive](TAB_BY_TAB_DIRECTIVE.md), with Image Studio primary. Existing audio is owner-accepted and preserved. Complete image generation/editing/sidebar acceptance before advancing the primary stream; document specific experimental blockers and continue executable image requirements. [tab_acceptance.json](tab_acceptance.json) records the 16 actual tabs and their checks. The existing requirement registry is preserved; global and cross-studio requirements remain binding.
+
 Latest verified development delivery: source/build `4d56f6a`, sixteen native
 studios including Agent Studio and contextual sidebar. Packaged startup/export/
 runtime checks passed; EXE/source archive identity and CRC checked. Frozen
