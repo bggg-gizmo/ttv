@@ -165,3 +165,32 @@ and verify exact native model selection and real source-conditioned edits on
 the i5/16 GB/no-CUDA baseline. Use the owner's two private photos and preserve
 subject/composition by default. Finish the remaining full directive; no scope
 reduction, no repeated unchanged expensive tests, no Actions and no final release.
+
+
+## Human workflow implemented for the latest owner request
+
+1. Choose an image in Image to Image. Source proportions are the default;
+   custom dimensions and existing aspect presets remain available.
+2. Select an instruction editor (Mage is the tested CPU recommendation), or a
+   conventional img2img / inpainting model as appropriate. Model roles and
+   installation/execution evidence are shown separately. Conditioning LoRAs
+   remain in their compatible adapter controls, never mislabeled standalone editors.
+3. Choose the edit type and type instructions. Example guidance progressively
+   fades as input grows; it never enters the actual prompt document or request.
+4. For a local correction choose Fix a selected area, paint white over the old
+   and intended new object region, then describe it. Instruction editors generate
+   a real reference-conditioned proposal and composite only the selected area;
+   pixels outside the effective mask stay protected. This is distinct from an
+   SD inpainting model's native mask conditioning, and is labeled accordingly.
+5. Pull camera back / full body selects wider 768x1024 framing; describe clothing,
+   props and whole-body placement. Ordinary selected-region edits keep source framing.
+6. Save prompt JSON is an explicit separate action. It saves typed instructions
+   and settings without enabling automatic image metadata or generation sidecars.
+
+Source changes passed focused ghost-input, explicit JSON export, protected-pixel,
+aspect, durable queue, command-identity and native-recipe tests (journal
+191860072876475fa0ee872daf3e3b83 and ce269fc8c29e45d0a1c1df9a1d6f9fb6).
+The new frozen delivery remains pending while owner-requested renders run.
+Full Image to Image owner acceptance remains open. Current actual jobs and
+revised Agentic/Coding-first order are recorded in DEVELOPMENT_CHECKPOINT.md
+and OWNER_PRIORITY_DIRECTIVE_2026-12-30.md; do not advance to Photo Retouch next.

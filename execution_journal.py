@@ -57,12 +57,31 @@ class ExecutionJournal:
         records=self.records()
         with temp.open('w',encoding='utf-8') as stream:
             json.dump(dict(updated=now(),operations=records,
-                           incomplete=[r['id'] for r in records if r['state']=='RUNNING']),stream,indent=2)
+                           incomplete=[r['id'] for r in records if r['state'] in ('QUEUED','RUNNING')]),stream,indent=2)
             stream.flush();os.fsync(stream.fileno())
         temp.replace(destination)
 
-    def run(self, requirement, label, argv, *, cwd=None, timeout=None, artifacts=()):
-        record=self.start(requirement,label,argv)
+    def enqueue(self,requirement,label,argv):
+        record=dict(id=uuid.uuid4().hex,requirement=requirement,label=label,state='QUEUED',
+            queued=now(),started=None,finished=None,exit_code=None,monitor_pid=None,child_pid=None,
+            command_sha256=hashlib.sha256(json.dumps(list(argv)).encode()).hexdigest(),
+            artifacts=[],failure=None)
+        record['log']=record['id']+'.log';self.save(record)
+        self.snapshot(self.root/'checkpoint.json');return record
+
+    def run(self, requirement, label, argv, *, cwd=None, timeout=None, artifacts=(),queued_id=None):
+        if queued_id is None:record=self.start(requirement,label,argv)
+        else:
+            with self.connect() as db:
+                db.execute('BEGIN IMMEDIATE')
+                row=db.execute('SELECT record FROM operations WHERE id=?',(queued_id,)).fetchone()
+                if row is None:raise ValueError('Queued operation does not exist')
+                record=json.loads(row[0])
+                digest=hashlib.sha256(json.dumps(list(argv)).encode()).hexdigest()
+                if record['state']!='QUEUED' or record['command_sha256']!=digest:
+                    raise ValueError('Queued operation already claimed or command differs')
+                record.update(state='RUNNING',started=now(),monitor_pid=os.getpid())
+                db.execute('INSERT OR REPLACE INTO operations VALUES (?,?)',(record['id'],json.dumps(record,ensure_ascii=False)))
         process=None
         try:
             with (self.root/record['log']).open('wb') as log:

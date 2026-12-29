@@ -19353,5 +19353,19 @@
     "acquisition_journal": "f09e04ec282f46339bff1919a97bd6e7",
     "owner_approval": "Background and shirtless approved; Hawaiian review pending. Full Image to Image gate remains open.",
     "unattended_guard_journal": "1ddb9d4c9c74456cbfa64ac23f87d0ef"
+  },
+  "supplemental_owner_directive": {
+    "reference": "docs/OWNER_PRIORITY_DIRECTIVE_2026-12-30.md",
+    "original_1032_ids_preserved": true,
+    "image_edit_ui": "Implemented/source verified; frozen delivery pending",
+    "hat_acceptance": "Improved but residual hair rejected; LongCat refinement queued",
+    "fullbody_acceptance": "Pending real output and owner inspection",
+    "next_primary_workstream": "Agentic AI and Coding including GGUF Chat, only after Image to Image acceptance",
+    "further_order": [
+      "Text to Video",
+      "Other existing workstreams",
+      "Photo Retouch last or explicitly authorized post-release work"
+    ],
+    "agent_chat_notes": "Verbatim directive sections 3–5 remain mandatory and unverified until implemented; no deferral or scope reduction inferred"
   }
 }

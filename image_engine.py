@@ -313,15 +313,15 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
     from instruction_edit_backend import identify as identify_edit, generate as generate_edit
     if model_dir and identify_edit(model_dir):
         if source is None:raise ValueError('The selected instruction editor requires a source image')
-        if mask or outpaint or lora or adapters or embeddings:
-            raise ValueError('The selected instruction editor does not support SD masks, LoRAs or embeddings')
+        if outpaint or lora or adapters or embeddings:
+            raise ValueError('The selected instruction editor does not support SD outpaint controls, LoRAs or embeddings; use a pullback edit for wider framing')
         if preview_interval or save_intermediates:
             raise ValueError('Intermediate previews are not implemented for this native editor')
         width,height=_check_size(width,height);width,height=width or max_edge,height or max_edge
         if preserve_subject:
             prompt='Preserve the reference subject identity and composition except for changes explicitly requested. '+prompt
         generate_edit(source,output,prompt,negative,steps,guidance,seed,width,height,count,progress,cancelled,
-                      model_dir_path=Path(model_dir),save_metadata=save_metadata,cpu_threads=cpu_threads)
+                      model_dir_path=Path(model_dir),save_metadata=save_metadata,cpu_threads=cpu_threads,mask=mask,mask_blur=mask_blur)
         return
     from flux_backend import is_flux_model
     if model_dir and is_flux_model(Path(model_dir)):

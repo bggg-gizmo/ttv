@@ -16,7 +16,9 @@ def validate_image_request(*, prompt, mode, source=None, model=None, lora=None,
     if lora and not Path(lora).is_file():findings.append('The selected LoRA file is missing.')
     if flux and lora:findings.append('SD 1.5 LoRAs do not match FLUX. Clear the adapter or choose its compatible base model.')
     if mode=='masked' and (not mask or not Path(mask).is_file()):findings.append('Choose an existing white/black edit mask.')
-    if mode in ('masked','outpaint') and (flux or family in ('pix2pix','sd2-turbo')):findings.append('Masked editing currently requires a compatible SD 1.5 pipeline.')
+    native_edit=family in ('mage-flow-edit','longcat-image-edit','flux1-kontext')
+    if mode=='masked' and ((flux and not native_edit) or family in ('pix2pix','sd2-turbo')):findings.append('Masked editing requires SD inpainting or an instruction editor with protected-region compositing.')
+    if mode=='outpaint' and (flux or native_edit or family in ('pix2pix','sd2-turbo')):findings.append('Canvas-margin outpainting requires a compatible SD pipeline; instruction editors can use a camera-pullback edit.')
     if family=='sd15-inpaint' and mode not in ('masked','outpaint'):findings.append('This dedicated inpainting model requires masked editing or canvas expansion.')
     if family in {'sd2-turbo','pix2pix'} and lora:
         findings.append('This workflow does not support the selected SD 1.5 adapter; choose a compatible SD 1.5 base.')

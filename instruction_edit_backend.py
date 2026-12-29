@@ -89,8 +89,20 @@ def register_assets(identifier, *, verify=True, asset_root=None):
               unfiltered_status='UNVERIFIED',license=item['license'])
     diffusion=next(k for k in item['components'] if manifest()['components'][k]['role']=='diffusion')
     path=resolve(diffusion).parent/'edit-model.json'; temporary=path.with_suffix('.json.tmp')
+    try:
+        previous=json.loads(path.read_text(encoding='utf-8'))
+        if previous.get('components')==records and previous.get('runtime_revision')==card['runtime_revision'] and previous.get('runtime_validation'):
+            card['runtime_validation']=previous['runtime_validation'];card['inference_verified']=True
+    except (OSError,ValueError):pass
     temporary.write_text(json.dumps(card,indent=2)+'\n',encoding='utf-8');temporary.replace(path)
     return path.parent
+
+
+def record_runtime_validation(identifier,width,height,steps):
+    path=model_dir(identifier)/'edit-model.json';card=json.loads(path.read_text(encoding='utf-8'))
+    card.update(inference_verified=True,runtime_validation=dict(cpu_execution_verified=True,
+        dimensions=[int(width),int(height)],steps=int(steps),runtime_revision=manifest()['runtime']['revision']))
+    temporary=path.with_suffix('.json.tmp');temporary.write_text(json.dumps(card,indent=2)+'\n',encoding='utf-8');temporary.replace(path)
 
 
 def retain_notices(identifier, cancelled=lambda:False, asset_root=None):
@@ -182,7 +194,7 @@ def command(identifier, source, output, prompt, negative, steps, guidance, seed,
 
 @serialized
 def generate(source,output,prompt,negative,steps,guidance,seed,width,height,count,progress,cancelled,
-             *,model_dir_path,save_metadata=False,cpu_threads=None):
+             *,model_dir_path,save_metadata=False,cpu_threads=None,mask=None,mask_blur=0):
     from datetime import datetime
     from PIL import Image
     from image_engine import progress_tee
@@ -192,6 +204,12 @@ def generate(source,output,prompt,negative,steps,guidance,seed,width,height,coun
     if not identifier or not installed(identifier):raise RuntimeError('The exact selected instruction editor has incomplete or unverified assets')
     source=Path(source);output=Path(output)
     if not source.is_file():raise ValueError('Choose an existing source image')
+    if mask and not Path(mask).is_file():raise ValueError('Choose an existing edit-area mask')
+    if mask:
+        if not 0<=float(mask_blur)<=32:raise ValueError('Mask feather must be 0–32 pixels')
+        with Image.open(source) as original,Image.open(mask) as selected:
+            if original.size!=selected.size:raise ValueError('Edit mask must match source dimensions')
+            if selected.convert('L').getbbox() is None:raise ValueError('Paint white over the area to change before rendering')
     if not prompt.strip():raise ValueError('Describe the requested image edit')
     available=_available_memory_gib()
     if available and available<3:raise RuntimeError('Less than 3 GiB RAM is available; close other model tasks before this CPU edit')
@@ -231,6 +249,9 @@ def generate(source,output,prompt,negative,steps,guidance,seed,width,height,coun
                 # sd.cpp can attach prompts/paths to PNGs. Save pixels only;
                 # prompt JSON is explicitly opt-in in the desktop workflow.
                 clean=image.convert('RGB');clean.info.clear();clean.save(partial,format='PNG')
+            if mask:
+                from image_edit_operations import protected_composite
+                protected,_=protected_composite(source,partial,mask,mask_blur);protected.save(partial,format='PNG')
             partial.replace(target)
             if save_metadata:
                 target.with_suffix('.json').write_text(json.dumps(dict(model=identifier,seed=seed+i,
@@ -238,3 +259,5 @@ def generate(source,output,prompt,negative,steps,guidance,seed,width,height,coun
                     runtime_revision=manifest()['runtime']['revision']),indent=2),encoding='utf-8')
             emit((i+1)/count,'Saved: '+str(target))
         finally:partial.unlink(missing_ok=True)
+    try:record_runtime_validation(identifier,width,height,steps)
+    except OSError:emit(1.,'Image saved; the read-only model library could not retain its execution badge')

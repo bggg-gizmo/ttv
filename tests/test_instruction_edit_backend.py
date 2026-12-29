@@ -72,7 +72,7 @@ class InstructionEditors(unittest.TestCase):
         for identifier in IDS:
             cap=describe(identifier,model_dir(identifier))
             self.assertTrue(cap['edit']);self.assertFalse(cap['text'])
-            self.assertFalse(cap['mask']);self.assertFalse(cap['lora'])
+            self.assertTrue(cap['mask']);self.assertFalse(cap['outpaint']);self.assertFalse(cap['lora'])
             self.assertFalse(cap['strength']);self.assertFalse(cap['scheduler'])
         with self.assertRaisesRegex(ValueError,'4 steps'):
             command(IDS[0],'in.png','out.png','beach','',20,1,1,512,512)

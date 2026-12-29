@@ -57,7 +57,28 @@ def verify(destination, serve=False, layout_only=False):
                 assert window.phone_sidebar_toggle.y()-(preceding.y()+preceding.height())<=20
                 assert window.sidebar_logo.height()==52 and not window.phone.is_on
             report['checks'].append('All 16 sidebars fit the active page and keep consecutive controls together without stretch gaps')
-            report.update(ok=True,layout_only=True,previous_backend_evidence='af8bb75; inference code unchanged')
+            editor=window.image_edit_studio;window.studio_tabs.setCurrentWidget(editor);app.processEvents()
+            from image_edit_widgets import ProgressivePrompt
+            assert isinstance(editor.prompt,ProgressivePrompt)
+            editor.prompt.clear();assert editor.prompt.toPlainText()=='' and editor.prompt.ghost_fraction()>0
+            editor.prompt.setPlainText('Correct the hat.');assert editor.prompt.ghost_fraction()>0
+            assert editor.prompt.toPlainText()=='Correct the hat.'
+            from PySide6.QtWidgets import QFileDialog
+            from unittest.mock import patch
+            metadata_before=editor.save_metadata.isChecked();prompt_file=destination/'manual-prompt.json'
+            with patch.object(QFileDialog,'getSaveFileName',return_value=(str(prompt_file),'JSON')):editor.save_prompt_json()
+            assert json.loads(prompt_file.read_text(encoding='utf-8'))['prompt']=='Correct the hat.'
+            assert editor.save_metadata.isChecked()==metadata_before
+            assert editor.edit_source_action.height()>=40 and editor.edit_intent.height()>=40
+            from image_edit_operations import protected_composite
+            from PIL import Image
+            source=destination/'region-source.png';proposal=destination/'region-proposal.png';mask=destination/'region-mask.png'
+            Image.new('RGB',(64,64),'red').save(source);Image.new('RGB',(64,64),'blue').save(proposal)
+            selection=Image.new('L',(64,64));selection.paste(255,(0,0,16,16));selection.save(mask)
+            protected,_=protected_composite(source,proposal,mask)
+            assert protected.getpixel((2,2))==(0,0,255) and protected.getpixel((40,40))==(255,0,0)
+            report['checks'].append('Native edit workflow, progressive non-submitted guidance, separate manual JSON export and protected-region compositor work in the frozen runtime')
+            report.update(ok=True,layout_only=True,previous_backend_evidence='af8bb75 unchanged SD/FLUX; 19258af actual Mage; protected composite verified separately')
             window.close()
             return 0
         window.close()

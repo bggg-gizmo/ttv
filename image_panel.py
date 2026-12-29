@@ -79,7 +79,7 @@ class ImageStudio(QScrollArea):
         self.status = QLabel("Local CPU model: " + ("ready" if image_ready() else "setup required"))
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
-        self.install = QPushButton("Install / repair local image model")
+        self.install = QPushButton("Install / repair model")
         self.install.clicked.connect(self.install_model)
         layout.addWidget(self.install)
         self.mode = QComboBox()
@@ -124,6 +124,8 @@ class ImageStudio(QScrollArea):
         self.style_pick = _pick("Art style", ART_STYLES, "No style")
         self.mix_pick = _pick("Style mixing", MIX_STYLES, "Not mix")
         self.shape_pick = _pick("Shape", SHAPES, "Square 512x512")
+        self.shape_pick.insertItem(1,'Match source proportions','__source__')
+        if default_mode=='edit':self.shape_pick.setCurrentIndex(1)
         layout.addLayout(style_row)
         # Photographic dials. Every one defaults to "none": nothing is appended to
         # the user's prompt unless they choose it, and a choice that merely repeats
@@ -150,15 +152,14 @@ class ImageStudio(QScrollArea):
         model_row.addWidget(model_pick)
         layout.addLayout(model_row)
         self.pipeline_pick = QComboBox()
-        self.pipeline_pick.addItem("Installed image pipelines / custom folder above", "")
-        from studio_models import catalogue
-        for model in (self.window().local_studio.catalogue()["models"] if hasattr(self.window(),"local_studio") else catalogue()):
-            if model["kind"] == "image" and model["installed"]:
-                self.pipeline_pick.addItem(model["name"], model["id"])
+        self.populate_model_choices()
+        self.pipeline_pick.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.pipeline_pick.setMinimumContentsLength(18);self.pipeline_pick.view().setMinimumWidth(560)
         self.pipeline_pick.currentIndexChanged.connect(self.choose_pipeline)
         layout.addWidget(self.pipeline_pick)
         self.selected_model = QLabel("Selected model: DreamShaper 8 (default)")
         layout.addWidget(self.selected_model)
+        self.model_role=QLabel();self.model_role.setWordWrap(True);layout.addWidget(self.model_role)
         self.lora = QLineEdit(saved.get("image_lora", ""))
         self.lora.setPlaceholderText("Optional local SD 1.5 LoRA .safetensors")
         lora_pick = QPushButton("Choose LoRA…")
@@ -240,8 +241,21 @@ class ImageStudio(QScrollArea):
         layout.addWidget(self.preview)
         self.history=QListWidget();self.history.setMaximumHeight(95);self.history.currentItemChanged.connect(self.select_history);layout.addWidget(self.history)
         layout.addWidget(QLabel("Describe the result you want"))
-        self.prompt = QTextEdit()
-        self.prompt.setPlaceholderText("For example: turn this portrait into a watercolor illustration")
+        from image_edit_widgets import ProgressivePrompt,EDIT_EXAMPLES
+        self.edit_workflow=QWidget();flow=QVBoxLayout(self.edit_workflow);flow.setContentsMargins(0,0,0,0)
+        self.edit_workflow.setMinimumHeight(96)
+        tools=QHBoxLayout();self.edit_source_action=QPushButton('1 · Choose image…');self.edit_source_action.clicked.connect(self.choose_source);tools.addWidget(self.edit_source_action)
+        self.edit_intent=QComboBox()
+        for key,(name,example) in EDIT_EXAMPLES.items():self.edit_intent.addItem(name,key)
+        tools.addWidget(QLabel('2 · Edit type'));tools.addWidget(self.edit_intent,1)
+        self.edit_region_action=QPushButton('Paint edit area…');self.edit_region_action.clicked.connect(self.paint_mask);tools.addWidget(self.edit_region_action)
+        for control in (self.edit_source_action,self.edit_region_action,self.edit_intent):control.setMinimumHeight(40)
+        self.edit_source_action.setMinimumWidth(170);self.edit_region_action.setMinimumWidth(155)
+        flow.addLayout(tools);self.edit_help=QLabel();self.edit_help.setWordWrap(True);flow.addWidget(self.edit_help)
+        self.edit_workflow.setVisible(self.workflow_id=='image-edit');layout.addWidget(self.edit_workflow)
+        self.prompt = ProgressivePrompt() if self.workflow_id=='image-edit' or default_mode=='edit' else QTextEdit()
+        if isinstance(self.prompt,ProgressivePrompt):self.prompt.set_example(EDIT_EXAMPLES['describe'][1])
+        else:self.prompt.setPlaceholderText('For example: turn this portrait into a watercolor illustration')
         self.prompt.setMaximumHeight(110)
         layout.addWidget(self.prompt)
         self.check_prompt = QPushButton("Check prompt…")
@@ -249,6 +263,7 @@ class ImageStudio(QScrollArea):
         self.check_prompt.setToolTip("Flag wording this model tends to misread. Nothing is changed unless you accept it.")
         self.check_prompt.clicked.connect(self.review_prompt)
         layout.addWidget(self.check_prompt)
+        self.save_prompt_button=QPushButton('Save prompt JSON…');self.save_prompt_button.clicked.connect(self.save_prompt_json);layout.addWidget(self.save_prompt_button)
         self.negative = QLineEdit()
         self.negative.setPlaceholderText("Optional negative prompt")
         layout.addWidget(self.negative)
@@ -393,8 +408,13 @@ class ImageStudio(QScrollArea):
         if options.get('scheduler'):self.scheduler=options['scheduler']
         self.option_combos={key:getattr(self,key+'_pick') for key in ('shape','shot','color','effect','style','mix','photo','camera','film','light')}
         for key,field in self.option_combos.items():
-            index=field.findData(options.get(key))
+            value=options.get(key)
+            if key=='shape' and default_mode=='edit' and value=='':value='__source__'
+            index=field.findData(value)
             if index>=0:field.setCurrentIndex(index)
+        self.edit_intent.setCurrentIndex(max(0,self.edit_intent.findData(options.get('edit_intent','describe'))))
+        self.edit_intent.currentIndexChanged.connect(self.apply_edit_intent)
+        self.apply_edit_intent(configure=False)
         self.mode_changed()
         self.draft_timer=QTimer(self);self.draft_timer.setSingleShot(True);self.draft_timer.timeout.connect(self.save_draft)
         def schedule(*_):self.draft_timer.start(400)
@@ -402,6 +422,7 @@ class ImageStudio(QScrollArea):
         for field in (self.prompt,self.negative,self.model_dir,self.lora,self.mask_path):field.textChanged.connect(schedule)
         for field in (self.mode,self.look,self.sampler_pick,*self.option_combos.values()):field.currentIndexChanged.connect(schedule)
         self.custom_dimensions.toggled.connect(schedule);self.save_metadata.toggled.connect(schedule)
+        self.custom_dimensions.toggled.connect(self.mode_changed);self.shape_pick.currentIndexChanged.connect(self.mode_changed)
         self.save_intermediates.toggled.connect(schedule)
         self.preserve_subject.toggled.connect(schedule)
         self.extra_adapters.changed.connect(schedule)
@@ -463,7 +484,7 @@ class ImageStudio(QScrollArea):
             workflows[self.workflow_id]=dict(prompt=self.prompt.toPlainText(),negative=self.negative.text(),look=self.look.currentText(),
                 model_dir=self.model_dir.text().strip(),lora=self.lora.text().strip(),adapters=self.extra_adapters.draft_entries(),mode=self.mode.currentData(),
                 scheduler=getattr(self,'scheduler','dpmpp2m'),mask=self.mask_path.text(),source=str(self.source) if self.source else '',
-                custom_dimensions=self.custom_dimensions.isChecked(),save_metadata=self.save_metadata.isChecked(),save_intermediates=self.save_intermediates.isChecked(),preserve_subject=self.preserve_subject.isChecked(),
+                custom_dimensions=self.custom_dimensions.isChecked(),save_metadata=self.save_metadata.isChecked(),save_intermediates=self.save_intermediates.isChecked(),preserve_subject=self.preserve_subject.isChecked(),edit_intent=self.edit_intent.currentData(),
                 **{key:field.currentData() for key,field in getattr(self,'option_combos',{}).items()},
                 **{key:field.value() for key,field in getattr(self,'option_fields',{}).items()})
             if hasattr(self,'workspace_splitter'):workflows[self.workflow_id]['workspace_sizes']=self.workspace_splitter.sizes()
@@ -503,7 +524,39 @@ class ImageStudio(QScrollArea):
 
     def dimensions(self):
         from style_library import shape
+        if not self.custom_dimensions.isChecked() and self.shape_pick.currentData()=='__source__' and self.source:
+            from image_edit_operations import source_dimensions
+            return source_dimensions(self.source)
         return (self.width_px.value(),self.height_px.value()) if self.custom_dimensions.isChecked() else shape(self.shape_pick.currentData())
+
+    def apply_edit_intent(self,*_,configure=True):
+        from image_edit_widgets import EDIT_EXAMPLES
+        intent=self.edit_intent.currentData() or 'describe'
+        if hasattr(self.prompt,'set_example'):self.prompt.set_example(EDIT_EXAMPLES[intent][1])
+        region=intent=='region';self.edit_region_action.setVisible(region)
+        self.edit_help.setText('Paint white over the old and intended new object area; black areas stay protected. Then describe the correction.' if region else ('Use a wide/full-body instruction, describe clothing and props, and keep head and feet inside the frame.' if intent=='fullbody' else 'Choose your model, then describe the change below. Faint examples are guidance only and are never submitted.'))
+        if configure and self.workflow_id=='image-edit' and hasattr(self,'mode'):
+            self.mode.setCurrentIndex(self.mode.findData('masked' if region else 'edit'))
+            self.preserve_subject.setChecked(intent!='fullbody')
+            if intent=='fullbody':
+                self.custom_dimensions.setChecked(True);self.width_px.setValue(768);self.height_px.setValue(1024)
+
+    def save_prompt_json(self):
+        from image_edit_operations import export_prompt
+        from output_paths import default_target
+        from ttv_core import read_settings
+        if not self.prompt.toPlainText().strip():
+            QMessageBox.information(self,'Write a prompt','Type your own instructions before saving a prompt.');return
+        path,_=QFileDialog.getSaveFileName(self,'Save current prompt as JSON',str(default_target('image','TTV-prompt-'+datetime.now().strftime('%Y%m%d-%H%M%S')+'.json',read_settings().get('output_root'))),'JSON (*.json)')
+        if not path:return
+        if not Path(path).suffix:path+='.json'
+        try:
+            parameters=dict(model=self.pipeline_pick.currentData(),mode=self.mode.currentData(),seed=self.seed.value(),
+                steps=self.steps.value(),guidance=self.guidance.value(),dimensions=self.dimensions(),preserve_subject=self.preserve_subject.isChecked(),
+                styles={key:field.currentData() for key,field in self.option_combos.items()})
+            export_prompt(path,self.prompt.toPlainText(),self.negative.text(),parameters)
+            self.status.setText('Prompt JSON saved: '+path+' · automatic image metadata settings unchanged')
+        except (OSError,ValueError) as error:QMessageBox.warning(self,'Prompt save failed',str(error))
 
     def set_sampler(self):self.scheduler=self.sampler_pick.currentData() or 'dpmpp2m'
     def sync_sampler(self,*_):
@@ -635,14 +688,30 @@ class ImageStudio(QScrollArea):
             item=QListWidgetItem(embedding["token"]);item.setData(Qt.ItemDataRole.UserRole,embedding)
             item.setFlags(item.flags()|Qt.ItemFlag.ItemIsUserCheckable);item.setCheckState(Qt.CheckState.Checked if embedding['token'] in checked else Qt.CheckState.Unchecked);self.embedding_pick.addItem(item)
 
+    def populate_model_choices(self):
+        from studio_models import catalogue
+        from image_model_status import role,status
+        models=self.window().local_studio.catalogue()['models'] if hasattr(self.window(),'local_studio') else catalogue()
+        self.pipeline_pick.addItem('Choose an image model / custom folder','')
+        groups={}
+        for model in models:
+            if model['kind']=='image':groups.setdefault(role(model),[]).append(model)
+        order=['Instruction / reference editors','Masked inpainting models','Conventional image-to-image / generation']
+        for group in order:
+            if group not in groups:continue
+            self.pipeline_pick.addItem(group,None);self.pipeline_pick.model().item(self.pipeline_pick.count()-1).setEnabled(False)
+            for model in sorted(groups[group],key=lambda m:(m['id']!='mage-flow-edit-turbo-q6',m['name'])):
+                label=model['name']+(' · recommended' if model['id']=='mage-flow-edit-turbo-q6' else '')
+                if not model['installed']:label+=' · not installed'
+                self.pipeline_pick.addItem(label,model['id'])
+                self.pipeline_pick.setItemData(self.pipeline_pick.count()-1,role(model)+'\n'+status(model),Qt.ItemDataRole.ToolTipRole)
+
     def refresh_models(self):
         if self.job is not None:return
         self.refresh_embeddings()
         from studio_models import catalogue
         previous=self.pipeline_pick.currentData();self.pipeline_pick.blockSignals(True);self.pipeline_pick.clear()
-        self.pipeline_pick.addItem("Installed pipelines / custom folder above","")
-        for model in (self.window().local_studio.catalogue()["models"] if hasattr(self.window(),"local_studio") else catalogue()):
-            if model["kind"]=="image" and model["installed"]:self.pipeline_pick.addItem(model["name"],model["id"])
+        self.populate_model_choices()
         found=self.pipeline_pick.findData(previous)
         if found>=0:self.pipeline_pick.setCurrentIndex(found)
         self.pipeline_pick.blockSignals(False)
@@ -754,6 +823,7 @@ class ImageStudio(QScrollArea):
         native_edit=cap.get('native_edit',False)
         flux=cap['family']=='flux2-klein-4b' or native_edit
         self.preserve_subject.setVisible(mode=='edit' and native_edit)
+        self.size.setEnabled(not self.custom_dimensions.isChecked() and self.shape_pick.currentData()!='__source__')
         shows_source = mode in ("edit", "masked", "outpaint", "unremember")
         self.pick.setVisible(shows_source)
         self.filename.setVisible(shows_source)
@@ -767,7 +837,7 @@ class ImageStudio(QScrollArea):
         self.unmem_method.setVisible(mode == "unremember")
         self.unmem_depth.setEnabled(mode == "unremember")
         self.mask_path.setVisible(mode=='masked');self.mask_button.setVisible(mode=='masked');self.mask_blur.setVisible(mode in ('masked','outpaint'))
-        self.outpaint_controls.setVisible(mode=='outpaint');self.outpaint_controls.setEnabled(cap['mask'])
+        self.outpaint_controls.setVisible(mode=='outpaint');self.outpaint_controls.setEnabled(cap.get('outpaint',cap['mask']))
         self.mask_button.setEnabled(cap['mask']);self.mask_blur.setEnabled(cap['mask'])
         self.paint_mask_button.setVisible(mode=='masked');self.paint_mask_button.setEnabled(cap['mask'])
         self.guidance.setEnabled(cap['guidance']);self.look.setEnabled(cap['scheduler'])
@@ -779,22 +849,34 @@ class ImageStudio(QScrollArea):
         self.steps.setEnabled(cap['steps']);self.steps.setRange(cap['step_min'],cap['step_max'])
         self.lora.setEnabled(cap['lora']);self.adapter_pick.setEnabled(cap['lora']);self.lora_scale.setEnabled(cap['lora']);self.embedding_pick.setEnabled(cap['embeddings'])
         self.lora_file_button.setEnabled(cap['lora'])
+        self.lora_file_button.setVisible(cap['lora'])
         self.extra_adapters.setEnabled(cap['lora'] and mode!='unremember')
         if not cap['steps']:self.steps.setValue(4)
         self.capability_info.setText(f"{cap['backend']}\n{cap['family']} · {cap['quantization']}\nRevision: {cap['revision']}")
+        from studio_models import MODELS,installed
+        from image_model_status import role,status
+        identifier=self.pipeline_pick.currentData()
+        entry=dict(id=identifier,**MODELS[identifier],installed=installed(identifier)) if identifier in MODELS else dict(id=identifier,kind='image',family=cap['family'],installed=image_ready(self.model_dir.text() or None))
+        category=role(entry)
+        short_category={'Instruction / reference editors':'Instruction editor','Masked inpainting models':'Inpainting model','Conventional image-to-image / generation':'Conventional img2img'}.get(category,category)
+        self.model_role.setText(short_category+'\n'+status(entry).replace(' · ','\n'))
+        self.model_role.setToolTip(category+'\n'+status(entry))
         if not cap['lora']:self.capability_info.setText(self.capability_info.text()+'\nSD 1.5 adapters are unavailable here; disabled selections are not applied.')
         if native_edit:
-            self.capability_info.setText(self.capability_info.text()+'\nReference-conditioned editor · experimental quality and unfiltered status. Strength and SD masks are not used.')
-        unsupported=cap['family']=='unsupported' or (mode in ('masked','outpaint') and not cap['mask']) or (mode=='unremember' and (flux or not cap['text'])) or (mode=='text' and not cap['text']) or (mode=='edit' and not cap['edit'])
-        self.render.setEnabled(not unsupported and self.job is None)
+            self.capability_info.setText(self.capability_info.text()+'\nSelected-area edits protect pixels outside the mask using a source-conditioned proposal. Unfiltered status remains unverified.')
+        unsupported=cap['family']=='unsupported' or (mode=='masked' and not cap['mask']) or (mode=='outpaint' and not cap.get('outpaint',cap['mask'])) or (mode=='unremember' and (flux or not cap['text'])) or (mode=='text' and not cap['text']) or (mode=='edit' and not cap['edit'])
+        self.render.setEnabled(not unsupported and self.job is None and entry['installed'])
         if unsupported:self.capability_info.setText(self.capability_info.text()+('\nThis instruction editor requires Edit image mode and a source image.' if native_edit else ('\nThis dedicated inpainting model requires a source and mask, or canvas expansion.' if not cap['text'] else '\nSelect a compatible SD 1.5 model for this workflow.')))
+        if self.workflow_id=='image-edit':
+            self.capability_info.setToolTip(self.capability_info.text())
+            self.capability_info.setText('CPU · '+cap['quantization']+('\nProtected-area editing' if native_edit else '')+('\nChoose a compatible mode' if unsupported else ''))
         if mode == "unremember":
             # One frame per denoising step, so few steps read as corruption: keep it dense and slow.
             if self.steps.value() < 10:
                 self.steps.setValue(20)
             if self.fps.value() > 4:
                 self.fps.setValue(3)
-        self.render.setText("Generate unremembering GIF…" if mode == "unremember" else "Generate image…")
+        self.render.setText("Generate unremembering GIF…" if mode == "unremember" else ('4 · Create edit…' if self.workflow_id=='image-edit' else 'Generate image…'))
         self.sync_sampler()
         self.refresh_sidebar_layout()
 
@@ -825,6 +907,9 @@ class ImageStudio(QScrollArea):
             self.source = Path(name)
             self.filename.setText(name)
             self.show_preview(self.source)
+            if self.workflow_id=='image-edit':
+                width,height=self.dimensions() or (self.size.currentData(),self.size.currentData())
+                self.edit_help.setText(self.edit_help.text().split(' Output:')[0]+f' Output: {width} × {height}.')
             self.save_draft()
 
     def show_preview(self, path):
@@ -842,11 +927,12 @@ class ImageStudio(QScrollArea):
         self.workspace_splitter=QSplitter(Qt.Orientation.Vertical);self.workspace_splitter.setObjectName('imageWorkspaceSplitter')
         self.workspace_splitter.setChildrenCollapsible(False);self.workspace_splitter.setHandleWidth(8)
         self.workspace_splitter.setStyleSheet('QSplitter#imageWorkspaceSplitter::handle:vertical { background: #3A284D; border-top: 2px solid #100D17; border-bottom: 2px solid #100D17; }')
-        composer=QWidget();form=QVBoxLayout(composer);form.setContentsMargins(0,0,0,0);form.addWidget(QLabel('Prompt'))
+        composer=QWidget();form=QVBoxLayout(composer);form.setContentsMargins(0,0,0,0);form.addWidget(QLabel('3 · Describe your edit' if self.workflow_id=='image-edit' else 'Prompt'))
         self.prompt.setMaximumHeight(16777215);self.prompt.setMinimumHeight(60);form.addWidget(self.prompt,1);form.addWidget(self.negative)
+        if self.workflow_id=='image-edit':form.insertWidget(0,self.edit_workflow)
         actions=QHBoxLayout()
-        for button in (self.render,self.check_prompt,self.cancel):actions.addWidget(button)
-        form.addLayout(actions);composer.setMinimumHeight(155)
+        for button in (self.render,self.check_prompt,self.save_prompt_button,self.cancel):actions.addWidget(button)
+        form.addLayout(actions);composer.setMinimumHeight(300 if self.workflow_id=='image-edit' else 155)
         preview=QWidget();viewer=QVBoxLayout(preview);viewer.setContentsMargins(0,0,0,0);viewer.addWidget(QLabel('Image preview'))
         self.preview.setMinimumHeight(70);self.preview.setMinimumWidth(0);self.preview.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Ignored)
         viewer.addWidget(self.preview,1);viewer.addWidget(self.persona_button);preview.setMinimumHeight(125)
@@ -922,7 +1008,7 @@ class ImageStudio(QScrollArea):
         if mode=='masked':
             from image_capabilities import describe
             if not self.mask_path.text() or not describe(self.pipeline_pick.currentData(),self.model_dir.text() or None)['mask']:
-                QMessageBox.information(self,'Mask setup required','Choose a compatible SD 1.5 model and an edit mask.');return
+                QMessageBox.information(self,'Mask setup required','Choose an inpainting model or instruction editor, then paint an edit area.');return
         if mode == "unremember":
             from output_paths import default_target
             default = "TTV-unremember-" + datetime.now().strftime("%Y%m%d-%H%M%S") + ".gif"

@@ -1,5 +1,69 @@
 # TTV development checkpoint — active, not a release
 
+## Current owner decisions and queued alternatives
+
+Always present outputs for the owner's judgment; the assistant must not accept
+or reject creative results on the owner's behalf. Owner says the Mage full-body
+result needs much work. It remains saved and technically verified, distinct from
+quality acceptance. Owner also notes residual hair through the improved straw hat.
+
+The independent LongCat refinement is running under journal
+`bce5ed217aaa491c9f04d4987a878042`. A Kontext full-body comparison is durably queued
+behind it under `820d14c9406040f88925cf237f6962e6`; private worker
+`.private/run_kontext_fullbody.py` waits for the LongCat process rather than
+starting another heavy render concurrently. It uses the approved shirtless input,
+explicit normal-proportion instructions and permits requested framing changes.
+Private live status is `.private/kontext-fullbody-status.json` once started.
+All exact prompts remain in `.private/instruction-edit-requests/` and are saved
+as explicit `.prompt.txt` deliverables beside their respective outputs.
+
+Human-flow source fixes are complete and targeted tests pass, including protected
+pixel compositing, progressive non-submitted guidance, independent manual JSON,
+source proportions, native recipe controls, and durable queue claims. Empty masks
+are rejected before expensive inference. New receipts:
+`b84754ed71b643e98cf86a44a6ef617d` (2 changed-path tests), alongside the earlier
+11 / 8 focused integration results. Source/UI delivery is being staged without
+overwriting an executable used by active model workers. Whole-studio acceptance
+is still pending owner inspection of the remaining results and explicit decision.
+
+## New owner work — source implementation and independent render queue
+
+Human controls are implemented and source-tested: progressive ghost guidance
+outside the submitted prompt, role-grouped model choices with separate installed /
+CPU-execution evidence, explicit manual prompt JSON, source-aspect matching,
+selected-area protected compositing, and a full-body/camera-pullback recipe.
+Existing controls and metadata-off default remain. Full revision/compatibility
+information stays available in tooltips; common actions remain in the main tab.
+
+Independent private workers / exact durable IDs:
+
+- Hat-only repair `c91eab3ee76f4e419b990d125580ccc6`: completed. Owner says placement
+  significantly improved but stray hair still crosses the hat; not accepted yet.
+- Full-body swim-trunks/surfboard `421b11c950e84551b3aa489610c2d494`: running after
+  the hat repair; 768x1024, Mage, four steps, exact prompt beside the output.
+- LongCat hat/hair refinement `bce5ed217aaa491c9f04d4987a878042`: durably queued
+  behind the full-body process. Uses the improved hat result, 40 steps, CFG 4.5,
+  and protected-region compositing. This changes architecture rather than repeating
+  an identical unsuccessful Mage attempt. Do not launch a competing heavy render.
+
+Private live files: `.private/hat-fullbody-status.json`,
+`.private/hat-hair-refinement-status.json` (appears when dependency finishes),
+`.private/hat-fullbody-queue.json`, `.private/hat-hair-refinement-queue.json`.
+Workers `.private/run_hat_fullbody_queue.py` and
+`.private/run_longcat_hat_refinement.py` run independently with hidden windows
+and file logs. Keep originals/approved outputs/private prompts out of public Git.
+Targets are under `G:/TTV/OUTPUTS/image/edit-acceptance/`:
+`mage-hat-fix-1.png`, `mage-fullbody-surfboard-1.png`,
+`longcat-hat-hair-refinement-1.png`, with exact `.prompt.txt` files alongside.
+Private source preview copies are under `.private/previews/`.
+
+Queued commands now have real durable QUEUED records, digest-bound atomic claiming
+and the same journal ID throughout execution. Focused changed-journal tests passed;
+existing success/failure/timeout persistence checks passed because that method changed.
+Current new-code receipts: 191860072876475fa0ee872daf3e3b83 and
+ce269fc8c29e45d0a1c1df9a1d6f9fb6. No prior successful model acquisition or inference
+was repeated. USB remains 19258af until safe delivery of the new source build.
+
 ## Latest owner directive — hat-only repair, full-body view and human workflow
 
 Authoritative additive request: OWNER_PRIORITY_DIRECTIVE_2026-12-30.md (read all

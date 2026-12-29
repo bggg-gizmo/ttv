@@ -383,7 +383,10 @@ class ModelsPane(NativePane):
     def refresh(self):
         self.list.clear()
         for model in self.service.catalogue()["models"]:
-            item=QListWidgetItem(f"{'Installed' if model['installed'] else 'Available'} · {model['name']} · {model['gib']} GiB")
+            from image_model_status import role,status
+            state=status(model) if model['kind']=='image' else ('Installed' if model['installed'] else 'Available')
+            item=QListWidgetItem(f"{state} · {model['name']} · {model['gib']} GiB")
+            item.setToolTip(role(model)+'\n'+state)
             item.setData(Qt.ItemDataRole.UserRole,model);self.list.addItem(item)
     def install(self):
         item=self.list.currentItem()

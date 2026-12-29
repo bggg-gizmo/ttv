@@ -15,7 +15,7 @@ def describe(identifier, folder=None):
         return dict(id=edit_id,family=spec['family'],name=spec['name'],revision=item.get('revision','pinned acquisition manifest'),
             quantization={'mage-flow-edit':'Q6_K / Q4 VL encoder','longcat-image-edit':'Q4_K_M / Q3 VL encoder','flux1-kontext':'Q2_K / Q4 T5 encoder'}[spec['family']],
             backend='stable-diffusion.cpp CPU · experimental instruction editing',
-            mask=False,lora=False,embeddings=False,text=False,edit=True,strength=False,image_guidance=False,
+            mask=True,outpaint=False,mask_method='Reference-conditioned proposal with protected-region compositing',lora=False,embeddings=False,text=False,edit=True,strength=False,image_guidance=False,
             steps=not mage,guidance=not mage,scheduler=False,step_min=4 if mage else 1,step_max=4 if mage else 60,
             native_edit=True,negative=spec['family']=='longcat-image-edit',previews=False)
     if folder and (Path(folder)/'flux-model.json').is_file():
