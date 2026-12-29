@@ -1,5 +1,98 @@
 # TTV development checkpoint — active, not a release
 
+## Latest owner directive — hat-only repair, full-body view and human workflow
+
+Authoritative additive request: OWNER_PRIORITY_DIRECTIVE_2026-12-30.md (read all
+188 lines). Cooldown guard and all three preceding renders completed successfully;
+all model downloads and native registration completed. Owner approves background,
+shirtless result and Hawaiian shirt, but REJECTS the straw hat placement. Preserve
+the rest of that approved image while fixing the hat. Also generate a full-body
+swim-trunks/surfboard beach view from the approved shirtless image. Supply the exact
+prompts. Keep every approved output/original untouched and private.
+
+Image to Image acceptance is still OPEN. Add progressive ghost example guidance,
+clear model roles plus installed/inference status, a separate optional manual
+prompt-JSON save action and an easy human workflow for selected-area editing and
+camera-pullback/full-body edits. Finish pending CMD development packaging after
+new renders, with runtime/icon/rollback preservation and focused changed-path QA.
+
+Revised order AFTER explicit Image to Image acceptance: Agentic AI and Coding /
+GGUF Chat, then Text to Video, then remaining workstreams; Photo Retouch last or
+its remaining expansion roadmapped only under the new owner authorization. Do not
+move to Photo Retouch next. Existing agent/chat/performance additions are preserved
+verbatim in the new directive; no original requirements or IDs are deleted.
+
+## Cooldown handoff — leave the workers running
+
+Latest source pushed: `df58654` (plus this documentation checkpoint). USB executable:
+`19258af`; accepted sidebar build `06f938c` is preserved under Old_Builds.
+No running render or download was terminated. The second requested image is
+**already executing**, not merely planned. A separate hidden completion guard
+was launched outside the Codex tool's output stream; it uses kernel process
+waits and writes its own status/receipts without another Codex turn.
+
+| Work | Exact journal ID | Observed state |
+| --- | --- | --- |
+| Mage original background example | `01027c06729148dea1a6e38b8510c3fb` | SUCCEEDED; background owner-approved |
+| Requested shirtless variant | `2a57927d39ff4b1fa4f888a0d25ca329` | SUCCEEDED; owner explicitly approved |
+| Requested Hawaiian shirt + straw hat | `0de4225b600c4bc1b516992130568a60` | RUNNING; native child PID 15724 at handoff |
+| All 11 model components | `f09e04ec282f46339bff1919a97bd6e7` | SUCCEEDED; all three stacks registered |
+| Standalone completion guard | `1ddb9d4c9c74456cbfa64ac23f87d0ef` | RUNNING; actual worker PID 17276 |
+
+Operator output paths (current USB letter G:, not baked into peer settings):
+
+- `G:\TTV\OUTPUTS\image\edit-acceptance\mage-beach-shirtless-portrait-a.png`
+- `G:\TTV\OUTPUTS\image\edit-acceptance\mage-beach-hawaiian-portrait-a.png`
+- Per-case physical reports: `G:\TTV\verification\instruction-edit\<case>\instruction-edit-verification.json`.
+- Complete asset receipt: `G:\TTV\app\engines\image-studio\edit-models\MODEL-ASSETS.json`.
+- Private live completion status: `.private/image-edit-unattended-status.json`.
+- Private completion guard: `.private/finish_image_edit_jobs.py`; logs are
+  `.private/image-edit-guard.stdout.log` and `.private/image-edit-guard.stderr.log`.
+- Private render queue driver: `.private/run_requested_beach_variants.py`;
+  requests are under `.private/instruction-edit-requests/`.
+- Private previews appear under `.private/previews/`, including the Hawaiian
+  result when it finishes. Never commit these inputs, prompts, reports or images.
+
+Acquisition is complete: 22,589,263,632 bytes / 21.04 GiB across 11 components;
+all publisher hashes passed, all three native selections are discoverable, and
+USB free space was 10.31 GiB after registration. No duplicate weight scans are
+needed. Pinned cards and MIT/Apache/FLUX notices are retained. LongCat/Kontext
+real inference and unfiltered-status verification remain open; installed assets
+and source command tests do not close those gates.
+
+### Owner decision must come first next session
+
+The owner approved the background and shirtless outputs. Hawaiian-shirt/straw-hat
+inspection is pending. The owner intends to accept Image to Image for initial
+release standards and authorize remaining expansion on its post-release roadmap
+**if both requested images meet expectations**. That exception is not active yet.
+Do not close Image to Image, defer its remaining requirements or move to Photo
+Retouch until the owner gives the actual acceptance/authorization. Preserve the
+1,032-entry registry, accepted audio and Image Studio's existing roadmap exception.
+If accepted, record the precise gate/roadmap authorization, finish delivery below
+and proceed to Photo Retouch. If not, continue the specified Image to Image fixes.
+
+### Pending delivery; avoid repeating completed inference
+
+Current USB is 19258af. Later committed source fixes still need a development
+rebuild: custom step/guidance and checked-embedding preservation on discovery
+refresh; honest asset-only installation status; pinned license-notice bundling;
+exclusive resumable-download writer lock; ANSI-clean progress; exact-byte notice
+Git attributes; content-verified copying of manifests/notices even at equal size.
+Wait until the current Hawaiian render/guard has finished before touching the EXE.
+Preserve 19258af rollback and its source ZIP. Use the established CMD build,
+existing BGGG icon and `--reuse-runtime`, then the dedicated `--ttv-layout-check`.
+Reuse successful Mage photo and af8bb75 backend evidence; do not repeat unchanged
+inference, benchmarks or comprehensive regression campaigns. Review only new or
+changed delivery behavior. No final release copy/Actions are authorized.
+
+Other still-open Image to Image work includes specialist assets/conditioning,
+LongCat/Kontext runtime quality, unfiltered choices, the wider recorded scene
+matrix and workflow refinements. Automatic source-aspect matching is not yet
+wired; the accepted portrait examples explicitly use 512x768. Only owner/team
+acceptance can authorize the remaining Image to Image roadmap. Global release,
+privacy/peer install, companion and other-tab requirements remain binding.
+
 ## Actual frozen Mage photo edit — owner approved background
 
 The native 19258af USB executable selected Mage's exact complete stack and

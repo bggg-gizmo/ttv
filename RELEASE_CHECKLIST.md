@@ -1,6 +1,6 @@
 # TTV release checklist (living acceptance record)
 
-**Current delivered milestone:** Image Studio's owner-approved correction is now on USB in development build `06f938c`; its dedicated layout-only check passed. The initial Image Studio gate is accepted, with remaining expansion on the authorized post-release roadmap. Image to Image is primary. Mage and LongCat stacks are downloaded/hash-verified; Kontext acquisition is running. Frozen Mage real-photo editing passed in 454.5 seconds at 3.88 GiB native-process peak RAM, and the owner approved its background replacement. Requested follow-up variants and the remaining model runtime/quality gates are in progress. See [spacing evidence](docs/benchmarks/spacing-layout-06f938c.json). This supersedes older source-only/sidebar-pending wording below; no final release is claimed.
+**Current delivered milestone:** Image Studio's owner-approved correction is now on USB in development build `06f938c`; its dedicated layout-only check passed. The initial Image Studio gate is accepted, with remaining expansion on the authorized post-release roadmap. Image to Image is primary. All three candidate stacks are downloaded/hash-verified and registered (11 components, 21.04 GiB). Frozen Mage real-photo editing passed in 454.5 seconds at 3.88 GiB native-process peak RAM, and the owner approved its background replacement. The shirtless follow-up is owner-approved; the Hawaiian-shirt/straw-hat render is already running under a standalone completion guard. Full Image to Image acceptance awaits owner inspection; other model runtime/quality gates remain open. See [spacing evidence](docs/benchmarks/spacing-layout-06f938c.json). This supersedes older source-only/sidebar-pending wording below; no final release is claimed.
 
 - [x] Image Studio initial acceptance gate: approved corrected USB executable delivered; layout-only check passed; existing af8bb75 backend evidence reused. Authorized remaining expansion stays on the Image Studio roadmap.
 
@@ -15,7 +15,7 @@ evidence below are preserved.
   instructions. Latest sidebar source layout visually approved; packaging pending.
 - [x] Pin three complete dedicated edit stacks and all 11 components; read-only
   FAT32/storage preflight passed. Provisioning guard tests: 4 passed.
-- [ ] Download/hash-verify actual candidate weights and complete license notices.
+- [x] Acquire/hash-verify all 11 candidate components and retain pinned cards plus MIT/Apache/FLUX notices; final distribution review remains a separate release gate.
 - [ ] Verify genuinely unfiltered/uncensored image-edit choices; local/MIT/Apache
   alone does not establish that property. Preserve existing unrestricted models.
 - [ ] Wire exact native selection, family-specific controls and CPU backend;

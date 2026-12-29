@@ -724,13 +724,13 @@
         },
         "T05": {
           "description": "Model discovery",
-          "status": "PARTIALLY VERIFIED PACKAGED",
+          "status": "ASSETS VERIFIED; PARTIALLY VERIFIED PACKAGED",
           "evidence": [
             "docs/IMAGE_TO_IMAGE_PLAN.md",
             "assets/model_manifests/image-edit-candidates.json",
             "docs/benchmarks/instruction-mage-cpu.json"
           ],
-          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open."
+          "verification_detail": "All 11 pinned components downloaded and verified; three stacks registered. Mage native discovery and real editing verified; LongCat/Kontext real inference gates remain open."
         },
         "T06": {
           "description": "Exact model selection",
@@ -859,7 +859,20 @@
         }
       },
       "acquisition_plan": "docs/IMAGE_TO_IMAGE_PLAN.md",
-      "owner_background_example_approved": true
+      "owner_background_example_approved": true,
+      "owner_shirtless_example_approved": true,
+      "owner_acceptance": {
+        "status": "HAT REPAIR, FULL-BODY EXAMPLE AND HUMAN WORKFLOW CHANGES REQUIRED",
+        "approved": [
+          "beach background",
+          "shirtless image",
+          "Hawaiian shirt"
+        ],
+        "rejected": [
+          "straw hat placement"
+        ],
+        "next_action": "Fix only hat; generate full-body swim-trunks/surfboard scene; provide prompts; implement owner UI requirements; obtain explicit studio acceptance."
+      }
     },
     {
       "name": "Avatar Studio",
@@ -2518,5 +2531,7 @@
     "M86",
     "M87",
     "M88"
-  ]
+  ],
+  "next_workstream_after_acceptance": "Agentic AI and Coding including GGUF Chat",
+  "owner_priority_directive": "docs/OWNER_PRIORITY_DIRECTIVE_2026-12-30.md"
 }

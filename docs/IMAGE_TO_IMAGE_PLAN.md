@@ -1,6 +1,6 @@
 # Image to Image — execution plan and next-round handoff
 
-**Current delivered milestone:** Image Studio's owner-approved correction is now on USB in development build `06f938c`; its dedicated layout-only check passed. The initial Image Studio gate is accepted, with remaining expansion on the authorized post-release roadmap. Image to Image is primary. Mage and LongCat stacks are downloaded/hash-verified; Kontext acquisition is running. Frozen Mage real-photo editing passed in 454.5 seconds at 3.88 GiB native-process peak RAM, and the owner approved its background replacement. Requested follow-up variants and the remaining model runtime/quality gates are in progress. See [spacing evidence](benchmarks/spacing-layout-06f938c.json). This supersedes older source-only/sidebar-pending wording below; no final release is claimed.
+**Current delivered milestone:** Image Studio's owner-approved correction is now on USB in development build `06f938c`; its dedicated layout-only check passed. The initial Image Studio gate is accepted, with remaining expansion on the authorized post-release roadmap. Image to Image is primary. All three candidate stacks are downloaded/hash-verified and registered (11 components, 21.04 GiB). Frozen Mage real-photo editing passed in 454.5 seconds at 3.88 GiB native-process peak RAM, and the owner approved its background replacement. The shirtless follow-up is owner-approved; the Hawaiian-shirt/straw-hat render is already running under a standalone completion guard. Full Image to Image acceptance awaits owner inspection; other model runtime/quality gates remain open. See [spacing evidence](benchmarks/spacing-layout-06f938c.json). This supersedes older source-only/sidebar-pending wording below; no final release is claimed.
 
 This is the active workstream. The original checklists, master directive and
 [full Image to Image scope](IMAGE_TO_IMAGE_DIRECTIVE.md) remain authoritative.
@@ -25,8 +25,7 @@ Keep existing audio, image models, LoRAs, runtimes, settings and rollback builds
   `--ttv-layout-check` are still required to put that correction on USB; do not
   describe it as already packaged or rerun every unchanged image benchmark.
 - Current image-edit models are inadequate for the owner's examples. Gather
-  proper new editing stacks **before** another acceptance render. No weights
-  from the three new candidates below have been downloaded or tested yet.
+  proper new editing stacks **before** another acceptance render. All three candidates now have complete verified assets; Mage has a successful frozen real-photo edit. LongCat/Kontext real inference remains unverified.
 - Two private owner portraits are available for acceptance. Keep their paths in
   private local notes, preserve originals and never publish the photos, prompts,
   private screenshots or generated likenesses in Git/public release artifacts.
@@ -90,7 +89,7 @@ open through native/packaged verification and owner review.
   original requirement IDs.
 - [x] **I2I-02 — Candidate acquisition plan:** three complete stacks pinned;
   FAT32/space preflight passed; sequential resumable provisioning command ready.
-- [ ] **I2I-03 — Acquire assets:** download Mage first, then LongCat, then Kontext
+- [x] **I2I-03 — Acquire assets:** complete under journal f09e04ec282f46339bff1919a97bd6e7; all 11 components verified and all three stacks registered. Historical execution order: download Mage first, then LongCat, then Kontext
   directly onto USB. Verify every publisher hash. Preserve partial downloads for
   resume, reuse only identical components, never replace existing models.
 - [ ] **I2I-04 — Licenses:** preserve pinned cards and license files; complete
@@ -157,7 +156,7 @@ nothing. Actual provisioning needs internet once; installed inference stays loca
 Rerunning provisioning resumes partial files and verifies existing assets. Its
 `MODEL-ASSETS.json` receipt explicitly leaves inference/package verification
 false and license review open. New models are not advertised as ready in the UI
-before native integration. No model-weight download has begun in this round.
+before native integration. All 11 component downloads have now completed successfully. See the latest checkpoint for live queued-render and owner-acceptance state.
 
 **Resume prompt:** Continue Image to Image from this plan and the original
 checklists. Read the latest checkpoint and journal, preserve the current build

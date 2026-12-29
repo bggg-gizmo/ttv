@@ -19328,15 +19328,19 @@
     "next_workstream_authority": "docs/IMAGE_TO_IMAGE_DIRECTIVE.md",
     "primary_workstream": "Image to Image",
     "latest_owner_steering": "Read full contextstuff.txt; focus remaining round on durable next-round plan/docs. Acquire complete models first; prioritize genuinely unfiltered choices; preserve full original scope.",
-    "image_to_image_plan": "docs/IMAGE_TO_IMAGE_PLAN.md"
+    "image_to_image_plan": "docs/IMAGE_TO_IMAGE_PLAN.md",
+    "latest_owner_directive": "docs/OWNER_PRIORITY_DIRECTIVE_2026-12-30.md",
+    "next_workstream_after_image_to_image": "Agentic AI and Coding including GGUF Chat",
+    "subsequent_priority": "Text to Video, then remaining workstreams; Photo Retouch last or owner-authorized roadmap",
+    "image_to_image_acceptance": "Open: fix rejected hat only, generate full-body scene, include exact prompts and improve human workflow. Background, shirtless and Hawaiian shirt approved."
   },
   "image_to_image_acquisition": {
     "plan": "docs/IMAGE_TO_IMAGE_PLAN.md",
     "manifest": "assets/model_manifests/image-edit-candidates.json",
     "context_read_in_full": true,
     "plan_preflight_verified": true,
-    "candidate_weights_downloaded": "Mage and LongCat complete, registered from publisher checksum evidence; Kontext remaining files downloading",
-    "new_candidate_inference_verified": "Mage frozen real private-photo edit passed; owner approved background replacement; LongCat/Kontext runtime gates open",
+    "candidate_weights_downloaded": true,
+    "new_candidate_inference_verified": "Mage frozen real-photo and wardrobe editing verified. LongCat/Kontext inference remains unverified.",
     "new_candidate_packaged_verified": "Mage native selection and real source editing in build 19258af; two requested clothing variants running",
     "unfiltered_model_requirement": "MANDATORY; candidates UNVERIFIED",
     "provisioning_guard_tests": "4 passed; bcce0b2cde7c4a64a06b1abe7e1a29f2",
@@ -19344,6 +19348,10 @@
     "new_backend_source_status": "Architecture-specific commands, exact selection, native controls and repair, resource metrics implemented; 11 focused tests passed; real photo/frozen checks pending",
     "evidence": [
       "docs/benchmarks/instruction-mage-cpu.json"
-    ]
+    ],
+    "all_three_stacks_registered": true,
+    "acquisition_journal": "f09e04ec282f46339bff1919a97bd6e7",
+    "owner_approval": "Background and shirtless approved; Hawaiian review pending. Full Image to Image gate remains open.",
+    "unattended_guard_journal": "1ddb9d4c9c74456cbfa64ac23f87d0ef"
   }
 }
