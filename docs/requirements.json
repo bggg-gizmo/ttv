@@ -5271,13 +5271,15 @@
         "tests/test_native_workflows.py"
       ],
       "evidence": [
-        "docs/IMAGE_STUDIO_PROGRESS.md"
+        "docs/IMAGE_STUDIO_PROGRESS.md",
+        "docs/IMAGE_TO_IMAGE_PLAN.md",
+        "assets/model_manifests/image-edit-candidates.json"
       ],
       "limitations": [
         "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
       ],
       "blockers": [],
-      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
+      "next_action": "Follow IMAGE_TO_IMAGE_PLAN.md: acquire complete pinned editor stacks, verify unfiltered choices/licenses, then native wiring and real private-photo CPU/USB acceptance. Full directive retained.",
       "release_implications": "Open until applicable acceptance evidence is recorded.",
       "id": "M24.001",
       "original_item": "15",
@@ -19290,7 +19292,7 @@
       "section": "Owner continuation request",
       "description": "The side menu should update depending on the active tab and free UI space with controls for each workflow.",
       "dependencies": [],
-      "implementation_status": "IN PROGRESS",
+      "implementation_status": "VERIFIED WITH LIMITATIONS",
       "verification_status": "VERIFIED WITH LIMITATIONS",
       "source_files": [
         "workflow_sidebar.py",
@@ -19303,26 +19305,41 @@
         "tests/test_native_workflows.py"
       ],
       "evidence": [
-        "docs/IMAGE_STUDIO_PROGRESS.md"
+        "docs/benchmarks/sidebar-development-af8bb75.json"
       ],
       "limitations": [
-        "Source layout/wiring verified; owner withdrew acceptance of the earlier resizable sidebar. Corrected packaged UI must be personally reviewed."
+        "Latest spacing correction source-verified and owner visually approved; packaged af8bb75 predates this correction."
       ],
       "blockers": [],
-      "next_action": "Build, verify and open corrected application; await owner acceptance before Image to Image.",
+      "next_action": "Package spacing-only fix and run layout-only check; keep Image to Image primary.",
       "release_implications": "Required additive UX request; preserve all existing workflows and controls."
     }
   ],
   "execution_policy": {
     "directive": "docs/TAB_BY_TAB_DIRECTIVE.md",
     "matrix": "docs/tab_acceptance.json",
-    "primary_tab": "Image Studio",
+    "primary_tab": "Image to Image",
     "accepted_audio": "Preserve owner-accepted existing audio; modify only evidenced regressions or approved additions",
     "reuse_authorization": "Owner confirms BGGG Harnessman ownership and K0B0L co-development/express reuse permission; preserve upstream notices and third-party terms",
     "agent_authorization_request": "Operator-approved broad filesystem/network/system grants and unattended YOLO with completion chime; current limited file broker is not full acceptance",
     "continuation_authority": "Owner attachment 46397b66-07c4-4b7d-9e1d-ee2b20d4c799; original scope retained.",
     "image_sidebar": "One scrolling sidebar; width resizable; prompt/preview/progress main working areas resizable. Owner rejected internal sidebar resize panes.",
-    "image_studio_acceptance": "Owner review of corrected packaged UI required. Do not advance before approval.",
-    "next_workstream_authority": "docs/IMAGE_TO_IMAGE_DIRECTIVE.md"
+    "image_studio_acceptance": "Owner visually accepted latest source spacing; USB layout-only update pending. Preserve accepted layout and continue Image to Image.",
+    "next_workstream_authority": "docs/IMAGE_TO_IMAGE_DIRECTIVE.md",
+    "primary_workstream": "Image to Image",
+    "latest_owner_steering": "Read full contextstuff.txt; focus remaining round on durable next-round plan/docs. Acquire complete models first; prioritize genuinely unfiltered choices; preserve full original scope.",
+    "image_to_image_plan": "docs/IMAGE_TO_IMAGE_PLAN.md"
+  },
+  "image_to_image_acquisition": {
+    "plan": "docs/IMAGE_TO_IMAGE_PLAN.md",
+    "manifest": "assets/model_manifests/image-edit-candidates.json",
+    "context_read_in_full": true,
+    "plan_preflight_verified": true,
+    "candidate_weights_downloaded": false,
+    "new_candidate_inference_verified": false,
+    "new_candidate_packaged_verified": false,
+    "unfiltered_model_requirement": "MANDATORY; candidates UNVERIFIED",
+    "provisioning_guard_tests": "4 passed; bcce0b2cde7c4a64a06b1abe7e1a29f2",
+    "original_requirement_count_preserved": 1032
   }
 }

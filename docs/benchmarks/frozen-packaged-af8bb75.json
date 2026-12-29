@@ -1,0 +1,102 @@
+{
+  "ok": true,
+  "checks": [
+    "Bundled LoRA appears in the native Image Studio dropdown",
+    "One scrolling settings sidebar; settings remain there; three resizable main working areas; normal audio output remains enabled",
+    "All 16 native Qt studios loaded with phone access OFF",
+    "Packaged backend served authenticated HTML, JavaScript, CSS and catalogue",
+    "Actual uploads, queued meme PNG and animated GIF exports",
+    "Packaged document reader and PDF dependency loaded",
+    "Relocated CPU backend loaded: 2.6.0+cpu 0.31.0",
+    "Relocated CPU backend loaded: 2.1.2+cpu"
+  ],
+  "external_phone_connection_verified": false,
+  "tabs": [
+    "Voiceover Studio",
+    "Voice Cloning",
+    "Character Actor Studio",
+    "Image Studio",
+    "Image to Image",
+    "Avatar Studio",
+    "Meme Maker",
+    "GIF Maker",
+    "Unremembering",
+    "GGUF Chat",
+    "Personas",
+    "Agent Studio",
+    "Print Studio",
+    "Models",
+    "Outputs",
+    "Phone Access"
+  ],
+  "image_adapters": [
+    "Hyper-SD15-4steps-lora",
+    "lcm-sd15"
+  ],
+  "models": [
+    {
+      "id": "flux-klein-4b-q4",
+      "installed": true
+    },
+    {
+      "id": "flux-klein-base-4b-q4",
+      "installed": true
+    },
+    {
+      "id": "coder-7b-unrestricted",
+      "installed": true
+    },
+    {
+      "id": "coder-3b",
+      "installed": true
+    },
+    {
+      "id": "dolphin-3b",
+      "installed": true
+    },
+    {
+      "id": "dolphin-3b-q3",
+      "installed": true
+    },
+    {
+      "id": "epic-realism",
+      "installed": true
+    },
+    {
+      "id": "dreamshaper-8",
+      "installed": true
+    },
+    {
+      "id": "sd15-inpainting",
+      "installed": true
+    },
+    {
+      "id": "instruct-pix2pix",
+      "installed": true
+    },
+    {
+      "id": "sd-turbo",
+      "installed": true
+    },
+    {
+      "id": "absolute-reality",
+      "installed": true
+    },
+    {
+      "id": "anime-mix",
+      "installed": true
+    },
+    {
+      "id": "qwen-05b",
+      "installed": true
+    },
+    {
+      "id": "qwen-15b",
+      "installed": true
+    },
+    {
+      "id": "hyper-sd15",
+      "installed": true
+    }
+  ]
+}

@@ -71,7 +71,20 @@ class NativeWorkflows(unittest.TestCase):
         self.assertEqual(self.window.sidebar_logo.height(),52);self.assertTrue(self.window.phone_sidebar_group.isHidden())
         self.window.phone_sidebar_toggle.setChecked(True);self.assertFalse(self.window.phone_sidebar_group.isHidden())
         self.assertFalse(self.window.phone.is_on)
-        self.window.studio_tabs.setCurrentIndex(0);self.assertEqual(self.window.sidebar_logo.height(),184)
+        self.window.studio_tabs.setCurrentIndex(0);self.assertEqual(self.window.sidebar_logo.height(),52)
+
+    def test_all_sidebars_fit_their_active_controls_without_stretch_gaps(self):
+        self.window.resize(1250,850);self.window.show();self.app.processEvents()
+        for index in range(self.window.studio_tabs.count()):
+            self.window.studio_tabs.setCurrentIndex(index);self.app.processEvents()
+            self.window.workflow_sidebar.refresh_extent();self.app.processEvents()
+            panel=self.window.workflow_sidebar;layout=panel.currentWidget().layout()
+            expected=layout.totalHeightForWidth(panel.width()) if layout.hasHeightForWidth() else layout.sizeHint().height()
+            self.assertLessEqual(abs(panel.height()-max(1,expected)),2,self.window.studio_tabs.tabText(index))
+            preceding=self.window.voice_sidebar if self.window.voice_sidebar.isVisible() else panel
+            gap=self.window.phone_sidebar_toggle.y()-(preceding.y()+preceding.height())
+            self.assertLessEqual(gap,20,self.window.studio_tabs.tabText(index))
+            self.assertEqual(self.window.sidebar_logo.height(),52)
 
     def test_sidebar_scrolls_while_main_working_areas_resize_with_mouse(self):
         from PySide6.QtTest import QTest

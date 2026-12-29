@@ -11,7 +11,7 @@ import traceback
 import urllib.request
 
 
-def verify(destination, serve=False):
+def verify(destination, serve=False, layout_only=False):
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
     os.environ.update(APPDATA=str(destination/'settings'),LOCALAPPDATA=str(destination/'local'),QT_QPA_PLATFORM='offscreen')
@@ -46,6 +46,20 @@ def verify(destination, serve=False):
         panel.workspace_splitter.moveSplitter(handle.y()+30,1);app.processEvents()
         assert panel.workspace_splitter.sizes()[0]>before[0]
         report['checks'].append('One scrolling settings sidebar; settings remain there; three resizable main working areas; normal audio output remains enabled')
+        if layout_only:
+            for index in range(window.studio_tabs.count()):
+                window.studio_tabs.setCurrentIndex(index);app.processEvents()
+                window.workflow_sidebar.refresh_extent();app.processEvents()
+                sidebar=window.workflow_sidebar;layout=sidebar.currentWidget().layout()
+                expected=layout.totalHeightForWidth(sidebar.width()) if layout.hasHeightForWidth() else layout.sizeHint().height()
+                assert abs(sidebar.height()-max(1,expected))<=2,window.studio_tabs.tabText(index)
+                preceding=window.voice_sidebar if window.voice_sidebar.isVisible() else sidebar
+                assert window.phone_sidebar_toggle.y()-(preceding.y()+preceding.height())<=20
+                assert window.sidebar_logo.height()==52 and not window.phone.is_on
+            report['checks'].append('All 16 sidebars fit the active page and keep consecutive controls together without stretch gaps')
+            report.update(ok=True,layout_only=True,previous_backend_evidence='af8bb75; inference code unchanged')
+            window.close()
+            return 0
         window.close()
         report["checks"].append(f"All {len(TAB_NAMES)} native Qt studios loaded with phone access OFF")
 

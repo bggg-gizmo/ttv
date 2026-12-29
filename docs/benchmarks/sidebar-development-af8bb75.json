@@ -1,0 +1,23 @@
+{
+  "development_only": true,
+  "release_approved": false,
+  "owner_acceptance": "AWAITING OWNER REVIEW",
+  "source_commit": "af8bb75a2859ff9abf6442bfb92d48a8466620b2",
+  "exe_bytes": 86693207,
+  "exe_sha256": "ddbf103f06fd809f8ecd9647b9f687f6d8de7dd49c61fd2fb6624e1dc61046b8",
+  "source_archive": "TTV-source-development-af8bb75.zip",
+  "source_archive_bytes": 1055293,
+  "source_archive_sha256": "4b5cd2f15cb8e511ee1570b0ede4650e0ef3ae5f4716a41bcbbd0c86f975efd2",
+  "verified_workflows": [
+    "packaged",
+    "native-image",
+    "multi",
+    "outpaint",
+    "cancel",
+    "failure",
+    "inpaint"
+  ],
+  "native_tabs": 16,
+  "layout": "One scrolling settings sidebar, width resizing, three resizable main working surfaces",
+  "verification_limit": "Packaged native handlers and widget geometry; owner desktop review still required"
+}

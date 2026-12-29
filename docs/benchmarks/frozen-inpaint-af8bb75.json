@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "frozen": true,
+  "scenario": "inpaint",
+  "method": "Native widgets/handlers and real CPU inference; not desktop mouse acceptance",
+  "output_bytes": 55441,
+  "output_sha256": "38c18f79e68f1244576c3baedaf39bec0f65a946a1aeee31c70aad1108e8b53d",
+  "dimensions": [
+    256,
+    256
+  ],
+  "metadata_written": false,
+  "inspection_comparison": true,
+  "exports": [
+    "JPEG",
+    "WebP"
+  ],
+  "model": "sd15-inpainting",
+  "source_unchanged": true,
+  "seconds": 237.5
+}

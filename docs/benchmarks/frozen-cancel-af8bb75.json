@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "frozen": true,
+  "scenario": "cancel",
+  "method": "Native widgets/handlers and real CPU inference; not desktop mouse acceptance",
+  "cancelled_during_real_denoising": true,
+  "output_written": false,
+  "progress_after_cancel": 19,
+  "controls_restored": true,
+  "model": "dreamshaper-8",
+  "source_unchanged": true,
+  "seconds": 34.8
+}

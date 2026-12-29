@@ -1,6 +1,15 @@
 # TTV full-scope completion goal — ACTIVE, NOT COMPLETE
 
-Execution now follows the owner's [tab-by-tab directive](docs/TAB_BY_TAB_DIRECTIVE.md), starting with Image Studio. [tab_acceptance.json](docs/tab_acceptance.json) maps actual tabs, implementation files and 27 acceptance checks into the existing requirement infrastructure. Existing Voiceover, Voice Cloning, Character Actor and reusable voice functionality is owner-accepted; preserve it and avoid unnecessary investigation/redesign. The expanded scope remains binding. The owner authorizes Harnessman/K0B0L reuse as developer/co-developer; preserve attribution and applicable third-party terms. The broader authorized access/unattended YOLO request is recorded for the agent workstream, without displacing Image Studio priority.
+Current primary workstream: **Image to Image**. The owner approved the latest
+source sidebar spacing visually and directed moving on. The all-tab spacing fix
+still needs its USB development rebuild/layout-only check; `af8bb75` is the last
+verified frozen build. Follow [the execution plan](docs/IMAGE_TO_IMAGE_PLAN.md):
+gather complete CPU/FAT32-compatible dedicated editing stacks before photo
+acceptance renders. Preserve the full original checklist and every existing
+model. Prioritize verified unfiltered/uncensored choices; do not relabel ordinary
+models. No new candidate weights or candidate inference are claimed yet.
+
+Execution now follows the owner's [tab-by-tab directive](docs/TAB_BY_TAB_DIRECTIVE.md), now focused on Image to Image after the owner's source-layout approval. [tab_acceptance.json](docs/tab_acceptance.json) maps actual tabs, implementation files and 27 acceptance checks into the existing requirement infrastructure. Existing Voiceover, Voice Cloning, Character Actor and reusable voice functionality is owner-accepted; preserve it and avoid unnecessary investigation/redesign. The expanded scope remains binding. The owner authorizes Harnessman/K0B0L reuse as developer/co-developer; preserve attribution and applicable third-party terms. The broader authorized access/unattended YOLO request is recorded for the agent workstream, without displacing Image to Image priority.
 
 The [2026-12-27 master directive](docs/MASTER_DIRECTIVE_2026-12-27.md) is additive and binding: universal agent harness, supervised agents, Guard Dogs, distributed companion, TTV-XIE and TTV-SNUFE research join all original requirements. The [machine-readable registry](docs/requirements.json) tracks status/evidence; verbatim owner documents remain authoritative. Preserve original 19A/19B distinctly. Review [Harnessman reuse](docs/HARNESSMAN_REUSE_AUDIT.md) and use [execution recovery](docs/EXECUTION_RECOVERY.md).
 

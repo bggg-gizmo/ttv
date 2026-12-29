@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "frozen": true,
+  "scenario": "failure",
+  "method": "Native widgets/handlers and real CPU inference; not desktop mouse acceptance",
+  "failure_recovered_controls": true,
+  "output_bytes": 80472,
+  "output_sha256": "c10bcfe0f9acb3eacccaa72d3618151dc53b01cf5146b844125572f4e133bc92",
+  "dimensions": [
+    256,
+    256
+  ],
+  "metadata_written": false,
+  "inspection_comparison": true,
+  "exports": [
+    "JPEG",
+    "WebP"
+  ],
+  "model": "dreamshaper-8",
+  "source_unchanged": true,
+  "seconds": 75.5
+}

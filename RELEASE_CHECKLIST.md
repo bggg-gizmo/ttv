@@ -1,5 +1,24 @@
 # TTV release checklist (living acceptance record)
 
+## Active Image to Image continuation
+
+The owner's full `contextstuff.txt` has been read and reconciled with current
+work. [The ordered plan](docs/IMAGE_TO_IMAGE_PLAN.md) retains all original scope
+and supplies the next-round commands. Existing IDs and checked historical
+evidence below are preserved.
+
+- [x] Read all 1,559 context lines; retain original requirements and newer owner
+  instructions. Latest sidebar source layout visually approved; packaging pending.
+- [x] Pin three complete dedicated edit stacks and all 11 components; read-only
+  FAT32/storage preflight passed. Provisioning guard tests: 4 passed.
+- [ ] Download/hash-verify actual candidate weights and complete license notices.
+- [ ] Verify genuinely unfiltered/uncensored image-edit choices; local/MIT/Apache
+  alone does not establish that property. Preserve existing unrestricted models.
+- [ ] Wire exact native selection, family-specific controls and CPU backend;
+  measure RAM/time, then test both private photos and requested scenes.
+- [ ] Complete all specialist models/components in IMAGE_TO_IMAGE_DIRECTIVE.md;
+  verify the new USB package and obtain owner acceptance. No final release.
+
 The owner now requires [tab-by-tab acceptance](docs/TAB_BY_TAB_DIRECTIVE.md), beginning with Image Studio; see [tab_acceptance.json](docs/tab_acceptance.json). Existing audio functionality is owner-accepted and should receive preservation/regression protection, not unnecessary redesign. This sequencing does not waive any original or expanded requirement.
 
 The additive [unified master directive](docs/MASTER_DIRECTIVE_2026-12-27.md) is preserved verbatim. [requirements.json](docs/requirements.json) is the machine-readable status/evidence index for original and expanded scope; this checklist retains its original IDs and historical evidence. Master items 19A and 19B are separate records. Unverified historical claims are not promoted automatically.

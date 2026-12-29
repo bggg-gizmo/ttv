@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "frozen": true,
+  "scenario": "multi",
+  "method": "Native widgets/handlers and real CPU inference; not desktop mouse acceptance",
+  "actual_worker_adapters": [
+    {
+      "name": "local",
+      "file": "lcm-sd15.safetensors",
+      "scale": 0.8
+    },
+    {
+      "name": "local_1",
+      "file": "Hyper-SD15-4steps-lora.safetensors",
+      "scale": 0.3
+    }
+  ],
+  "output_bytes": 84955,
+  "output_sha256": "7c039aa4160e646ace23fc0b1db914fa95b0bc8afc96d473943905553420e014",
+  "dimensions": [
+    256,
+    256
+  ],
+  "metadata_written": false,
+  "inspection_comparison": true,
+  "exports": [
+    "JPEG",
+    "WebP"
+  ],
+  "model": "dreamshaper-8",
+  "source_unchanged": true,
+  "seconds": 119.9
+}

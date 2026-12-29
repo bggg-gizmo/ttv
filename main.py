@@ -414,6 +414,7 @@ class Studio(QMainWindow):
         self.sidebar_layout=side
         side.setContentsMargins(24, 26, 24, 25)
         side.setSpacing(17)
+        side.setAlignment(Qt.AlignmentFlag.AlignTop)
         logo = QLabel()
         self.sidebar_logo=logo
         logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -431,7 +432,6 @@ class Studio(QMainWindow):
         self.sidebar_tagline=self._label('Offline creative and intelligence workflows.');side.addWidget(self.sidebar_tagline)
         from workflow_sidebar import WorkflowSidebar
         self.workflow_sidebar=WorkflowSidebar(self);side.addWidget(self.workflow_sidebar)
-        side.addSpacing(12)
         self.voice_sidebar=QWidget();voice_side=QVBoxLayout(self.voice_sidebar);voice_side.setContentsMargins(0,0,0,0)
         side.addWidget(self.voice_sidebar)
         voice_side.addWidget(self._label("VOICE LIBRARY", "eyebrow"))
@@ -452,7 +452,7 @@ class Studio(QMainWindow):
         import_pt.setObjectName("quiet")
         import_pt.clicked.connect(self._choose_pt_import)
         voice_side.addWidget(import_pt)
-        self.phone_sidebar_toggle=QToolButton();self.phone_sidebar_toggle.setText('Phone access · optional')
+        self.phone_sidebar_toggle=QPushButton('Phone access · optional');self.phone_sidebar_toggle.setObjectName('quiet')
         self.phone_sidebar_toggle.setCheckable(True);self.phone_sidebar_toggle.setChecked(False)
         self.phone_sidebar_toggle.toggled.connect(self.toggle_sidebar_phone);side.addWidget(self.phone_sidebar_toggle)
         self.phone_sidebar_group=QWidget();phone_side=QVBoxLayout(self.phone_sidebar_group);phone_side.setContentsMargins(0,0,0,0)
@@ -469,7 +469,7 @@ class Studio(QMainWindow):
         phone.setObjectName("quiet")
         phone.clicked.connect(self._open_phone_access)
         phone_side.addWidget(phone)
-        self.sidebar_tail_stretch_index=side.count();side.addStretch()
+        self.sidebar_tail_stretch_index=side.count();side.addSpacing(8)
         side.addWidget(self._label("MODEL SOURCES", "eyebrow"))
         self.context_sources=self._label("Local CPU engines and installed models.")
         side.addWidget(self.context_sources)
@@ -746,16 +746,16 @@ class Studio(QMainWindow):
         self.workflow_sidebar.select(panel)
         label=self.studio_tabs.tabText(index)
         image_mode=panel in self.image_studios
-        self.sidebar_layout.setSpacing(6 if image_mode else 17)
+        self.sidebar_layout.setSpacing(8)
         self.sidebar_layout.setStretchFactor(self.workflow_sidebar,0)
-        self.sidebar_layout.setStretch(self.sidebar_tail_stretch_index,1)
-        self.sidebar_logo.setFixedHeight(52 if image_mode else 184)
-        if not self.sidebar_brand_pixmap.isNull():self.sidebar_logo.setPixmap(self.sidebar_brand_pixmap.scaled(52 if image_mode else 184,52 if image_mode else 184,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
-        self.sidebar_title.setVisible(not image_mode);self.sidebar_tagline.setVisible(not image_mode)
-        self.phone_sidebar_toggle.setVisible(image_mode)
+        self.sidebar_layout.setStretch(self.sidebar_tail_stretch_index,0)
+        self.sidebar_logo.setFixedHeight(52)
+        if not self.sidebar_brand_pixmap.isNull():self.sidebar_logo.setPixmap(self.sidebar_brand_pixmap.scaled(52,52,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
+        self.sidebar_title.hide();self.sidebar_tagline.hide()
+        self.phone_sidebar_toggle.show()
         expanded=self.config.get('sidebar_sections',{}).get(label+'/Phone controls',False)
         self.phone_sidebar_toggle.blockSignals(True);self.phone_sidebar_toggle.setChecked(expanded);self.phone_sidebar_toggle.blockSignals(False)
-        self.phone_sidebar_group.setVisible(not image_mode or expanded)
+        self.phone_sidebar_group.setVisible(expanded)
         self.voice_sidebar.setVisible(label in ('Voiceover Studio','Voice Cloning','Character Actor Studio','Avatar Studio'))
         if panel in self.image_studios:text='Installed SD and FLUX CPU pipelines. This studio uses the model and adapter selected above.'
         elif panel in (self.chat_studio,self.persona_studio):text='Installed GGUF models with persistent conversation memory. No image is required.'
@@ -2284,6 +2284,9 @@ if __name__ == "__main__":
     elif len(sys.argv) > 2 and sys.argv[1] == "--ttv-studio-check":
         from studio_verification import verify as verify_studio
         raise SystemExit(verify_studio(Path(sys.argv[2]), serve="--serve" in sys.argv))
+    elif len(sys.argv)>2 and sys.argv[1]=='--ttv-layout-check':
+        from studio_verification import verify as verify_layout
+        raise SystemExit(verify_layout(Path(sys.argv[2]),layout_only=True))
     elif len(sys.argv) > 3 and sys.argv[1] == "--ttv-flux-check":
         from flux_verification import verify as verify_flux
         raise SystemExit(verify_flux(Path(sys.argv[2]), sys.argv[3], edit="--edit" in sys.argv))

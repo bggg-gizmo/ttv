@@ -1,6 +1,14 @@
 # Delivery gates — work in progress
 
-Current sequencing: [tab-by-tab directive](TAB_BY_TAB_DIRECTIVE.md), with Image Studio primary. Existing audio is owner-accepted and preserved. Complete image generation/editing/sidebar acceptance before advancing the primary stream; document specific experimental blockers and continue executable image requirements. [tab_acceptance.json](tab_acceptance.json) records the 16 actual tabs and their checks. The existing requirement registry is preserved; global and cross-studio requirements remain binding.
+Latest sequencing: **Image to Image is active**; use
+[IMAGE_TO_IMAGE_PLAN.md](IMAGE_TO_IMAGE_PLAN.md). Sidebar source spacing is owner
+approved but not in the USB executable yet. New edit-stack research/preflight is
+complete; downloading, license review, unfiltered-model verification, native
+wiring and real photo/USB tests remain open. Historical evidence below is retained.
+No final release or unchanged expensive regression rerun is authorized by a
+model-acquisition plan. All original release gates remain binding.
+
+The [tab-by-tab directive](TAB_BY_TAB_DIRECTIVE.md) now has Image to Image primary; Image Studio source layout has owner approval. Existing audio is owner-accepted and preserved. Preserve completed image/sidebar evidence and finish the spacing-only USB update alongside model acquisition; document specific experimental blockers and continue executable image requirements. [tab_acceptance.json](tab_acceptance.json) records the 16 actual tabs and their checks. The existing requirement registry is preserved; global and cross-studio requirements remain binding.
 
 Latest verified development delivery: source/build `4d56f6a`, sixteen native
 studios including Agent Studio and contextual sidebar. Packaged startup/export/

@@ -1,5 +1,57 @@
 # TTV development checkpoint — active, not a release
 
+## Current handoff — dedicated image-edit models, not yet downloaded
+
+Read [IMAGE_TO_IMAGE_PLAN.md](IMAGE_TO_IMAGE_PLAN.md) first next round. The full
+owner context was read (1,559 lines); its old commit/test counts are historical.
+The three pinned candidate stacks total 21.04 GiB / 22,589,263,632 bytes across
+11 unique components, all FAT32-sized. USB read-only preflight passed with
+33,847,476,224 bytes free and a 2 GiB reserve. The provisioning tool's four asset
+protection/plan/FAT32 tests passed (journal bcce0b2cde7c4a64a06b1abe7e1a29f2).
+No new weights downloaded, model inference run or ready-model UI entries added.
+Unfiltered/uncensored editing remains mandatory and unverified for these three
+candidates; research genuine compatible variants, do not relabel them.
+
+Latest source sidebar spacing was visually accepted by the owner; three focused
+layout/wiring tests passed (journal 9a184c910e1a438f9fb6c6dcdda35ec2). The source
+fix and layout-only packaged-check command are preserved; USB still has af8bb75.
+Do not rerun expensive unchanged image suites to verify a spacing-only change.
+Continue model acquisition first, then native wiring, new-model CPU/RAM/output
+tests and full Image to Image scope. Private photo paths remain in private notes.
+
+**Historical entries below retain earlier evidence and instructions. Older
+statements that Image Studio is primary or that fresh visual approval is still
+awaited are superseded by this handoff and the owner's latest explicit approval.**
+
+## Latest owner steering: move to Image to Image
+
+The corrected af8bb75 USB build passed every queued packaged check. Artifacts
+were independently inspected and the normal USB application was launched for
+the owner. The owner then directed us to finish this tab and move to the next
+checklist item, avoiding repeats of already verified tests. Image to Image is
+now the active development workstream under that newer instruction. Do not
+claim a new personal visual acceptance that the owner has not explicitly given.
+Reuse the existing image/mask/LoRA/FLUX evidence; test only new or changed paths.
+The full Image to Image scope remains in IMAGE_TO_IMAGE_DIRECTIVE.md.
+
+## Verified corrected USB development build — af8bb75
+
+Executable and source snapshot were independently inspected: 86,693,207 bytes,
+SHA-256 `ddbf103f06fd809f8ecd9647b9f687f6d8de7dd49c61fd2fb6624e1dc61046b8`. Source ZIP CRC passed; hash
+`4b5cd2f15cb8e511ee1570b0ede4650e0ef3ae5f4716a41bcbbd0c86f975efd2`. All 16 native tabs load with
+phone access OFF and normal audio output enabled. One scrolling sidebar has no
+internal resize panels; settings remain there. Three main working areas resize.
+
+Actual packaged masked/preview/seed, multi-LoRA, source-preserving canvas
+expansion, denoising cancellation, error recovery/retry, dedicated SD 1.5
+inpainting and physical JPEG/WebP exports all pass. All output hashes and
+report success values were inspected. Sanitized evidence is in benchmarks.
+Earlier source integration passed 64/64 tests without skips. No public release.
+
+Owner acceptance remains withdrawn/pending. OPEN this corrected USB app for the
+owner; do not check off Image Studio or advance to Image to Image until they
+explicitly approve after this review. Preserve the full next-tab scope.
+
 ## Sidebar correction — owner review required before Image to Image
 
 Source baseline is 5f87c1e; its interrupted executable build was not started.

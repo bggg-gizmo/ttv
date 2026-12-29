@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "frozen": true,
+  "scenario": "outpaint",
+  "method": "Native widgets/handlers and real CPU inference; not desktop mouse acceptance",
+  "source_center_preserved_exact": true,
+  "output_bytes": 71968,
+  "output_sha256": "1da4a79e9d5f4aff0d0b7b51f46a44ee379fff95169359e5cb321d11aaf48c1c",
+  "dimensions": [
+    320,
+    256
+  ],
+  "metadata_written": false,
+  "inspection_comparison": true,
+  "exports": [
+    "JPEG",
+    "WebP"
+  ],
+  "model": "dreamshaper-8",
+  "source_unchanged": true,
+  "seconds": 84.2
+}

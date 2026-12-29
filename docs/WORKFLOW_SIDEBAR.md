@@ -1,5 +1,11 @@
 # Contextual workflow sidebar
 
+Latest spacing correction is source-verified and owner visually approved:
+fit the active page's height, eliminate stretch gaps, use one scrolling sidebar
+with width adjustment, and keep main working surfaces resizable. Three focused
+tests passed; the source change is not yet in the af8bb75 USB executable.
+The next primary workstream is [Image to Image](IMAGE_TO_IMAGE_PLAN.md).
+
 Owner request: the side menu should update for the active tab and free main
 workspace space using controls appropriate to each flow. Tracked as
 `UX-SIDEBAR-001`, additive to the original checklists.

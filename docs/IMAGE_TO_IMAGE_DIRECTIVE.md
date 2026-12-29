@@ -1,5 +1,12 @@
 # Owner continuation: Image Studio acceptance and full Image to Image scope
 
+Current execution is ordered in [IMAGE_TO_IMAGE_PLAN.md](IMAGE_TO_IMAGE_PLAN.md).
+The owner has visually approved the latest source sidebar spacing and directed
+Image to Image work; that source fix still awaits the USB layout-only build check.
+The older review-before-advancing statements below are historical. Full model and
+feature scope below remains binding. Acquisition comes before acceptance renders;
+unfiltered/uncensored model choices remain an explicit, separately verified gate.
+
 Sidebar correction from subsequent owner messages supersedes the sidebar-resizer bullet below: one scrolling sidebar, width resizing only; main-tab working areas are resizable. Owner review of the corrected packaged app is required before advancing. All Image to Image scope below remains binding.
 
 ---

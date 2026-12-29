@@ -1,17 +1,21 @@
 """Contextual native workflow controls, using each studio's actual widgets."""
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QStackedWidget,QToolButton
-from PySide6.QtCore import QSize
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QStackedWidget,QToolButton,QSizePolicy
+from PySide6.QtCore import QSize,QTimer,QEvent,Qt
 
 
 class WorkflowSidebar(QStackedWidget):
     def __init__(self,owner):
         super().__init__();self.owner=owner;self.pages={}
         self.setObjectName('workflowSidebar')
+        self.setSizePolicy(QSizePolicy.Policy.Preferred,QSizePolicy.Policy.Fixed)
+        self.extent_timer=QTimer(self);self.extent_timer.setSingleShot(True)
+        self.extent_timer.timeout.connect(self.refresh_extent)
     def build(self):
         owner=self.owner
         for index in range(owner.studio_tabs.count()):
             panel=owner.studio_tabs.widget(index);name=owner.studio_tabs.tabText(index)
             page=QWidget();layout=QVBoxLayout(page);layout.setContentsMargins(0,0,0,0)
+            layout.setAlignment(Qt.AlignmentFlag.AlignTop);page.installEventFilter(self)
             base=layout
             image_panel=panel in owner.image_studios
             rows=[];output_buttons=[]
@@ -38,7 +42,7 @@ class WorkflowSidebar(QStackedWidget):
                 return inner
             if panel in owner.image_studios:
                 from sidebar_sections import SectionDeck
-                deck=SectionDeck(owner,name);base.addWidget(deck,1);panel.sidebar_sections=deck
+                deck=SectionDeck(owner,name);base.addWidget(deck);panel.sidebar_sections=deck
                 def section(label,expanded=True):return deck.add_section(label,expanded)
                 panel.batch_caption.hide();panel.adapter_caption.hide()
                 panel.lora_weight_caption.hide();panel.embedding_caption.hide()
@@ -80,8 +84,8 @@ class WorkflowSidebar(QStackedWidget):
                 control('Saved outputs this session',panel.history,lambda p=panel:p.history.count()>0)
                 control('Preview interval',panel.preview_interval,lambda p=panel:p.preview_interval.isEnabled());layout.addWidget(panel.save_intermediates)
                 layout.addWidget(panel.save_metadata)
-                output_buttons.extend([action('Reuse selected image seed',panel.reuse_last_seed),action('Open selected output',panel.open_last_output),action('Inspect / compare / export…',panel.inspect_last_output)])
-                action('Reset generation defaults',panel.reset_generation_defaults)
+                output_buttons.extend([action('Reuse image seed',panel.reuse_last_seed),action('Open output',panel.open_last_output),action('Inspect / export…',panel.inspect_last_output)])
+                action('Reset generation',panel.reset_generation_defaults)
                 def refresh(p=panel,d=deck,entries=rows,buttons=output_buttons):
                     for row,predicate in entries:row.setVisible(bool(predicate()))
                     d.sections['Source and mask'][0].setVisible(p.mode.currentData()!='text')
@@ -120,10 +124,23 @@ class WorkflowSidebar(QStackedWidget):
                 note=QLabel('Phone access is optional. Use the controls in this tab to enable or disable it.');note.setWordWrap(True);layout.addWidget(note)
             else:
                 note=QLabel('Local workspace · use this studio’s creation and export controls.');note.setWordWrap(True);layout.addWidget(note)
-            if not image_panel:base.addStretch()
             self.pages[panel]=self.addWidget(page)
     def select(self,panel):
-        if panel in self.pages:self.setCurrentIndex(self.pages[panel]);self.updateGeometry()
+        if panel in self.pages:
+            self.setCurrentIndex(self.pages[panel]);self.refresh_extent();self.extent_timer.start(0)
+    def refresh_extent(self):
+        page=self.currentWidget()
+        if page is None:return
+        layout=page.layout();width=max(1,self.width())
+        height=layout.totalHeightForWidth(width) if layout.hasHeightForWidth() else layout.sizeHint().height()
+        if height<0:height=layout.sizeHint().height()
+        height=max(1,height)
+        if self.minimumHeight()!=height or self.maximumHeight()!=height:self.setFixedHeight(height)
+    def eventFilter(self,watched,event):
+        if watched is self.currentWidget() and event.type()==QEvent.Type.LayoutRequest:self.extent_timer.start(0)
+        return super().eventFilter(watched,event)
+    def resizeEvent(self,event):
+        super().resizeEvent(event);self.extent_timer.start(0)
     def sizeHint(self):
         return self.currentWidget().sizeHint() if self.currentWidget() else QSize(190,0)
-    def minimumSizeHint(self):return self.currentWidget().minimumSizeHint() if self.currentWidget() else QSize(190,0)
+    def minimumSizeHint(self):return QSize(0,self.minimumHeight())

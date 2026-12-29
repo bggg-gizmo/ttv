@@ -1,4 +1,11 @@
-# Image Studio — active primary acceptance workstream
+# Image Studio — source layout accepted; USB spacing update pending
+
+Latest owner decision supersedes the older pending-review wording below:
+the all-tab sidebar dead-space correction looks good and Image to Image is now
+primary. Source layout/wiring passed three focused tests; the correction still
+needs a development rebuild and layout-only packaged verification. Existing
+af8bb75 backend evidence is preserved. See [the next plan](IMAGE_TO_IMAGE_PLAN.md).
+This is source-layout approval, not full-project release acceptance.
 
 Latest sidebar correction: settings remain in one scrolling sidebar with no
 internal splitters or section scroll panes. Sidebar width can still be dragged.
@@ -9,7 +16,7 @@ review before checking off this tab and advancing directly to Image to Image.
 Conditional follow-up scope is recorded in IMAGE_STUDIO_POST_RELEASE.md; no shared
 Image to Image requirement is deferred by that roadmap.
 
-The tab-by-tab directive makes this the primary workstream. Existing audio is
+The tab-by-tab directive previously made this the primary workstream; Image to Image is now primary. Existing audio is
 owner-accepted and preserved. All image requirements and model candidates remain
 binding; this tab is not fully accepted yet.
 

@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "frozen": true,
+  "method": "Native ImageStudio handler and real CPU inference; not mouse-driven acceptance",
+  "seconds": 143.9,
+  "model": "dreamshaper-8",
+  "source_unchanged": true,
+  "preserved_region_exact": true,
+  "preview_frames": 3,
+  "seed_reused": 42,
+  "output_bytes": 62926,
+  "output_sha256": "f7497379ca47d88a702c800a6a38c75ebfa57a1a9e62e2dc9aa6f4d36160c272",
+  "json_metadata_written": false
+}

@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "purpose": "Pinned acquisition candidates, not inference or release acceptance",
+  "baseline": {
+    "cpu": "Intel Core i5-1035G1",
+    "ram_gib": 16,
+    "device": "cpu",
+    "filesystem": "FAT32"
+  },
+  "runtime": {
+    "backend": "stable-diffusion.cpp",
+    "revision": "0a45f1ec4c4dde81ac8fe1b231bed42756498649",
+    "relative_cli": "../flux2/runtime/sd-cli.exe"
+  },
+  "components": {
+    "mage-edit-q6": {
+      "repo": "johnsor/Mage-Flow-Edit-Turbo-GGUF",
+      "revision": "93a5c5ca0cab9021d5c251e36168725681f0c45f",
+      "file": "mage-flow-edit-turbo-Q6_K.gguf",
+      "size": 3387311156,
+      "sha256": "635efd7d50aef1842f205b5ffadefc179dfbf7221e4180db90451dfd51ed71b1",
+      "role": "diffusion",
+      "license": "mit",
+      "local_file": "mage-edit-q6/mage-flow-edit-turbo-Q6_K.gguf"
+    },
+    "qwen3-vl-4b-q4": {
+      "repo": "Qwen/Qwen3-VL-4B-Instruct-GGUF",
+      "revision": "1cd86afb9a95c410a6038ab3b40d8b578c892266",
+      "file": "Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+      "size": 2497281664,
+      "sha256": "66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a",
+      "role": "text_encoder",
+      "license": "apache-2.0",
+      "local_file": "qwen3-vl-4b-q4/Qwen3VL-4B-Instruct-Q4_K_M.gguf"
+    },
+    "qwen3-vl-4b-vision-q8": {
+      "repo": "Qwen/Qwen3-VL-4B-Instruct-GGUF",
+      "revision": "1cd86afb9a95c410a6038ab3b40d8b578c892266",
+      "file": "mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf",
+      "size": 453974304,
+      "sha256": "30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d",
+      "role": "vision_projector",
+      "license": "apache-2.0",
+      "local_file": "qwen3-vl-4b-vision-q8/mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf"
+    },
+    "mage-vae": {
+      "repo": "Comfy-Org/Mage-Flow",
+      "revision": "6ff68fbf3c667325e961d551691b246791d5eec0",
+      "file": "vae/mage_flow_vae_bf16.safetensors",
+      "size": 345053056,
+      "sha256": "34e076dc1e8a15321e1e07be5111d59cf16dd10b804b7c7e20b4de29013427e0",
+      "role": "vae",
+      "license": "mit",
+      "local_file": "mage-vae/mage_flow_vae_bf16.safetensors"
+    },
+    "longcat-edit-q4": {
+      "repo": "stduhpf/LongCat-Image-Edit-gguf",
+      "revision": "84834a872e512ee8595579f8d535db175e8ff44a",
+      "file": "longcat_edit_bfl_format-Q4_K_M.gguf",
+      "size": 3742871584,
+      "sha256": "984c77bc4b37a6d5f9608bf4d3724c593ef845173bc446a2a5da0f76074020cb",
+      "role": "diffusion",
+      "license": "apache-2.0",
+      "local_file": "longcat-edit-q4/longcat_edit_bfl_format-Q4_K_M.gguf"
+    },
+    "qwen25-vl-7b-q3": {
+      "repo": "unsloth/Qwen2.5-VL-7B-Instruct-GGUF",
+      "revision": "68bb8bc4b7df5289c143aaec0ab477a7d4051aab",
+      "file": "Qwen2.5-VL-7B-Instruct-Q3_K_M.gguf",
+      "size": 3808390016,
+      "sha256": "accacb52744cadbe58b49f37ebb44e094f8de7ee2b52eb0b51ed9289329ef0c1",
+      "role": "text_encoder",
+      "license": "apache-2.0",
+      "local_file": "qwen25-vl-7b-q3/Qwen2.5-VL-7B-Instruct-Q3_K_M.gguf"
+    },
+    "qwen25-vl-7b-vision-q8": {
+      "repo": "ggml-org/Qwen2.5-VL-7B-Instruct-GGUF",
+      "revision": "508edd0afaa66bb9e9f40587acc2184f02daf1f6",
+      "file": "mmproj-Qwen2.5-VL-7B-Instruct-Q8_0.gguf",
+      "size": 853119712,
+      "sha256": "2ddb555391bae966e412deab9e07b58afa18bcc06930ba0f1c78a3695ab9e506",
+      "role": "vision_projector",
+      "license": "apache-2.0",
+      "local_file": "qwen25-vl-7b-vision-q8/mmproj-Qwen2.5-VL-7B-Instruct-Q8_0.gguf"
+    },
+    "flux1-vae": {
+      "repo": "cocktailpeanut/xulf-dev",
+      "revision": "ffb13f48ae8b0d5e60907b312f3d7b6532afa7c9",
+      "file": "ae.safetensors",
+      "size": 335304388,
+      "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+      "role": "vae",
+      "license": "FLUX.1 VAE; original schnell repository Apache-2.0, mirror includes dev license",
+      "local_file": "flux1-vae/ae.safetensors",
+      "publisher_match": {
+        "repo": "black-forest-labs/FLUX.1-schnell",
+        "revision": "169573f54945f633efbe126a40a5676b4228363c",
+        "file": "ae.safetensors",
+        "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38"
+      }
+    },
+    "kontext-edit-q2": {
+      "repo": "unsloth/FLUX.1-Kontext-dev-GGUF",
+      "revision": "036f27072cc710315f72f51727cac99998670ac6",
+      "file": "flux1-kontext-dev-Q2_K.gguf",
+      "size": 4023690528,
+      "sha256": "145bdef8fa65c5f5709ac0edf3b6551543c542f49a1fe86e29886f6e44f7fd66",
+      "role": "diffusion",
+      "license": "FLUX.1-dev Non-Commercial License",
+      "local_file": "kontext-edit-q2/flux1-kontext-dev-Q2_K.gguf"
+    },
+    "clip-l": {
+      "repo": "comfyanonymous/flux_text_encoders",
+      "revision": "6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5",
+      "file": "clip_l.safetensors",
+      "size": 246144152,
+      "sha256": "660c6f5b1abae9dc498ac2d21e1347d2abdb0cf6c0c0c8576cd796491d9a6cdd",
+      "role": "text_encoder",
+      "license": "apache-2.0",
+      "local_file": "clip-l/clip_l.safetensors"
+    },
+    "t5-xxl-q4": {
+      "repo": "city96/t5-v1_1-xxl-encoder-gguf",
+      "revision": "005a6ea51a7d0b84d677b3e633bb52a8c85a83d9",
+      "file": "t5-v1_1-xxl-encoder-Q4_K_M.gguf",
+      "size": 2896123072,
+      "sha256": "6be2b0b7e2de7cf2919340c88cb802a103a997ce46c53131cec91958c1db1af4",
+      "role": "text_encoder",
+      "license": "apache-2.0",
+      "local_file": "t5-xxl-q4/t5-v1_1-xxl-encoder-Q4_K_M.gguf"
+    }
+  },
+  "models": {
+    "mage-flow-edit-turbo-q6": {
+      "name": "Mage-Flow Edit Turbo 4B Q6_K",
+      "family": "mage-flow-edit",
+      "license": "MIT",
+      "components": [
+        "mage-edit-q6",
+        "qwen3-vl-4b-q4",
+        "qwen3-vl-4b-vision-q8",
+        "mage-vae"
+      ],
+      "defaults": {
+        "steps": 4,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "width": 512,
+        "height": 512
+      },
+      "notes": [
+        "First CPU candidate; four-step distilled instruction editing.",
+        "Q6 chosen because the quantizer reports patterned artifacts below six bits.",
+        "Vision projector and the Mage-specific 128-channel VAE are mandatory."
+      ],
+      "unfiltered_status": "UNVERIFIED; not inferred from license or local inference"
+    },
+    "longcat-image-edit-q4": {
+      "name": "LongCat Image Edit 6B Q4_K_M",
+      "family": "longcat-image-edit",
+      "license": "Apache-2.0",
+      "components": [
+        "longcat-edit-q4",
+        "qwen25-vl-7b-q3",
+        "qwen25-vl-7b-vision-q8",
+        "flux1-vae"
+      ],
+      "notes": [
+        "Dedicated image editor; uses the stable-diffusion.cpp BFL-format quantization.",
+        "Q3_K_M 7B encoder selected to fit an individual FAT32 file.",
+        "Encoder/projector pairing and 16 GB peak memory require actual CPU verification.",
+        "This is the standard edit model, not the Turbo checkpoint.",
+        "Trial settings require model-specific validation; not a measured quality or speed preset."
+      ],
+      "unfiltered_status": "UNVERIFIED; not inferred from license or local inference",
+      "trial_defaults": {
+        "steps": 40,
+        "cfg": 4.5,
+        "sampler": "euler",
+        "flow_shift": 3.0,
+        "width": 512,
+        "height": 512
+      }
+    },
+    "flux1-kontext-dev-q2": {
+      "name": "FLUX.1 Kontext dev 12B Q2_K",
+      "family": "flux1-kontext",
+      "license": "FLUX.1-dev Non-Commercial License",
+      "components": [
+        "kontext-edit-q2",
+        "t5-xxl-q4",
+        "clip-l",
+        "flux1-vae"
+      ],
+      "notes": [
+        "Dedicated reference/instruction editor with a non-commercial model license.",
+        "Q2_K fits FAT32 without raw splitting; larger quantizations need backend-readable sharding.",
+        "Q2 quality and total runtime RAM must be measured; not a validated default.",
+        "Trial settings require model-specific validation; not a measured quality or speed preset."
+      ],
+      "unfiltered_status": "UNVERIFIED; not inferred from license or local inference",
+      "trial_defaults": {
+        "steps": 20,
+        "cfg": 1.0,
+        "guidance": 2.5,
+        "sampler": "euler",
+        "width": 512,
+        "height": 512
+      }
+    }
+  },
+  "sources": [
+    {
+      "repo": "Comfy-Org/Mage-Flow",
+      "revision": "6ff68fbf3c667325e961d551691b246791d5eec0",
+      "license": "mit",
+      "docs": [
+        {
+          "file": "README.md",
+          "size": 4814,
+          "git_blob": "3e7be2f4a4bbadb8e34b4fb7b8fdaa453a54a6db"
+        }
+      ]
+    },
+    {
+      "repo": "Qwen/Qwen3-VL-4B-Instruct-GGUF",
+      "revision": "1cd86afb9a95c410a6038ab3b40d8b578c892266",
+      "license": "apache-2.0",
+      "docs": [
+        {
+          "file": "README.md",
+          "size": 5789,
+          "git_blob": "5233eff072198094ddca63886c27c00cabd7330a"
+        }
+      ]
+    },
+    {
+      "repo": "black-forest-labs/FLUX.1-schnell",
+      "revision": "169573f54945f633efbe126a40a5676b4228363c",
+      "license": "apache-2.0",
+      "docs": [
+        {
+          "file": "README.md",
+          "size": 3977,
+          "git_blob": "e143dba21652da355c5f6f713e5a57f6faa7d976"
+        }
+      ]
+    },
+    {
+      "repo": "city96/t5-v1_1-xxl-encoder-gguf",
+      "revision": "005a6ea51a7d0b84d677b3e633bb52a8c85a83d9",
+      "license": "apache-2.0",
+      "docs": [
+        {
+          "file": "README.md",
+          "size": 710,
+          "git_blob": "03da3679b1e57c964b8ac89f644d3709afaeadb2"
+        }
+      ]
+    },
+    {
+      "repo": "cocktailpeanut/xulf-dev",
+      "revision": "ffb13f48ae8b0d5e60907b312f3d7b6532afa7c9",
+      "license": "other",
+      "docs": [
+        {
+          "file": "LICENSE.md",
+          "size": 16944,
+          "git_blob": "5d5785163f01727067ee16df5f83c0c29cf8d035"
+        },
+        {
+          "file": "README.md",
+          "size": 3387,
+          "git_blob": "5e76dccfb457847dbb62e2719ad88d67ea96f705"
+        }
+      ]
+    },
+    {
+      "repo": "comfyanonymous/flux_text_encoders",
+      "revision": "6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5",
+      "license": "apache-2.0",
+      "docs": [
+        {
+          "file": "README.md",
+          "size": 249,
+          "git_blob": "d2dbb0f36547895667fc31f01952e8dd2997ecd5"
+        }
+      ]
+    },
+    {
+      "repo": "ggml-org/Qwen2.5-VL-7B-Instruct-GGUF",
+      "revision": "508edd0afaa66bb9e9f40587acc2184f02daf1f6",
+      "license": "apache-2.0",
+      "docs": [
+        {
+          "file": "README.md",
+          "size": 163,
+          "git_blob": "e400028285f7118039fdc7c1b250b1c2ccea7c5c"
+        }
+      ]
+    },
+    {
+      "repo": "johnsor/Mage-Flow-Edit-Turbo-GGUF",
+      "revision": "93a5c5ca0cab9021d5c251e36168725681f0c45f",
+      "license": "mit",
+      "docs": [
+        {
+          "file": "README.md",
+          "size": 4148,
+          "git_blob": "d74bb00d2356b2c0400936bc1b386bcc89179185"
+        }
+      ]
+    },
+    {
+      "repo": "meituan-longcat/LongCat-Image-Edit",
+      "revision": "7b54ef423aa7854be7861600024be5c56ab7875a",
+      "license": "apache-2.0",
+      "docs": [
+        {
+          "file": "README.md",
+          "size": 4636,
+          "git_blob": "f3c1fee8df2da9288820644442c89c669c62acaf"
+        }
+      ]
+    },
+    {
+      "repo": "stduhpf/LongCat-Image-Edit-gguf",
+      "revision": "84834a872e512ee8595579f8d535db175e8ff44a",
+      "license": "apache-2.0",
+      "docs": [
+        {
+          "file": "README.md",
+          "size": 76,
+          "git_blob": "5c283056d711b02616e341a086ec23c4821020b5"
+        }
+      ]
+    },
+    {
+      "repo": "unsloth/FLUX.1-Kontext-dev-GGUF",
+      "revision": "036f27072cc710315f72f51727cac99998670ac6",
+      "license": "other",
+      "docs": [
+        {
+          "file": "LICENSE.md",
+          "size": 18621,
+          "git_blob": "19896d2f857df47d31fa1f9992a035513f393a56"
+        },
+        {
+          "file": "README.md",
+          "size": 9392,
+          "git_blob": "477c1b323c7606c3d5d3ffe37d3eeecd37e67f00"
+        }
+      ]
+    },
+    {
+      "repo": "unsloth/Qwen2.5-VL-7B-Instruct-GGUF",
+      "revision": "68bb8bc4b7df5289c143aaec0ab477a7d4051aab",
+      "license": "apache-2.0",
+      "docs": [
+        {
+          "file": "README.md",
+          "size": 18625,
+          "git_blob": "f8c3d23b32a7d529bfca931353614fbd6fac1730"
+        }
+      ]
+    }
+  ]
+}

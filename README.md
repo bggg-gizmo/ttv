@@ -1,12 +1,20 @@
 # TTV · Text to Various
 
+Current development focus: **Image to Image**. See the
+[ordered implementation and acceptance plan](docs/IMAGE_TO_IMAGE_PLAN.md) and
+[release checklist](RELEASE_CHECKLIST.md). Three dedicated CPU editing stacks
+have pinned acquisition manifests and a FAT32/storage preflight; their downloads,
+native integration, unfiltered-status review and actual output tests are pending.
+They are not advertised as bundled or verified. The latest sidebar spacing fix
+is source-only; the last verified USB development executable is `af8bb75`.
+
 Current development adds a sixteenth native tab, **Agent Studio**, preserving the existing fifteen. Its initial local file-agent workflow supports saved agents, model selection, editable instructions, approved workspaces, revocable file grants, Ask/Task/scoped YOLO and independent output-file checks. Read the [capabilities and limits](docs/AGENT_STUDIO.md); broader agent tools and supervision remain under development.
 
 Development scope now includes the additive [2026-12-27 master directive](docs/MASTER_DIRECTIVE_2026-12-27.md), tracked alongside original requirements in the [requirement registry](docs/requirements.json). Agent supervision, Guard Dogs, distributed companion, TTV-XIE and TTV-SNUFE are approved development/research scope and remain unverified until their acceptance evidence is recorded. [Execution recovery](docs/EXECUTION_RECOVERY.md) documents durable local development receipts; [Harnessman audit](docs/HARNESSMAN_REUSE_AUDIT.md) records reuse candidates and unresolved provenance.
 
 TTV is an offline-first Windows creative suite being developed for an Intel i5-1035G1, 16 GB RAM and integrated graphics. A **development build** runs from the owner's USB at `TTV/Start-TTV.cmd`, with CPU runtimes and installed models beside it. **This is not a release.** No release copy will be made until [every acceptance item](RELEASE_CHECKLIST.md), the [original specifications](GOAL.md) and the [full-spectrum requirements](docs/FULL_SPECTRUM_REQUIREMENTS.md) pass. Source commits continue on GitHub during development.
 
-The current source opens 15 native tabs: voiceover, character actors, avatars, image generation, print tools, cloning, image editing, unremembering, GGUF chat, personas, memes, GIFs, models, outputs and optional phone access. Core workflows call the local backend directly. The phone server is off at launch; tab navigation and generation do not enable it. The launcher no longer starts a browser/server.
+The current source opens 16 native tabs: voiceover, character actors, avatars, image generation, print tools, cloning, image editing, unremembering, GGUF chat, personas, Agent Studio, memes, GIFs, models, outputs and optional phone access. Core workflows call the local backend directly. The phone server is off at launch; tab navigation and generation do not enable it. The launcher no longer starts a browser/server.
 
 Finished files use a visible `OUTPUTS` directory with image, voice, video, meme, GIF, chat and print folders. The Outputs tab shows the actual path and provides choose/open controls. An explicitly chosen unwritable destination raises an error. Earlier managed web exports are migrated into visible output folders. Progress includes percentages, a working pulse, detailed logs and elapsed time.
 

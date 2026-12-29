@@ -1,5 +1,11 @@
 # Image Studio expansion — conditional post-release roadmap
 
+Latest owner decision: source sidebar spacing visually accepted; proceed with
+Image to Image. Final USB layout verification remains pending. The conditional
+Image Studio roadmap below never defers Image to Image's required components.
+Use [the active plan](IMAGE_TO_IMAGE_PLAN.md); do not revisit already accepted
+layout choices or rerun unchanged backend inference.
+
 The owner permits a reduced initial Image Studio release gate **only after
 personally accepting the corrected application**. Current state: awaiting that
 review. The first acceptance was withdrawn after the cluttered sidebar appeared.

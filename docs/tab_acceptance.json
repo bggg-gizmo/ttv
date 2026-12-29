@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "authority": "docs/TAB_BY_TAB_DIRECTIVE.md",
-  "primary_workstream": "Image Studio",
+  "primary_workstream": "Image to Image",
   "audio_owner_accepted": true,
   "tabs": [
     {
@@ -475,11 +475,11 @@
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "VERIFIED SOURCE",
+          "status": "SOURCE VERIFIED; PACKAGED UPDATE PENDING",
           "evidence": [
-            "docs/IMAGE_STUDIO_PROGRESS.md"
+            "docs/benchmarks/sidebar-development-af8bb75.json"
           ],
-          "verification_detail": "One scrolling sidebar with actual model/style/settings widgets; no section splitters or nested section scrollers. Overall sidebar width remains resizable. Owner visual review pending."
+          "verification_detail": "Owner visually approved source active-page spacing correction; 3 focused layout/wiring tests passed. USB af8bb75 predates this spacing-only correction."
         },
         "T03": {
           "description": "Controls",
@@ -571,19 +571,19 @@
         },
         "T14": {
           "description": "Output inspection",
-          "status": "VERIFIED SOURCE",
+          "status": "VERIFIED WITH LIMITATIONS",
           "evidence": [
-            "docs/IMAGE_STUDIO_PROGRESS.md"
+            "docs/benchmarks/sidebar-development-af8bb75.json"
           ],
-          "verification_detail": "Real native inspector tests verify zoom, source/result wipe pixels and source preservation. Packaged inspector acceptance is queued."
+          "verification_detail": "Packaged native inspection and source comparison plus physical JPEG/WebP exports pass for generated outputs."
         },
         "T15": {
           "description": "Saving",
           "status": "VERIFIED WITH LIMITATIONS",
           "evidence": [
-            "docs/IMAGE_STUDIO_PROGRESS.md"
+            "docs/benchmarks/sidebar-development-af8bb75.json"
           ],
-          "verification_detail": "Actual PNG outputs and PNG/JPEG/WebP export tests verify dimensions, JPEG alpha flattening, prompt stripping and original preservation. Packaged expanded export is queued."
+          "verification_detail": "Physical packaged PNG outputs and JPEG/WebP copies pass format/dimension/hash checks. Originals are preserved and prompt sidecars remain optional/off."
         },
         "T16": {
           "description": "Opening outputs",
@@ -603,19 +603,19 @@
         },
         "T18": {
           "description": "Cancellation",
-          "status": "VERIFIED SOURCE INFERENCE",
+          "status": "VERIFIED WITH LIMITATIONS",
           "evidence": [
-            "docs/IMAGE_STUDIO_PROGRESS.md"
+            "docs/benchmarks/sidebar-development-af8bb75.json"
           ],
-          "verification_detail": "Actual native denoising interrupted; no output saved, controls restored, percentage retained at 19. Frozen cancellation verification is queued."
+          "verification_detail": "Packaged cancellation during real denoising stops output, restores controls and retains truthful partial percentage."
         },
         "T19": {
           "description": "Errors",
-          "status": "PARTIALLY VERIFIED",
+          "status": "VERIFIED WITH LIMITATIONS",
           "evidence": [
-            "docs/IMAGE_STUDIO_PROGRESS.md"
+            "docs/benchmarks/sidebar-development-af8bb75.json"
           ],
-          "verification_detail": "Missing assets, duplicate/invalid weights and sampler failures report explicit errors. Frozen failure-and-retry scenario queued."
+          "verification_detail": "Packaged invalid-LoRA failure restores controls; a subsequent valid render succeeds in the same native studio."
         },
         "T20": {
           "description": "Persistent settings",
@@ -627,11 +627,11 @@
         },
         "T21": {
           "description": "Layout persistence",
-          "status": "VERIFIED SOURCE",
+          "status": "VERIFIED WITH LIMITATIONS",
           "evidence": [
-            "docs/IMAGE_STUDIO_PROGRESS.md"
+            "docs/benchmarks/sidebar-development-af8bb75.json"
           ],
-          "verification_detail": "Per-tab sidebar widths/collapse states and per-workflow main prompt/preview/details splitter sizes persist. Earlier sidebar section heights are not applied."
+          "verification_detail": "Source mouse drag/persistence and packaged main workspace geometry pass. Sidebar width/collapse persist; only main prompt/preview/details use vertical splitters."
         },
         "T22": {
           "description": "Resources",
@@ -667,11 +667,11 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "IN PROGRESS",
+          "status": "VERIFIED WITH LIMITATIONS",
           "evidence": [
-            "docs/IMAGE_STUDIO_PROGRESS.md"
+            "docs/benchmarks/sidebar-development-af8bb75.json"
           ],
-          "verification_detail": "Corrected UI awaits CMD development rebuild and packaged verification; previous USB executable is 4f7440f."
+          "verification_detail": "af8bb75 packaged startup, actual masked previews, multi-LoRA, outpaint, cancel, failure/retry and dedicated inpaint all pass. Owner acceptance is still required."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -683,9 +683,10 @@
         }
       },
       "owner_acceptance": {
-        "status": "AWAITING CORRECTED APP REVIEW",
+        "status": "SOURCE LAYOUT ACCEPTED; USB UPDATE PENDING",
         "initial_acceptance_withdrawn": true,
-        "next_action": "Open corrected USB app; owner must approve before moving directly to Image to Image."
+        "next_action": "Preserve acceptance; package source spacing fix with layout-only check, continue Image to Image acquisition.",
+        "source_layout_accepted": true
       }
     },
     {
@@ -721,8 +722,12 @@
         },
         "T05": {
           "description": "Model discovery",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "RESEARCH / PREFLIGHT VERIFIED; ACQUISITION PENDING",
+          "evidence": [
+            "docs/IMAGE_TO_IMAGE_PLAN.md",
+            "assets/model_manifests/image-edit-candidates.json"
+          ],
+          "verification_detail": "Three complete stacks pinned; no new weights downloaded or native ready-model entries added."
         },
         "T06": {
           "description": "Exact model selection",
@@ -731,8 +736,11 @@
         },
         "T07": {
           "description": "Compatibility",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "RESEARCH VERIFIED; RUNTIME UNVERIFIED",
+          "evidence": [
+            "docs/IMAGE_TO_IMAGE_PLAN.md"
+          ],
+          "verification_detail": "Pinned CPU backend supports families; individual files fit FAT32. Actual peak RAM, output quality and unfiltered status remain unverified."
         },
         "T08": {
           "description": "Backend selection",
@@ -831,10 +839,13 @@
         },
         "T27": {
           "description": "Evidence and docs",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "IN PROGRESS",
+          "evidence": [
+            "docs/IMAGE_TO_IMAGE_PLAN.md"
+          ]
         }
-      }
+      },
+      "acquisition_plan": "docs/IMAGE_TO_IMAGE_PLAN.md"
     },
     {
       "name": "Avatar Studio",
