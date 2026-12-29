@@ -1,5 +1,47 @@
 # TTV development checkpoint — active, not a release
 
+## Actual frozen Mage photo edit — owner approved background
+
+The native 19258af USB executable selected Mage's exact complete stack and
+saved a real 512x768 reference-conditioned edit in 454.5 seconds. Peak native
+process working set was 4,164,751,360 bytes (3.88 GiB); original file unchanged;
+PNG prompt metadata and JSON sidecar absent. The owner approved the background
+and requested two follow-up variants: shirtless and Hawaiian shirt/straw hat.
+These are sequential active real renders under `.private/run_requested_beach_variants.py`;
+never overwrite the executable or start another heavy render while that queue
+is active. Do not duplicate completed outputs. All personal media, prompts,
+source/QA paths and images remain private. Sanitized empirical evidence is in
+benchmarks/instruction-mage-cpu.json. Full Image to Image acceptance is still open.
+
+Notice retention, refresh preserving custom settings/checked embeddings, honest
+asset-only status, ANSI-free logs and exclusive resumable-asset writer locks
+are source-tested follow-ups awaiting the next build after that queue completes.
+
+## Instruction editing integration — active real-photo run
+
+Source milestone `19258af` is on both GitHub branches and packaged on USB.
+New native model selection, architecture-specific commands, exact-model repair,
+preservation instruction, CPU threads, native process RAM/time reporting and
+prompt-metadata-free PNG output are implemented. Eleven focused tests passed.
+A Windows venv redirector initially skewed the resource test; the corrected
+real-executable/page-touch test passes. Earlier failure remains in the journal.
+
+Mage's complete four-file stack passed publisher hashes and is discoverable.
+Its first private-photo edit is running from the frozen executable under journal
+label `frozen-mage-beach-portrait-a`; do not duplicate it. The full 11-component
+acquisition is journal `f09e04ec282f46339bff1919a97bd6e7`; inspect/resume its actual
+state, never assume completion. All three stacks' pinned model cards, official
+Mage MIT notice and Apache/FLUX terms have been retained on USB, even while
+remaining weight files download. No candidate is called uncensored without
+separate evidence. No personal photos, prompts or private QA paths belong in Git.
+
+Latest source-only fixes preserve custom step/guidance and checked embeddings
+when discovery refreshes, and separate asset verification from inference claims.
+Notice tamper/preservation and native refresh checks passed in journal
+`a332862d09164ac09802beaa972fc123` (11 tests, no skips). These small source fixes
+will be included in the next editor build after the current real render finishes.
+Do not overwrite the executable while its new CPU verification is active.
+
 **Current delivered milestone:** Image Studio's owner-approved correction is now on USB in development build `06f938c`; its dedicated layout-only check passed. The initial Image Studio gate is accepted, with remaining expansion on the authorized post-release roadmap. Image to Image is primary. Mage's complete stack is downloaded/hash-verified; LongCat/Kontext acquisition is running. New native editor integration passed 11 focused tests; real-photo and frozen-editor verification are pending. See [spacing evidence](benchmarks/spacing-layout-06f938c.json). This supersedes older source-only/sidebar-pending wording below; no final release is claimed.
 
 ## Current handoff — dedicated image-edit models, not yet downloaded

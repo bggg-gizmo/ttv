@@ -629,12 +629,14 @@ class ImageStudio(QScrollArea):
 
     def refresh_embeddings(self):
         from model_library import embeddings
+        checked={self.embedding_pick.item(i).data(Qt.ItemDataRole.UserRole)['token'] for i in range(self.embedding_pick.count()) if self.embedding_pick.item(i).checkState()==Qt.CheckState.Checked}
         self.embedding_pick.clear()
         for embedding in embeddings():
             item=QListWidgetItem(embedding["token"]);item.setData(Qt.ItemDataRole.UserRole,embedding)
-            item.setFlags(item.flags()|Qt.ItemFlag.ItemIsUserCheckable);item.setCheckState(Qt.CheckState.Unchecked);self.embedding_pick.addItem(item)
+            item.setFlags(item.flags()|Qt.ItemFlag.ItemIsUserCheckable);item.setCheckState(Qt.CheckState.Checked if embedding['token'] in checked else Qt.CheckState.Unchecked);self.embedding_pick.addItem(item)
 
     def refresh_models(self):
+        if self.job is not None:return
         self.refresh_embeddings()
         from studio_models import catalogue
         previous=self.pipeline_pick.currentData();self.pipeline_pick.blockSignals(True);self.pipeline_pick.clear()
@@ -644,7 +646,10 @@ class ImageStudio(QScrollArea):
         found=self.pipeline_pick.findData(previous)
         if found>=0:self.pipeline_pick.setCurrentIndex(found)
         self.pipeline_pick.blockSignals(False)
-        if found>=0 and previous:self.choose_pipeline()
+        if found>=0 and previous:
+            from studio_models import model_path
+            if not str(previous).startswith('custom:') and Path(self.model_dir.text()).resolve()!=model_path(previous).resolve():self.choose_pipeline()
+            else:self.mode_changed()
         if hasattr(self,"adapter_pick"):
             selected=self.lora.text().strip();self.adapter_pick.blockSignals(True)
             self.adapter_pick.clear();self.adapter_pick.addItem("No LoRA (base model)","")
@@ -773,6 +778,7 @@ class ImageStudio(QScrollArea):
         if cap['family']=='mage-flow-edit':self.guidance.setValue(1.)
         self.steps.setEnabled(cap['steps']);self.steps.setRange(cap['step_min'],cap['step_max'])
         self.lora.setEnabled(cap['lora']);self.adapter_pick.setEnabled(cap['lora']);self.lora_scale.setEnabled(cap['lora']);self.embedding_pick.setEnabled(cap['embeddings'])
+        self.lora_file_button.setEnabled(cap['lora'])
         self.extra_adapters.setEnabled(cap['lora'] and mode!='unremember')
         if not cap['steps']:self.steps.setValue(4)
         self.capability_info.setText(f"{cap['backend']}\n{cap['family']} · {cap['quantization']}\nRevision: {cap['revision']}")
@@ -1007,7 +1013,7 @@ class ImageStudio(QScrollArea):
 
     def completed(self, output):
         self.job_succeeded=True
-        self.status.setText("Image saved: " + output if output else "Local image model installed and CPU-tested")
+        self.status.setText("Image saved: " + output if output else ('Selected model assets verified; inference quality testing is separate' if self.job and self.job.mode=='install-model' else 'Local image model installed and CPU-tested'))
         if output:
             self.last_output = Path(output)
             self.persona_button.setEnabled(self.last_output.suffix.lower() != ".gif")
@@ -1045,3 +1051,4 @@ class ImageStudio(QScrollArea):
         self.progress.setRange(0,100)
         self.progress.setValue(100 if getattr(self,'job_succeeded',False) else min(99,self.progress.value()))
         self.mode_changed()
+        if job and job.mode=='install-model':self.refresh_models()

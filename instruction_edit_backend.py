@@ -93,7 +93,44 @@ def register_assets(identifier, *, verify=True, asset_root=None):
     return path.parent
 
 
+def retain_notices(identifier, cancelled=lambda:False, asset_root=None):
+    from studio_models import download,digest
+    root=Path(asset_root or home());data=manifest();item=data['models'][identifier]
+    resources=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parent))/'assets/model_notices'
+    retained=[]
+    for notice in json.loads((resources/'SOURCES.json').read_text(encoding='utf-8')):
+        filename=notice['file']
+        if Path(filename).name!=filename:raise ValueError('Invalid bundled notice filename')
+        source=resources/filename;target=root/'model-cards/common'/filename
+        if digest(source)!=notice['sha256']:raise RuntimeError('Bundled notice failed integrity check')
+        target.parent.mkdir(parents=True,exist_ok=True)
+        if target.exists() and digest(target)!=notice['sha256']:raise RuntimeError('Existing license differs; preserved')
+        if not target.exists():shutil.copy2(source,target)
+        retained.append(dict(file=str(target.relative_to(root)),sha256=notice['sha256'],source=notice['source']))
+    repos={data['components'][k]['repo'] for k in item['components']}
+    if 'flux1-vae' in item['components']:repos.add('black-forest-labs/FLUX.1-schnell')
+    if 'longcat-edit-q4' in item['components']:repos.add('meituan-longcat/LongCat-Image-Edit')
+    for source in data['sources']:
+        if source['repo'] not in repos:continue
+        for doc in source['docs']:
+            target=root/'model-cards'/source['repo'].replace('/','--')/doc['file']
+            url=f"https://huggingface.co/{source['repo']}/resolve/{source['revision']}/{doc['file']}"
+            download(url,target,doc['size'],cancelled=cancelled)
+            content=target.read_bytes()
+            if hashlib.sha1(b'blob '+str(len(content)).encode()+b'\0'+content,usedforsecurity=False).hexdigest()!=doc['git_blob']:
+                raise RuntimeError('Publisher model card mismatch')
+            retained.append(dict(file=str(target.relative_to(root)),sha256=digest(target),source=url))
+    receipt=root/'model-cards'/f'{identifier}-SOURCES.json'
+    receipt.write_text(json.dumps(dict(id=identifier,declared_license=item['license'],notices=retained),indent=2)+'\n',encoding='utf-8')
+    return receipt
+
+
 def install(identifier, progress=lambda *_:None, cancelled=lambda:False):
+    from edit_asset_lock import installation_slot
+    with installation_slot(home()):return _install(identifier,progress,cancelled)
+
+
+def _install(identifier, progress, cancelled):
     from studio_models import download,GIB
     from flux_backend import cli
     if not cli().is_file():
@@ -109,16 +146,7 @@ def install(identifier, progress=lambda *_:None, cancelled=lambda:False):
         download(url,component(key),spec['size'],spec['sha256'],
             lambda fraction,message,done=done,spec=spec:progress(.95*(done+fraction*spec['size'])/total,message),cancelled)
         done+=spec['size']
-    repos={data['components'][k]['repo'] for k in item['components']}
-    for source in data['sources']:
-        if source['repo'] not in repos:continue
-        for doc in source['docs']:
-            path=home()/'model-cards'/source['repo'].replace('/','--')/doc['file']
-            download(f"https://huggingface.co/{source['repo']}/resolve/{source['revision']}/{doc['file']}",
-                     path,doc['size'],cancelled=cancelled)
-            content=path.read_bytes()
-            if hashlib.sha1(b'blob '+str(len(content)).encode()+b'\0'+content,usedforsecurity=False).hexdigest()!=doc['git_blob']:
-                raise RuntimeError('Publisher model card mismatch')
+    retain_notices(identifier,cancelled)
     path=register_assets(identifier,verify=False)
     progress(1.,item['name']+' assets verified; experimental CPU editor; quality/unfiltered review pending')
     return path
@@ -190,6 +218,7 @@ def generate(source,output,prompt,negative,steps,guidance,seed,width,height,coun
         emit(i/count,'TTV_IMAGE_INFO '+json.dumps(dict(seed=seed+i,output=str(target))))
         measured=[0.]
         def report(_,message):
+            message=re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]','',message)
             match=re.search(r'\b(\d+)\s*/\s*(\d+)\s*-\s*[\d.]+(?:s/it|it/s)\b',message)
             if match:measured[0]=max(measured[0],min(.95,int(match[1])/max(1,int(match[2]))*.95))
             emit((i+measured[0])/count,message)

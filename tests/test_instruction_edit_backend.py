@@ -56,6 +56,17 @@ class InstructionEditors(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,{'TTV_ENGINE_ROOT':folder}):
             self.assertTrue(all(not installed(identifier) for identifier in IDS))
 
+    def test_bundled_notices_are_verified_and_existing_notices_preserved(self):
+        from instruction_edit_backend import retain_notices
+        fixture=dict(models={'editor':dict(components=[],license='MIT')},components={},sources=[])
+        with tempfile.TemporaryDirectory() as folder,patch('instruction_edit_backend.manifest',return_value=fixture):
+            receipt=retain_notices('editor',asset_root=folder)
+            records=json.loads(receipt.read_text(encoding='utf-8'))['notices']
+            self.assertEqual(len(records),2)
+            existing=Path(folder)/records[0]['file'];existing.write_text('owner notice',encoding='utf-8')
+            with self.assertRaisesRegex(RuntimeError,'preserved'):retain_notices('editor',asset_root=folder)
+            self.assertEqual(existing.read_text(encoding='utf-8'),'owner notice')
+
     def test_new_family_capabilities_reject_unsupported_sd_options(self):
         from image_capabilities import describe
         for identifier in IDS:
@@ -92,6 +103,11 @@ class NativeInstructionControls(unittest.TestCase):
                         self.assertEqual(job.mode,'install-model');self.assertEqual(job.settings['id'],identifier)
                         job.deleteLater()
                 self.assertEqual(panel.guidance.value(),2.5)
+                panel.steps.setValue(17);panel.guidance.setValue(3.2)
+                installed_models=[dict(id=i,name=manifest()['models'][i]['name'],kind='image',installed=True) for i in IDS]
+                with patch('studio_models.catalogue',return_value=installed_models):panel.refresh_models()
+                self.assertEqual(panel.pipeline_pick.currentData(),IDS[2])
+                self.assertEqual(panel.steps.value(),17);self.assertEqual(panel.guidance.value(),3.2)
                 panel.preserve_subject.setChecked(False);panel.save_draft()
                 from ttv_core import read_settings
                 self.assertFalse(read_settings()['image_workflows']['edit']['preserve_subject'])

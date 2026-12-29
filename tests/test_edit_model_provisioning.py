@@ -12,6 +12,14 @@ from tools import provision_image_edit_models as provisioner
 
 
 class EditModelProvisioning(unittest.TestCase):
+    def test_concurrent_installer_is_rejected_and_lock_recovers(self):
+        from edit_asset_lock import installation_slot
+        with tempfile.TemporaryDirectory() as folder:
+            with installation_slot(folder):
+                with self.assertRaisesRegex(RuntimeError,'Another'):
+                    with installation_slot(folder):self.fail('A second writer acquired the asset lock')
+            with installation_slot(folder):pass
+
     def fixture(self, folder):
         root = Path(folder) / 'models'
         root.mkdir()

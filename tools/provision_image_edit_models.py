@@ -52,6 +52,12 @@ def blob_sha(content):
 
 
 def provision(root, identifiers, *, plan=False):
+    if plan:return _provision(root,identifiers,plan=True)
+    from edit_asset_lock import installation_slot
+    with installation_slot(root):return _provision(root,identifiers)
+
+
+def _provision(root, identifiers, *, plan=False):
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     keys = select(manifest, identifiers)
     paths = {key: destination(root, manifest["components"][key]["local_file"]) for key in keys}
@@ -118,8 +124,9 @@ def provision(root, identifiers, *, plan=False):
                   manifest_sha256=digest(MANIFEST), documentation=docs,
                   components={k: manifest["components"][k] for k in keys},
                   runtime=manifest["runtime"])
-    from instruction_edit_backend import register_assets
+    from instruction_edit_backend import register_assets,retain_notices
     for identifier in identifiers:
+        retain_notices(identifier,asset_root=root)
         register_assets(identifier,verify=False,asset_root=root)
     # A receipt certifies asset integrity only. No ready-model UI entry is added.
     receipt = root / "MODEL-ASSETS.json"

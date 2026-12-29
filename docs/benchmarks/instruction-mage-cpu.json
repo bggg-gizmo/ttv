@@ -1,0 +1,21 @@
+{
+  "model": "mage-flow-edit-turbo-q6",
+  "frozen_build": "19258af",
+  "frozen": true,
+  "native_selection_and_real_cpu_inference": true,
+  "source_unchanged": true,
+  "dimensions": [
+    512,
+    768
+  ],
+  "steps": 4,
+  "threads": 4,
+  "seconds": 454.5,
+  "peak_native_process_working_set_bytes": 4164751360,
+  "peak_native_process_commit_bytes": 989470720,
+  "metadata_written": false,
+  "quality_status": "Owner approved background replacement; further requested variants and identity quality remain under review.",
+  "private_inputs_prompts_media_and_paths_excluded": true,
+  "concurrent_usb_downloads": true,
+  "journal": "01027c06729148dea1a6e38b8510c3fb"
+}

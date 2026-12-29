@@ -1,0 +1,13 @@
+[
+  {
+    "file": "Mage-LICENSE.txt",
+    "source": "https://api.github.com/repos/microsoft/Mage/git/blobs/9003ea9e9eace590d66dfa2941266e463d75606c",
+    "git_blob": "9003ea9e9eace590d66dfa2941266e463d75606c",
+    "sha256": "275b4dd619de4e16a017b10d0beec72abbbbf14ee8a2fc68f8bdb398e821f623"
+  },
+  {
+    "file": "Apache-2.0.txt",
+    "source": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  }
+]

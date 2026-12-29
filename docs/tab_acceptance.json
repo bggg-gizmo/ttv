@@ -724,30 +724,38 @@
         },
         "T05": {
           "description": "Model discovery",
-          "status": "RESEARCH / PREFLIGHT VERIFIED; ACQUISITION PENDING",
+          "status": "PARTIALLY VERIFIED PACKAGED",
           "evidence": [
             "docs/IMAGE_TO_IMAGE_PLAN.md",
-            "assets/model_manifests/image-edit-candidates.json"
+            "assets/model_manifests/image-edit-candidates.json",
+            "docs/benchmarks/instruction-mage-cpu.json"
           ],
-          "verification_detail": "Three complete stacks pinned; no new weights downloaded or native ready-model entries added."
+          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open."
         },
         "T06": {
           "description": "Exact model selection",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/instruction-mage-cpu.json"
+          ],
+          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open."
         },
         "T07": {
           "description": "Compatibility",
-          "status": "RESEARCH VERIFIED; RUNTIME UNVERIFIED",
+          "status": "PARTIALLY VERIFIED PACKAGED",
           "evidence": [
-            "docs/IMAGE_TO_IMAGE_PLAN.md"
+            "docs/IMAGE_TO_IMAGE_PLAN.md",
+            "docs/benchmarks/instruction-mage-cpu.json"
           ],
-          "verification_detail": "Pinned CPU backend supports families; individual files fit FAT32. Actual peak RAM, output quality and unfiltered status remain unverified."
+          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open."
         },
         "T08": {
           "description": "Backend selection",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/instruction-mage-cpu.json"
+          ],
+          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open."
         },
         "T09": {
           "description": "Inputs",
@@ -836,8 +844,11 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/instruction-mage-cpu.json"
+          ],
+          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -847,7 +858,8 @@
           ]
         }
       },
-      "acquisition_plan": "docs/IMAGE_TO_IMAGE_PLAN.md"
+      "acquisition_plan": "docs/IMAGE_TO_IMAGE_PLAN.md",
+      "owner_background_example_approved": true
     },
     {
       "name": "Avatar Studio",
