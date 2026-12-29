@@ -1,0 +1,2 @@
+# Publisher notice hashes cover exact bytes across Windows/Linux checkouts.
+assets/model_notices/*.txt -text
