@@ -738,6 +738,7 @@ class Studio(QMainWindow):
         self.update_workflow_sidebar(index)
         panel=self.studio_tabs.widget(index)
         if panel in (self.chat_studio,self.persona_studio):panel.refresh_models()
+        elif panel in self.image_studios and panel.job is None:panel.refresh_models()
         elif panel is self.outputs_studio:panel.refresh()
         elif panel is self.models_studio:panel.refresh()
 
@@ -2299,6 +2300,9 @@ if __name__ == "__main__":
     elif len(sys.argv)>4 and sys.argv[1]=='--ttv-image-workflow-check':
         from image_workflow_verification import verify as verify_image_workflow
         raise SystemExit(verify_image_workflow(Path(sys.argv[2]),Path(sys.argv[3]),sys.argv[4]))
+    elif len(sys.argv)>2 and sys.argv[1]=='--ttv-instruction-edit-check':
+        from instruction_edit_verification import verify as verify_instruction_edit
+        raise SystemExit(verify_instruction_edit(Path(sys.argv[2])))
     if len(sys.argv) > 2 and sys.argv[1] == "--ttv-self-test":
         from offline_selftest import verify
         raise SystemExit(verify(Path(sys.argv[2])))

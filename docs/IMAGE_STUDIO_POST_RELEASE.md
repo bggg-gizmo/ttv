@@ -1,5 +1,7 @@
 # Image Studio expansion — conditional post-release roadmap
 
+**Current delivered milestone:** Image Studio's owner-approved correction is now on USB in development build `06f938c`; its dedicated layout-only check passed. The initial Image Studio gate is accepted, with remaining expansion on the authorized post-release roadmap. Image to Image is primary. Mage's complete stack is downloaded/hash-verified; LongCat/Kontext acquisition is running. New native editor integration passed 11 focused tests; real-photo and frozen-editor verification are pending. See [spacing evidence](benchmarks/spacing-layout-06f938c.json). This supersedes older source-only/sidebar-pending wording below; no final release is claimed.
+
 Latest owner decision: source sidebar spacing visually accepted; proceed with
 Image to Image. Final USB layout verification remains pending. The conditional
 Image Studio roadmap below never defers Image to Image's required components.

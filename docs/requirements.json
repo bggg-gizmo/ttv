@@ -19292,8 +19292,8 @@
       "section": "Owner continuation request",
       "description": "The side menu should update depending on the active tab and free UI space with controls for each workflow.",
       "dependencies": [],
-      "implementation_status": "VERIFIED WITH LIMITATIONS",
-      "verification_status": "VERIFIED WITH LIMITATIONS",
+      "implementation_status": "VERIFIED PACKAGED",
+      "verification_status": "OWNER ACCEPTED",
       "source_files": [
         "workflow_sidebar.py",
         "sidebar_sections.py",
@@ -19305,13 +19305,13 @@
         "tests/test_native_workflows.py"
       ],
       "evidence": [
-        "docs/benchmarks/sidebar-development-af8bb75.json"
+        "docs/benchmarks/spacing-layout-06f938c.json"
       ],
       "limitations": [
-        "Latest spacing correction source-verified and owner visually approved; packaged af8bb75 predates this correction."
+        "Full Image to Image and other-studio requirements remain separate open gates."
       ],
       "blockers": [],
-      "next_action": "Package spacing-only fix and run layout-only check; keep Image to Image primary.",
+      "next_action": "Preserve accepted layout and focus Image to Image.",
       "release_implications": "Required additive UX request; preserve all existing workflows and controls."
     }
   ],
@@ -19324,7 +19324,7 @@
     "agent_authorization_request": "Operator-approved broad filesystem/network/system grants and unattended YOLO with completion chime; current limited file broker is not full acceptance",
     "continuation_authority": "Owner attachment 46397b66-07c4-4b7d-9e1d-ee2b20d4c799; original scope retained.",
     "image_sidebar": "One scrolling sidebar; width resizable; prompt/preview/progress main working areas resizable. Owner rejected internal sidebar resize panes.",
-    "image_studio_acceptance": "Owner visually accepted latest source spacing; USB layout-only update pending. Preserve accepted layout and continue Image to Image.",
+    "image_studio_acceptance": "Owner-approved correction delivered in USB build 06f938c; layout-only check passed; initial Image Studio gate accepted and remaining expansion on authorized roadmap.",
     "next_workstream_authority": "docs/IMAGE_TO_IMAGE_DIRECTIVE.md",
     "primary_workstream": "Image to Image",
     "latest_owner_steering": "Read full contextstuff.txt; focus remaining round on durable next-round plan/docs. Acquire complete models first; prioritize genuinely unfiltered choices; preserve full original scope.",
@@ -19335,11 +19335,12 @@
     "manifest": "assets/model_manifests/image-edit-candidates.json",
     "context_read_in_full": true,
     "plan_preflight_verified": true,
-    "candidate_weights_downloaded": false,
+    "candidate_weights_downloaded": "PARTIAL: Mage complete stack verified; full acquisition journal f09e04ec282f46339bff1919a97bd6e7 running",
     "new_candidate_inference_verified": false,
     "new_candidate_packaged_verified": false,
     "unfiltered_model_requirement": "MANDATORY; candidates UNVERIFIED",
     "provisioning_guard_tests": "4 passed; bcce0b2cde7c4a64a06b1abe7e1a29f2",
-    "original_requirement_count_preserved": 1032
+    "original_requirement_count_preserved": 1032,
+    "new_backend_source_status": "Architecture-specific commands, exact selection, native controls and repair, resource metrics implemented; 11 focused tests passed; real photo/frozen checks pending"
   }
 }

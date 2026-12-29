@@ -38,7 +38,11 @@ class ImageJob(QThread):
 
     def run(self):
         try:
-            if self.settings is None:
+            if self.mode=='install-model':
+                from studio_models import install
+                install(self.settings['id'],self.update.emit,self.isInterruptionRequested)
+                self.success.emit('')
+            elif self.settings is None:
                 install_image_engine(self.update.emit, self.isInterruptionRequested)
                 self.success.emit("")
             elif self.mode == "unremember":
@@ -248,6 +252,10 @@ class ImageStudio(QScrollArea):
         self.negative = QLineEdit()
         self.negative.setPlaceholderText("Optional negative prompt")
         layout.addWidget(self.negative)
+        self.preserve_subject=QCheckBox('Preserve subject and composition')
+        self.preserve_subject.setChecked(True)
+        self.preserve_subject.setToolTip('Adds a preservation instruction to native reference editors; requested changes still take precedence. This is not an identity guarantee.')
+        layout.addWidget(self.preserve_subject)
         controls = QGridLayout()
         controls.setHorizontalSpacing(10)
         self.strength = QDoubleSpinBox()
@@ -378,6 +386,7 @@ class ImageStudio(QScrollArea):
         self.custom_dimensions.setChecked(bool(options.get('custom_dimensions',False)))
         self.save_metadata.setChecked(bool(options.get('save_metadata',False)))
         self.save_intermediates.setChecked(bool(options.get('save_intermediates',False)))
+        self.preserve_subject.setChecked(bool(options.get('preserve_subject',True)))
         self.mask_path.setText(options.get('mask',''))
         if options.get('source'):
             self.source=Path(options['source']);self.filename.setText(str(self.source))
@@ -394,6 +403,7 @@ class ImageStudio(QScrollArea):
         for field in (self.mode,self.look,self.sampler_pick,*self.option_combos.values()):field.currentIndexChanged.connect(schedule)
         self.custom_dimensions.toggled.connect(schedule);self.save_metadata.toggled.connect(schedule)
         self.save_intermediates.toggled.connect(schedule)
+        self.preserve_subject.toggled.connect(schedule)
         self.extra_adapters.changed.connect(schedule)
 
     def sync_adapter_selection(self, *_):
@@ -453,7 +463,7 @@ class ImageStudio(QScrollArea):
             workflows[self.workflow_id]=dict(prompt=self.prompt.toPlainText(),negative=self.negative.text(),look=self.look.currentText(),
                 model_dir=self.model_dir.text().strip(),lora=self.lora.text().strip(),adapters=self.extra_adapters.draft_entries(),mode=self.mode.currentData(),
                 scheduler=getattr(self,'scheduler','dpmpp2m'),mask=self.mask_path.text(),source=str(self.source) if self.source else '',
-                custom_dimensions=self.custom_dimensions.isChecked(),save_metadata=self.save_metadata.isChecked(),save_intermediates=self.save_intermediates.isChecked(),
+                custom_dimensions=self.custom_dimensions.isChecked(),save_metadata=self.save_metadata.isChecked(),save_intermediates=self.save_intermediates.isChecked(),preserve_subject=self.preserve_subject.isChecked(),
                 **{key:field.currentData() for key,field in getattr(self,'option_combos',{}).items()},
                 **{key:field.value() for key,field in getattr(self,'option_fields',{}).items()})
             if hasattr(self,'workspace_splitter'):workflows[self.workflow_id]['workspace_sizes']=self.workspace_splitter.sizes()
@@ -472,12 +482,17 @@ class ImageStudio(QScrollArea):
         folder=Path(self.model_dir.text().strip()) if self.model_dir.text().strip() else None
         identifier=self.pipeline_pick.currentData()
         flux=bool(folder and is_flux_model(folder))
+        from image_capabilities import describe
+        cap=describe(identifier,folder)
+        native_edit=cap.get('native_edit',False)
         width,height=self.dimensions() or (self.size.currentData(),self.size.currentData())
         findings=validate_image_request(prompt=self.prompt.toPlainText(),mode=self.mode.currentData(),
             source=self.source,model=folder,lora=(self.lora.text().strip() or None) if self.lora.isEnabled() else None,
             width=width,height=height,count=self.batch_count.value(),steps=self.steps.value(),
-            ready=flux_installed(identifier) if flux else image_ready(folder),flux=flux,
+            ready=flux_installed(identifier) if flux else image_ready(folder),flux=flux or native_edit,
             family=MODELS.get(identifier,{}).get('family'),mask=self.mask_path.text() if self.mode.currentData()=='masked' else None)
+        if native_edit and not cap['negative'] and self.negative.text().strip():
+            findings.append('This distilled editor does not apply a negative prompt; clear it or select a compatible editor.')
         try:
             from image_worker import normalize_adapters,prepare_source,outpaint_canvas
             if self.extra_adapters.isEnabled():normalize_adapters(self.lora.text().strip() or None,self.lora_scale.value(),self.extra_adapters.entries())
@@ -654,6 +669,7 @@ class ImageStudio(QScrollArea):
             self.model_dir.setText(str(model_path(identifier)))
             family = MODELS[identifier]["family"]
         self.selected_model.setText("Selected model: "+self.pipeline_pick.currentText())
+        self.steps.setRange(1,60)
         if family != "sd15":
             self.lora.clear()
         if family == "pix2pix":
@@ -672,6 +688,13 @@ class ImageStudio(QScrollArea):
             self.steps.setValue(20 if identifier=="flux-klein-base-4b-q4" else 4)
             self.guidance.setValue(4. if identifier=="flux-klein-base-4b-q4" else 1.)
             self.selected_model.setText("Selected model: "+self.pipeline_pick.currentText()+" · CPU · no SD LoRA")
+        else:
+            from instruction_edit_backend import IDS,manifest
+            if identifier in IDS:
+                item=manifest()['models'][identifier];defaults=item.get('defaults',item.get('trial_defaults'))
+                self.scheduler='euler';self.mode.setCurrentIndex(self.mode.findData('edit'))
+                self.steps.setValue(defaults['steps'])
+                self.guidance.setValue(defaults.get('guidance',defaults['cfg']))
         self.mode_changed()
 
     def installed_loras(self) -> list[Path]:
@@ -723,7 +746,9 @@ class ImageStudio(QScrollArea):
         from image_capabilities import describe
         cap=describe(self.pipeline_pick.currentData(),self.model_dir.text().strip() or None)
         self.guidance.setRange(0 if cap['family']=='sd2-turbo' else 1,1 if cap['family']=='sd2-turbo' else 15)
-        flux=str(self.pipeline_pick.currentData() or "").startswith("flux-")
+        native_edit=cap.get('native_edit',False)
+        flux=cap['family']=='flux2-klein-4b' or native_edit
+        self.preserve_subject.setVisible(mode=='edit' and native_edit)
         shows_source = mode in ("edit", "masked", "outpaint", "unremember")
         self.pick.setVisible(shows_source)
         self.filename.setVisible(shows_source)
@@ -744,16 +769,19 @@ class ImageStudio(QScrollArea):
         self.sampler_pick.setEnabled(cap['scheduler'])
         self.preview_interval.setEnabled(not flux and mode!='unremember');self.save_intermediates.setEnabled(not flux and mode!='unremember')
         self.cpu_threads.setEnabled(mode!='unremember')
-        if flux:self.guidance.setValue(4. if self.pipeline_pick.currentData()=='flux-klein-base-4b-q4' else 1.)
+        if cap['family']=='flux2-klein-4b':self.guidance.setValue(4. if self.pipeline_pick.currentData()=='flux-klein-base-4b-q4' else 1.)
+        if cap['family']=='mage-flow-edit':self.guidance.setValue(1.)
         self.steps.setEnabled(cap['steps']);self.steps.setRange(cap['step_min'],cap['step_max'])
         self.lora.setEnabled(cap['lora']);self.adapter_pick.setEnabled(cap['lora']);self.lora_scale.setEnabled(cap['lora']);self.embedding_pick.setEnabled(cap['embeddings'])
         self.extra_adapters.setEnabled(cap['lora'] and mode!='unremember')
         if not cap['steps']:self.steps.setValue(4)
         self.capability_info.setText(f"{cap['backend']}\n{cap['family']} · {cap['quantization']}\nRevision: {cap['revision']}")
         if not cap['lora']:self.capability_info.setText(self.capability_info.text()+'\nSD 1.5 adapters are unavailable here; disabled selections are not applied.')
+        if native_edit:
+            self.capability_info.setText(self.capability_info.text()+'\nReference-conditioned editor · experimental quality and unfiltered status. Strength and SD masks are not used.')
         unsupported=cap['family']=='unsupported' or (mode in ('masked','outpaint') and not cap['mask']) or (mode=='unremember' and (flux or not cap['text'])) or (mode=='text' and not cap['text']) or (mode=='edit' and not cap['edit'])
         self.render.setEnabled(not unsupported and self.job is None)
-        if unsupported:self.capability_info.setText(self.capability_info.text()+('\nThis dedicated inpainting model requires a source and mask, or canvas expansion.' if not cap['text'] else '\nSelect a compatible SD 1.5 model for this workflow.'))
+        if unsupported:self.capability_info.setText(self.capability_info.text()+('\nThis instruction editor requires Edit image mode and a source image.' if native_edit else ('\nThis dedicated inpainting model requires a source and mask, or canvas expansion.' if not cap['text'] else '\nSelect a compatible SD 1.5 model for this workflow.')))
         if mode == "unremember":
             # One frame per denoising step, so few steps read as corruption: keep it dense and slow.
             if self.steps.value() < 10:
@@ -828,7 +856,9 @@ class ImageStudio(QScrollArea):
 
     def install_model(self):
         if self.job is None:
-            self.start_job(ImageJob())
+            identifier=self.pipeline_pick.currentData()
+            from studio_models import MODELS
+            self.start_job(ImageJob({'id':identifier},'install-model') if identifier in MODELS else ImageJob())
 
     def generate(self):
         if self.job is not None:
@@ -881,7 +911,8 @@ class ImageStudio(QScrollArea):
                 shared['adapters']=self.extra_adapters.entries() if cap['lora'] else []
             except ValueError as error:
                 QMessageBox.information(self,'Adapter selection required',str(error));return
-            if cap['family']!='flux2-klein-4b':shared.update(preview_interval=self.preview_interval.value() or (1 if self.save_intermediates.isChecked() else 0),save_intermediates=self.save_intermediates.isChecked())
+            shared['preserve_subject']=self.preserve_subject.isChecked()
+            if cap['family']!='flux2-klein-4b' and not cap.get('native_edit'):shared.update(preview_interval=self.preview_interval.value() or (1 if self.save_intermediates.isChecked() else 0),save_intermediates=self.save_intermediates.isChecked())
         if mode=='masked':
             from image_capabilities import describe
             if not self.mask_path.text() or not describe(self.pipeline_pick.currentData(),self.model_dir.text() or None)['mask']:
@@ -921,7 +952,7 @@ class ImageStudio(QScrollArea):
         self.progress_log.clear()
         self.save_draft()
         controls=[self.pipeline_pick,self.model_dir,self.lora,self.adapter_pick,self.extra_adapters,self.embedding_pick,
-                  self.mode,self.look,self.sampler_pick,self.save_metadata,self.save_intermediates,self.custom_dimensions,
+                  self.mode,self.look,self.sampler_pick,self.save_metadata,self.save_intermediates,self.custom_dimensions,self.preserve_subject,
                   self.mask_button,self.paint_mask_button,self.outpaint_controls,self.unmem_method,self.unmem_depth,
                   self.model_folder_button,self.lora_file_button,*self.preserve_buttons,
                   *self.option_fields.values(),*self.option_combos.values()]

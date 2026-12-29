@@ -56,6 +56,9 @@ MODELS = {
         repo="ByteDance/Hyper-SD", revision="bc08d970a87c74c71209491d64e3525845698863",
         file="Hyper-SD15-4steps-lora.safetensors"),
 }
+from instruction_edit_backend import entries as instruction_edit_entries
+MODELS.update(instruction_edit_entries())
+
 LLAMA_TAG = "b13595"
 LLAMA_SHA = "0694c67b00dde53f8db856474cae4b45ae7619bb25dbec16a10dabc540c98a7f"
 
@@ -67,6 +70,8 @@ def engines() -> Path:
 
 def model_path(identifier: str) -> Path:
     item = MODELS[identifier]
+    from instruction_edit_backend import IDS, model_dir as edit_model_dir
+    if identifier in IDS:return edit_model_dir(identifier)
     if item["family"] == "flux2-klein-4b":
         from flux_backend import model_dir
         return model_dir(identifier)
@@ -85,6 +90,8 @@ def model_path(identifier: str) -> Path:
 
 
 def installed(identifier: str) -> bool:
+    from instruction_edit_backend import IDS, installed as edit_installed
+    if identifier in IDS:return edit_installed(identifier)
     if MODELS[identifier]["family"] == "flux2-klein-4b":
         from flux_backend import installed as flux_installed
         return flux_installed(identifier)
@@ -151,6 +158,8 @@ def download(url, target, size=0, sha=None, progress=lambda *_:None, cancelled=l
 
 def install(identifier, progress=lambda *_:None, cancelled=lambda:False):
     item = MODELS[identifier]
+    from instruction_edit_backend import IDS, install as install_edit
+    if identifier in IDS:return install_edit(identifier,progress,cancelled)
     if item["family"] == "flux2-klein-4b":
         from flux_backend import install as install_flux
         return install_flux(identifier,progress,cancelled)

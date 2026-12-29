@@ -312,6 +312,11 @@ class StudioService:
                         width=int(request["width"]) if request.get("width") else None,height=int(request["height"]) if request.get("height") else None,
                         scheduler=request.get("scheduler","dpmpp2m"),photo=photo)
             if model=="sd-turbo":shared.update(guidance=1.,scheduler="euler",steps=max(4,shared["steps"]))
+            from instruction_edit_backend import IDS,manifest
+            if model in IDS:
+                item=manifest()['models'][model];defaults=item.get('defaults',item.get('trial_defaults'))
+                shared.update(steps=int(request.get('steps',defaults['steps'])),
+                    guidance=float(request.get('guidance',defaults.get('guidance',defaults['cfg']))),scheduler='euler')
             if adapter in ("lcm","hyper-sd15"):shared.update(scheduler="lcm",guidance=1.5)
             if kind=="unremember":
                 target=stem.with_suffix(".gif")
@@ -319,7 +324,8 @@ class StudioService:
                 assets.append(self.register(target,kind=kind))
             else:
                 count=int(request.get("count",1));target=stem.with_suffix(".png")
-                generate_image(**shared,output=target,count=count,image_guidance=float(request.get("image_guidance",1.5)),save_metadata=bool(request.get("save_metadata",False)))
+                generate_image(**shared,output=target,count=count,image_guidance=float(request.get("image_guidance",1.5)),save_metadata=bool(request.get("save_metadata",False)),
+                    preserve_subject=bool(request.get('preserve_subject',True)),cpu_threads=int(request['cpu_threads']) if request.get('cpu_threads') else None)
                 for i in range(count):assets.append(self.register(target if i==0 else target.with_name(f"{target.stem}-{i+1:02d}.png"),kind=kind,prompt=prompt))
             return dict(assets=assets)
         if kind=="meme":

@@ -28,6 +28,9 @@ def image_ready(model_dir=None) -> bool:
     root = image_home()
     if model_dir is not None:
         folder=Path(model_dir)
+        from instruction_edit_backend import identify, installed
+        identifier=identify(folder)
+        if identifier:return installed(identifier)
         return (image_python().is_file() and (folder/'model_index.json').is_file()
                 and all(any((folder/component).glob('*.safetensors'))
                         for component in ('unet','text_encoder','vae')))
@@ -303,9 +306,23 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
                    save_metadata: bool = False, mask: Path | None = None,
                    mask_blur: float = 0., cpu_threads: int | None = None,
                    preview_interval: int = 0, save_intermediates: bool = False,
-                   adapters: list | None = None, outpaint: dict | None = None) -> None:
+                   adapters: list | None = None, outpaint: dict | None = None,
+                   preserve_subject: bool = True) -> None:
     if not 1 <= count <= 6:
         raise ValueError("Choose 1–6 images")
+    from instruction_edit_backend import identify as identify_edit, generate as generate_edit
+    if model_dir and identify_edit(model_dir):
+        if source is None:raise ValueError('The selected instruction editor requires a source image')
+        if mask or outpaint or lora or adapters or embeddings:
+            raise ValueError('The selected instruction editor does not support SD masks, LoRAs or embeddings')
+        if preview_interval or save_intermediates:
+            raise ValueError('Intermediate previews are not implemented for this native editor')
+        width,height=_check_size(width,height);width,height=width or max_edge,height or max_edge
+        if preserve_subject:
+            prompt='Preserve the reference subject identity and composition except for changes explicitly requested. '+prompt
+        generate_edit(source,output,prompt,negative,steps,guidance,seed,width,height,count,progress,cancelled,
+                      model_dir_path=Path(model_dir),save_metadata=save_metadata,cpu_threads=cpu_threads)
+        return
     from flux_backend import is_flux_model
     if model_dir and is_flux_model(Path(model_dir)):
         if mask or outpaint:raise ValueError('Masked editing requires a compatible SD 1.5 model; FLUX masking is not implemented')

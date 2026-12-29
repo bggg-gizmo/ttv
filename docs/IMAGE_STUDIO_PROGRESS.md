@@ -1,5 +1,7 @@
 # Image Studio — source layout accepted; USB spacing update pending
 
+**Current delivered milestone:** Image Studio's owner-approved correction is now on USB in development build `06f938c`; its dedicated layout-only check passed. The initial Image Studio gate is accepted, with remaining expansion on the authorized post-release roadmap. Image to Image is primary. Mage's complete stack is downloaded/hash-verified; LongCat/Kontext acquisition is running. New native editor integration passed 11 focused tests; real-photo and frozen-editor verification are pending. See [spacing evidence](benchmarks/spacing-layout-06f938c.json). This supersedes older source-only/sidebar-pending wording below; no final release is claimed.
+
 Latest owner decision supersedes the older pending-review wording below:
 the all-tab sidebar dead-space correction looks good and Image to Image is now
 primary. Source layout/wiring passed three focused tests; the correction still

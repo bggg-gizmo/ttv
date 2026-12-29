@@ -1,0 +1,15 @@
+{
+  "source_commit": "06f938c",
+  "exe_bytes": 86695289,
+  "exe_sha256": "10ea46f2ecfe35ffeb4aa5ab7e13592b29e05cee0919ff72bd33af0477301124",
+  "source_zip_sha256": "2b5e65cae6f20dbcad7875884ab301cf1936670aa7c2d09c40c76f7a07dc4816",
+  "layout_only": true,
+  "ok": true,
+  "prior_backend_evidence": "af8bb75",
+  "checks": [
+    "Bundled LoRA appears in the native Image Studio dropdown",
+    "One scrolling settings sidebar; settings remain there; three resizable main working areas; normal audio output remains enabled",
+    "All 16 sidebars fit the active page and keep consecutive controls together without stretch gaps"
+  ],
+  "no_inference_repeated": true
+}

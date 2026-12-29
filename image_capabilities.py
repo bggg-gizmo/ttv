@@ -7,6 +7,17 @@ def describe(identifier, folder=None):
     from studio_models import MODELS
     item=MODELS.get(identifier,{})
     family=item.get('family','sd15')
+    from instruction_edit_backend import identify, manifest
+    edit_id=identifier if identifier in manifest()['models'] else identify(folder)
+    if edit_id:
+        item=MODELS.get(edit_id,{})
+        spec=manifest()['models'][edit_id];mage=edit_id=='mage-flow-edit-turbo-q6'
+        return dict(id=edit_id,family=spec['family'],name=spec['name'],revision=item.get('revision','pinned acquisition manifest'),
+            quantization={'mage-flow-edit':'Q6_K / Q4 VL encoder','longcat-image-edit':'Q4_K_M / Q3 VL encoder','flux1-kontext':'Q2_K / Q4 T5 encoder'}[spec['family']],
+            backend='stable-diffusion.cpp CPU · experimental instruction editing',
+            mask=False,lora=False,embeddings=False,text=False,edit=True,strength=False,image_guidance=False,
+            steps=not mage,guidance=not mage,scheduler=False,step_min=4 if mage else 1,step_max=4 if mage else 60,
+            native_edit=True,negative=spec['family']=='longcat-image-edit',previews=False)
     if folder and (Path(folder)/'flux-model.json').is_file():
         card=json.loads((Path(folder)/'flux-model.json').read_text(encoding='utf-8'))
         identifier=card['id'];family='flux2-klein-4b';item=MODELS.get(identifier,{})

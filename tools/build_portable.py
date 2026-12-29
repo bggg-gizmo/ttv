@@ -136,6 +136,7 @@ def stage(base, out, engines=None, reuse_runtime=False):
         if path.suffix in {".pyd", ".dll"} and not (internal / path.name).exists():
             shutil.copy2(path, internal / path.name)
     copy_tree(ROOT / "webstudio", internal / "webstudio")
+    copy_tree(ROOT / "assets/model_manifests", internal / "assets/model_manifests")
     shutil.copy2(ROOT / "image_worker.py", internal / "image_worker.py")
 
     toc_offset = len(pyz)

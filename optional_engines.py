@@ -236,9 +236,27 @@ def _fraction_from(text: str) -> float | None:
     return None
 
 
+def _process_memory(process):
+    if os.name!='nt':return {}
+    try:
+        import ctypes
+        from ctypes import wintypes
+        class Counters(ctypes.Structure):
+            _fields_=[('cb',wintypes.DWORD),('PageFaultCount',wintypes.DWORD)]+[(key,ctypes.c_size_t) for key in
+                ('PeakWorkingSetSize','WorkingSetSize','QuotaPeakPagedPoolUsage','QuotaPagedPoolUsage',
+                 'QuotaPeakNonPagedPoolUsage','QuotaNonPagedPoolUsage','PagefileUsage','PeakPagefileUsage')]
+        counters=Counters();counters.cb=ctypes.sizeof(counters)
+        query=ctypes.WinDLL('psapi',use_last_error=True).GetProcessMemoryInfo
+        query.argtypes=[ctypes.c_void_p,ctypes.POINTER(Counters),wintypes.DWORD]
+        if query(int(process._handle),ctypes.byref(counters),counters.cb):
+            return dict(peak_working_set_bytes=counters.PeakWorkingSetSize,peak_commit_bytes=counters.PeakPagefileUsage)
+    except (OSError,AttributeError,ValueError):pass
+    return {}
+
+
 def _run(cmd: list[str], progress: Progress, cancelled: Callable[[], bool],
          environment: dict | None = None, timeout: float = 2400,
-         window: tuple[float, float] = (0.0, 1.0)) -> None:
+         window: tuple[float, float] = (0.0, 1.0),resource_report: bool = False) -> None:
     import time
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -255,8 +273,12 @@ def _run(cmd: list[str], progress: Progress, cancelled: Callable[[], bool],
     threading.Thread(target=reader, daemon=True).start()
     start = time.monotonic()
     last: list[str] = []
+    measured={};last_sample=0.
     try:
         while proc.poll() is None:
+            if resource_report and time.monotonic()-last_sample>=1:
+                for key,value in _process_memory(proc).items():measured[key]=max(measured.get(key,0),value)
+                last_sample=time.monotonic()
             if cancelled():
                 proc.kill()
                 raise InterruptedError("Engine operation cancelled")
@@ -285,6 +307,11 @@ def _run(cmd: list[str], progress: Progress, cancelled: Callable[[], bool],
             raise RuntimeError("Subprocess failed (exit " + str(proc.returncode) + "):\n" +
                                "\n".join(last[-15:]))
     finally:
+        if resource_report:
+            import json
+            for key,value in _process_memory(proc).items():measured[key]=max(measured.get(key,0),value)
+            progress(0.,'TTV_RESOURCE '+json.dumps(dict(scope='native instruction editor process',
+                available=bool(measured),seconds=round(time.monotonic()-start,2),**measured)))
         if proc.poll() is None:
             proc.kill()
             proc.wait(timeout=10)

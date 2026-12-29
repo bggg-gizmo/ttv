@@ -118,6 +118,9 @@ def provision(root, identifiers, *, plan=False):
                   manifest_sha256=digest(MANIFEST), documentation=docs,
                   components={k: manifest["components"][k] for k in keys},
                   runtime=manifest["runtime"])
+    from instruction_edit_backend import register_assets
+    for identifier in identifiers:
+        register_assets(identifier,verify=False,asset_root=root)
     # A receipt certifies asset integrity only. No ready-model UI entry is added.
     receipt = root / "MODEL-ASSETS.json"
     temporary = receipt.with_suffix(".json.tmp")

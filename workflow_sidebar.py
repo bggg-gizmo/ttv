@@ -73,6 +73,7 @@ class WorkflowSidebar(QStackedWidget):
                 for label,key in [('Art style','style'),('Style mixing','mix'),('Photo style','photo'),('Camera','camera'),('Film stock','film'),('Lighting','light'),('Shot','shot'),('Colour','color'),('Effect','effect')]:control(label,getattr(panel,key+'_pick'))
                 layout=section('Source and mask')
                 layout.addWidget(panel.pick);panel.filename.setWordWrap(True);layout.addWidget(panel.filename)
+                layout.addWidget(panel.preserve_subject)
                 control('Denoising strength',panel.strength,lambda p=panel:p.strength.isEnabled());control('Instruction image guidance',panel.image_guidance,lambda p=panel:p.image_guidance.isEnabled())
                 source_presets=QWidget();presets=QVBoxLayout(source_presets);presets.setContentsMargins(0,0,0,0)
                 for button in panel.preserve_buttons:presets.addWidget(button)

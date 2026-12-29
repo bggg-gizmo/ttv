@@ -463,7 +463,7 @@
         "M41",
         "M42"
       ],
-      "owner_accepted": false,
+      "owner_accepted": true,
       "checks": {
         "T01": {
           "description": "Main workspace",
@@ -475,11 +475,11 @@
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "SOURCE VERIFIED; PACKAGED UPDATE PENDING",
+          "status": "VERIFIED PACKAGED / OWNER ACCEPTED",
           "evidence": [
-            "docs/benchmarks/sidebar-development-af8bb75.json"
+            "docs/benchmarks/spacing-layout-06f938c.json"
           ],
-          "verification_detail": "Owner visually approved source active-page spacing correction; 3 focused layout/wiring tests passed. USB af8bb75 predates this spacing-only correction."
+          "verification_detail": "Approved spacing corrections delivered in 06f938c USB executable; layout-only check passed. Reused af8bb75 inference evidence without repeating unchanged tests."
         },
         "T03": {
           "description": "Controls",
@@ -667,11 +667,11 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "VERIFIED WITH LIMITATIONS",
+          "status": "VERIFIED PACKAGED / OWNER ACCEPTED",
           "evidence": [
-            "docs/benchmarks/sidebar-development-af8bb75.json"
+            "docs/benchmarks/spacing-layout-06f938c.json"
           ],
-          "verification_detail": "af8bb75 packaged startup, actual masked previews, multi-LoRA, outpaint, cancel, failure/retry and dedicated inpaint all pass. Owner acceptance is still required."
+          "verification_detail": "Approved spacing corrections delivered in 06f938c USB executable; layout-only check passed. Reused af8bb75 inference evidence without repeating unchanged tests."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -683,10 +683,12 @@
         }
       },
       "owner_acceptance": {
-        "status": "SOURCE LAYOUT ACCEPTED; USB UPDATE PENDING",
+        "status": "ACCEPTED INITIAL IMAGE STUDIO GATE",
         "initial_acceptance_withdrawn": true,
-        "next_action": "Preserve acceptance; package source spacing fix with layout-only check, continue Image to Image acquisition.",
-        "source_layout_accepted": true
+        "next_action": "Preserve accepted layout; remaining authorized Image Studio expansion stays on its roadmap. Image to Image remains primary.",
+        "source_layout_accepted": true,
+        "delivered_build": "06f938c",
+        "evidence": "docs/benchmarks/spacing-layout-06f938c.json"
       }
     },
     {
