@@ -12,6 +12,17 @@ from tools import provision_image_edit_models as provisioner
 
 
 class EditModelProvisioning(unittest.TestCase):
+    def test_packaged_model_manifest_refreshes_even_if_size_does_not_change(self):
+        from tools.build_portable import copy_tree
+        with tempfile.TemporaryDirectory() as folder:
+            source=Path(folder)/'source';target=Path(folder)/'packaged'
+            source.mkdir();target.mkdir()
+            (source/'model.json').write_bytes(b'{"id":"mage"}')
+            (target/'model.json').write_bytes(b'{"id":"old!"}')
+            self.assertEqual((source/'model.json').stat().st_size,(target/'model.json').stat().st_size)
+            with contextlib.redirect_stdout(io.StringIO()):copy_tree(source,target,verify_content=True)
+            self.assertEqual((target/'model.json').read_bytes(),(source/'model.json').read_bytes())
+
     def test_concurrent_installer_is_rejected_and_lock_recovers(self):
         from edit_asset_lock import installation_slot
         with tempfile.TemporaryDirectory() as folder:

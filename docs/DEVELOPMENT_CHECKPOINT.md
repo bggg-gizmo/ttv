@@ -534,3 +534,5 @@ replace or reduce any checklist item.
 - The USB is FAT32. Any source and model release pack must be complete and
   individually under its per-file limit; the final release remains unpublished
   until every checklist gate has evidence.
+
+Packaging follow-up: same-size manifest/notice updates now compare content hashes instead of being skipped; focused regression passed in journal 83449985f61a48519f9367d726cb2df9. Publisher notices use exact-byte Git attributes, and staged Git blobs match their recorded hashes. LongCat full stack is registered from successful download checksums; no duplicate weight scan or competing render was started.

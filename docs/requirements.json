@@ -19335,12 +19335,15 @@
     "manifest": "assets/model_manifests/image-edit-candidates.json",
     "context_read_in_full": true,
     "plan_preflight_verified": true,
-    "candidate_weights_downloaded": "PARTIAL: Mage complete stack verified; full acquisition journal f09e04ec282f46339bff1919a97bd6e7 running",
-    "new_candidate_inference_verified": false,
-    "new_candidate_packaged_verified": false,
+    "candidate_weights_downloaded": "Mage and LongCat complete, registered from publisher checksum evidence; Kontext remaining files downloading",
+    "new_candidate_inference_verified": "Mage frozen real private-photo edit passed; owner approved background replacement; LongCat/Kontext runtime gates open",
+    "new_candidate_packaged_verified": "Mage native selection and real source editing in build 19258af; two requested clothing variants running",
     "unfiltered_model_requirement": "MANDATORY; candidates UNVERIFIED",
     "provisioning_guard_tests": "4 passed; bcce0b2cde7c4a64a06b1abe7e1a29f2",
     "original_requirement_count_preserved": 1032,
-    "new_backend_source_status": "Architecture-specific commands, exact selection, native controls and repair, resource metrics implemented; 11 focused tests passed; real photo/frozen checks pending"
+    "new_backend_source_status": "Architecture-specific commands, exact selection, native controls and repair, resource metrics implemented; 11 focused tests passed; real photo/frozen checks pending",
+    "evidence": [
+      "docs/benchmarks/instruction-mage-cpu.json"
+    ]
   }
 }

@@ -27,7 +27,7 @@ import pefile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def copy_tree(source, destination):
+def copy_tree(source, destination, *, verify_content=False):
     source, destination = Path(source), Path(destination)
     if not source.is_dir():
         raise FileNotFoundError(source)
@@ -43,7 +43,7 @@ def copy_tree(source, destination):
     def copy(pair):
         path, target = pair
         if target.exists() and target.stat().st_size == path.stat().st_size:
-            return
+            if not verify_content or hashlib.sha256(target.read_bytes()).digest()==hashlib.sha256(path.read_bytes()).digest():return
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, target)
     print(f"Checking/copying {len(pending)} runtime/model files from {source.name}", flush=True)
@@ -136,8 +136,8 @@ def stage(base, out, engines=None, reuse_runtime=False):
         if path.suffix in {".pyd", ".dll"} and not (internal / path.name).exists():
             shutil.copy2(path, internal / path.name)
     copy_tree(ROOT / "webstudio", internal / "webstudio")
-    copy_tree(ROOT / "assets/model_manifests", internal / "assets/model_manifests")
-    copy_tree(ROOT / "assets/model_notices", internal / "assets/model_notices")
+    copy_tree(ROOT / "assets/model_manifests", internal / "assets/model_manifests",verify_content=True)
+    copy_tree(ROOT / "assets/model_notices", internal / "assets/model_notices",verify_content=True)
     shutil.copy2(ROOT / "image_worker.py", internal / "image_worker.py")
 
     toc_offset = len(pyz)
