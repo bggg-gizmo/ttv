@@ -1539,8 +1539,11 @@
         },
         "T03": {
           "description": "Controls",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "VERIFIED PACKAGED CHANGED PATH",
+          "evidence": [
+            "docs/benchmarks/agent-chat-skills-be75602.json"
+          ],
+          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance."
         },
         "T04": {
           "description": "Approved additions",
@@ -1654,8 +1657,11 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "VERIFIED PACKAGED CHANGED PATH",
+          "evidence": [
+            "docs/benchmarks/agent-chat-skills-be75602.json"
+          ],
+          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -1666,9 +1672,10 @@
       "current_source_milestones": {
         "chat": "15de038",
         "agent": "d1b5eb3",
-        "knowledge": "source-tested; packaging pending",
+        "knowledge": "be75602: source and frozen changed-path verified; USB delivered",
         "owner_acceptance": "OPEN"
-      }
+      },
+      "training_requirement": "Genuine training/fine-tuning/LoRA/PEFT and trained-weight/adapter reuse remain outstanding; retrieval does not satisfy them."
     },
     {
       "name": "Personas",
@@ -1846,8 +1853,11 @@
         },
         "T03": {
           "description": "Controls",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "VERIFIED PACKAGED CHANGED PATH",
+          "evidence": [
+            "docs/benchmarks/agent-chat-skills-be75602.json"
+          ],
+          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance."
         },
         "T04": {
           "description": "Approved additions",
@@ -1961,8 +1971,11 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "VERIFIED PACKAGED CHANGED PATH",
+          "evidence": [
+            "docs/benchmarks/agent-chat-skills-be75602.json"
+          ],
+          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -1973,9 +1986,10 @@
       "current_source_milestones": {
         "chat": "15de038",
         "agent": "d1b5eb3",
-        "knowledge": "source-tested; packaging pending",
+        "knowledge": "be75602: source and frozen changed-path verified; USB delivered",
         "owner_acceptance": "OPEN"
-      }
+      },
+      "training_requirement": "Genuine training/fine-tuning/LoRA/PEFT and trained-weight/adapter reuse remain outstanding; retrieval does not satisfy them."
     },
     {
       "name": "Print Studio",
@@ -2594,5 +2608,6 @@
   ],
   "next_workstream_after_acceptance": "Agentic AI and Coding including GGUF Chat",
   "owner_priority_directive": "docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md",
-  "independent_agent_chat_implementation_authorized": true
+  "independent_agent_chat_implementation_authorized": true,
+  "genuine_model_training_required_and_outstanding": true
 }

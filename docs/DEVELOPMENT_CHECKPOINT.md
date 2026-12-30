@@ -1,5 +1,54 @@
 # TTV development checkpoint — active, not a release
 
+## Ten-percent recovery checkpoint — be75602 delivered
+
+Completed source milestones `15de038`, `d1b5eb3` and `be75602` are pushed to both
+`main` and `feature/phone-personas-media-studio`. Canonical USB executable is
+now `G:/TTV/app/BGGremlin-TTV.exe`, build **be75602**, 86,774,039 bytes, SHA-256
+`7f0af3258df2a07d1ac5f2846582c45b0cd4cf183c7c904991bd84ccea25c4ae`.
+CMD build `827083526bd84012805c2ca810b0efb1`, focused frozen check
+`647881141e324dae86306d6c73b67e3b`, and canonical delivery
+`327fe3db9f45433eb1c3121120a779c9` all SUCCEEDED. BGGG icon/runtime reused;
+no model, adapter, setting, native DLL or owner image removed. Rollback:
+`G:/TTV/Old_Builds/78fb17f-before-agent-chat-skills/`. Stage retained at
+`G:/TTV/development-stage/be75602/`. This supersedes earlier packaging-pending
+wording below. Sanitized evidence: benchmarks/agent-chat-skills-be75602.json.
+
+**Independent new-path verification:** actual local-model command selection is
+RUNNING under journal `4552296a69244183a81c79dcf6b9a788`; installed Qwen Coder 3B,
+canonical EXE `--ttv-agent-check G:/TTV/verification/agent-command-be75602 coder-3b --command`.
+This tests the new command tool, not the already verified file-only agent path.
+Standalone hidden worker was started independently; do not terminate or duplicate
+it when ending the turn. Receipt will be
+`G:/TTV/verification/agent-command-be75602/agent-verification.json`;
+logs `.private/agent-command-be75602.stdout.log` and `.stderr.log`.
+Journal enforces a 1,200-second limit; the native check has its own 900-second
+bound and cancels its owned agent if exceeded. Next session read the receipt
+and journal ONCE before deciding what actually needs work. No successful model
+tool-selection claim is made before the receipt passes. Mage jobs are finished;
+there is no competing image inference or outstanding model download.
+
+**Owner training clarification remains binding:** genuine training, fine-tuning,
+LoRA/PEFT, weight adaptation, datasets, checkpoints and trained-model/adapter
+reuse remain REQUIRED and OUTSTANDING. The new persistent knowledge/skills
+manager complements them; retrieval or prompt injection is not training.
+Support practical CPU methods where feasible and stronger-hardware options,
+with architecture/resource validation, offline operation and portability.
+No training or other new roadmap deferral is authorized. Preserve all earlier
+GGUF, Agentic/Coding, performance, reasoning visibility, Harnessman/K0B0L,
+supervisor/Guard Dogs, TTV-XIE and TTV-SNUFE requirements and existing code.
+
+**Next actual work:** recover the new command-tool receipt; address any genuine
+new-path defect, then continue agent/chat requirements directly. Performance
+bottlenecks still need measurement before architecture changes; reasoning output
+needs supported-model visibility/settings; context compaction, artifact workflows,
+supervision and genuine training/adaptation remain incomplete. Do not restart
+research or repeat accepted image/audio tests. Image to Image stays OPEN: full
+body proposal ~99% per owner, head still slightly too large; hat still has hair
+above crown sides. Present future targeted refinements with exact prompts;
+owner alone closes the gate. LongCat/Kontext remain entirely post-release.
+December 30, 2026 deadline unchanged. No final release publication authorized.
+
 ## Latest owner steering — independent agent/chat implementation authorized
 
 Owner explicitly authorized independent Agentic AI, GGUF Chat and Coding work

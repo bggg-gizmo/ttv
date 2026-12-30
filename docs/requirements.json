@@ -19380,7 +19380,7 @@
   "supplemental_owner_directive": {
     "reference": "docs/OWNER_PRIORITY_DIRECTIVE_2026-12-30.md",
     "original_1032_ids_preserved": true,
-    "image_edit_ui": "Verified 78fb17f installed on USB; reuse successful changed-path verification, no rebuild required.",
+    "image_edit_ui": "Guided UI preserved in delivered be75602; latest frozen checks target agent/chat only.",
     "hat_acceptance": "Improved hat retains residual hair issue; targeted Mage correction queued, owner decision pending.",
     "fullbody_acceptance": "Owner says existing Mage anatomy needs much work; targeted Mage correction queued, owner decision pending.",
     "next_primary_workstream": "Agentic AI and Coding including GGUF Chat, only after Image to Image acceptance",
@@ -19391,12 +19391,13 @@
     ],
     "agent_chat_notes": "Verbatim directive sections 3–5 remain mandatory and unverified until implemented; no deferral or scope reduction inferred",
     "owner_quality_judgment": "Owner: body full proposal about 99%, head still slightly too big; hat retains curls above crown. Initial gate OPEN.",
-    "delivery_journal": "0a80ac2b1b534fa4ab2f685289e24b1d",
+    "delivery_journal": "327fe3db9f45433eb1c3121120a779c9",
     "frozen_ui_verification": "111d2085b5cf4b0baf72b46926c011bc",
     "latest_reference": "docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md",
     "delivery_state": "SUCCEEDED",
     "model_deferrals": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md",
-    "parallel_agent_implementation_authorized": true
+    "parallel_agent_implementation_authorized": true,
+    "training_and_weight_adaptation": "REQUIRED AND OUTSTANDING; no deferral authorized"
   },
   "owner_authorized_model_deferrals": {
     "longcat-image-edit-q4": {
@@ -19424,14 +19425,15 @@
     "chat_commit": "15de038",
     "agent_commit": "d1b5eb3",
     "focused_source_checks": "19 passed; 3 additional knowledge/skills tests passed",
-    "status": "IMPLEMENTED AND SOURCE VERIFIED; NEW PACKAGING PENDING",
+    "status": "PACKAGED CHANGED-PATH VERIFIED AND DELIVERED; OWNER ACCEPTANCE OPEN",
     "owner_accepted": false,
     "remaining": [
-      "New packaged changed-path verification and delivery",
-      "New model-selected command-tool verification",
-      "Full existing Agent/GGUF/skills, context and artifact requirements",
-      "Performance measurement before optimization",
-      "Supported model reasoning display"
+      "Read new actual-model command receipt and address evidenced issues",
+      "Complete prior Agent/GGUF/skills, context, artifacts and supervisor requirements",
+      "Measure performance before optimization",
+      "Supported model reasoning visibility and Settings",
+      "Genuine model training, fine-tuning, LoRA/PEFT, datasets, checkpoints and weight/adapter reuse",
+      "Owner Image to Image acceptance: smaller head and hat hair refinements still open"
     ],
     "source_files": [
       "local_agents.py",
@@ -19442,6 +19444,27 @@
       "code_artifacts.py",
       "local_knowledge.py",
       "knowledge_dialog.py"
-    ]
+    ],
+    "skills_commit": "be75602",
+    "delivered_build": "be75602",
+    "packaged_evidence": "docs/benchmarks/agent-chat-skills-be75602.json",
+    "actual_model_command_journal": "4552296a69244183a81c79dcf6b9a788",
+    "actual_model_command_status": "RUNNING; receipt pending"
+  },
+  "genuine_model_training": {
+    "required": true,
+    "owner_authorized_deferral": false,
+    "status": "OUTSTANDING; NOT VERIFIED BY RETRIEVAL/SKILLS MILESTONE",
+    "capabilities": [
+      "Genuine training and fine-tuning with weight updates",
+      "LoRA/PEFT and architecture-compatible weight adaptation",
+      "Training dataset import/preparation/validation and provenance",
+      "Checkpoint save/load/resume and lifecycle management",
+      "Reuse trained models and adapters in compatible native inference workflows"
+    ],
+    "resource_policy": "Practical CPU-compatible methods where feasible, plus stronger-hardware options; validate architecture and resource needs; preserve offline operation, FAT32 compatibility and portability.",
+    "relationship_to_knowledge": "Persistent knowledge, RAG and skills are complementary, never substitutes for actual training.",
+    "authority": "Owner 10-percent clarification; existing original directives retained",
+    "checklist": "RELEASE_CHECKLIST.md#genuine-training-and-weight-adaptation--required-outstanding"
   }
 }

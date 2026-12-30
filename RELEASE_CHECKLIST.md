@@ -1,10 +1,41 @@
 # TTV release checklist (living acceptance record)
 
-**Current owner-authorized state (December 30, 2026):** The verified guided-edit development executable `78fb17f` is installed on USB (delivery journal `0a80ac2b1b534fa4ab2f685289e24b1d`, SUCCEEDED). Image Studio initial acceptance remains valid. Image to Image remains OPEN pending owner review of targeted Mage hat/hair and full-body anatomy corrections; background, shirtless portrait and Hawaiian shirt approvals remain valid. LongCat Image Edit 6B and FLUX.1 Kontext dev 12B are entirely OWNER-AUTHORIZED POST-RELEASE: interrupted jobs cancelled, no restart or further development before release, neither blocks initial acceptance. Preserve their complete verified assets, backends, evidence and visible advanced/heavy-CPU/inference-unverified options. See [the explicit model roadmap](docs/IMAGE_TO_IMAGE_POST_RELEASE.md) and [the preserved owner directive](docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md). After explicit Image to Image acceptance, proceed to Agentic AI, GGUF Chat and Coding, then Text to Video; Photo Retouch last. No other scope is deferred and no final release is claimed.
+**Current owner-authorized state (December 30, 2026):** The verified development executable `be75602` is installed on USB, preserving guided editing and adding agent/chat/skills (delivery journal `327fe3db9f45433eb1c3121120a779c9`, SUCCEEDED). Image Studio initial acceptance remains valid. Image to Image remains OPEN pending owner review of targeted Mage hat/hair and full-body anatomy corrections; background, shirtless portrait and Hawaiian shirt approvals remain valid. LongCat Image Edit 6B and FLUX.1 Kontext dev 12B are entirely OWNER-AUTHORIZED POST-RELEASE: interrupted jobs cancelled, no restart or further development before release, neither blocks initial acceptance. Preserve their complete verified assets, backends, evidence and visible advanced/heavy-CPU/inference-unverified options. See [the explicit model roadmap](docs/IMAGE_TO_IMAGE_POST_RELEASE.md) and [the preserved owner directive](docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md). After explicit Image to Image acceptance, proceed to Agentic AI, GGUF Chat and Coding, then Text to Video; Photo Retouch last. No other scope is deferred and no final release is claimed.
 
 - [x] Image Studio initial acceptance gate: approved corrected USB executable delivered; layout-only check passed; existing af8bb75 backend evidence reused. Authorized remaining expansion stays on the Image Studio roadmap.
 
 ## Current owner Image to Image gate
+
+Latest independent development: agent/chat/skills build `be75602` is installed
+on USB with rollback `78fb17f` retained. Focused frozen native command, PDF/text,
+attachment and skill checks passed; no old image/audio campaign was repeated.
+Actual new model-selected command verification is independently running, not
+claimed passed. Evidence: [packaged receipt](docs/benchmarks/agent-chat-skills-be75602.json).
+Image to Image remains OPEN: owner rates the full-body proposal about 99% with
+head still slightly too large; hair still protrudes above the hat crown.
+
+## Genuine training and weight adaptation — required, outstanding
+
+Knowledge, RAG, skills and genuine training are complementary requirements.
+The new retrieval/skills manager does not implement or replace weight training.
+No training deferral is authorized; retain all earlier voice/model training scope.
+
+- [ ] Real model training and fine-tuning with demonstrable weight updates;
+  practical CPU-compatible methods where feasible, plus options for stronger
+  hardware. Validate architecture, resource needs, offline operation and portability.
+- [ ] Actual LoRA/PEFT and compatible model-weight adaptation, separate from
+  prompt templates, reference conditioning, retrieval and learned instructions.
+- [ ] Training datasets: import, preparation, validation, task/model compatibility
+  and reusable dataset management with provenance.
+- [ ] Training/checkpoint lifecycle: real progress, cancellation, durable recovery,
+  checkpoint save/load/resume and reproducible configuration.
+- [ ] Save/import/discover/select and genuinely reuse trained models or adapters
+  in compatible native workflows; verify real inference, CPU/hardware suitability,
+  complete components, licenses and FAT32-safe portable artifacts.
+- [ ] Distinguish implemented retrieval from actual trained weights in UI,
+  documentation and evidence; never call knowledge injection model training.
+
+## Current Image to Image delivery and acceptance
 
 - [x] Guided workflow source and frozen changed-path checks pass; verified USB update installed (78fb17f).
 - [x] Exact prompt text is saved beside the explicitly requested private examples.

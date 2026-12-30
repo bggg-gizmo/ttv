@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "frozen": true,
+  "inference_run": false,
+  "checks": [
+    "Native agent controls and chat attachment status load; all grants start OFF",
+    "Command broker owns and runs a real Windows command; actual file verified; grant revoked",
+    "Valid PDF plus text partner, code-format pairs and actual attachment extraction work in this runtime",
+    "Shared persistent local skill store is installed and retrieves relevant saved instructions"
+  ],
+  "source_commit": "be75602",
+  "build_journal": "827083526bd84012805c2ca810b0efb1",
+  "verification_journal": "647881141e324dae86306d6c73b67e3b",
+  "delivery_journal": "327fe3db9f45433eb1c3121120a779c9",
+  "executable_bytes": 86774039,
+  "executable_sha256": "7f0af3258df2a07d1ac5f2846582c45b0cd4cf183c7c904991bd84ccea25c4ae",
+  "canonical_usb_delivered": true,
+  "owner_acceptance_pending": true,
+  "source_unit_checks": {
+    "agent_and_chat": 19,
+    "additional_knowledge": 3
+  },
+  "actual_model_command_verification": "RUNNING INDEPENDENTLY; NOT CLAIMED VERIFIED",
+  "training_and_weight_adaptation": "REQUIRED AND OUTSTANDING; RETRIEVAL IS COMPLEMENTARY",
+  "release": false
+}
