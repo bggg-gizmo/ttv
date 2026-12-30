@@ -17,6 +17,17 @@ import uuid
 
 from render_guard import serialized
 
+
+def continuation_suffix(previous,reply):
+    """Remove exact replay/overlap only; never claim to detect paraphrased repetition."""
+    if reply.startswith(previous):return reply[len(previous):]
+    for size in range(min(len(previous),len(reply),4096),31,-1):
+        if previous.endswith(reply[:size]):return reply[size:]
+    if previous.count('```')%2 and reply.startswith('```'):
+        import re
+        reply=re.sub(r'^```[A-Za-z0-9_+-]+[^\n]*\n','',reply,count=1)
+    return reply
+
 @serialized
 def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=lambda:False,
              temperature=.75, max_tokens=512, context_tokens=8192, return_metadata=False,
@@ -184,7 +195,7 @@ class PersonaLibrary:
                 for message in card["messages"]:
                     if not isinstance(message, dict) or message.get("role") not in ("user", "assistant"):
                         raise ValueError("Conversation messages must have user or assistant roles")
-                    result["messages"].append({"role": message["role"], "content": str(message.get("content", "")), **{k:message[k] for k in ("model","capability","sender","turn_id","status","partial") if k in message}})
+                    result["messages"].append({"role": message["role"], "content": str(message.get("content", "")), **{k:message[k] for k in ("model","capability","sender","turn_id","status","partial","continuation","continuation_count") if k in message}})
             partial=target.with_suffix(".partial")
             partial.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
             partial.replace(target)
@@ -209,7 +220,7 @@ class PersonaLibrary:
         card["image"]=image
         return self.save(card)
 
-    def chat(self,identifier,text,model_id,progress,cancelled,role="user",on_chunk=None):
+    def chat(self,identifier,text,model_id,progress,cancelled,role="user",on_chunk=None,continuation=False):
         card=self.get(identifier)
         if not text.strip():raise ValueError("Enter a message")
         from model_router import choose
@@ -222,11 +233,14 @@ class PersonaLibrary:
         context_tokens=max(1024,min(16384,int(card.get("context_tokens",8192))))
         memory=str(card.get("memory",""))
         history=list(card.get("messages",[]))
+        previous=history[-1]['content'] if continuation and history and history[-1]['role']=='assistant' else None
+        if continuation and not previous:raise ValueError('There is no assistant reply to continue')
         if card.get("mode")!="chat" and not history and card.get("first_mes"):
             history.append(dict(role="assistant",content=card["first_mes"]))
         offered=text if role=="user" else "[Narrator instruction] "+text
         turn_id=uuid.uuid4().hex
         history.append(dict(role="user",content=offered,turn_id=turn_id,status="pending"))
+        if continuation:history[-1]['continuation']=True
         # Commit the submitted turn before summarization or inference can fail.
         with self.lock:
             current=self.get(identifier);current.update(messages=history,model=model_id,last_route=route)
@@ -258,6 +272,8 @@ class PersonaLibrary:
             if len(instructions)>16000:raise ValueError(name+" exceeds 16,000 characters")
             system+="\n"+name+" (editable local instructions):\n"+instructions
         if route["capability"]=="code":system+="\nFor this coding task, provide a usable implementation, complete files and practical instructions, maintaining the conversation facts.\n"
+        if continuation:
+            system+='\nContinue the final assistant response from its exact stopping point. Output only its missing suffix, preserving any open code fence. Do not restart or repeat completed text. The application appends this suffix to the existing response.'
         partial=[]
         def streamed(chunk):
             partial.append(chunk)
@@ -269,16 +285,24 @@ class PersonaLibrary:
             status="interrupted" if isinstance(error,InterruptedError) else "failed"
             history[-1]["status"]=status
             if partial:
-                history.append(dict(role="assistant",content="".join(partial),model=inference_model,
-                                    sender=card["name"],turn_id=turn_id,status=status,partial=True))
+                if continuation:
+                    history.pop();history[-1].update(content=previous+continuation_suffix(previous,''.join(partial)),status=status,partial=True)
+                else:
+                    history.append(dict(role="assistant",content="".join(partial),model=inference_model,
+                                        sender=card["name"],turn_id=turn_id,status=status,partial=True))
             with self.lock:
                 current=self.get(identifier)
                 current.update(messages=history,summary=summary,summarized_count=summarized,last_route=route)
                 self.save(current)
             raise
         reply=result["text"] if isinstance(result,dict) else result
-        history[-1]["status"]="complete"
-        history.append(dict(role="assistant",content=reply,model=inference_model,capability=route["capability"],sender="Coding assistant" if route["capability"]=="code" else card["name"]))
+        if continuation:
+            history.pop()
+            history[-1].update(content=previous+continuation_suffix(previous,reply),model=inference_model,status='complete',partial=False,
+                continuation_count=int(history[-1].get('continuation_count',0))+1)
+        else:
+            history[-1]["status"]="complete"
+            history.append(dict(role="assistant",content=reply,model=inference_model,capability=route["capability"],sender="Coding assistant" if route["capability"]=="code" else card["name"]))
         with self.lock:
             current=self.get(identifier)
             current.update(messages=history,summary=summary,summarized_count=summarized,model=model_id,last_route=route)

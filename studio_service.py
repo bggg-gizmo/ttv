@@ -285,7 +285,7 @@ class StudioService:
                 if sidecar.is_file():context=json.loads(sidecar.read_text(encoding="utf-8")).get("prompt",context)
             return self.library.generate(context,str(request.get("instructions","")),request.get("model","qwen-15b"),progress,cancelled,asset)
         if kind=="chat":
-            return self.library.chat(request["persona"],str(request.get("text","")),request.get("model","qwen-15b"),progress,cancelled,request.get("role","user"),on_chunk=stream)
+            return self.library.chat(request["persona"],str(request.get("text","")),request.get("model","qwen-15b"),progress,cancelled,request.get("role","user"),on_chunk=stream,continuation=bool(request.get('continuation',False)))
         if kind in ("image","unremember"):
             from image_engine import generate_image,unremember_image
             from style_library import compose,ART_STYLES

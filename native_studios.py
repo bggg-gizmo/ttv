@@ -123,6 +123,7 @@ class NativePane(QWidget):
 class ChatPane(NativePane):
     def __init__(self,owner,persona=False):
         self.persona=persona;self.card=None;self.pending_text="";self.pending_input="";self.pending_attachment=None;self.typing_step=0;self.attachment=None
+        self.attachment_text=None;self.attachment_loading=False
         super().__init__(owner,"Personas" if persona else "GGUF Chat",
             "Choose a local model, start a conversation and type. Images and phone access are optional.")
         row=QHBoxLayout();self.saved=QComboBox();row.addWidget(self.saved,1)
@@ -157,7 +158,8 @@ class ChatPane(NativePane):
         if persona:button("Choose persona avatar…",self.pick_portrait,row)
         button("Edit agent.md",lambda:self.open_instruction("agent.md"),row)
         button("Edit soul.md",lambda:self.open_instruction("soul.md"),row)
-        button("Save generated code…",self.save_code,row);button("Continue reply",self.continue_reply,row);self.body.addLayout(row)
+        button("Save generated code…",self.save_code,row);button("Save reply as PDF / text…",self.save_reply,row)
+        button("Continue reply",self.continue_reply,row);self.body.addLayout(row)
         self.history=QTextBrowser();self.history.setOpenExternalLinks(False);self.history.setMinimumHeight(300)
         self.history.setStyleSheet("QTextBrowser {background:#313338;color:#dbdee1;border:0;padding:12px;}")
         self.body.addWidget(self.history,1)
@@ -192,6 +194,9 @@ class ChatPane(NativePane):
         button("Attach file…",self.attach_file,model_row)
         button("Read webpage…",self.attach_webpage,model_row)
         self.layout().insertLayout(4,model_row);self.layout().insertLayout(5,row)
+        attachment_row=QHBoxLayout();self.attachment_status=QLabel('No attachment')
+        self.attachment_status.setWordWrap(True);attachment_row.addWidget(self.attachment_status,1)
+        button('Remove attachment',self.clear_attachment,attachment_row);self.layout().insertLayout(6,attachment_row)
         self.typing_timer=QTimer(self);self.typing_timer.timeout.connect(self.update_typing)
         self.refresh_models();self.refresh_saved()
         if self.saved.count():self.load_selected()
@@ -209,8 +214,27 @@ class ChatPane(NativePane):
         self.models.setCurrentIndex(index)
         self.status.setText("Selected coding model for the next reply")
     def attach_file(self):
+        if self.active:return
         path,_=QFileDialog.getOpenFileName(self,"Choose one local document","","Documents (*.pdf *.json *.txt *.md *.py *.js *.ts *.html *.css *.csv *.xml *.yaml *.yml)")
-        if path:self.attachment=Path(path);self.status.setText("Attached for next message: "+self.attachment.name)
+        if not path:return
+        self.attachment=Path(path);self.attachment_text=None;self.attachment_loading=True
+        self.attachment_status.setText('Processing: '+self.attachment.name)
+        def read(progress,cancelled):
+            from document_context import read_document
+            try:return dict(content=read_document(path))
+            except Exception as error:return dict(error=type(error).__name__+': '+str(error))
+        self.run_local(read,self.attachment_ready)
+    def attachment_ready(self,result):
+        self.attachment_loading=False
+        if result.get('error'):
+            self.attachment_text=None;self.attachment_status.setText('Attachment error: '+result['error'])
+        else:
+            self.attachment_text=result['content']
+            self.attachment_status.setText('Ready for selected model: '+self.attachment.name+f' · {len(self.attachment_text):,} extracted characters')
+    def clear_attachment(self):
+        if self.active:return
+        self.attachment=None;self.attachment_text=None;self.attachment_loading=False
+        self.attachment_status.setText('No attachment')
     def attach_webpage(self):
         url,accepted=QInputDialog.getText(self,"Read a public webpage","HTTPS page address")
         if accepted and url:
@@ -286,18 +310,20 @@ class ChatPane(NativePane):
         path=self.service.library.instruction_paths(self.card["id"])[name]
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
         self.status.setText("Editable instructions: "+str(path)+" · save the file before sending the next message")
-    def send(self):
+    def send(self,continuation=False):
+        if self.active:return
         try:
             if not self.models.currentData():raise ValueError("Install or import a GGUF in Models first")
             input_text=self.message.toPlainText();text=input_text
             if self.attachment:
-                from document_context import read_document
-                text+=read_document(self.attachment)
+                if self.attachment_loading or self.attachment_text is None:raise ValueError('The attachment is not ready; process it successfully or remove it')
+                text+=self.attachment_text
             if not text.strip():return
-            self.save();self.watch(dict(kind="chat",persona=self.card["id"],text=text,model=self.models.currentData(),role="user" if self.role.currentIndex()==0 else "narrator"),self.chat_done)
+            self.save();self.watch(dict(kind="chat",persona=self.card["id"],text=text,model=self.models.currentData(),continuation=bool(continuation),role="user" if self.role.currentIndex()==0 else "narrator"),self.chat_done)
             self.pending_input=input_text;self.pending_attachment=self.attachment;self.pending_text=text;self.attachment=None;self.typing_step=0
             self.stream_reply.clear();self.stream_reply.hide();self.show_card()
             self.typing_label.setText(self.card["name"]+" is typing .");self.typing_label.show();self.typing_timer.start(450);self.message.clear()
+            self.attachment_status.setText('Attachment submitted with this message' if self.pending_attachment else 'No attachment')
         except Exception as error:self.error(str(error))
     def poll(self):
         if self.job_id and self.pending_text:
@@ -345,17 +371,33 @@ class ChatPane(NativePane):
     def set_user_avatar(self,assets):
         self.save();self.card["user_avatar"]=assets[0]["id"];self.card=self.service.library.save(self.card);self.show_card()
     def continue_reply(self):
-        self.message.setPlainText("Continue your previous response exactly where it ended. Preserve the code or story context; do not restart or repeat completed content.");self.send()
+        if self.active:return
+        if self.attachment or self.message.toPlainText().strip():
+            self.error('Send or clear the draft and attachment before continuing a reply');return
+        self.message.setPlainText('Continue from the exact stopping point. Return only the missing continuation; do not repeat the previous response or restart an open code block.')
+        self.send(continuation=True)
     def save_code(self):
         from output_paths import output_dir
         from ttv_core import read_settings
         answers=[m["content"] for m in self.card.get("messages",[]) if m["role"]=="assistant"] if self.card else []
-        from code_artifacts import extract
+        from code_artifacts import extract,save_files
         files=extract("\n".join(answers))
         if not files:self.error("No generated code or HTML in this conversation yet");return
         folder=output_dir("chat",read_settings().get("output_root"))/("website-"+self.card["id"][:8]+"-"+uuid.uuid4().hex[:6]);folder.mkdir()
-        for name,code in files.items():(folder/name).write_text(code,encoding="utf-8")
+        save_files(folder,files)
         self.status.setText("Code saved: "+str(folder));self.log.appendPlainText(self.status.text())
+    def save_reply(self):
+        answers=[m['content'] for m in (self.card or {}).get('messages',[]) if m['role']=='assistant']
+        if not answers:self.error('No assistant reply to save yet');return
+        from output_paths import default_target
+        from ttv_core import read_settings
+        target=default_target('chat','TTV-reply-'+uuid.uuid4().hex[:8]+'.pdf',read_settings().get('output_root'))
+        name,_=QFileDialog.getSaveFileName(self,'Save latest reply',str(target),'PDF (*.pdf);;Plain text (*.txt);;Markdown (*.md)')
+        if not name:return
+        try:
+            from code_artifacts import save_document
+            paths=save_document(name,answers[-1]);self.status.setText('Saved: '+'; '.join(map(str,paths)))
+        except Exception as error:self.error(str(error))
     def export(self):
         from output_paths import default_target
         from ttv_core import read_settings
