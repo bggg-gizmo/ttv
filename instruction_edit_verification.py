@@ -7,6 +7,8 @@ import sys
 import time
 import traceback
 
+# This module is also a direct source entry point for development acceptance.
+
 
 def verify(request_path):
     request=json.loads(Path(request_path).read_text(encoding='utf-8'))
@@ -38,6 +40,9 @@ def verify(request_path):
         pane.cpu_threads.setValue(int(request.get('threads',4)));pane.seed.setValue(int(request.get('seed',42)))
         pane.save_metadata.setChecked(False);pane.save_intermediates.setChecked(False)
         pane.preserve_subject.setChecked(bool(request.get('preserve_subject',True)))
+        if request.get('mask'):
+            pane.mode.setCurrentIndex(pane.mode.findData('masked'));pane.mask_path.setText(request['mask'])
+            pane.mask_blur.setValue(float(request.get('mask_blur',0)));pane.focus_mask.setChecked(bool(request.get('focus_mask',False)))
         pane.lora.clear();pane.preview_interval.setValue(0)
         if 'steps' in request:pane.steps.setValue(int(request['steps']))
         if 'guidance' in request:pane.guidance.setValue(float(request['guidance']))
@@ -76,3 +81,7 @@ def verify(request_path):
         report['seconds']=round(time.monotonic()-started,2)
         (destination/'instruction-edit-verification.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     return 0 if report['ok'] else 1
+
+
+if __name__=="__main__":
+    raise SystemExit(verify(sys.argv[1]))

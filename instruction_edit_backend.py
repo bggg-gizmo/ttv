@@ -194,7 +194,7 @@ def command(identifier, source, output, prompt, negative, steps, guidance, seed,
 
 @serialized
 def generate(source,output,prompt,negative,steps,guidance,seed,width,height,count,progress,cancelled,
-             *,model_dir_path,save_metadata=False,cpu_threads=None,mask=None,mask_blur=0):
+             *,model_dir_path,save_metadata=False,cpu_threads=None,mask=None,mask_blur=0,focus_mask=False):
     from datetime import datetime
     from PIL import Image
     from image_engine import progress_tee
@@ -202,6 +202,7 @@ def generate(source,output,prompt,negative,steps,guidance,seed,width,height,coun
     from image_worker import _available_memory_gib
     identifier=identify(model_dir_path)
     if not identifier or not installed(identifier):raise RuntimeError('The exact selected instruction editor has incomplete or unverified assets')
+    if focus_mask and (identifier!='mage-flow-edit-turbo-q6' or not mask):raise ValueError('Focused editing requires Mage and an edit-area mask')
     source=Path(source);output=Path(output)
     if not source.is_file():raise ValueError('Choose an existing source image')
     if mask and not Path(mask).is_file():raise ValueError('Choose an existing edit-area mask')
@@ -231,7 +232,6 @@ def generate(source,output,prompt,negative,steps,guidance,seed,width,height,coun
         if cancelled():raise InterruptedError('Instruction edit cancelled')
         partial=target.with_name(target.stem+'.partial.png')
         if partial.exists():raise FileExistsError('Previous partial output exists')
-        cmd=command(identifier,source,partial,prompt,negative,steps,guidance,seed+i,width,height,cpu_threads)
         emit(i/count,f'{identifier}: image {i+1}/{count}; source-conditioned reference edit on CPU; {steps} steps')
         emit(i/count,'TTV_IMAGE_INFO '+json.dumps(dict(seed=seed+i,output=str(target))))
         measured=[0.]
@@ -240,15 +240,29 @@ def generate(source,output,prompt,negative,steps,guidance,seed,width,height,coun
             match=re.search(r'\b(\d+)\s*/\s*(\d+)\s*-\s*[\d.]+(?:s/it|it/s)\b',message)
             if match:measured[0]=max(measured[0],min(.95,int(match[1])/max(1,int(match[2]))*.95))
             emit((i+measured[0])/count,message)
+        temporary=None
         try:
+            reference=source;expected=(width,height);box=None
+            if focus_mask:
+                import tempfile
+                from image_edit_operations import focused_reference
+                crop,box=focused_reference(source,mask)
+                temporary=tempfile.TemporaryDirectory(prefix='.ttv-focus-',dir=output.parent)
+                assert Path(temporary.name).resolve().is_relative_to(output.parent.resolve())
+                reference=Path(temporary.name)/'reference.png';crop.save(reference);expected=crop.size
+                emit(i/count,f'Focused selected-area reference: {crop.width}x{crop.height}; return to original canvas {width}x{height}')
+            cmd=command(identifier,reference,partial,prompt,negative,steps,guidance,seed+i,*expected,cpu_threads)
             _run(cmd,report,cancelled,timeout=14400,resource_report=True)
             if not partial.is_file():raise RuntimeError('Selected editing backend returned without an image')
             with Image.open(partial) as image:
                 image.load()
-                if image.size!=(width,height):raise RuntimeError('Editing backend returned unexpected dimensions')
+                if image.size!=expected:raise RuntimeError('Editing backend returned unexpected dimensions')
                 # sd.cpp can attach prompts/paths to PNGs. Save pixels only;
                 # prompt JSON is explicitly opt-in in the desktop workflow.
                 clean=image.convert('RGB');clean.info.clear();clean.save(partial,format='PNG')
+            if box:
+                from image_edit_operations import restore_focused_proposal
+                restore_focused_proposal(source,partial,box,(width,height)).save(partial,format='PNG')
             if mask:
                 from image_edit_operations import protected_composite
                 protected,_=protected_composite(source,partial,mask,mask_blur);protected.save(partial,format='PNG')
@@ -258,6 +272,8 @@ def generate(source,output,prompt,negative,steps,guidance,seed,width,height,coun
                     prompt=prompt,negative=negative,width=width,height=height,steps=steps,guidance=guidance,
                     runtime_revision=manifest()['runtime']['revision']),indent=2),encoding='utf-8')
             emit((i+1)/count,'Saved: '+str(target))
-        finally:partial.unlink(missing_ok=True)
+        finally:
+            partial.unlink(missing_ok=True)
+            if temporary:temporary.cleanup()
     try:record_runtime_validation(identifier,width,height,steps)
     except OSError:emit(1.,'Image saved; the read-only model library could not retain its execution badge')

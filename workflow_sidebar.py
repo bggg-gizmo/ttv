@@ -81,6 +81,7 @@ class WorkflowSidebar(QStackedWidget):
                 control('Source retention presets',source_presets,lambda p=panel:p.mode.currentData()=='edit' and p.strength.isEnabled())
                 layout.addWidget(panel.mask_path);layout.addWidget(panel.mask_button);layout.addWidget(panel.mask_blur)
                 layout.addWidget(panel.paint_mask_button)
+                layout.addWidget(panel.focus_mask)
                 control('Canvas expansion margins · source uses the chosen generation size',panel.outpaint_controls,lambda p=panel:p.mode.currentData()=='outpaint')
                 layout=section('Output')
                 control('Saved outputs this session',panel.history,lambda p=panel:p.history.count()>0)

@@ -1,5 +1,9 @@
 # TTV development checkpoint — active, not a release
 
+## Focused Mage correction implementation
+
+Native masked editing now has an optional Mage-only focused-reference control: crop around selected area with context, run real source-conditioned inference, return proposal to full canvas and protect pixels outside the effective mask. The control persists and is included in explicit prompt exports. Three focused helper/backend tests pass (native process response is a fixture in the backend unit test, not inference evidence). Other editor backends are unchanged; LongCat/Kontext remain post-release. New actual cropped corrections will run sequentially through the durable queue; record their IDs before cooldown.
+
 ## Active full-spectrum continuation — model-provided reasoning source milestone
 
 Owner explicitly directs continuing beyond intermediate pushes/builds while usage permits. Added structured provider reasoning-field capture, separate live native display, persistent separate message fields (including interrupted reasoning-only streams), and a default-ON Outputs setting. This never invents reasoning for models that do not expose it. Four focused reasoning tests pass; actual provider/model-specific reasoning inference and new packaging remain unverified. Installed USB remains 2d880e2. Continue targeted Mage corrections and real training implementation alongside Agent/GGUF work; no acceptance or training deferral.

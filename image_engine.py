@@ -307,7 +307,7 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
                    mask_blur: float = 0., cpu_threads: int | None = None,
                    preview_interval: int = 0, save_intermediates: bool = False,
                    adapters: list | None = None, outpaint: dict | None = None,
-                   preserve_subject: bool = True) -> None:
+                   preserve_subject: bool = True,focus_mask: bool = False) -> None:
     if not 1 <= count <= 6:
         raise ValueError("Choose 1–6 images")
     from instruction_edit_backend import identify as identify_edit, generate as generate_edit
@@ -321,9 +321,10 @@ def generate_image(source: Path | None, output: Path, prompt: str, negative: str
         if preserve_subject:
             prompt='Preserve the reference subject identity and composition except for changes explicitly requested. '+prompt
         generate_edit(source,output,prompt,negative,steps,guidance,seed,width,height,count,progress,cancelled,
-                      model_dir_path=Path(model_dir),save_metadata=save_metadata,cpu_threads=cpu_threads,mask=mask,mask_blur=mask_blur)
+                      model_dir_path=Path(model_dir),save_metadata=save_metadata,cpu_threads=cpu_threads,mask=mask,mask_blur=mask_blur,focus_mask=focus_mask)
         return
     from flux_backend import is_flux_model
+    if focus_mask:raise ValueError('Focused selected-area editing is available for Mage only')
     if model_dir and is_flux_model(Path(model_dir)):
         if mask or outpaint:raise ValueError('Masked editing requires a compatible SD 1.5 model; FLUX masking is not implemented')
         if preview_interval or save_intermediates:raise ValueError('Intermediate previews are not implemented for the FLUX CPU backend')

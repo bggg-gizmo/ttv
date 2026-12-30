@@ -37,3 +37,25 @@ def source_dimensions(source):
     width=max(64,int(width*scale)//16*16);height=max(64,int(height*scale)//16*16)
     if width*height>786432:raise ValueError('Matched image dimensions exceed CPU limits')
     return width,height
+
+
+def focused_reference(source,mask,padding=48):
+    """Crop with context around a user mask; retain original coordinates for return."""
+    with Image.open(source) as image:original=ImageOps.exif_transpose(image).convert('RGB')
+    with Image.open(mask) as image:selected=image.convert('L')
+    if selected.size!=original.size:raise ValueError('Edit mask must match the oriented source')
+    bounds=selected.getbbox()
+    if bounds is None:raise ValueError('Select an area to edit')
+    left,top,right,bottom=bounds
+    box=(max(0,left-padding),max(0,top-padding),min(original.width,right+padding),min(original.height,bottom+padding))
+    crop=original.crop(box);w,h=crop.size;scale=min(1.,1024/max(w,h),math.sqrt(786432/(w*h)))
+    dimensions=(max(64,int(w*scale)//16*16),max(64,int(h*scale)//16*16))
+    return crop.resize(dimensions,Image.Resampling.LANCZOS),box
+
+
+def restore_focused_proposal(source,proposal,box,dimensions):
+    with Image.open(source) as image:canvas=ImageOps.exif_transpose(image).convert('RGB')
+    with Image.open(proposal) as image:patch=image.convert('RGB')
+    left,top,right,bottom=box
+    canvas.paste(patch.resize((right-left,bottom-top),Image.Resampling.LANCZOS),(left,top))
+    canvas=canvas.resize(dimensions,Image.Resampling.LANCZOS);canvas.info.clear();return canvas

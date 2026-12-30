@@ -208,6 +208,7 @@ class ImageStudio(QScrollArea):
         layout.addWidget(self.mask_path);layout.addWidget(self.mask_button)
         layout.addWidget(self.paint_mask_button)
         self.mask_blur=QDoubleSpinBox();self.mask_blur.setRange(0,64);self.mask_blur.setSuffix(' px feather');layout.addWidget(self.mask_blur)
+        self.focus_mask=QCheckBox('Focus Mage on the selected area');self.focus_mask.setToolTip('Give Mage a cropped reference around the painted area, then return it to the original canvas. Pixels outside the effective mask stay protected.');layout.addWidget(self.focus_mask)
         self.outpaint_controls=QWidget();margin_layout=QGridLayout(self.outpaint_controls);margin_layout.setContentsMargins(0,0,0,0)
         self.outpaint_margins={}
         for index,side in enumerate(('left','top','right','bottom')):
@@ -402,6 +403,7 @@ class ImageStudio(QScrollArea):
         self.save_metadata.setChecked(bool(options.get('save_metadata',False)))
         self.save_intermediates.setChecked(bool(options.get('save_intermediates',False)))
         self.preserve_subject.setChecked(bool(options.get('preserve_subject',True)))
+        self.focus_mask.setChecked(bool(options.get('focus_mask',False)))
         self.mask_path.setText(options.get('mask',''))
         if options.get('source'):
             self.source=Path(options['source']);self.filename.setText(str(self.source))
@@ -425,6 +427,7 @@ class ImageStudio(QScrollArea):
         self.custom_dimensions.toggled.connect(self.mode_changed);self.shape_pick.currentIndexChanged.connect(self.mode_changed)
         self.save_intermediates.toggled.connect(schedule)
         self.preserve_subject.toggled.connect(schedule)
+        self.focus_mask.toggled.connect(schedule)
         self.extra_adapters.changed.connect(schedule)
 
     def sync_adapter_selection(self, *_):
@@ -484,7 +487,7 @@ class ImageStudio(QScrollArea):
             workflows[self.workflow_id]=dict(prompt=self.prompt.toPlainText(),negative=self.negative.text(),look=self.look.currentText(),
                 model_dir=self.model_dir.text().strip(),lora=self.lora.text().strip(),adapters=self.extra_adapters.draft_entries(),mode=self.mode.currentData(),
                 scheduler=getattr(self,'scheduler','dpmpp2m'),mask=self.mask_path.text(),source=str(self.source) if self.source else '',
-                custom_dimensions=self.custom_dimensions.isChecked(),save_metadata=self.save_metadata.isChecked(),save_intermediates=self.save_intermediates.isChecked(),preserve_subject=self.preserve_subject.isChecked(),edit_intent=self.edit_intent.currentData(),
+                custom_dimensions=self.custom_dimensions.isChecked(),save_metadata=self.save_metadata.isChecked(),save_intermediates=self.save_intermediates.isChecked(),preserve_subject=self.preserve_subject.isChecked(),focus_mask=self.focus_mask.isChecked(),edit_intent=self.edit_intent.currentData(),
                 **{key:field.currentData() for key,field in getattr(self,'option_combos',{}).items()},
                 **{key:field.value() for key,field in getattr(self,'option_fields',{}).items()})
             if hasattr(self,'workspace_splitter'):workflows[self.workflow_id]['workspace_sizes']=self.workspace_splitter.sizes()
@@ -552,7 +555,7 @@ class ImageStudio(QScrollArea):
         if not Path(path).suffix:path+='.json'
         try:
             parameters=dict(model=self.pipeline_pick.currentData(),mode=self.mode.currentData(),seed=self.seed.value(),
-                steps=self.steps.value(),guidance=self.guidance.value(),dimensions=self.dimensions(),preserve_subject=self.preserve_subject.isChecked(),
+                steps=self.steps.value(),guidance=self.guidance.value(),dimensions=self.dimensions(),preserve_subject=self.preserve_subject.isChecked(),focus_mask=self.focus_mask.isChecked(),mask=self.mask_path.text(),mask_blur=self.mask_blur.value(),
                 styles={key:field.currentData() for key,field in self.option_combos.items()})
             export_prompt(path,self.prompt.toPlainText(),self.negative.text(),parameters)
             self.status.setText('Prompt JSON saved: '+path+' · automatic image metadata settings unchanged')
@@ -837,6 +840,7 @@ class ImageStudio(QScrollArea):
         self.unmem_method.setVisible(mode == "unremember")
         self.unmem_depth.setEnabled(mode == "unremember")
         self.mask_path.setVisible(mode=='masked');self.mask_button.setVisible(mode=='masked');self.mask_blur.setVisible(mode in ('masked','outpaint'))
+        self.focus_mask.setVisible(mode=='masked' and self.pipeline_pick.currentData()=='mage-flow-edit-turbo-q6')
         self.outpaint_controls.setVisible(mode=='outpaint');self.outpaint_controls.setEnabled(cap.get('outpaint',cap['mask']))
         self.mask_button.setEnabled(cap['mask']);self.mask_blur.setEnabled(cap['mask'])
         self.paint_mask_button.setVisible(mode=='masked');self.paint_mask_button.setEnabled(cap['mask'])
@@ -1004,6 +1008,7 @@ class ImageStudio(QScrollArea):
             except ValueError as error:
                 QMessageBox.information(self,'Adapter selection required',str(error));return
             shared['preserve_subject']=self.preserve_subject.isChecked()
+            if mode=='masked' and self.pipeline_pick.currentData()=='mage-flow-edit-turbo-q6':shared['focus_mask']=self.focus_mask.isChecked()
             if cap['family']!='flux2-klein-4b' and not cap.get('native_edit'):shared.update(preview_interval=self.preview_interval.value() or (1 if self.save_intermediates.isChecked() else 0),save_intermediates=self.save_intermediates.isChecked())
         if mode=='masked':
             from image_capabilities import describe
