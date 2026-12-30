@@ -2293,6 +2293,9 @@ if __name__ == "__main__":
     elif len(sys.argv)>2 and sys.argv[1]=='--ttv-agent-chat-ui-check':
         from agent_chat_verification import verify as verify_agent_chat_ui
         raise SystemExit(verify_agent_chat_ui(Path(sys.argv[2])))
+    elif len(sys.argv)>3 and sys.argv[1]=='--ttv-training-check':
+        from training_verification import verify as verify_training
+        raise SystemExit(verify_training(Path(sys.argv[2]),Path(sys.argv[3])))
     elif len(sys.argv) > 3 and sys.argv[1] == "--ttv-flux-check":
         from flux_verification import verify as verify_flux
         raise SystemExit(verify_flux(Path(sys.argv[2]), sys.argv[3], edit="--edit" in sys.argv))
