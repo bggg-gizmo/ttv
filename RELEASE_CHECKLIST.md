@@ -1,5 +1,9 @@
 # TTV release checklist (living acceptance record)
 
+Fixed release deadline: December 30, 2026, **11:00 PM owner local time**. Reserve final packaged verification and explicit owner publication approval.
+
+Latest chat milestone `2d880e2`: source/native draft recovery verified; measured bounded within-turn GGUF reuse. Development build installed and focused packaged draft-recovery checks passed; be75602 rollback retained. Genuine training, model reasoning visibility, broader agent scope and all unaccepted gates remain outstanding.
+
 **Current owner-authorized state (December 30, 2026):** The verified development executable `be75602` is installed on USB, preserving guided editing and adding agent/chat/skills (delivery journal `327fe3db9f45433eb1c3121120a779c9`, SUCCEEDED). Image Studio initial acceptance remains valid. Image to Image remains OPEN pending owner review of targeted Mage hat/hair and full-body anatomy corrections; background, shirtless portrait and Hawaiian shirt approvals remain valid. LongCat Image Edit 6B and FLUX.1 Kontext dev 12B are entirely OWNER-AUTHORIZED POST-RELEASE: interrupted jobs cancelled, no restart or further development before release, neither blocks initial acceptance. Preserve their complete verified assets, backends, evidence and visible advanced/heavy-CPU/inference-unverified options. See [the explicit model roadmap](docs/IMAGE_TO_IMAGE_POST_RELEASE.md) and [the preserved owner directive](docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md). After explicit Image to Image acceptance, proceed to Agentic AI, GGUF Chat and Coding, then Text to Video; Photo Retouch last. No other scope is deferred and no final release is claimed.
 
 - [x] Image Studio initial acceptance gate: approved corrected USB executable delivered; layout-only check passed; existing af8bb75 backend evidence reused. Authorized remaining expansion stays on the Image Studio roadmap.

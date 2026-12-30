@@ -1,5 +1,27 @@
 # TTV development checkpoint — active, not a release
 
+## Current USB development delivery — 2d880e2
+
+Canonical USB EXE now contains the draft recovery, visible timing telemetry and
+bounded within-chat-turn reuse. Build journal `81fd24f89f8d432a83b43deb3a7ace14`,
+focused frozen check `354e5dd742494d3587f6e53de2230aa7` and delivery
+`343c2f5bc4ae49e38353a7c34ca5d743` SUCCEEDED. EXE: 86,781,873 bytes;
+SHA-256 `9630a88c5f31af6522ddcc40796b36161e28f70bcf9b746de0b90dd53e2a994e`.
+Rollback: `G:/TTV/Old_Builds/be75602-before-chat-drafts/`.
+Evidence: benchmarks/chat-drafts-2d880e2.json. No accepted image/audio inference
+campaign was repeated. Model assets, settings and private media are preserved.
+The actual baseline and paired measurements both finished successfully under
+`0c5bba5649794b54ae012eef40223d98` and `2ee5f8b0b8cc4ba4b543c628370716e5`.
+There are no independently running operations left from this milestone.
+
+Next implementation remains the owner's full Agent/GGUF/Coding scope, including
+supported model reasoning visibility, genuine training/adaptation, context and
+artifact improvements, and practical agent/supervisor tools. Reuse the measured
+performance evidence; do not repeat it absent changes. Final head-size and hat
+hair corrections still need actual images and owner approval. LongCat/Kontext
+remain exclusively post-release; no other new deferrals. Reserve final packaging
+and explicit publication approval before December 30, 2026, 11 PM local time.
+
 ## Chat draft recovery and measured turn-scoped backend reuse
 
 New source restores per-conversation unsent text and already extracted attachment

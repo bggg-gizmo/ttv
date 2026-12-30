@@ -1675,7 +1675,12 @@
         "knowledge": "be75602: source and frozen changed-path verified; USB delivered",
         "owner_acceptance": "OPEN"
       },
-      "training_requirement": "Genuine training/fine-tuning/LoRA/PEFT and trained-weight/adapter reuse remain outstanding; retrieval does not satisfy them."
+      "training_requirement": "Genuine training/fine-tuning/LoRA/PEFT and trained-weight/adapter reuse remain outstanding; retrieval does not satisfy them.",
+      "draft_recovery_and_timing": {
+        "status": "VERIFIED PACKAGED CHANGED PATH",
+        "build": "2d880e2",
+        "evidence": "docs/benchmarks/chat-drafts-2d880e2.json"
+      }
     },
     {
       "name": "Personas",

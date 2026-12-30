@@ -19469,13 +19469,37 @@
     "checklist": "RELEASE_CHECKLIST.md#genuine-training-and-weight-adaptation--required-outstanding"
   },
   "gguf_performance_instrumentation": {
-    "status": "IMPLEMENTED / SOURCE TESTED; NOT YET PACKAGED OR EMPIRICALLY MEASURED",
+    "status": "PACKAGED, CHANGED-PATH VERIFIED AND DELIVERED; CPU MEASUREMENTS RECORDED",
     "source": [
       "inference_metrics.py",
       "persona_chat.py",
       "native_studios.py"
     ],
     "checks": "2 focused metrics tests passed",
-    "next_action": "Collect representative actual reply measurements, then optimize observed bottlenecks without arbitrary quality/context reductions."
+    "next_action": "Collect representative actual reply measurements, then optimize observed bottlenecks without arbitrary quality/context reductions.",
+    "source_commit": "2d880e2",
+    "evidence": [
+      "docs/benchmarks/gguf-reply-baseline-20261230.json",
+      "docs/benchmarks/gguf-turn-reuse-20261230.json"
+    ],
+    "optimization": "Compatible backend reused only within one owned conversation turn, released on exit; no persistent idle residency.",
+    "limitation": "Paired short identical prompt includes normal prompt caching; not a universal speed claim."
+  },
+  "release_deadline": {
+    "date": "2026-12-30",
+    "time": "23:00",
+    "timezone": "Owner local time",
+    "publication_requires_owner_approval": true
+  },
+  "chat_draft_recovery": {
+    "status": "PACKAGED CHANGED-PATH VERIFIED AND DELIVERED",
+    "source_commit": "2d880e2",
+    "scope": "Per-conversation unsent text and extracted attachment persistence; block conversation switches while active; no automatic resubmission."
+  },
+  "current_development_delivery": {
+    "build": "2d880e2",
+    "evidence": "docs/benchmarks/chat-drafts-2d880e2.json",
+    "owner_acceptance": "OPEN",
+    "release": false
   }
 }
