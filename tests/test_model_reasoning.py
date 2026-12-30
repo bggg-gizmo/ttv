@@ -1,0 +1,47 @@
+import tempfile
+import unittest
+from unittest.mock import patch
+from persona_chat import PersonaLibrary
+from model_stream import fields
+
+
+class ModelReasoningTests(unittest.TestCase):
+    def test_native_display_toggle_does_not_change_answer(self):
+        from pathlib import Path
+        from types import SimpleNamespace
+        from PySide6.QtWidgets import QApplication,QWidget
+        from native_studios import ChatPane
+        app=QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            owner=QWidget();owner.local_studio=SimpleNamespace(root=Path(folder),library=PersonaLibrary(Path(folder)/'personas'),catalogue=lambda:{'models':[]})
+            pane=ChatPane(owner)
+            with patch('ttv_core.read_settings',return_value={'show_model_reasoning':True}):
+                pane.show_model_reasoning('PROVIDER_FIELD_FIXTURE');self.assertFalse(pane.reasoning_panel.isHidden())
+            with patch('ttv_core.read_settings',return_value={'show_model_reasoning':False}):
+                pane.show_model_reasoning('PROVIDER_FIELD_FIXTURE');self.assertTrue(pane.reasoning_panel.isHidden())
+            self.assertEqual(pane.stream_reply.toPlainText(),'')
+            pane.timer.stop();pane.draft_timer.stop();pane.close();owner.close()
+    def test_only_explicit_provider_fields_are_separated(self):
+        self.assertEqual(fields({'content':'Answer'}),('Answer',''))
+        self.assertEqual(fields({'reasoning_content':'PROVIDER_FIELD_FIXTURE'}),('','PROVIDER_FIELD_FIXTURE'))
+        with self.assertRaises(ValueError):fields({'reasoning':{'unknown':'structure'}})
+    def test_supplied_reasoning_persists_separately_from_answer(self):
+        with tempfile.TemporaryDirectory() as folder:
+            library=PersonaLibrary(folder);card=library.save({'name':'Test','mode':'chat','messages':[]});received=[]
+            def model(*args,**kwargs):
+                kwargs['on_reasoning']('PROVIDER_FIELD_FIXTURE')
+                return {'text':'Final answer','reasoning':'PROVIDER_FIELD_FIXTURE'}
+            with patch('persona_chat.complete',side_effect=model),patch('studio_models.catalogue',return_value=[]):
+                result=library.chat(card['id'],'Request','chosen',lambda *_:None,lambda:False,on_reasoning=received.append)
+            message=result['messages'][-1];self.assertEqual(message['content'],'Final answer')
+            self.assertEqual(message['model_reasoning'],'PROVIDER_FIELD_FIXTURE');self.assertEqual(received,['PROVIDER_FIELD_FIXTURE'])
+            self.assertEqual(library.get(card['id'])['messages'][-1],message)
+    def test_interrupted_reasoning_only_response_is_preserved(self):
+        with tempfile.TemporaryDirectory() as folder:
+            library=PersonaLibrary(folder);card=library.save({'name':'Test','mode':'chat','messages':[]})
+            def interrupted(*args,**kwargs):
+                kwargs['on_reasoning']('PROVIDER_PARTIAL_FIXTURE');raise InterruptedError('stop')
+            with patch('persona_chat.complete',side_effect=interrupted),patch('studio_models.catalogue',return_value=[]):
+                with self.assertRaises(InterruptedError):library.chat(card['id'],'Request','chosen',lambda *_:None,lambda:False)
+            message=library.get(card['id'])['messages'][-1]
+            self.assertEqual(message['content'],'');self.assertTrue(message['partial']);self.assertEqual(message['model_reasoning'],'PROVIDER_PARTIAL_FIXTURE')

@@ -192,6 +192,9 @@ class ChatPane(NativePane):
         self.stream_reply.setStyleSheet("QTextBrowser {background:#313338;color:#dbdee1;border-left:3px solid #b17bff;padding:8px;}")
         self.stream_reply.setMaximumHeight(180);self.stream_reply.hide()
         self.layout().insertWidget(3,self.stream_reply)
+        self.reasoning_panel=QGroupBox('Model-provided reasoning · separate from the answer')
+        reasoning_layout=QVBoxLayout(self.reasoning_panel);self.reasoning_view=QTextBrowser();self.reasoning_view.setMaximumHeight(150)
+        reasoning_layout.addWidget(self.reasoning_view);self.reasoning_panel.hide();self.layout().insertWidget(4,self.reasoning_panel)
         model_row=QHBoxLayout();model_row.addWidget(self.models,1);model_row.addWidget(self.coder_button)
         button("Attach file…",self.attach_file,model_row)
         button("Read webpage…",self.attach_webpage,model_row)
@@ -287,6 +290,7 @@ class ChatPane(NativePane):
         follow_new=bool(self.pending_text) or scrollbar.value()>=scrollbar.maximum()-30
         saved_scroll=scrollbar.value()
         c=self.card;self.name.setText(c["name"])
+        self.show_model_reasoning(next((m.get('model_reasoning','') for m in reversed(c.get('messages',[])) if m.get('role')=='assistant'),''))
         performance=c.get('performance',{})
         fields=[('backend_start_seconds','Load'),('context_preparation_seconds','Context preparation'),('first_visible_text_seconds','First text'),('total_seconds','Total')]
         timings=[f'{label}: {performance[key]:.2f}s' for key,label in fields if isinstance(performance.get(key),(int,float))]
@@ -364,6 +368,7 @@ class ChatPane(NativePane):
         except Exception as error:self.error(str(error))
     def poll(self):
         if self.job_id and self.pending_text:
+            self.show_model_reasoning(self.service.job(self.job_id).get('stream_reasoning',''))
             streamed=self.service.job(self.job_id).get("stream_text","")
             if streamed and streamed!=self.stream_reply.toPlainText():
                 self.stream_reply.setPlainText(streamed)
@@ -373,6 +378,9 @@ class ChatPane(NativePane):
     def update_typing(self):
         if self.pending_text:self.typing_step+=1;self.typing_label.setText(self.card["name"]+" is typing "+"."*((self.typing_step%3)+1))
         else:self.typing_timer.stop()
+    def show_model_reasoning(self,text):
+        from ttv_core import read_settings
+        self.reasoning_view.setPlainText(str(text));self.reasoning_panel.setVisible(bool(text) and bool(read_settings().get('show_model_reasoning',True)))
     def error(self,message):
         if self.pending_text and not self.message.toPlainText():
             self.message.setPlainText(self.pending_input)
@@ -518,10 +526,19 @@ class ModelsPane(NativePane):
 class OutputsPane(NativePane):
     def __init__(self,owner):
         super().__init__(owner,"Outputs","Finished files are saved here. Choose a different folder or open a result directly.")
+        from ttv_core import read_settings
+        self.reasoning_toggle=QCheckBox('Show model-provided reasoning when available');self.reasoning_toggle.setChecked(bool(read_settings().get('show_model_reasoning',True)))
+        self.reasoning_toggle.toggled.connect(self.set_reasoning_visibility);self.body.addWidget(self.reasoning_toggle)
         self.folder=QLineEdit();self.folder.setReadOnly(True);self.body.addWidget(self.folder)
         row=QHBoxLayout();button("Choose output folder…",self.choose,row);button("Use portable default",self.default,row);button("Refresh files",self.refresh,row);self.body.addLayout(row)
         self.files=QListWidget();self.files.setMinimumHeight(280);self.files.itemDoubleClicked.connect(self.open_file);self.body.addWidget(self.files)
         button("Open selected file",self.open_file,self.body);self.refresh()
+    def set_reasoning_visibility(self,enabled):
+        from ttv_core import save_settings
+        save_settings({'show_model_reasoning':bool(enabled)})
+        for name in ('chat_studio','persona_studio'):
+            pane=getattr(self.owner,name,None)
+            if pane and pane.card:pane.show_card()
     def refresh(self):
         from output_paths import ensure_all,output_root
         from ttv_core import read_settings

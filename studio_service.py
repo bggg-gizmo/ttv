@@ -232,6 +232,10 @@ class StudioService:
                     self.jobs[identifier]["events"].append([time.time(),fraction,str(message)])
             def stream(chunk):
                 with self.lock:self.jobs[identifier]["stream_text"]+=str(chunk)
+            def reasoning(chunk):
+                with self.lock:
+                    job=self.jobs[identifier];job['stream_reasoning']=job.get('stream_reasoning','')+str(chunk)
+            stream.reasoning=reasoning
             try:
                 if cancelled():raise InterruptedError("Cancelled")
                 with self.lock:self.jobs[identifier].update(status="running",started=time.time())
@@ -285,7 +289,7 @@ class StudioService:
                 if sidecar.is_file():context=json.loads(sidecar.read_text(encoding="utf-8")).get("prompt",context)
             return self.library.generate(context,str(request.get("instructions","")),request.get("model","qwen-15b"),progress,cancelled,asset)
         if kind=="chat":
-            return self.library.chat(request["persona"],str(request.get("text","")),request.get("model","qwen-15b"),progress,cancelled,request.get("role","user"),on_chunk=stream,continuation=bool(request.get('continuation',False)))
+            return self.library.chat(request["persona"],str(request.get("text","")),request.get("model","qwen-15b"),progress,cancelled,request.get("role","user"),on_chunk=stream,continuation=bool(request.get('continuation',False)),on_reasoning=getattr(stream,'reasoning',None))
         if kind in ("image","unremember"):
             from image_engine import generate_image,unremember_image
             from style_library import compose,ART_STYLES

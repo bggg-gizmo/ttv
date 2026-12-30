@@ -32,7 +32,7 @@ def continuation_suffix(previous,reply):
 @serialized
 def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=lambda:False,
              temperature=.75, max_tokens=512, context_tokens=8192, return_metadata=False,
-             on_chunk=None):
+             on_chunk=None,on_reasoning=None):
     progress=progress or (lambda *_:None)
     context_tokens=max(1024,min(16384,int(context_tokens)))
     max_tokens=max(32,min(4096,int(max_tokens)))
@@ -113,7 +113,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
             try:
                 req=urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions",payload,
                         headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
-                pieces=[];usage={};events=0
+                pieces=[];reasoning=[];usage={};events=0
                 metrics.mark('request_sent')
                 with urllib.request.urlopen(req,timeout=900) as response:
                     for line in response:
@@ -124,7 +124,11 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
                         item=json.loads(offered)
                         if item.get("usage"):usage=item["usage"]
                         for choice in item.get("choices",[]):
-                            delta=choice.get("delta",{}).get("content","") or ""
+                            from model_stream import fields
+                            delta,provided_reasoning=fields(choice.get('delta',{}))
+                            if provided_reasoning:
+                                reasoning.append(provided_reasoning)
+                                if on_reasoning:on_reasoning(provided_reasoning)
                             if delta:
                                 metrics.mark('first_text')
                                 pieces.append(delta);events+=1
@@ -132,7 +136,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
                         if events and events%8==0:progress(.2,f"Generating reply · {sum(map(len,pieces))} characters received")
                 value="".join(pieces)
                 if not value.strip():raise RuntimeError("The model returned an empty reply")
-                response_queue.put((True,dict(text=value,usage=usage,context=context_info,performance=metrics.finish(usage))))
+                response_queue.put((True,dict(text=value,reasoning=''.join(reasoning),usage=usage,context=context_info,performance=metrics.finish(usage))))
             except Exception as error:response_queue.put((False,error))
         threading.Thread(target=request,daemon=True).start()
         progress(.2,"Writing the reply locally")
@@ -221,7 +225,7 @@ class PersonaLibrary:
                 for message in card["messages"]:
                     if not isinstance(message, dict) or message.get("role") not in ("user", "assistant"):
                         raise ValueError("Conversation messages must have user or assistant roles")
-                    result["messages"].append({"role": message["role"], "content": str(message.get("content", "")), **{k:message[k] for k in ("model","capability","sender","turn_id","status","partial","continuation","continuation_count") if k in message}})
+                    result["messages"].append({"role": message["role"], "content": str(message.get("content", "")), **{k:message[k] for k in ("model","capability","sender","turn_id","status","partial","continuation","continuation_count","model_reasoning") if k in message}})
             partial=target.with_suffix(".partial")
             partial.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
             partial.replace(target)
@@ -247,7 +251,7 @@ class PersonaLibrary:
         return self.save(card)
 
     @reuse_within_turn
-    def chat(self,identifier,text,model_id,progress,cancelled,role="user",on_chunk=None,continuation=False):
+    def chat(self,identifier,text,model_id,progress,cancelled,role="user",on_chunk=None,continuation=False,on_reasoning=None):
         card=self.get(identifier)
         if not text.strip():raise ValueError("Enter a message")
         from model_router import choose
@@ -306,21 +310,25 @@ class PersonaLibrary:
         if knowledge:
             system+='\nRelevant user-taught knowledge (retrieval, not weight training):\n'+knowledge
             progress(.09,'Using local knowledge / skills: '+', '.join(item['name'] for item in selected))
-        partial=[]
+        partial=[];provided_reasoning=[]
         def streamed(chunk):
             partial.append(chunk)
             if on_chunk:on_chunk(chunk)
+        def reasoning_chunk(chunk):
+            provided_reasoning.append(chunk)
+            if on_reasoning:on_reasoning(chunk)
         try:
             result=complete([dict(role="system",content=system)]+history[summarized:],inference_model,progress,cancelled,
-                            context_tokens=context_tokens,max_tokens=int(card.get("max_tokens",768)),temperature=float(card.get("temperature",.75)),return_metadata=True,on_chunk=streamed)
+                            context_tokens=context_tokens,max_tokens=int(card.get("max_tokens",768)),temperature=float(card.get("temperature",.75)),return_metadata=True,on_chunk=streamed,on_reasoning=reasoning_chunk)
         except Exception as error:
             status="interrupted" if isinstance(error,InterruptedError) else "failed"
             history[-1]["status"]=status
             if continuation:
                 history.pop();history[-1].update(content=previous+continuation_suffix(previous,''.join(partial)),status=status,partial=True)
-            elif partial:
+                if provided_reasoning:history[-1]['model_reasoning']=history[-1].get('model_reasoning','')+'\n'+''.join(provided_reasoning)
+            elif partial or provided_reasoning:
                 history.append(dict(role="assistant",content="".join(partial),model=inference_model,
-                                    sender=card["name"],turn_id=turn_id,status=status,partial=True))
+                                    sender=card["name"],turn_id=turn_id,status=status,partial=True,model_reasoning=''.join(provided_reasoning)))
             with self.lock:
                 current=self.get(identifier)
                 current.update(messages=history,summary=summary,summarized_count=summarized,last_route=route)
@@ -337,6 +345,8 @@ class PersonaLibrary:
         with self.lock:
             current=self.get(identifier)
             current.update(messages=history,summary=summary,summarized_count=summarized,model=model_id,last_route=route)
+            reasoning=result.get('reasoning','') if isinstance(result,dict) else ''.join(provided_reasoning)
+            if reasoning:history[-1]['model_reasoning']=(history[-1].get('model_reasoning','')+'\n' if continuation and history[-1].get('model_reasoning') else '')+reasoning
             if isinstance(result,dict):
                 current['context_info']=result.get('context',{});current['usage']=result.get('usage',{});current['performance']=result.get('performance',{})
             return self.save(current)
