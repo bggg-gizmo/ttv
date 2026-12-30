@@ -19455,7 +19455,7 @@
   "genuine_model_training": {
     "required": true,
     "owner_authorized_deferral": false,
-    "status": "OUTSTANDING; NOT VERIFIED BY RETRIEVAL/SKILLS MILESTONE",
+    "status": "IMPLEMENTED AND ACTUAL CPU TRAINING/RESUME/ADAPTER RELOAD VERIFIED; NEW NATIVE PACKAGE PENDING",
     "capabilities": [
       "Genuine training and fine-tuning with weight updates",
       "LoRA/PEFT and architecture-compatible weight adaptation",
@@ -19466,7 +19466,9 @@
     "resource_policy": "Practical CPU-compatible methods where feasible, plus stronger-hardware options; validate architecture and resource needs; preserve offline operation, FAT32 compatibility and portability.",
     "relationship_to_knowledge": "Persistent knowledge, RAG and skills are complementary, never substitutes for actual training.",
     "authority": "Owner 10-percent clarification; existing original directives retained",
-    "checklist": "RELEASE_CHECKLIST.md#genuine-training-and-weight-adaptation--required-outstanding"
+    "checklist": "RELEASE_CHECKLIST.md#genuine-training-and-weight-adaptation--required-outstanding",
+    "evidence": "docs/benchmarks/cpu-peft-training.json",
+    "scope": "Pinned Qwen2.5 0.5B CPU LoRA rank 4; 270336 trainable parameters; 3 steps then resume to 4. Broader training scope remains open."
   },
   "gguf_performance_instrumentation": {
     "status": "PACKAGED, CHANGED-PATH VERIFIED AND DELIVERED; CPU MEASUREMENTS RECORDED",

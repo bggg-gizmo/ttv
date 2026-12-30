@@ -53,6 +53,8 @@ def verify(request_path):
             pane.generate()
             if pane.job is None:raise RuntimeError('Native editor did not start: '+'; '.join(notices))
             actual=pane.job.settings
+            report['submitted_prompt']=('Preserve the reference subject identity and composition except for changes explicitly requested. ' if actual.get('preserve_subject',True) else '')+actual['prompt']
+            report['edit_settings']={key:actual.get(key) for key in ('seed','steps','guidance','width','height','mask_blur','focus_mask','preserve_subject')}
             if Path(actual['model_dir']).resolve()!=model_dir(identifier).resolve():raise RuntimeError('Native request changed the selected model')
             def capture(_,message):
                 with (destination/'progress.log').open('a',encoding='utf-8') as log:log.write(message+'\n')

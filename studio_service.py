@@ -185,6 +185,8 @@ class StudioService:
             for path in custom.iterdir():
                 if path.name not in studio_models.MODELS and (path/"model_index.json").is_file():
                     models.append(dict(id="custom:"+path.name,name=path.name,kind="image",family="sd15",installed=True,gib=0))
+        from model_training import trained_models
+        models.extend(trained_models(self.root))
         return dict(models=models,styles=groups,shapes=styles.SHAPES,
                     personas=self.library.list(),gallery=self.gallery(),
                     voices=[dict(id=v.key,name=v.name,engine=v.engine) for v in CATALOGUE+imported_voice_catalogue()],

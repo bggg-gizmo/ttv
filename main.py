@@ -697,6 +697,8 @@ class Studio(QMainWindow):
         self.persona_studio=ChatPane(self,persona=True);tabs.addTab(self.persona_studio,"Personas")
         from agent_panel import AgentPane
         self.agent_studio=AgentPane(self);tabs.addTab(self.agent_studio,"Agent Studio")
+        from training_panel import TrainingPane
+        self.training_studio=TrainingPane(self);tabs.addTab(self.training_studio,'Model Training')
         self.meme_studio=MemePane(self);tabs.addTab(self.meme_studio,"Meme Maker")
         self.gif_studio=GifPane(self);tabs.addTab(self.gif_studio,"GIF Maker")
         self.models_studio=ModelsPane(self);tabs.addTab(self.models_studio,"Models")
@@ -709,7 +711,7 @@ class Studio(QMainWindow):
             panel=tabs.widget(index);tabs.removeTab(index);tabs.addTab(panel,label)
         self.studio_tabs=tabs
         self.workflow_sidebar.build()
-        self.native_panels=[self.clone_studio,self.chat_studio,self.persona_studio,self.meme_studio,self.gif_studio,self.models_studio,self.outputs_studio,self.agent_studio]
+        self.native_panels=[self.clone_studio,self.chat_studio,self.persona_studio,self.meme_studio,self.gif_studio,self.models_studio,self.outputs_studio,self.agent_studio,self.training_studio]
         from progress_feedback import install as install_progress_feedback
         install_progress_feedback(self)
         workspace=QWidget();workspace_layout=QVBoxLayout(workspace);workspace_layout.setContentsMargins(0,0,0,0)
@@ -717,7 +719,7 @@ class Studio(QMainWindow):
         groups={"Voiceover Studio":"Voice","Voice Cloning":"Voice","Character Actor Studio":"Voice",
                 "Image Studio":"Image","Image to Image":"Image","Avatar Studio":"Image / video",
                 "Meme Maker":"Creative","GIF Maker":"Creative","Unremembering":"Creative",
-                "GGUF Chat":"Chat","Personas":"Chat","Agent Studio":"Intelligence","Print Studio":"Print",
+                "GGUF Chat":"Chat","Personas":"Chat","Agent Studio":"Intelligence","Model Training":"Intelligence","Print Studio":"Print",
                 "Models":"Settings","Outputs":"Settings","Phone Access":"Settings"}
         for i in range(tabs.count()):
             name=tabs.tabText(i);self.tool_picker.addItem(groups[name]+" · "+name)

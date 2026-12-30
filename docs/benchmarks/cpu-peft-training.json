@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "method": "Actual CPU PEFT weight updates on owner project documentation, checkpoint resume and cold adapter reload for text generation",
+  "base_id": "qwen25-05b",
+  "steps_initial": 3,
+  "steps_after_resume": 4,
+  "rank": 4,
+  "trainable_parameters": 270336,
+  "initial_delta_l1": 71.57394632697105,
+  "resumed_delta_l1": 26.185194231569767,
+  "evaluation_before": 3.8694658279418945,
+  "evaluation_after": 3.8615126609802246,
+  "evaluation_kind": "held-out final example",
+  "resources": {
+    "peak_working_set_bytes": 3675869184,
+    "peak_commit_bytes": 4410314752
+  },
+  "adapter_reload_generated_text": true,
+  "quality_acceptance_claimed": false
+}

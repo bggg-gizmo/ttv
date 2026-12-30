@@ -880,7 +880,8 @@
         "approved": [
           "beach background",
           "shirtless image",
-          "Hawaiian shirt"
+          "Hawaiian shirt",
+          "focused straw-hat correction"
         ],
         "rejected": [
           "straw hat placement"
@@ -895,7 +896,8 @@
           "improved Mage hat": "Curls still protrude above crown on both sides, especially right; unresolved",
           "Mage full-body": "Full proposal about 99%; head slightly too large; not studio acceptance",
           "LongCat hat": "CANCELLED; owner-authorized post-release, not acceptance requirement",
-          "Kontext full-body": "CANCELLED; owner-authorized post-release, not acceptance requirement"
+          "Kontext full-body": "CANCELLED; owner-authorized post-release, not acceptance requirement",
+          "focused Mage hat": "ACCEPTED AND APPROVED by owner"
         }
       },
       "delivery_status": "Verified 78fb17f installed; recovery delivery 0a80ac2b1b534fa4ab2f685289e24b1d SUCCEEDED",

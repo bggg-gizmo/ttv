@@ -32,10 +32,15 @@ def continuation_suffix(previous,reply):
 @serialized
 def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=lambda:False,
              temperature=.75, max_tokens=512, context_tokens=8192, return_metadata=False,
-             on_chunk=None,on_reasoning=None):
+             on_chunk=None,on_reasoning=None,private_root=None):
     progress=progress or (lambda *_:None)
     context_tokens=max(1024,min(16384,int(context_tokens)))
     max_tokens=max(32,min(4096,int(max_tokens)))
+    if model_id.startswith('trained:'):
+        if private_root is None:raise ValueError('Select the trained adapter through its local studio')
+        from model_training import generate
+        result=generate(private_root,model_id,messages,progress,cancelled,on_chunk,max_tokens,context_tokens,temperature)
+        return result if return_metadata else result['text']
     from studio_models import MODELS, installed, model_path, llama_server
     from studio_models import engines
     if model_id.startswith("gguf:"):
@@ -235,7 +240,7 @@ class PersonaLibrary:
         text=complete([
             {"role":"system","content":"Create a fictional roleplay character. Return ONLY JSON with keys name, first_mes, description, personality, scenario, mes_example. Write first_mes as the character's substantial opening line. Give specific appearance, backstory, motivations and distinct dialogue. The image context is its generation prompt or a user description; do not claim to have visually inspected a photo."},
             {"role":"user","content":f"Image context: {context[:6000]}\nExtra instructions: {instructions[:4000]}"}
-        ],model_id,progress,cancelled,max_tokens=1024)
+        ],model_id,progress,cancelled,max_tokens=1024,**({'private_root':self.root.parent} if model_id.startswith('trained:') else {}))
         try:card=json.loads(text[text.index("{"):text.rindex("}")+1])
         except (ValueError,TypeError):
             raise RuntimeError("The model returned an invalid character card. Retry, select the larger model, or enter a persona manually.")
@@ -287,7 +292,7 @@ class PersonaLibrary:
                 progress(.08,"Updating persistent conversation memory")
                 summary=complete([dict(role="system",content="Update a compact factual memory of this conversation. Retain names, relationships, user preferences, commitments, timeline, current scene and unresolved matters. Do not invent facts. Prior memory: "+summary),
                                   dict(role="user",content="\n".join(m["role"]+": "+m["content"] for m in batch))],model_id,progress,cancelled,
-                                 max_tokens=768,context_tokens=context_tokens)
+                                 max_tokens=768,context_tokens=context_tokens,**({'private_root':self.root.parent} if model_id.startswith('trained:') else {}))
             summarized=end
         if card.get("mode")=="chat":
             system=str(card.get("system_prompt") or "You are a capable conversational assistant. Maintain continuity and follow the user's chosen style and instructions.")
@@ -319,7 +324,7 @@ class PersonaLibrary:
             if on_reasoning:on_reasoning(chunk)
         try:
             result=complete([dict(role="system",content=system)]+history[summarized:],inference_model,progress,cancelled,
-                            context_tokens=context_tokens,max_tokens=int(card.get("max_tokens",768)),temperature=float(card.get("temperature",.75)),return_metadata=True,on_chunk=streamed,on_reasoning=reasoning_chunk)
+                            context_tokens=context_tokens,max_tokens=int(card.get("max_tokens",768)),temperature=float(card.get("temperature",.75)),return_metadata=True,on_chunk=streamed,on_reasoning=reasoning_chunk,**({'private_root':self.root.parent} if inference_model.startswith('trained:') else {}))
         except Exception as error:
             status="interrupted" if isinstance(error,InterruptedError) else "failed"
             history[-1]["status"]=status

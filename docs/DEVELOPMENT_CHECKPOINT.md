@@ -1,5 +1,15 @@
 # TTV development checkpoint — active, not a release
 
+## Genuine CPU training milestone recovered — not yet a new packaged release
+
+Pinned trainable Qwen2.5 0.5B base (999602607 bytes, nine files, all FAT32-safe) provisioned under journal 265534c41e864d6b9f50924eb47742d2. Actual CPU PEFT verification 458f094145ad4f8990a42f4fd3449e7a SUCCEEDED: rank 4, 270336 trainable parameters, three real steps then checkpoint resume to four, positive weight deltas 71.573946 and 26.185194, cold stored-adapter reload generated text. Peak working set 3675869184 bytes; peak commit 4410314752 bytes. Evidence: benchmarks/cpu-peft-training.json. This is a narrow verified training baseline, not broad training completion or output-quality acceptance.
+
+New native Model Training tab is wired for datasets, config, real training, checkpoints, import/export and adapter use in chat. Model IDs select exact trained HF adapters; base weights stay unchanged. Source dataset/native tests passed (4). New reasoning/focused edit/training code still requires a development package and final changed-path frozen checks. Installed USB remains 2d880e2.
+
+Focused hat 469176507ab94beba76c46c2b98d0b25 is owner ACCEPTED AND APPROVED. Head correction b8512b26efb74a75a9d084161c75cc74 completed and was shown with exact prompt/settings; owner decision and whole Image to Image gate remain pending. Both render jobs and training verification are finished.
+
+New supplied review identifies typed continuation, automatic artifact delivery and Agent Studio reasoning as concrete next gaps. The proposed Space documentation package is based on older commit 3e9da0e and must be compared without overwriting newer local evidence or accepting new roadmap deferrals. Original 1032 requirements remain intact.
+
 ## Focused Mage correction implementation
 
 Native masked editing now has an optional Mage-only focused-reference control: crop around selected area with context, run real source-conditioned inference, return proposal to full canvas and protect pixels outside the effective mask. The control persists and is included in explicit prompt exports. Three focused helper/backend tests pass (native process response is a fixture in the backend unit test, not inference evidence). Other editor backends are unchanged; LongCat/Kontext remain post-release. New actual cropped corrections will run sequentially through the durable queue; record their IDs before cooldown.

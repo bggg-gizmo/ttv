@@ -124,6 +124,9 @@ class WorkflowSidebar(QStackedWidget):
                 action('Choose reference…',panel.choose);action('Refresh saved voices',panel.refresh_profiles)
             elif panel is owner.models_studio:
                 action('Refresh installed models',panel.refresh)
+            elif panel is getattr(owner,'training_studio',None):
+                layout.addWidget(panel.settings_group)
+                action('Refresh datasets / adapters',panel.refresh)
             elif panel is owner.outputs_studio:
                 action('Refresh outputs',panel.refresh)
             elif panel is owner.web_studio:

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "qwen25-05b",
+  "name": "Qwen2.5 0.5B Instruct \u00b7 trainable HF base",
+  "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "license": "apache-2.0",
+  "architecture": "qwen2",
+  "format": "Transformers safetensors; not GGUF",
+  "cpu_training_dtype": "float32",
+  "files": [
+    {
+      "file": "LICENSE",
+      "size": 11343,
+      "sha256": null,
+      "git_blob": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab"
+    },
+    {
+      "file": "README.md",
+      "size": 4917,
+      "sha256": null,
+      "git_blob": "4b8373851d093eb9f3017443f27781c6971eff24"
+    },
+    {
+      "file": "config.json",
+      "size": 659,
+      "sha256": null,
+      "git_blob": "0dbb161213629a23f0fc00ef286e6b1e366d180f"
+    },
+    {
+      "file": "generation_config.json",
+      "size": 242,
+      "sha256": null,
+      "git_blob": "dfc11073787daf1b0f9c0f1499487ab5f4c93738"
+    },
+    {
+      "file": "merges.txt",
+      "size": 1671839,
+      "sha256": null,
+      "git_blob": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+    },
+    {
+      "file": "model.safetensors",
+      "size": 988097824,
+      "sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+      "git_blob": null
+    },
+    {
+      "file": "tokenizer.json",
+      "size": 7031645,
+      "sha256": null,
+      "git_blob": "443909a61d429dff23010e5bddd28ff530edda00"
+    },
+    {
+      "file": "tokenizer_config.json",
+      "size": 7305,
+      "sha256": null,
+      "git_blob": "07bfe0640cb5a0037f9322287fbfc682806cf672"
+    },
+    {
+      "file": "vocab.json",
+      "size": 2776833,
+      "sha256": null,
+      "git_blob": "4783fe10ac3adce15ac8f358ef5462739852c569"
+    }
+  ],
+  "training_verified": false
+}

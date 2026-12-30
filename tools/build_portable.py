@@ -139,6 +139,7 @@ def stage(base, out, engines=None, reuse_runtime=False):
     copy_tree(ROOT / "assets/model_manifests", internal / "assets/model_manifests",verify_content=True)
     copy_tree(ROOT / "assets/model_notices", internal / "assets/model_notices",verify_content=True)
     shutil.copy2(ROOT / "image_worker.py", internal / "image_worker.py")
+    shutil.copy2(ROOT / "training_worker.py", internal / "training_worker.py")
 
     toc_offset = len(pyz)
     pyz.extend(marshal.dumps(list(toc.items())))

@@ -23,6 +23,7 @@ try:
         proof=json.loads(report.read_text(encoding='utf-8')) if report.exists() else {}
         item['state']='SUCCEEDED' if result['state']=='SUCCEEDED' and proof.get('ok') else 'FAILED'
         if item['state']=='SUCCEEDED':
+            if proof.get('submitted_prompt'):Path(spec['output']).with_suffix('.prompt.txt').write_text(proof['submitted_prompt']+'\n',encoding='utf-8')
             preview=ROOT/'.private/previews'/Path(spec['output']).name;preview.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(spec['output'],preview);item.update(preview=str(preview),owner_acceptance_pending=True)
         save()

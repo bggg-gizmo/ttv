@@ -232,7 +232,7 @@ class AgentLibrary:
             for index in range(min(12,max(1,rounds))):
                 checkpoint()
                 progress(index/max(1,rounds),'Agent round '+str(index+1)+' · '+agent['model'])
-                reply=complete(messages,agent['model'],progress,cancelled,max_tokens=2048,temperature=.1)
+                reply=complete(messages,agent['model'],progress,cancelled,max_tokens=2048,temperature=.1,**({'private_root':self.root.parent} if agent['model'].startswith('trained:') else {}))
                 run['events'].append(dict(kind='model',text=reply));atomic(receipt,run)
                 if checkpoint():continue  # reconsider the proposal after a new owner instruction
                 text=reply.strip()
