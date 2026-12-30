@@ -1,5 +1,11 @@
 # FAT32 model storage and sharding
 
+> **December 30 documentation reconciliation (owner approval required).** Complete original scope remains binding; hardware floor Intel Core i5-1035G1 (4c/8t), 16 GB RAM, Intel UHD integrated graphics, Windows 10/11 x64, CPU-first, offline-first, complete FAT32 portable USB. No independent deletion, narrowing, acceptance or roadmap transfer. See AGENTS.md, docs/HARDWARE_MINIMUM_AND_PORTABILITY.md, docs/RELEASE_SCOPE_AND_OWNER_AUTHORITY.md, docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md, docs/AUTHORITY_AND_FULL_SCOPE_INDEX.md and docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md. The following original text remains preserved; older “current” build/worker states are historical subject to latest matched receipts.
+>
+> Minimum portable FAT32 law includes exact per-file 4,294,967,295 bytes. Current generic GGUF importer has a 6 GiB summed/single file policy for baseline. Qwen 27B exact variant remains research; native shards solve storage, not RAM; optional onboard/hybrid profiles must preserve standalone USB. No model size waiver or unsupported merge claim. See hardware law and candidate register.
+
+## Retained original document (historical state where superseded)
+
 The portable USB uses FAT32, which cannot hold a file larger than 4 GiB minus
 one byte. TTV checks the size of imported model files before copying them.
 

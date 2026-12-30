@@ -1,5 +1,11 @@
 # Native Agent Studio — initial file-agent workflow
 
+> **December 30 documentation reconciliation (owner approval required).** Complete original scope remains binding; hardware floor Intel Core i5-1035G1 (4c/8t), 16 GB RAM, Intel UHD integrated graphics, Windows 10/11 x64, CPU-first, offline-first, complete FAT32 portable USB. No independent deletion, narrowing, acceptance or roadmap transfer. See AGENTS.md, docs/HARDWARE_MINIMUM_AND_PORTABILITY.md, docs/RELEASE_SCOPE_AND_OWNER_AUTHORITY.md, docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md, docs/AUTHORITY_AND_FULL_SCOPE_INDEX.md and docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md. The following original text remains preserved; older “current” build/worker states are historical subject to latest matched receipts.
+>
+> The historical description below was for initial file-agent version. The subsequent actual Coder 3B model-selected command receipt at be75602 passed (108.8s, two events, verified file and grant revoked); commands are separately granted account-level operations, not an OS sandbox. 2d880e2 includes changed-path native controls, attachments/drafts, genuine PDF/source+TXT manual exports and skills. Full PC/browser/visual/semantic interaction, real full-project Git workflow, Harnessman integration and supervisor scope remain unverified; latest provider reasoning callback is connected to ChatPane, not AgentPane. Live steering and resume have bounded evidence. Preserve complete owner agent scope and required permission boundaries; all work is tracked individually.
+
+## Retained original document (historical state where superseded)
+
 Agent Studio adds a native tab alongside all fifteen existing tabs. Select an
 installed chat model, write instructions, choose a workspace and explicitly
 enable read/list, file creation and/or existing-file edits. Permissions start

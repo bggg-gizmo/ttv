@@ -1,5 +1,11 @@
 # Deterministic development recovery
 
+> **December 30 documentation reconciliation (owner approval required).** Complete original scope remains binding; hardware floor Intel Core i5-1035G1 (4c/8t), 16 GB RAM, Intel UHD integrated graphics, Windows 10/11 x64, CPU-first, offline-first, complete FAT32 portable USB. No independent deletion, narrowing, acceptance or roadmap transfer. See AGENTS.md, docs/HARDWARE_MINIMUM_AND_PORTABILITY.md, docs/RELEASE_SCOPE_AND_OWNER_AUTHORITY.md, docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md, docs/AUTHORITY_AND_FULL_SCOPE_INDEX.md and docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md. The following original text remains preserved; older “current” build/worker states are historical subject to latest matched receipts.
+>
+> Current latest supplied Codex transcript includes completed focused hat and reported head image, reported training test before usage restriction. Recover original local journals, raw weight/checkpoint/reload evidence and actual USB identity, not duplicate operations. Do not treat historical queued/running labels as live status. Use authorized actions with resource ownership, no competing heavy inference.
+
+## Retained original document (historical state where superseded)
+
 Use for authorized development commands:
 
 ```powershell

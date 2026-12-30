@@ -10,6 +10,14 @@ Focused hat 469176507ab94beba76c46c2b98d0b25 is owner ACCEPTED AND APPROVED. Hea
 
 New supplied review identifies typed continuation, automatic artifact delivery and Agent Studio reasoning as concrete next gaps. The proposed Space documentation package is based on older commit 3e9da0e and must be compared without overwriting newer local evidence or accepting new roadmap deferrals. Original 1032 requirements remain intact.
 
+### Imported documentation-review snapshot (historical)
+
+> **December 30 documentation reconciliation (owner approval required).** Complete original scope remains binding; hardware floor Intel Core i5-1035G1 (4c/8t), 16 GB RAM, Intel UHD integrated graphics, Windows 10/11 x64, CPU-first, offline-first, complete FAT32 portable USB. No independent deletion, narrowing, acceptance or roadmap transfer. See AGENTS.md, docs/HARDWARE_MINIMUM_AND_PORTABILITY.md, docs/RELEASE_SCOPE_AND_OWNER_AUTHORITY.md, docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md, docs/AUTHORITY_AND_FULL_SCOPE_INDEX.md and docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md. The following original text remains preserved; older “current” build/worker states are historical subject to latest matched receipts.
+>
+> Latest GitHub head 3e9da0e, actual local training source/receipts not visible in published repo from this Dot review. Latest recorded USB build 2d880e2, EXE 86,781,873 bytes, SHA-256 9630a88c5f31af6522ddcc40796b36161e28f70bcf9b746de0b90dd53e2a994e; read existing frozen/delivery receipt before rerun. Owner-supplied Codex transcript: hat accepted; head correction reported ready; independent CPU training check reported successful, raw weight update/resume/reload evidence collection interrupted. Recover actual local working tree and journals; older running/queued entries below are not a current live process state. Exact remaining hands-on gaps in HANDS_ON_ACCEPTANCE_EVIDENCE.md. No owner permission to defer training or any additional scope.
+
+## Retained original document (historical state where superseded)
+
 ## Focused Mage correction implementation
 
 Native masked editing now has an optional Mage-only focused-reference control: crop around selected area with context, run real source-conditioned inference, return proposal to full canvas and protect pixels outside the effective mask. The control persists and is included in explicit prompt exports. Three focused helper/backend tests pass (native process response is a fixture in the backend unit test, not inference evidence). Other editor backends are unchanged; LongCat/Kontext remain post-release. New actual cropped corrections will run sequentially through the durable queue; record their IDs before cooldown.

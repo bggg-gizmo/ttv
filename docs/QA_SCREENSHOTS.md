@@ -1,5 +1,11 @@
 # Private tester screenshot review
 
+> **December 30 documentation reconciliation (owner approval required).** Complete original scope remains binding; hardware floor Intel Core i5-1035G1 (4c/8t), 16 GB RAM, Intel UHD integrated graphics, Windows 10/11 x64, CPU-first, offline-first, complete FAT32 portable USB. No independent deletion, narrowing, acceptance or roadmap transfer. See AGENTS.md, docs/HARDWARE_MINIMUM_AND_PORTABILITY.md, docs/RELEASE_SCOPE_AND_OWNER_AUTHORITY.md, docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md, docs/AUTHORITY_AND_FULL_SCOPE_INDEX.md and docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md. The following original text remains preserved; older “current” build/worker states are historical subject to latest matched receipts.
+>
+> Historical screenshot observations are not a user/device acceptance run of new source. Preserve privacy; do not include private media or personal prompts in release. Owner judgment must be recorded separately.
+
+## Retained original document (historical state where superseded)
+
 Seven supplied screenshots dated 2026-12-23 through 2026-12-25 were inspected from the owner's local Pictures folder. They contain private conversations and a machine-specific path. The images themselves are **not** copied into this repository or release material.
 
 Observed defects and acceptance implications:
