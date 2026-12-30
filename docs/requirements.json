@@ -19449,7 +19449,8 @@
     "delivered_build": "be75602",
     "packaged_evidence": "docs/benchmarks/agent-chat-skills-be75602.json",
     "actual_model_command_journal": "4552296a69244183a81c79dcf6b9a788",
-    "actual_model_command_status": "RUNNING; receipt pending"
+    "actual_model_command_status": "VERIFIED FROZEN: real model-selected command, actual output and task-grant revocation; 108.8 seconds",
+    "actual_model_command_evidence": "docs/benchmarks/agent-command-be75602.json"
   },
   "genuine_model_training": {
     "required": true,
@@ -19466,5 +19467,15 @@
     "relationship_to_knowledge": "Persistent knowledge, RAG and skills are complementary, never substitutes for actual training.",
     "authority": "Owner 10-percent clarification; existing original directives retained",
     "checklist": "RELEASE_CHECKLIST.md#genuine-training-and-weight-adaptation--required-outstanding"
+  },
+  "gguf_performance_instrumentation": {
+    "status": "IMPLEMENTED / SOURCE TESTED; NOT YET PACKAGED OR EMPIRICALLY MEASURED",
+    "source": [
+      "inference_metrics.py",
+      "persona_chat.py",
+      "native_studios.py"
+    ],
+    "checks": "2 focused metrics tests passed",
+    "next_action": "Collect representative actual reply measurements, then optimize observed bottlenecks without arbitrary quality/context reductions."
   }
 }

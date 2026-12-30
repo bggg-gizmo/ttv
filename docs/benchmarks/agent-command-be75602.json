@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "model": "coder-3b",
+  "frozen": true,
+  "method": "Native AgentPane submission; no mouse-driven acceptance claimed",
+  "seconds": 108.8,
+  "output_bytes": 18,
+  "tool_events": 2,
+  "permissions_revoked": true,
+  "actual_command_tool_verified": true
+}

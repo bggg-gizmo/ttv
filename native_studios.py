@@ -133,6 +133,7 @@ class ChatPane(NativePane):
         self.knowledge_button=button('Knowledge / skills…',self.open_knowledge,self.body)
         self.active_model=QLabel("Select a model")
         self.body.addWidget(self.active_model)
+        self.performance_label=QLabel();self.performance_label.setWordWrap(True);self.body.addWidget(self.performance_label)
         self.models.currentIndexChanged.connect(lambda:self.active_model.setText("Selected model: "+self.models.currentText()))
         self.routing=QCheckBox("Allow visible coding-model handoffs for this chat");self.routing.setChecked(False);self.body.addWidget(self.routing)
         self.unrestricted=QCheckBox("Use uncensored models for automatic handoffs");self.unrestricted.setChecked(True);self.body.addWidget(self.unrestricted)
@@ -264,6 +265,11 @@ class ChatPane(NativePane):
         follow_new=bool(self.pending_text) or scrollbar.value()>=scrollbar.maximum()-30
         saved_scroll=scrollbar.value()
         c=self.card;self.name.setText(c["name"])
+        performance=c.get('performance',{})
+        fields=[('backend_start_seconds','Load'),('context_preparation_seconds','Context preparation'),('first_visible_text_seconds','First text'),('total_seconds','Total')]
+        timings=[f'{label}: {performance[key]:.2f}s' for key,label in fields if isinstance(performance.get(key),(int,float))]
+        if performance.get('streamed_tokens_per_second') is not None:timings.append(f"Stream: {performance['streamed_tokens_per_second']:.2f} tokens/s")
+        self.performance_label.setText('Last reply · '+' · '.join(timings) if timings else '')
         self.routing.setChecked(c.get("allow_handoffs",False));self.unrestricted.setChecked(c.get("unrestricted_only",True))
         if self.persona:
             self.system.setPlainText(c.get("description",""))

@@ -62,6 +62,8 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
     env["PATH"]=os.pathsep.join((str(binary.parent),str(windows/"System32"),str(windows)))
     env["CUDA_VISIBLE_DEVICES"]="-1"
     progress(.03,"Loading GGUF model on CPU")
+    from inference_metrics import InferenceMetrics
+    metrics=InferenceMetrics()
     process=subprocess.Popen(command,env=env,cwd=binary.parent,stdout=subprocess.DEVNULL,
                              stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     def check():
@@ -81,6 +83,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
             except (OSError,urllib.error.URLError):
                 time.sleep(.1)
         if not ready:raise RuntimeError("GGUF backend did not become ready in one minute")
+        metrics.mark('backend_ready')
         def post(path,data):
             req=urllib.request.Request(f"http://127.0.0.1:{port}"+path,json.dumps(data).encode(),
                     headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
@@ -92,6 +95,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
             except (OSError,ValueError,KeyError):
                 return sum(len(m["content"].encode("utf-8"))+20 for m in offered)+32
         history,context_info=fit_context(messages,token_count,context_tokens,max_tokens)
+        metrics.mark('context_ready')
         progress(.18,f"Context {context_info['tokens']}/{context_tokens} tokens; {context_info['omitted_messages']} older messages outside this window; full history remains saved")
         payload=json.dumps(dict(messages=history,temperature=float(temperature),max_tokens=max_tokens,stream=True,
                                 stream_options={"include_usage":True})).encode()
@@ -101,6 +105,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
                 req=urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions",payload,
                         headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
                 pieces=[];usage={};events=0
+                metrics.mark('request_sent')
                 with urllib.request.urlopen(req,timeout=900) as response:
                     for line in response:
                         if cancelled():raise InterruptedError("Chat cancelled")
@@ -112,12 +117,13 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
                         for choice in item.get("choices",[]):
                             delta=choice.get("delta",{}).get("content","") or ""
                             if delta:
+                                metrics.mark('first_text')
                                 pieces.append(delta);events+=1
                                 if on_chunk:on_chunk(delta)
                         if events and events%8==0:progress(.2,f"Generating reply · {sum(map(len,pieces))} characters received")
                 value="".join(pieces)
                 if not value.strip():raise RuntimeError("The model returned an empty reply")
-                response_queue.put((True,dict(text=value,usage=usage,context=context_info)))
+                response_queue.put((True,dict(text=value,usage=usage,context=context_info,performance=metrics.finish(usage))))
             except Exception as error:response_queue.put((False,error))
         threading.Thread(target=request,daemon=True).start()
         progress(.2,"Writing the reply locally")
@@ -183,7 +189,7 @@ class PersonaLibrary:
             identifier=card.get("id") or uuid.uuid4().hex
             target=self._path(identifier)
             old=self.get(identifier) if target.exists() else {}
-            result={**old,**{k:card[k] for k in ("name","description","personality","scenario","first_mes","mes_example","image","mode","system_prompt","memory","summary","summarized_count","auto_memory","context_tokens","max_tokens","temperature","model","context_info","usage","user_avatar","routing","allow_handoffs","unrestricted_only","last_route") if k in card}}
+            result={**old,**{k:card[k] for k in ("name","description","personality","scenario","first_mes","mes_example","image","mode","system_prompt","memory","summary","summarized_count","auto_memory","context_tokens","max_tokens","temperature","model","context_info","usage","performance","user_avatar","routing","allow_handoffs","unrestricted_only","last_route") if k in card}}
             result.update(id=identifier,name=str(result.get("name") or "New character")[:100])
             for key in ("description","personality","scenario","first_mes","mes_example"):
                 result[key]=str(result.get(key,""))[:12000]
@@ -310,5 +316,6 @@ class PersonaLibrary:
         with self.lock:
             current=self.get(identifier)
             current.update(messages=history,summary=summary,summarized_count=summarized,model=model_id,last_route=route)
-            if isinstance(result,dict):current["context_info"]=result.get("context",{});current["usage"]=result.get("usage",{})
+            if isinstance(result,dict):
+                current['context_info']=result.get('context',{});current['usage']=result.get('usage',{});current['performance']=result.get('performance',{})
             return self.save(current)

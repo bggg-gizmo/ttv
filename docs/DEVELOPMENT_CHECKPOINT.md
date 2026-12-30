@@ -1,5 +1,24 @@
 # TTV development checkpoint — active, not a release
 
+## Release-day continuation — recovered actual command proof
+
+Independent journal `4552296a69244183a81c79dcf6b9a788` completed successfully.
+Frozen `be75602` selected Qwen Coder 3B, executed the actual command tool,
+verified its real output, and revoked task permissions: 108.8 seconds, two tool
+events. Sanitized proof: benchmarks/agent-command-be75602.json. Do not rerun it.
+The latest full-body proposal was opened for owner inspection; head-size and
+hat-hair refinements remain unresolved and the Image to Image gate stays OPEN.
+
+New source work adds observed per-reply backend startup, context preparation,
+first-visible-text, total latency and usage-based streamed token throughput.
+Measurements persist with conversations and appear in native chat. Missing
+usage never becomes an invented token rate. Two focused metrics tests pass;
+syntax checks pass. This instrumentation is SOURCE-TESTED, not yet packaged or
+measured against an actual model. Next: collect a small representative measured
+reply, then use the observed phases to select a targeted performance change.
+Preserve the existing context, quality, model choices and full training scope.
+No architecture change, new deferral or acceptance is implied by instrumentation.
+
 ## Ten-percent recovery checkpoint — be75602 delivered
 
 Completed source milestones `15de038`, `d1b5eb3` and `be75602` are pushed to both

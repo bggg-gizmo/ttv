@@ -20,7 +20,7 @@
     "agent_and_chat": 19,
     "additional_knowledge": 3
   },
-  "actual_model_command_verification": "RUNNING INDEPENDENTLY; NOT CLAIMED VERIFIED",
+  "actual_model_command_verification": "VERIFIED by separate actual-model check; see agent-command-be75602.json",
   "training_and_weight_adaptation": "REQUIRED AND OUTSTANDING; RETRIEVAL IS COMPLEMENTARY",
   "release": false
 }
