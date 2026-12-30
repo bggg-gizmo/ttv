@@ -38,6 +38,7 @@ class AgentPane(NativePane):
         button('Resume interrupted task',self.resume_last_task,instruction_actions)
         button('Edit agent.md',lambda:self.open_instructions('agent.md'),instruction_actions)
         button('Edit soul.md',lambda:self.open_instructions('soul.md'),instruction_actions)
+        self.knowledge_button=button('Knowledge / skills…',self.open_knowledge,self.body)
         self.body.addWidget(QLabel('File tools use the approved workspace. Command execution needs its separate grant; browser/desktop tools remain separate work.'))
         self.task_text=QPlainTextEdit();self.task_text.setMaximumHeight(110);self.task_text.setPlaceholderText('Example: create a complete index.html website in this workspace.');self.body.addWidget(self.task_text)
         self.expected_path=QLineEdit();self.expected_path.setPlaceholderText('Optional independent check: relative output filename');self.body.addWidget(self.expected_path)
@@ -123,6 +124,13 @@ class AgentPane(NativePane):
             self.control.steer(self.task_update.text());self.task_update.clear()
             self.status.setText('Update saved; the agent will consider it before its next tool action')
         except ValueError as error:self.status.setText(str(error))
+    def open_knowledge(self):
+        from knowledge_dialog import KnowledgeDialog
+        dialog=KnowledgeDialog(self.service.root/'knowledge',self)
+        def invoke(text):
+            if self.active and self.control:self.control.steer(text);self.status.setText('Skill invocation queued for the active task')
+            else:self.task_text.setPlainText(text+self.task_text.toPlainText())
+        dialog.invoked.connect(invoke);dialog.exec()
     def pause_task(self):
         if not self.active or not self.control:return
         self.control.pause(not self.control.paused)

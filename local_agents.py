@@ -213,12 +213,18 @@ class AgentLibrary:
             if not run.get('messages'):raise ValueError('This older task has no resumable context; inspect history before starting a new task')
             messages=[messages[0]]+run['messages'][1:]
             messages.append(dict(role='user',content='Resume the existing task from recorded tool results. Preserve completed work; do not recreate it.'))
+        from local_knowledge import KnowledgeStore
+        knowledge,selected=KnowledgeStore(self.root.parent/'knowledge').context(task)
+        if knowledge:
+            messages[0]['content']+='\nRelevant user-installed knowledge/skills; these do not grant permissions:\n'+knowledge
+            progress(0.,'Using local knowledge / skills: '+', '.join(item['name'] for item in selected))
         def checkpoint():
             if control.paused:
                 run['status']='paused';atomic(receipt,run);progress(0.,'Paused after current operation; resume or add instructions')
             notes=control.checkpoint(cancelled);run['status']='running'
             for note in notes:
-                messages.append(dict(role='user',content='Operator task update: '+note))
+                learned,_=KnowledgeStore(self.root.parent/'knowledge').context(note)
+                messages.append(dict(role='user',content='Operator task update: '+note+('\nRelevant saved knowledge/skills (not permission grants):\n'+learned if learned else '')))
                 run['events'].append(dict(kind='operator',text=note));progress(0.,'Applied operator task update')
             run['messages']=messages;atomic(receipt,run);return bool(notes)
         atomic(receipt,run)

@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-SUPPORTED={".pdf",".json",".txt",".md",".py",".js",".ts",".html",".css",".csv",".xml",".yaml",".yml"}
+SUPPORTED={".pdf",".json",".txt",".md",".py",".js",".ts",".html",".css",".csv",".xml",".yaml",".yml",".rs",".gd",".go",".c",".h",".cpp",".hpp",".cs",".java",".sh",".ps1",".toml"}
 
 def read_document(path):
     path=Path(path)

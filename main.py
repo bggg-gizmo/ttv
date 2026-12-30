@@ -2288,12 +2288,15 @@ if __name__ == "__main__":
     elif len(sys.argv)>2 and sys.argv[1]=='--ttv-layout-check':
         from studio_verification import verify as verify_layout
         raise SystemExit(verify_layout(Path(sys.argv[2]),layout_only=True))
+    elif len(sys.argv)>2 and sys.argv[1]=='--ttv-agent-chat-ui-check':
+        from agent_chat_verification import verify as verify_agent_chat_ui
+        raise SystemExit(verify_agent_chat_ui(Path(sys.argv[2])))
     elif len(sys.argv) > 3 and sys.argv[1] == "--ttv-flux-check":
         from flux_verification import verify as verify_flux
         raise SystemExit(verify_flux(Path(sys.argv[2]), sys.argv[3], edit="--edit" in sys.argv))
     elif len(sys.argv) > 3 and sys.argv[1] == "--ttv-agent-check":
         from agent_verification import verify as verify_agent
-        raise SystemExit(verify_agent(Path(sys.argv[2]),sys.argv[3]))
+        raise SystemExit(verify_agent(Path(sys.argv[2]),sys.argv[3],command='--command' in sys.argv))
     elif len(sys.argv) > 3 and sys.argv[1] == '--ttv-image-check':
         from image_verification import verify as verify_image
         raise SystemExit(verify_image(Path(sys.argv[2]),Path(sys.argv[3])))

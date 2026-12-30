@@ -130,6 +130,7 @@ class ChatPane(NativePane):
         button("New persona" if persona else "New chat",self.new,row);button("Refresh models",self.refresh_models,row);self.body.addLayout(row)
         self.models=QComboBox();self.models.setAccessibleName("GGUF model");self.body.addWidget(self.models)
         self.coder_button=button("Select coding model",self.select_coder,self.body)
+        self.knowledge_button=button('Knowledge / skills…',self.open_knowledge,self.body)
         self.active_model=QLabel("Select a model")
         self.body.addWidget(self.active_model)
         self.models.currentIndexChanged.connect(lambda:self.active_model.setText("Selected model: "+self.models.currentText()))
@@ -224,6 +225,10 @@ class ChatPane(NativePane):
             try:return dict(content=read_document(path))
             except Exception as error:return dict(error=type(error).__name__+': '+str(error))
         self.run_local(read,self.attachment_ready)
+    def open_knowledge(self):
+        from knowledge_dialog import KnowledgeDialog
+        dialog=KnowledgeDialog(self.service.root/'knowledge',self)
+        dialog.invoked.connect(lambda text:self.message.setPlainText(text+self.message.toPlainText()));dialog.exec()
     def attachment_ready(self,result):
         self.attachment_loading=False
         if result.get('error'):

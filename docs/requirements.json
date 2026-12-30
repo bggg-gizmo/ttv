@@ -19345,8 +19345,8 @@
     "image_sidebar": "One scrolling sidebar; width resizable; prompt/preview/progress main working areas resizable. Owner rejected internal sidebar resize panes.",
     "image_studio_acceptance": "Owner-approved correction delivered in USB build 06f938c; layout-only check passed; initial Image Studio gate accepted and remaining expansion on authorized roadmap.",
     "next_workstream_authority": "docs/IMAGE_TO_IMAGE_DIRECTIVE.md",
-    "primary_workstream": "Image to Image",
-    "latest_owner_steering": "LongCat/Kontext entirely post-release, cancel and do not restart; practical Mage corrections only until owner Image to Image acceptance.",
+    "primary_workstream": "Agentic AI, GGUF Chat and Coding: independent implementation authorized; Image to Image acceptance OPEN",
+    "latest_owner_steering": "Owner authorizes independent agent/chat development while Mage renders. Do not spend usage waiting or polling. Image owner acceptance remains open; LongCat/Kontext entirely post-release.",
     "image_to_image_plan": "docs/IMAGE_TO_IMAGE_PLAN.md",
     "latest_owner_directive": "docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md",
     "next_workstream_after_image_to_image": "Agentic AI and Coding including GGUF Chat",
@@ -19390,12 +19390,13 @@
       "Photo Retouch last or explicitly authorized post-release work"
     ],
     "agent_chat_notes": "Verbatim directive sections 3–5 remain mandatory and unverified until implemented; no deferral or scope reduction inferred",
-    "owner_quality_judgment": "Always owner decision. Cancelled LongCat/Kontext are not release-gate alternatives.",
+    "owner_quality_judgment": "Owner: body full proposal about 99%, head still slightly too big; hat retains curls above crown. Initial gate OPEN.",
     "delivery_journal": "0a80ac2b1b534fa4ab2f685289e24b1d",
     "frozen_ui_verification": "111d2085b5cf4b0baf72b46926c011bc",
     "latest_reference": "docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md",
     "delivery_state": "SUCCEEDED",
-    "model_deferrals": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md"
+    "model_deferrals": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md",
+    "parallel_agent_implementation_authorized": true
   },
   "owner_authorized_model_deferrals": {
     "longcat-image-edit-q4": {
@@ -19418,5 +19419,29 @@
       "remaining_work": "All further integration, inference, testing, benchmarking, optimization and quality verification after release only",
       "reference": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md"
     }
+  },
+  "agent_chat_source_milestones": {
+    "chat_commit": "15de038",
+    "agent_commit": "d1b5eb3",
+    "focused_source_checks": "19 passed; 3 additional knowledge/skills tests passed",
+    "status": "IMPLEMENTED AND SOURCE VERIFIED; NEW PACKAGING PENDING",
+    "owner_accepted": false,
+    "remaining": [
+      "New packaged changed-path verification and delivery",
+      "New model-selected command-tool verification",
+      "Full existing Agent/GGUF/skills, context and artifact requirements",
+      "Performance measurement before optimization",
+      "Supported model reasoning display"
+    ],
+    "source_files": [
+      "local_agents.py",
+      "agent_panel.py",
+      "command_process.py",
+      "persona_chat.py",
+      "native_studios.py",
+      "code_artifacts.py",
+      "local_knowledge.py",
+      "knowledge_dialog.py"
+    ]
   }
 }

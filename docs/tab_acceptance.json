@@ -892,8 +892,8 @@
           "shirtless": "approved",
           "Hawaiian shirt": "approved",
           "original hat": "placement rejected",
-          "improved Mage hat": "significantly improved; residual hair needs attention",
-          "Mage full-body": "owner says needs much work",
+          "improved Mage hat": "Curls still protrude above crown on both sides, especially right; unresolved",
+          "Mage full-body": "Full proposal about 99%; head slightly too large; not studio acceptance",
           "LongCat hat": "CANCELLED; owner-authorized post-release, not acceptance requirement",
           "Kontext full-body": "CANCELLED; owner-authorized post-release, not acceptance requirement"
         }
@@ -1662,6 +1662,12 @@
           "status": "UNVERIFIED",
           "evidence": []
         }
+      },
+      "current_source_milestones": {
+        "chat": "15de038",
+        "agent": "d1b5eb3",
+        "knowledge": "source-tested; packaging pending",
+        "owner_acceptance": "OPEN"
       }
     },
     {
@@ -1963,6 +1969,12 @@
           "status": "UNVERIFIED",
           "evidence": []
         }
+      },
+      "current_source_milestones": {
+        "chat": "15de038",
+        "agent": "d1b5eb3",
+        "knowledge": "source-tested; packaging pending",
+        "owner_acceptance": "OPEN"
       }
     },
     {
@@ -2581,5 +2593,6 @@
     "M88"
   ],
   "next_workstream_after_acceptance": "Agentic AI and Coding including GGUF Chat",
-  "owner_priority_directive": "docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md"
+  "owner_priority_directive": "docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md",
+  "independent_agent_chat_implementation_authorized": true
 }

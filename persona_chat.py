@@ -274,6 +274,11 @@ class PersonaLibrary:
         if route["capability"]=="code":system+="\nFor this coding task, provide a usable implementation, complete files and practical instructions, maintaining the conversation facts.\n"
         if continuation:
             system+='\nContinue the final assistant response from its exact stopping point. Output only its missing suffix, preserving any open code fence. Do not restart or repeat completed text. The application appends this suffix to the existing response.'
+        from local_knowledge import KnowledgeStore
+        knowledge,selected=KnowledgeStore(self.root.parent/'knowledge').context(text,budget=min(6000,context_tokens))
+        if knowledge:
+            system+='\nRelevant user-taught knowledge (retrieval, not weight training):\n'+knowledge
+            progress(.09,'Using local knowledge / skills: '+', '.join(item['name'] for item in selected))
         partial=[]
         def streamed(chunk):
             partial.append(chunk)

@@ -103,6 +103,7 @@ class WorkflowSidebar(QStackedWidget):
                 model=QLabel(panel.models.currentText());model.setWordWrap(True);layout.addWidget(model)
                 panel.models.currentTextChanged.connect(model.setText)
                 action('Select coding model',panel.select_coder)
+                layout.addWidget(panel.knowledge_button)
                 action('Edit agent.md',lambda _,p=panel:p.open_instruction('agent.md'))
                 action('Edit soul.md',lambda _,p=panel:p.open_instruction('soul.md'))
             elif panel is owner.agent_studio:
@@ -112,6 +113,7 @@ class WorkflowSidebar(QStackedWidget):
                 layout.addWidget(panel.workspace_button);control('Execution mode',panel.mode)
                 for widget in (panel.read,panel.write,panel.edit,panel.execute):layout.addWidget(widget)
                 layout.addWidget(panel.command_scope_note)
+                layout.addWidget(panel.knowledge_button)
                 layout.addWidget(panel.revoke_button)
             elif panel is owner.meme_studio:
                 action('Choose image…',panel.choose);action('Add text layer',panel.add_text);action('Add image layer…',panel.overlay)

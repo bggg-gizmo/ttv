@@ -1,5 +1,54 @@
 # TTV development checkpoint — active, not a release
 
+## Latest owner steering — independent agent/chat implementation authorized
+
+Owner explicitly authorized independent Agentic AI, GGUF Chat and Coding work
+while Mage ran, without competing inference or closing Image to Image. This
+supersedes earlier instructions to wait for image acceptance before any agent
+implementation. Stop creating waiting scripts and waiting/polling for renders.
+
+Pushed source milestones: `15de038` (attachment readiness and actual submitted
+content, append continuation with exact replay removal and partial preservation,
+Rust/GDScript/other code exports with text partners, genuine readable PDF export),
+and `d1b5eb3` (live steering, pause after current operation, durable task resume,
+separate default-OFF command grant, owned Windows process trees, task-grant reset).
+Focused source checks: 19 passed. Actual command/file/PDF operations are verified;
+model replies in orchestration unit tests are deterministic fixtures, not new
+LLM inference evidence. Preserve earlier real-model evidence separately.
+
+Additional source implementation: shared persistent knowledge/skills manager
+with import/create/edit/enable/disable/invoke, relevant bounded retrieval into
+chat and agent context, and invocation while a task is active. Explicitly
+retrieval, not weight training or permission escalation. Three new source tests
+pass, plus the dedicated no-inference native command/PDF/attachment/skill check.
+This work still needs its new development package and changed-path frozen check;
+the installed USB EXE remains `78fb17f` until a new delivery receipt says otherwise.
+No original acceptance gate is closed by source checks.
+
+### Image results and owner feedback
+
+Mage body `5f63a691ec30462a9be5fc4415b90c6a` and hat
+`8d7c81b2e7ee41d9a6c6cdaa45cf7971` both SUCCEEDED. Both exact prompts and actual
+images were presented. Body protected composite had an obvious colour boundary;
+the already-rendered full proposal was shown without another inference. Owner
+says the full proposal looks much better, about 99%, but head slightly too big.
+Earlier feedback requires edge blending, proportions/likeness and secondarily
+hands/arms/surfboard refinements. The hat STILL has curls above both upper crown
+sides, especially right: owner explicitly identified the remaining defect.
+Neither is studio acceptance. Do not re-run identical whole-frame prompts or
+claim the hat fixed. Keep approved face, shirt, background and source assets.
+The Mage queue is finished; no render or completion-wait process remains active.
+LongCat/Kontext remain CANCELLED and entirely post-release.
+
+Next development: finish changed-source packaging using the existing CMD/BGGG
+workflow and a focused `--ttv-agent-chat-ui-check`, not old full studio inference.
+The new optional `--ttv-agent-check ... --command` verifies real model-selected
+command execution and task-grant revocation; old file-only verification is not
+proof of that new path. Do not run it concurrently with another heavy model.
+Continue existing memory/compaction, artifacts, supported reasoning display,
+model/performance measurement, supervisor/skills/tooling requirements without
+claiming the entire Agent/GGUF workstream complete. Preserve the 1,032 IDs.
+
 ## Current recovery — owner model deferral and verified USB delivery
 
 This section supersedes historical worker/delivery states below. Full owner
