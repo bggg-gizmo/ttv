@@ -1,5 +1,133 @@
 # TTV development checkpoint — active, not a release
 
+## Current recovery — owner model deferral and verified USB delivery
+
+This section supersedes historical worker/delivery states below. Full owner
+attachment: [OWNER_IMAGE_FINALIZATION_2026-12-30.md](OWNER_IMAGE_FINALIZATION_2026-12-30.md).
+Latest chat explicitly moves **all** remaining LongCat/Kontext work to
+[the post-release roadmap](IMAGE_TO_IMAGE_POST_RELEASE.md); neither model blocks
+the initial Image to Image gate. No other requirements are deferred.
+
+- LongCat `bce5ed217aaa491c9f04d4987a878042` and Kontext
+  `820d14c9406040f88925cf237f6962e6` are CANCELLED, not resumable release jobs.
+  Recovery found their recorded processes absent and no matching active workers
+  or completed image/report artifacts. Their assets, backends, markers, settings,
+  licenses and earlier evidence remain intact. Do not restart or investigate
+  further before release. Both remain visible advanced/heavy-CPU choices with
+  asset verification distinguished from unverified inference/quality.
+- The earlier delivery monitor `baf34d1a440544f986ff45a7233131d4` was interrupted
+  by shutdown. Recovery delivery `0a80ac2b1b534fa4ab2f685289e24b1d` SUCCEEDED:
+  canonical `G:/TTV/app/BGGremlin-TTV.exe` is now the already verified `78fb17f`,
+  86,739,373 bytes, SHA-256
+  `f928b3de8c9655f598fa7a153bb19500720b7cbd831483535a1f9c49d6dc9e18`.
+  Reused `111d2085b5cf4b0baf72b46926c011bc` and
+  [the sanitized receipt](benchmarks/guided-image-edit-78fb17f.json);
+  no rebuild or repeat inference campaign. Models, settings and native libraries
+  were preserved. Previous rollback and source archives remain available.
+
+### Current Mage-only correction queue
+
+Both jobs are actually persisted in the journal, not merely planned. They run
+sequentially in a hidden independent worker, with no automatic inference retries:
+`.private/run_mage_targeted_refinements.py`. Queue and status:
+`.private/mage-targeted-refinements-queue.json` and
+`.private/mage-targeted-refinements-status.json`. Temporary idle-sleep protection
+is scoped to the worker; persistent Windows power settings are unchanged.
+
+1. Body-proportion correction `5f63a691ec30462a9be5fc4415b90c6a`: started first,
+   using the existing full-body result as source, not repeating the portrait
+   pullback that produced the oversized head. Output:
+   `G:/TTV/OUTPUTS/image/edit-acceptance/mage-body-proportions-fix-2.png`.
+2. Localized hat/hair correction `8d7c81b2e7ee41d9a6c6cdaa45cf7971`: QUEUED behind
+   the body correction, using the improved hat as source. Output:
+   `G:/TTV/OUTPUTS/image/edit-acceptance/mage-hat-hair-fix-2.png`.
+
+Both use actual Mage Q6 inference, four steps, guidance 1, four CPU threads and
+source-conditioned proposals. Saved masks protect pixels outside the effective
+edit region. Exact prompts (`.prompt.txt`) and explicit reproduction settings
+(`.reproduce.json`) are beside the private requested examples; masks and private
+verification reports are in the corresponding `G:/TTV/verification/instruction-edit/`
+case directories. Seeds: body 83; hat 42. Body preservation toggle is OFF to allow
+proportion changes; hat preservation is ON. These explicit QA sidecars do not
+change the application's default metadata-OFF preference. Native selected-area
+editing, mask import/paint, feather, prompt, seed, dimensions and preservation
+controls expose the same operations to a human.
+
+Do not call outputs accepted because inference completes. Show actual private
+images and prompts to the owner. Background, shirtless portrait and Hawaiian
+shirt are already approved; remaining hat/hair and anatomy judgments belong to
+the owner. Studio acceptance remains OPEN. After explicit acceptance, record
+only the authorized roadmap scope, then immediately proceed to Agentic AI,
+GGUF Chat and Coding, Text to Video and other workstreams; Photo Retouch last.
+Preserve all 1,032 original IDs and the December 30, 2026 deadline.
+
+## Historical handoffs — superseded running/queued states below
+
+## Ten-percent handoff — verified UI staged; image judgment remains with owner
+
+Source implementation `78fb17f` is pushed to main and the feature branch.
+The new guided editor EXE was built through CMD with the existing icon/runtime:
+86,739,373 bytes; SHA-256
+`f928b3de8c9655f598fa7a153bb19500720b7cbd831483535a1f9c49d6dc9e18`.
+Build journal `330f6990aa074ed0a36bdf7f3fdca221` SUCCEEDED.
+Changed-path frozen check `111d2085b5cf4b0baf72b46926c011bc` SUCCEEDED: all 16
+sidebar layouts, progressive non-submitted example guidance, separate manual
+prompt JSON without changing metadata preference, and protected-region math.
+No accepted inference/acquisition campaign was repeated. Sanitized receipt:
+benchmarks/guided-image-edit-78fb17f.json. Source ZIP is on USB with CRC verified.
+
+### Independent workers — do not terminate or duplicate
+
+- LongCat hat/hair refinement: `bce5ed217aaa491c9f04d4987a878042`, RUNNING at handoff.
+  Status `.private/hat-hair-refinement-status.json`; worker
+  `.private/run_longcat_hat_refinement.py`. Output:
+  `G:/TTV/OUTPUTS/image/edit-acceptance/longcat-hat-hair-refinement-1.png`.
+- Kontext full-body comparison: `820d14c9406040f88925cf237f6962e6`, QUEUED behind
+  LongCat. Status `.private/kontext-fullbody-status.json` appears when it starts;
+  worker `.private/run_kontext_fullbody.py`. Output:
+  `G:/TTV/OUTPUTS/image/edit-acceptance/kontext-fullbody-surfboard-1.png`.
+- Safe canonical update: journal `baf34d1a440544f986ff45a7233131d4`, worker PID
+  19620 at handoff, `.private/deliver_guided_edit_update.py`. Private status:
+  `.private/guided-edit-delivery-status.json`. It waits for queued render jobs
+  and an unlocked TTV executable, then installs the already verified 78fb17f
+  without killing apps, touching model weights, native DLLs, settings or media.
+  If a normal TTV window holds the EXE, close it when ready; the worker retries.
+- Temporary idle-sleep protection: `.private/keep_image_jobs_awake.py`, status
+  `.private/image-job-awake-status.json`. It releases automatically after the
+  queued image jobs, changes no persistent power settings and does not force
+  the screen to stay on. Keep the USB connected and the computer powered.
+
+Staged candidate: `G:/TTV/app/BGGremlin-TTV-update.exe`; authoritative staged build:
+`G:/TTV/development-stage/78fb17f/`. Canonical EXE remains 19258af until the safe
+worker's status says SUCCEEDED. Matching rollback is preserved under
+`G:/TTV/Old_Builds/19258af-before-guided-editing/`. Do not run another build/check
+of these unchanged bits; inspect the already successful receipts. Do not publish
+these development artifacts as a final release.
+
+### Owner inspection and next work
+
+Always show results and let the owner judge. Background, shirtless and Hawaiian
+shirt are approved. Original hat placement was rejected; the improved Mage hat
+was described as significantly improved with remaining hair issues. The owner
+said the Mage full-body result needs much work. Both are kept privately, with
+exact `.prompt.txt` files beside outputs, and neither is studio acceptance.
+The queued alternatives are comparisons for OWNER review, not assistant-approved
+replacements. Preview copies will appear in `.private/previews/` automatically.
+
+Image to Image remains OPEN. Do not mark the roadmap exception active until the
+owner explicitly accepts the studio. The new source UI is verified/staged, not
+accepted merely because tests passed. Minor follow-up: the idle generation-detail
+caption can retain an earlier SD look/preset after a native-editor selection;
+actual selected-model label, role/evidence and backend request identify the exact
+model correctly. Correct that wording if observed in owner delivery review;
+do not reopen/rebenchmark accepted inference for a caption change.
+
+After explicit Image to Image acceptance/roadmap authorization, finish any actual
+pending delivery (read its private status first), then move to Agentic AI and
+Coding including GGUF Chat, then Text to Video. Photo Retouch is last, as revised
+by the owner. Full 1,032 original IDs and the additive 188-line owner directive
+remain binding. Preserve all accepted audio/Image Studio work and all models.
+
 ## Current owner decisions and queued alternatives
 
 Always present outputs for the owner's judgment; the assistant must not accept

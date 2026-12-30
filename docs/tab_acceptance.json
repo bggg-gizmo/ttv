@@ -704,18 +704,27 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "VERIFIED PACKAGED CHANGED PATH",
+          "evidence": [
+            "docs/benchmarks/guided-image-edit-78fb17f.json"
+          ],
+          "verification_detail": "78fb17f dedicated layout-only check passed; verified executable delivered. Owner creative/studio acceptance remains pending."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "VERIFIED PACKAGED CHANGED PATH",
+          "evidence": [
+            "docs/benchmarks/guided-image-edit-78fb17f.json"
+          ],
+          "verification_detail": "78fb17f dedicated layout-only check passed; verified executable delivered. Owner creative/studio acceptance remains pending."
         },
         "T03": {
           "description": "Controls",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "VERIFIED PACKAGED CHANGED PATH",
+          "evidence": [
+            "docs/benchmarks/guided-image-edit-78fb17f.json"
+          ],
+          "verification_detail": "78fb17f dedicated layout-only check passed; verified executable delivered. Owner creative/studio acceptance remains pending."
         },
         "T04": {
           "description": "Approved additions",
@@ -730,7 +739,7 @@
             "assets/model_manifests/image-edit-candidates.json",
             "docs/benchmarks/instruction-mage-cpu.json"
           ],
-          "verification_detail": "All 11 pinned components downloaded and verified; three stacks registered. Mage native discovery and real editing verified; LongCat/Kontext real inference gates remain open."
+          "verification_detail": "All 11 pinned components downloaded and verified; three stacks registered. Mage native discovery and real editing verified; LongCat/Kontext real inference gates remain open. Latest owner decision: LongCat/Kontext entirely post-release, assets verified only, not initial-release blockers; Mage remains practical baseline. Guided UI 78fb17f delivered."
         },
         "T06": {
           "description": "Exact model selection",
@@ -738,7 +747,7 @@
           "evidence": [
             "docs/benchmarks/instruction-mage-cpu.json"
           ],
-          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open."
+          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open. Latest owner decision: LongCat/Kontext entirely post-release, assets verified only, not initial-release blockers; Mage remains practical baseline. Guided UI 78fb17f delivered."
         },
         "T07": {
           "description": "Compatibility",
@@ -747,7 +756,7 @@
             "docs/IMAGE_TO_IMAGE_PLAN.md",
             "docs/benchmarks/instruction-mage-cpu.json"
           ],
-          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open."
+          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open. Latest owner decision: LongCat/Kontext entirely post-release, assets verified only, not initial-release blockers; Mage remains practical baseline. Guided UI 78fb17f delivered."
         },
         "T08": {
           "description": "Backend selection",
@@ -755,7 +764,7 @@
           "evidence": [
             "docs/benchmarks/instruction-mage-cpu.json"
           ],
-          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open."
+          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open. Latest owner decision: LongCat/Kontext entirely post-release, assets verified only, not initial-release blockers; Mage remains practical baseline. Guided UI 78fb17f delivered."
         },
         "T09": {
           "description": "Inputs",
@@ -780,7 +789,9 @@
         "T13": {
           "description": "Generated outputs",
           "status": "UNVERIFIED",
-          "evidence": []
+          "evidence": [
+            "docs/benchmarks/guided-image-edit-78fb17f.json"
+          ]
         },
         "T14": {
           "description": "Output inspection",
@@ -846,15 +857,18 @@
           "description": "Packaged verification",
           "status": "PARTIALLY VERIFIED PACKAGED",
           "evidence": [
-            "docs/benchmarks/instruction-mage-cpu.json"
+            "docs/benchmarks/instruction-mage-cpu.json",
+            "docs/benchmarks/guided-image-edit-78fb17f.json"
           ],
-          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open."
+          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open. Latest owner decision: LongCat/Kontext entirely post-release, assets verified only, not initial-release blockers; Mage remains practical baseline. Guided UI 78fb17f delivered."
         },
         "T27": {
           "description": "Evidence and docs",
           "status": "IN PROGRESS",
           "evidence": [
-            "docs/IMAGE_TO_IMAGE_PLAN.md"
+            "docs/IMAGE_TO_IMAGE_PLAN.md",
+            "docs/IMAGE_TO_IMAGE_POST_RELEASE.md",
+            "docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md"
           ]
         }
       },
@@ -862,7 +876,7 @@
       "owner_background_example_approved": true,
       "owner_shirtless_example_approved": true,
       "owner_acceptance": {
-        "status": "HAT REPAIR, FULL-BODY EXAMPLE AND HUMAN WORKFLOW CHANGES REQUIRED",
+        "status": "OPEN: PENDING OWNER REVIEW OF MAGE HAT/HAIR AND ANATOMY CORRECTIONS",
         "approved": [
           "beach background",
           "shirtless image",
@@ -871,7 +885,41 @@
         "rejected": [
           "straw hat placement"
         ],
-        "next_action": "Fix only hat; generate full-body swim-trunks/surfboard scene; provide prompts; implement owner UI requirements; obtain explicit studio acceptance."
+        "next_action": "Present targeted Mage corrections and exact reproducible prompts; owner decides. After acceptance go directly to Agentic AI, GGUF Chat and Coding.",
+        "principle": "Owner alone accepts/rejects creative results; technical successful execution is separate.",
+        "feedback": {
+          "background": "approved",
+          "shirtless": "approved",
+          "Hawaiian shirt": "approved",
+          "original hat": "placement rejected",
+          "improved Mage hat": "significantly improved; residual hair needs attention",
+          "Mage full-body": "owner says needs much work",
+          "LongCat hat": "CANCELLED; owner-authorized post-release, not acceptance requirement",
+          "Kontext full-body": "CANCELLED; owner-authorized post-release, not acceptance requirement"
+        }
+      },
+      "delivery_status": "Verified 78fb17f installed; recovery delivery 0a80ac2b1b534fa4ab2f685289e24b1d SUCCEEDED",
+      "model_deferrals": {
+        "longcat-image-edit-q4": {
+          "status": "OWNER-AUTHORIZED POST-RELEASE",
+          "release_blocker": false,
+          "initial_acceptance_requirement": false,
+          "inference_verification": "UNVERIFIED",
+          "assets_and_backend_preserved": true,
+          "selection_retained": true,
+          "remaining_work": "All further integration, inference, testing, benchmarking, optimization and quality verification after release only",
+          "reference": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md"
+        },
+        "flux1-kontext-dev-q2": {
+          "status": "OWNER-AUTHORIZED POST-RELEASE",
+          "release_blocker": false,
+          "initial_acceptance_requirement": false,
+          "inference_verification": "UNVERIFIED",
+          "assets_and_backend_preserved": true,
+          "selection_retained": true,
+          "remaining_work": "All further integration, inference, testing, benchmarking, optimization and quality verification after release only",
+          "reference": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md"
+        }
       }
     },
     {
@@ -2533,5 +2581,5 @@
     "M88"
   ],
   "next_workstream_after_acceptance": "Agentic AI and Coding including GGUF Chat",
-  "owner_priority_directive": "docs/OWNER_PRIORITY_DIRECTIVE_2026-12-30.md"
+  "owner_priority_directive": "docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md"
 }

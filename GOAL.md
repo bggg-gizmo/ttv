@@ -1,15 +1,14 @@
 # TTV full-scope completion goal — ACTIVE, NOT COMPLETE
 
-**Current delivered milestone:** Image Studio's owner-approved correction is now on USB in development build `06f938c`; its dedicated layout-only check passed. The initial Image Studio gate is accepted, with remaining expansion on the authorized post-release roadmap. Image to Image is primary. All three candidate stacks are downloaded/hash-verified and registered (11 components, 21.04 GiB). Frozen Mage real-photo editing passed in 454.5 seconds at 3.88 GiB native-process peak RAM, and the owner approved its background replacement. The shirtless follow-up is owner-approved; the Hawaiian-shirt/straw-hat render is already running under a standalone completion guard. Full Image to Image acceptance awaits owner inspection; other model runtime/quality gates remain open. See [spacing evidence](docs/benchmarks/spacing-layout-06f938c.json). This supersedes older source-only/sidebar-pending wording below; no final release is claimed.
+**Current owner-authorized state (December 30, 2026):** The verified guided-edit development executable `78fb17f` is installed on USB (delivery journal `0a80ac2b1b534fa4ab2f685289e24b1d`, SUCCEEDED). Image Studio initial acceptance remains valid. Image to Image remains OPEN pending owner review of targeted Mage hat/hair and full-body anatomy corrections; background, shirtless portrait and Hawaiian shirt approvals remain valid. LongCat Image Edit 6B and FLUX.1 Kontext dev 12B are entirely OWNER-AUTHORIZED POST-RELEASE: interrupted jobs cancelled, no restart or further development before release, neither blocks initial acceptance. Preserve their complete verified assets, backends, evidence and visible advanced/heavy-CPU/inference-unverified options. See [the explicit model roadmap](docs/IMAGE_TO_IMAGE_POST_RELEASE.md) and [the preserved owner directive](docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md). After explicit Image to Image acceptance, proceed to Agentic AI, GGUF Chat and Coding, then Text to Video; Photo Retouch last. No other scope is deferred and no final release is claimed.
 
-Current primary workstream: **Image to Image**. The owner approved the latest
-source sidebar spacing visually and directed moving on. The all-tab spacing fix
-still needs its USB development rebuild/layout-only check; `af8bb75` is the last
-verified frozen build. Follow [the execution plan](docs/IMAGE_TO_IMAGE_PLAN.md):
-gather complete CPU/FAT32-compatible dedicated editing stacks before photo
-acceptance renders. Preserve the full original checklist and every existing
-model. Prioritize verified unfiltered/uncensored choices; do not relabel ordinary
-models. No new candidate weights or candidate inference are claimed yet.
+Current primary workstream: **Image to Image**, limited now to the remaining
+practical Mage refinements and owner acceptance. All eleven pinned model
+components are acquired and verified; guided native editing is delivered in
+`78fb17f`. Reuse af8bb75/06f938c/78fb17f verification for unchanged paths.
+LongCat/Kontext are entirely post-release by explicit owner direction; their
+existing assets, implementations and visible advanced options are preserved.
+Only the owner can accept Image to Image or authorize its broader roadmap.
 
 Execution now follows the owner's [tab-by-tab directive](docs/TAB_BY_TAB_DIRECTIVE.md), now focused on Image to Image after the owner's source-layout approval. [tab_acceptance.json](docs/tab_acceptance.json) maps actual tabs, implementation files and 27 acceptance checks into the existing requirement infrastructure. Existing Voiceover, Voice Cloning, Character Actor and reusable voice functionality is owner-accepted; preserve it and avoid unnecessary investigation/redesign. The expanded scope remains binding. The owner authorizes Harnessman/K0B0L reuse as developer/co-developer; preserve attribution and applicable third-party terms. The broader authorized access/unattended YOLO request is recorded for the agent workstream, without displacing Image to Image priority.
 

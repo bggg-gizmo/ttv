@@ -156,7 +156,7 @@
       "unfiltered_status": "UNVERIFIED; not inferred from license or local inference"
     },
     "longcat-image-edit-q4": {
-      "name": "LongCat Image Edit 6B Q4_K_M",
+      "name": "LongCat Image Edit 6B Q4_K_M \u00b7 post-release / heavy CPU",
       "family": "longcat-image-edit",
       "license": "Apache-2.0",
       "components": [
@@ -170,7 +170,8 @@
         "Q3_K_M 7B encoder selected to fit an individual FAT32 file.",
         "Encoder/projector pairing and 16 GB peak memory require actual CPU verification.",
         "This is the standard edit model, not the Turbo checkpoint.",
-        "Trial settings require model-specific validation; not a measured quality or speed preset."
+        "Trial settings require model-specific validation; not a measured quality or speed preset.",
+        "OWNER DECISION: preserve assets, backend and visible selection; no further integration, testing, benchmarking, optimization or quality verification before release."
       ],
       "unfiltered_status": "UNVERIFIED; not inferred from license or local inference",
       "trial_defaults": {
@@ -180,10 +181,14 @@
         "flow_shift": 3.0,
         "width": 512,
         "height": 512
-      }
+      },
+      "release_status": "OWNER-AUTHORIZED POST-RELEASE",
+      "release_blocker": false,
+      "inference_verification": "UNVERIFIED",
+      "hardware_note": "Advanced option for more capable systems; not a practical primary editor on the reference i5-1035G1 / 16 GB at current settings. CPU runtime, RAM and quality remain unverified; all further development deferred until after release."
     },
     "flux1-kontext-dev-q2": {
-      "name": "FLUX.1 Kontext dev 12B Q2_K",
+      "name": "FLUX.1 Kontext dev 12B Q2_K \u00b7 post-release / heavy CPU",
       "family": "flux1-kontext",
       "license": "FLUX.1-dev Non-Commercial License",
       "components": [
@@ -196,7 +201,8 @@
         "Dedicated reference/instruction editor with a non-commercial model license.",
         "Q2_K fits FAT32 without raw splitting; larger quantizations need backend-readable sharding.",
         "Q2 quality and total runtime RAM must be measured; not a validated default.",
-        "Trial settings require model-specific validation; not a measured quality or speed preset."
+        "Trial settings require model-specific validation; not a measured quality or speed preset.",
+        "OWNER DECISION: preserve assets, backend and visible selection; no further integration, testing, benchmarking, optimization or quality verification before release."
       ],
       "unfiltered_status": "UNVERIFIED; not inferred from license or local inference",
       "trial_defaults": {
@@ -206,7 +212,11 @@
         "sampler": "euler",
         "width": 512,
         "height": 512
-      }
+      },
+      "release_status": "OWNER-AUTHORIZED POST-RELEASE",
+      "release_blocker": false,
+      "inference_verification": "UNVERIFIED",
+      "hardware_note": "Advanced option for more capable systems; not a practical primary editor on the reference i5-1035G1 / 16 GB at current settings. CPU runtime, RAM and quality remain unverified; all further development deferred until after release."
     }
   },
   "sources": [

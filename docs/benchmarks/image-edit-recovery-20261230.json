@@ -1,0 +1,24 @@
+{
+  "scope": "Shutdown recovery and explicit owner-authorized model deferral; no new inference campaign",
+  "source_executable_commit": "78fb17f",
+  "canonical_usb_delivery": {
+    "state": "SUCCEEDED",
+    "journal_id": "0a80ac2b1b534fa4ab2f685289e24b1d",
+    "exe_bytes": 86739373,
+    "exe_sha256": "f928b3de8c9655f598fa7a153bb19500720b7cbd831483535a1f9c49d6dc9e18",
+    "existing_verification_reused": "111d2085b5cf4b0baf72b46926c011bc",
+    "recompiled": false,
+    "models_settings_native_libraries_preserved": true
+  },
+  "cancelled_by_owner": [
+    {"model": "longcat-image-edit-q4", "journal_id": "bce5ed217aaa491c9f04d4987a878042", "state": "CANCELLED"},
+    {"model": "flux1-kontext-dev-q2", "journal_id": "820d14c9406040f88925cf237f6962e6", "state": "CANCELLED"}
+  ],
+  "deferred_model_assets_and_backends_preserved": true,
+  "deferred_models_remain_selectable": true,
+  "deferred_models_inference_verified": false,
+  "deferred_models_block_initial_release": false,
+  "owner_acceptance_pending": true,
+  "requirement_count": 1032,
+  "unchanged_checks_not_repeated": true
+}

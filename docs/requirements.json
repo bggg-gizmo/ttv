@@ -4,7 +4,9 @@
     "GOAL.md",
     "RELEASE_CHECKLIST.md",
     "docs/FULL_SPECTRUM_REQUIREMENTS.md",
-    "docs/MASTER_DIRECTIVE_2026-12-27.md"
+    "docs/MASTER_DIRECTIVE_2026-12-27.md",
+    "docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md",
+    "docs/IMAGE_TO_IMAGE_POST_RELEASE.md"
   ],
   "note": "Acceptance status lives here; verbatim source requirements remain binding. Legacy checked flags are historical, not new verification.",
   "requirements": [
@@ -5273,19 +5275,22 @@
       "evidence": [
         "docs/IMAGE_STUDIO_PROGRESS.md",
         "docs/IMAGE_TO_IMAGE_PLAN.md",
-        "assets/model_manifests/image-edit-candidates.json"
+        "assets/model_manifests/image-edit-candidates.json",
+        "docs/benchmarks/instruction-mage-cpu.json",
+        "docs/benchmarks/guided-image-edit-78fb17f.json"
       ],
       "limitations": [
         "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
       ],
       "blockers": [],
-      "next_action": "Follow IMAGE_TO_IMAGE_PLAN.md: acquire complete pinned editor stacks, verify unfiltered choices/licenses, then native wiring and real private-photo CPU/USB acceptance. Full directive retained.",
-      "release_implications": "Open until applicable acceptance evidence is recorded.",
+      "next_action": "Inspect targeted Mage corrections and exact prompts with owner; keep initial Image to Image acceptance open. LongCat/Kontext entirely post-release; no repeat acquisition or unchanged verification.",
+      "release_implications": "Owner approval of initial Image to Image gate pending. LongCat/Kontext explicitly excluded; unrelated requirements remain binding.",
       "id": "M24.001",
       "original_item": "15",
       "reference": "docs/MASTER_DIRECTIVE_2026-12-27.md:861",
       "section": "24. ORIGINAL CHECKLIST ITEM 15 — IMAGE-TO-IMAGE AND INSTRUCTION EDITING",
-      "description": "Complete image-to-image and instruction-based editing."
+      "description": "Complete image-to-image and instruction-based editing.",
+      "owner_authority": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md"
     },
     {
       "dependencies": [],
@@ -5336,19 +5341,22 @@
         "docs/benchmarks/outpaint-20261228.json",
         "docs/benchmarks/sd15-inpaint-512-20261228.json",
         "docs/benchmarks/native-image-cancel-20261228.json",
-        "docs/SD15_INPAINTING.md"
+        "docs/SD15_INPAINTING.md",
+        "docs/benchmarks/instruction-mage-cpu.json",
+        "docs/benchmarks/guided-image-edit-78fb17f.json"
       ],
       "limitations": [
         "Dedicated inpaint, mask editing, canvas expansion and source preservation execute on CPU. 512px example follows colour prompt; 256px example did not. Quality across sources, outpaint seams and full specialist conditioning remain open."
       ],
       "blockers": [],
-      "next_action": "Verify new workflows in the frozen development package, then continue specialist conditioning and remaining Image Studio gates.",
-      "release_implications": "Open until applicable acceptance evidence is recorded.",
+      "next_action": "Inspect targeted Mage corrections and exact prompts with owner; keep initial Image to Image acceptance open. LongCat/Kontext entirely post-release; no repeat acquisition or unchanged verification.",
+      "release_implications": "Owner approval of initial Image to Image gate pending. LongCat/Kontext explicitly excluded; unrelated requirements remain binding.",
       "id": "M24.003",
       "original_item": "15",
       "reference": "docs/MASTER_DIRECTIVE_2026-12-27.md:861",
       "section": "24. ORIGINAL CHECKLIST ITEM 15 — IMAGE-TO-IMAGE AND INSTRUCTION EDITING",
-      "description": "- Actual source image input.\n- Strength.\n- Seed.\n- Prompt.\n- Negative prompt where supported.\n- Model selection.\n- LoRA selection where compatible.\n- Masking where supported.\n- Inpainting.\n- Outpainting where supported.\n- Reference-image conditioning.\n- Source preservation.\n- Preview.\n- Output."
+      "description": "- Actual source image input.\n- Strength.\n- Seed.\n- Prompt.\n- Negative prompt where supported.\n- Model selection.\n- LoRA selection where compatible.\n- Masking where supported.\n- Inpainting.\n- Outpainting where supported.\n- Reference-image conditioning.\n- Source preservation.\n- Preview.\n- Output.",
+      "owner_authority": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md"
     },
     {
       "dependencies": [],
@@ -5460,19 +5468,22 @@
         "tests/test_native_workflows.py"
       ],
       "evidence": [
-        "docs/IMAGE_STUDIO_PROGRESS.md"
+        "docs/IMAGE_STUDIO_PROGRESS.md",
+        "docs/benchmarks/instruction-mage-cpu.json",
+        "docs/benchmarks/guided-image-edit-78fb17f.json"
       ],
       "limitations": [
         "Partial tab implementation; quality/model-expansion and full packaged acceptance remain open."
       ],
       "blockers": [],
-      "next_action": "Inspect source integration, complete frozen native Image Studio verification, then continue this tab acceptance matrix.",
-      "release_implications": "Open until applicable acceptance evidence is recorded.",
+      "next_action": "Inspect targeted Mage corrections and exact prompts with owner; keep initial Image to Image acceptance open. LongCat/Kontext entirely post-release; no repeat acquisition or unchanged verification.",
+      "release_implications": "Owner approval of initial Image to Image gate pending. LongCat/Kontext explicitly excluded; unrelated requirements remain binding.",
       "id": "M24.007",
       "original_item": "15",
       "reference": "docs/MASTER_DIRECTIVE_2026-12-27.md:861",
       "section": "24. ORIGINAL CHECKLIST ITEM 15 — IMAGE-TO-IMAGE AND INSTRUCTION EDITING",
-      "description": "Do not claim reference editing works when only text-to-image inference has been verified."
+      "description": "Do not claim reference editing works when only text-to-image inference has been verified.",
+      "owner_authority": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md"
     },
     {
       "dependencies": [],
@@ -7160,12 +7171,20 @@
       "limitations": [],
       "blockers": [],
       "next_action": "Inspect existing code and evidence for this requirement.",
-      "release_implications": "Open until applicable acceptance evidence is recorded.",
+      "release_implications": "Other listed models retain their existing requirements; FLUX.1 Kontext and supplemental LongCat are explicitly excluded as initial-release blockers by owner.",
       "id": "M41.003",
       "original_item": null,
       "reference": "docs/MASTER_DIRECTIVE_2026-12-27.md:1254",
       "section": "41. IMAGE MODEL EXPANSION",
-      "description": "- Z-Image Turbo.\n- Segmind SSD-1B.\n- SDXL Turbo.\n- SDXL Lightning.\n- FLUX.1 Schnell.\n- FLUX.1 Dev where licensing permits.\n- FLUX.1 Kontext.\n- FLUX.2 Klein variants.\n- PixArt Sigma.\n- Stable Diffusion 1.5 Inpainting.\n- SDXL Inpainting.\n- Qwen Image.\n- Qwen Image Edit.\n- Other demonstrably compatible contemporary architectures."
+      "description": "- Z-Image Turbo.\n- Segmind SSD-1B.\n- SDXL Turbo.\n- SDXL Lightning.\n- FLUX.1 Schnell.\n- FLUX.1 Dev where licensing permits.\n- FLUX.1 Kontext.\n- FLUX.2 Klein variants.\n- PixArt Sigma.\n- Stable Diffusion 1.5 Inpainting.\n- SDXL Inpainting.\n- Qwen Image.\n- Qwen Image Edit.\n- Other demonstrably compatible contemporary architectures.",
+      "owner_authorized_partial_deferral": {
+        "models": [
+          "longcat-image-edit-q4",
+          "flux1-kontext-dev-q2"
+        ],
+        "reference": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md",
+        "other_listed_models": "Original requirements unchanged"
+      }
     },
     {
       "dependencies": [],
@@ -19327,12 +19346,12 @@
     "image_studio_acceptance": "Owner-approved correction delivered in USB build 06f938c; layout-only check passed; initial Image Studio gate accepted and remaining expansion on authorized roadmap.",
     "next_workstream_authority": "docs/IMAGE_TO_IMAGE_DIRECTIVE.md",
     "primary_workstream": "Image to Image",
-    "latest_owner_steering": "Read full contextstuff.txt; focus remaining round on durable next-round plan/docs. Acquire complete models first; prioritize genuinely unfiltered choices; preserve full original scope.",
+    "latest_owner_steering": "LongCat/Kontext entirely post-release, cancel and do not restart; practical Mage corrections only until owner Image to Image acceptance.",
     "image_to_image_plan": "docs/IMAGE_TO_IMAGE_PLAN.md",
-    "latest_owner_directive": "docs/OWNER_PRIORITY_DIRECTIVE_2026-12-30.md",
+    "latest_owner_directive": "docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md",
     "next_workstream_after_image_to_image": "Agentic AI and Coding including GGUF Chat",
     "subsequent_priority": "Text to Video, then remaining workstreams; Photo Retouch last or owner-authorized roadmap",
-    "image_to_image_acceptance": "Open: fix rejected hat only, generate full-body scene, include exact prompts and improve human workflow. Background, shirtless and Hawaiian shirt approved."
+    "image_to_image_acceptance": "OPEN: targeted Mage hat/hair and anatomical-proportion corrections need owner inspection; existing background, shirtless and Hawaiian shirt approvals retained."
   },
   "image_to_image_acquisition": {
     "plan": "docs/IMAGE_TO_IMAGE_PLAN.md",
@@ -19341,31 +19360,63 @@
     "plan_preflight_verified": true,
     "candidate_weights_downloaded": true,
     "new_candidate_inference_verified": "Mage frozen real-photo and wardrobe editing verified. LongCat/Kontext inference remains unverified.",
-    "new_candidate_packaged_verified": "Mage native selection and real source editing in build 19258af; two requested clothing variants running",
+    "new_candidate_packaged_verified": "Mage real CPU edits verified; guided controls packaged and delivered in 78fb17f. LongCat/Kontext assets verified only; entirely post-release.",
     "unfiltered_model_requirement": "MANDATORY; candidates UNVERIFIED",
     "provisioning_guard_tests": "4 passed; bcce0b2cde7c4a64a06b1abe7e1a29f2",
     "original_requirement_count_preserved": 1032,
-    "new_backend_source_status": "Architecture-specific commands, exact selection, native controls and repair, resource metrics implemented; 11 focused tests passed; real photo/frozen checks pending",
+    "new_backend_source_status": "Existing family-specific backend implementations preserved; no further LongCat/Kontext integration before release.",
     "evidence": [
       "docs/benchmarks/instruction-mage-cpu.json"
     ],
     "all_three_stacks_registered": true,
     "acquisition_journal": "f09e04ec282f46339bff1919a97bd6e7",
-    "owner_approval": "Background and shirtless approved; Hawaiian review pending. Full Image to Image gate remains open.",
-    "unattended_guard_journal": "1ddb9d4c9c74456cbfa64ac23f87d0ef"
+    "owner_approval": "Background, shirtless portrait and Hawaiian shirt approved. Hat/hair and body anatomy require owner review; studio gate open.",
+    "unattended_guard_journal": "1ddb9d4c9c74456cbfa64ac23f87d0ef",
+    "post_release_models": [
+      "longcat-image-edit-q4",
+      "flux1-kontext-dev-q2"
+    ]
   },
   "supplemental_owner_directive": {
     "reference": "docs/OWNER_PRIORITY_DIRECTIVE_2026-12-30.md",
     "original_1032_ids_preserved": true,
-    "image_edit_ui": "Implemented/source verified; frozen delivery pending",
-    "hat_acceptance": "Improved but residual hair rejected; LongCat refinement queued",
-    "fullbody_acceptance": "Pending real output and owner inspection",
+    "image_edit_ui": "Verified 78fb17f installed on USB; reuse successful changed-path verification, no rebuild required.",
+    "hat_acceptance": "Improved hat retains residual hair issue; targeted Mage correction queued, owner decision pending.",
+    "fullbody_acceptance": "Owner says existing Mage anatomy needs much work; targeted Mage correction queued, owner decision pending.",
     "next_primary_workstream": "Agentic AI and Coding including GGUF Chat, only after Image to Image acceptance",
     "further_order": [
       "Text to Video",
       "Other existing workstreams",
       "Photo Retouch last or explicitly authorized post-release work"
     ],
-    "agent_chat_notes": "Verbatim directive sections 3–5 remain mandatory and unverified until implemented; no deferral or scope reduction inferred"
+    "agent_chat_notes": "Verbatim directive sections 3–5 remain mandatory and unverified until implemented; no deferral or scope reduction inferred",
+    "owner_quality_judgment": "Always owner decision. Cancelled LongCat/Kontext are not release-gate alternatives.",
+    "delivery_journal": "0a80ac2b1b534fa4ab2f685289e24b1d",
+    "frozen_ui_verification": "111d2085b5cf4b0baf72b46926c011bc",
+    "latest_reference": "docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md",
+    "delivery_state": "SUCCEEDED",
+    "model_deferrals": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md"
+  },
+  "owner_authorized_model_deferrals": {
+    "longcat-image-edit-q4": {
+      "status": "OWNER-AUTHORIZED POST-RELEASE",
+      "release_blocker": false,
+      "initial_acceptance_requirement": false,
+      "inference_verification": "UNVERIFIED",
+      "assets_and_backend_preserved": true,
+      "selection_retained": true,
+      "remaining_work": "All further integration, inference, testing, benchmarking, optimization and quality verification after release only",
+      "reference": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md"
+    },
+    "flux1-kontext-dev-q2": {
+      "status": "OWNER-AUTHORIZED POST-RELEASE",
+      "release_blocker": false,
+      "initial_acceptance_requirement": false,
+      "inference_verification": "UNVERIFIED",
+      "assets_and_backend_preserved": true,
+      "selection_retained": true,
+      "remaining_work": "All further integration, inference, testing, benchmarking, optimization and quality verification after release only",
+      "reference": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md"
+    }
   }
 }

@@ -1,6 +1,6 @@
 # Image to Image — execution plan and next-round handoff
 
-**Current delivered milestone:** Image Studio's owner-approved correction is now on USB in development build `06f938c`; its dedicated layout-only check passed. The initial Image Studio gate is accepted, with remaining expansion on the authorized post-release roadmap. Image to Image is primary. All three candidate stacks are downloaded/hash-verified and registered (11 components, 21.04 GiB). Frozen Mage real-photo editing passed in 454.5 seconds at 3.88 GiB native-process peak RAM, and the owner approved its background replacement. The shirtless follow-up is owner-approved; the Hawaiian-shirt/straw-hat render is already running under a standalone completion guard. Full Image to Image acceptance awaits owner inspection; other model runtime/quality gates remain open. See [spacing evidence](benchmarks/spacing-layout-06f938c.json). This supersedes older source-only/sidebar-pending wording below; no final release is claimed.
+**Current owner-authorized state (December 30, 2026):** The verified guided-edit development executable `78fb17f` is installed on USB (delivery journal `0a80ac2b1b534fa4ab2f685289e24b1d`, SUCCEEDED). Image Studio initial acceptance remains valid. Image to Image remains OPEN pending owner review of targeted Mage hat/hair and full-body anatomy corrections; background, shirtless portrait and Hawaiian shirt approvals remain valid. LongCat Image Edit 6B and FLUX.1 Kontext dev 12B are entirely OWNER-AUTHORIZED POST-RELEASE: interrupted jobs cancelled, no restart or further development before release, neither blocks initial acceptance. Preserve their complete verified assets, backends, evidence and visible advanced/heavy-CPU/inference-unverified options. See [the explicit model roadmap](IMAGE_TO_IMAGE_POST_RELEASE.md) and [the preserved owner directive](OWNER_IMAGE_FINALIZATION_2026-12-30.md). After explicit Image to Image acceptance, proceed to Agentic AI, GGUF Chat and Coding, then Text to Video; Photo Retouch last. No other scope is deferred and no final release is claimed.
 
 This is the active workstream. The original checklists, master directive and
 [full Image to Image scope](IMAGE_TO_IMAGE_DIRECTIVE.md) remain authoritative.
@@ -16,16 +16,15 @@ Keep existing audio, image models, LoRAs, runtimes, settings and rollback builds
   Its original requirements remain binding; newer explicit owner instructions
   govern separate native tabs, the scrolling sidebar and the present work order.
   The original file stays private because it contains owner-specific paths.
-- Last verified USB executable/source snapshot: `af8bb75`. Its frozen generation,
+- Earlier verified USB executable/source snapshot: `af8bb75`. Its frozen generation,
   mask, preview, multi-LoRA, outpaint, cancellation, retry and dedicated SD 1.5
   inpaint evidence remains valid. Reuse it for unchanged paths.
-- The subsequent all-tab dead-space correction is source-only. The owner said
-  it now looks good and authorized moving on. Three focused layout/wiring tests
-  passed in journal `9a184c910e1a438f9fb6c6dcdda35ec2`. A development rebuild and
-  `--ttv-layout-check` are still required to put that correction on USB; do not
-  describe it as already packaged or rerun every unchanged image benchmark.
-- Current image-edit models are inadequate for the owner's examples. Gather
-  proper new editing stacks **before** another acceptance render. All three candidates now have complete verified assets; Mage has a successful frozen real-photo edit. LongCat/Kontext real inference remains unverified.
+- The accepted all-tab spacing correction was delivered in `06f938c`; guided
+  editing was subsequently verified and delivered in `78fb17f`. Reuse the
+  successful dedicated layout checks; do not rebuild or benchmark unchanged bits.
+- All three edit stacks have complete verified assets. Mage has actual frozen
+  real-photo inference and owner-approved examples. LongCat/Kontext inference
+  remains unverified and entirely post-release by explicit owner decision.
 - Two private owner portraits are available for acceptance. Keep their paths in
   private local notes, preserve originals and never publish the photos, prompts,
   private screenshots or generated likenesses in Git/public release artifacts.
@@ -41,8 +40,8 @@ claims of measured RAM use, output quality or successful native integration.
 | Trial order | Dedicated editor | Complete stack | Why try it / remaining caution |
 | --- | --- | --- | --- |
 | 1 | [Mage-Flow Edit Turbo Q6_K](https://huggingface.co/johnsor/Mage-Flow-Edit-Turbo-GGUF) | 6.22 GiB | 4B, four-step instruction editor. Use Q6: the publisher reports patterned artifacts below six bits. Requires Qwen3-VL 4B **and its vision projector**, plus the Mage-specific VAE. MIT model. |
-| 2 | [LongCat Image Edit Q4_K_M](https://huggingface.co/stduhpf/LongCat-Image-Edit-gguf) | 8.14 GiB | Dedicated 6B editor in stable-diffusion.cpp BFL format. Qwen2.5-VL 7B Q3_K_M keeps the encoder below FAT32's limit; matching vision conditioning and peak RAM remain to be verified. Apache-2.0 model; this is not Turbo. |
-| 3 | [FLUX.1 Kontext dev Q2_K](https://huggingface.co/unsloth/FLUX.1-Kontext-dev-GGUF) | 6.99 GiB | Reference/instruction editing. Its Q2 file fits FAT32; assess the quality cost. Requires T5-XXL, CLIP-L and FLUX.1 VAE. Retain the FLUX non-commercial model terms; do not relabel the model MIT. |
+| Post-release | [LongCat Image Edit Q4_K_M](https://huggingface.co/stduhpf/LongCat-Image-Edit-gguf) | 8.14 GiB | Preserve installed 6B editor, Qwen2.5-VL encoder/projector and VAE. Advanced/heavy CPU; inference, RAM and quality unverified. All further work deferred; not a release blocker. Apache-2.0 model; not Turbo. |
+| Post-release | [FLUX.1 Kontext dev Q2_K](https://huggingface.co/unsloth/FLUX.1-Kontext-dev-GGUF) | 6.99 GiB | Preserve installed editor, T5-XXL, CLIP-L and VAE. Advanced/heavy CPU; inference, RAM and quality unverified. All further work deferred; not a release blocker. Retain non-commercial terms. |
 
 Exact repository commits, filenames, byte sizes, publisher SHA-256 hashes,
 component roles and provenance are in
@@ -62,8 +61,8 @@ Read-only USB preflight passed: 33,847,476,224 bytes free before acquisition,
 all component files at most 4,023,690,528 bytes, below FAT32's 4,294,967,295-byte
 maximum. Keep a 2 GiB output reserve. Recheck capacity before actual downloads.
 
-Larger Qwen Image Edit / 2509 and higher Kontext quantizations remain approved
-targets. The inspected Qwen 2509 Q2 diffusion file alone is 7,147,452,960 bytes.
+Larger Qwen Image Edit / 2509 remain approved targets. Higher Kontext
+quantizations are part of the explicit post-release deferral. The inspected Qwen 2509 Q2 diffusion file alone is 7,147,452,960 bytes.
 Investigate actual backend-readable sharding/streaming or the approved hybrid
 installation route; raw splitting and a small on-disk quantization are not proof
 of executable FAT32/16 GB compatibility. Do not silently remove these targets.
@@ -99,7 +98,8 @@ open through native/packaged verification and owner review.
 - [ ] **I2I-05 — CPU trial backend:** add family-specific instruction/reference
   commands using the existing CPU runtime. Include vision projectors, correct
   VAEs, sequential loading/unloading and bounded memory settings. Measure peak
-  RAM and elapsed time for each candidate. Do not run multiple model stacks
+  RAM and elapsed time for Mage; LongCat/Kontext are excluded before release.
+  Do not run multiple model stacks
   simultaneously or assume memory mapping proves fit.
 - [ ] **I2I-06 — Native wiring:** expose actually complete compatible stacks in
   Image to Image's model selector and contextual scrolling sidebar. Trace exact
@@ -125,11 +125,10 @@ open through native/packaged verification and owner review.
   cancellation, retry, failed/missing components, percentage/pulse/logs, source
   protection, output paths, batches, seed reuse and offline operation. Keep prompt
   JSON opt-in. Do not fabricate progress or claim a successful edit from a load.
-- [ ] **I2I-10 — Development package:** preserve current rollback, commit/push
-  coherent source, build through approved CMD workflow with existing BGGG icon,
-  run the new layout-only check and actual newly integrated editor tests from
-  USB with phone OFF. Preserve sanitized evidence/source snapshot. This is a
-  development build, never a final release copy.
+- [x] **I2I-10 — Development package:** guided `78fb17f` built through approved
+  CMD workflow and BGGG icon, changed-path frozen check passed, canonical USB
+  delivery recovered successfully. Earlier genuine Mage inference reused.
+  Rollback, sanitized evidence and source snapshot preserved. Development only.
 - [ ] **I2I-11 — Owner acceptance:** open the packaged workflow, get personal
   quality/wiring acceptance, then update tab acceptance. Do not advance to the
   next studio or mark the whole application complete on the strength of a model
@@ -140,12 +139,11 @@ open through native/packaged verification and owner review.
   verify exact selection and behavior. Preserve all existing unrestricted models.
   The current three candidates are not claimed to satisfy this gate yet.
 
-## First commands next round
+## Historical provisioning commands — completed; do not repeat
 
-Inspect Git status and journal first; confirm the USB letter and space. Commands
-below use `G:` only as the currently observed operator destination, not a baked-in
-application path. The provisioning tool's plan mode writes nothing and downloads
-nothing. Actual provisioning needs internet once; installed inference stays local.
+All eleven components are already acquired and verified. The commands below
+record the completed acquisition, not next actions. Do not run them as a new
+campaign. LongCat/Kontext work is entirely deferred until after release.
 
 ```powershell
 .venv\Scripts\python.exe tools\provision_image_edit_models.py --root G:\TTV\app\engines\image-studio\edit-models --plan
@@ -158,13 +156,11 @@ Rerunning provisioning resumes partial files and verifies existing assets. Its
 false and license review open. New models are not advertised as ready in the UI
 before native integration. All 11 component downloads have now completed successfully. See the latest checkpoint for live queued-render and owner-acceptance state.
 
-**Resume prompt:** Continue Image to Image from this plan and the original
-checklists. Read the latest checkpoint and journal, preserve the current build
-and all models, acquire complete pinned stacks before rendering, then implement
-and verify exact native model selection and real source-conditioned edits on
-the i5/16 GB/no-CUDA baseline. Use the owner's two private photos and preserve
-subject/composition by default. Finish the remaining full directive; no scope
-reduction, no repeated unchanged expensive tests, no Actions and no final release.
+**Resume:** Read the current checkpoint and private Mage correction status.
+Do not restart LongCat/Kontext or repeat completed acquisition/verification.
+Show actual targeted Mage outputs and exact prompts to the owner. Keep initial
+acceptance open until explicit approval; then proceed to Agentic AI, GGUF Chat
+and Coding under the revised priority directive. Other original scope remains.
 
 
 ## Human workflow implemented for the latest owner request
@@ -190,7 +186,7 @@ reduction, no repeated unchanged expensive tests, no Actions and no final releas
 Source changes passed focused ghost-input, explicit JSON export, protected-pixel,
 aspect, durable queue, command-identity and native-recipe tests (journal
 191860072876475fa0ee872daf3e3b83 and ce269fc8c29e45d0a1c1df9a1d6f9fb6).
-The new frozen delivery remains pending while owner-requested renders run.
+The verified new frozen `78fb17f` delivery is complete after shutdown recovery.
 Full Image to Image owner acceptance remains open. Current actual jobs and
 revised Agentic/Coding-first order are recorded in DEVELOPMENT_CHECKPOINT.md
 and OWNER_PRIORITY_DIRECTIVE_2026-12-30.md; do not advance to Photo Retouch next.

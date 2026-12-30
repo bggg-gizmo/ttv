@@ -1,13 +1,14 @@
-# Image Studio — source layout accepted; USB spacing update pending
+# Image Studio — initial gate accepted and delivered
 
-**Current delivered milestone:** Image Studio's owner-approved correction is now on USB in development build `06f938c`; its dedicated layout-only check passed. The initial Image Studio gate is accepted, with remaining expansion on the authorized post-release roadmap. Image to Image is primary. All three candidate stacks are downloaded/hash-verified and registered (11 components, 21.04 GiB). Frozen Mage real-photo editing passed in 454.5 seconds at 3.88 GiB native-process peak RAM, and the owner approved its background replacement. The shirtless follow-up is owner-approved; the Hawaiian-shirt/straw-hat render is already running under a standalone completion guard. Full Image to Image acceptance awaits owner inspection; other model runtime/quality gates remain open. See [spacing evidence](benchmarks/spacing-layout-06f938c.json). This supersedes older source-only/sidebar-pending wording below; no final release is claimed.
+**Current owner-authorized state (December 30, 2026):** The verified guided-edit development executable `78fb17f` is installed on USB (delivery journal `0a80ac2b1b534fa4ab2f685289e24b1d`, SUCCEEDED). Image Studio initial acceptance remains valid. Image to Image remains OPEN pending owner review of targeted Mage hat/hair and full-body anatomy corrections; background, shirtless portrait and Hawaiian shirt approvals remain valid. LongCat Image Edit 6B and FLUX.1 Kontext dev 12B are entirely OWNER-AUTHORIZED POST-RELEASE: interrupted jobs cancelled, no restart or further development before release, neither blocks initial acceptance. Preserve their complete verified assets, backends, evidence and visible advanced/heavy-CPU/inference-unverified options. See [the explicit model roadmap](IMAGE_TO_IMAGE_POST_RELEASE.md) and [the preserved owner directive](OWNER_IMAGE_FINALIZATION_2026-12-30.md). After explicit Image to Image acceptance, proceed to Agentic AI, GGUF Chat and Coding, then Text to Video; Photo Retouch last. No other scope is deferred and no final release is claimed.
 
-Latest owner decision supersedes the older pending-review wording below:
-the all-tab sidebar dead-space correction looks good and Image to Image is now
-primary. Source layout/wiring passed three focused tests; the correction still
-needs a development rebuild and layout-only packaged verification. Existing
-af8bb75 backend evidence is preserved. See [the next plan](IMAGE_TO_IMAGE_PLAN.md).
-This is source-layout approval, not full-project release acceptance.
+The corrected sidebar was approved and delivered in `06f938c`. The initial
+Image Studio gate is accepted; remaining Image Studio expansion stays on its
+owner-authorized roadmap. Later `78fb17f` preserves that layout and delivers
+guided Image to Image controls. Reuse the successful frozen checks and af8bb75
+backend evidence. Older pending/withdrawn-review entries below are history.
+
+## Historical implementation and review notes
 
 Latest sidebar correction: settings remain in one scrolling sidebar with no
 internal splitters or section scroll panes. Sidebar width can still be dragged.

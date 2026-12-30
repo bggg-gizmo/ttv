@@ -1,18 +1,16 @@
 # Delivery gates — work in progress
 
-**Current delivered milestone:** Image Studio's owner-approved correction is now on USB in development build `06f938c`; its dedicated layout-only check passed. The initial Image Studio gate is accepted, with remaining expansion on the authorized post-release roadmap. Image to Image is primary. All three candidate stacks are downloaded/hash-verified and registered (11 components, 21.04 GiB). Frozen Mage real-photo editing passed in 454.5 seconds at 3.88 GiB native-process peak RAM, and the owner approved its background replacement. The shirtless follow-up is owner-approved; the Hawaiian-shirt/straw-hat render is already running under a standalone completion guard. Full Image to Image acceptance awaits owner inspection; other model runtime/quality gates remain open. See [spacing evidence](benchmarks/spacing-layout-06f938c.json). This supersedes older source-only/sidebar-pending wording below; no final release is claimed.
+**Current owner-authorized state (December 30, 2026):** The verified guided-edit development executable `78fb17f` is installed on USB (delivery journal `0a80ac2b1b534fa4ab2f685289e24b1d`, SUCCEEDED). Image Studio initial acceptance remains valid. Image to Image remains OPEN pending owner review of targeted Mage hat/hair and full-body anatomy corrections; background, shirtless portrait and Hawaiian shirt approvals remain valid. LongCat Image Edit 6B and FLUX.1 Kontext dev 12B are entirely OWNER-AUTHORIZED POST-RELEASE: interrupted jobs cancelled, no restart or further development before release, neither blocks initial acceptance. Preserve their complete verified assets, backends, evidence and visible advanced/heavy-CPU/inference-unverified options. See [the explicit model roadmap](IMAGE_TO_IMAGE_POST_RELEASE.md) and [the preserved owner directive](OWNER_IMAGE_FINALIZATION_2026-12-30.md). After explicit Image to Image acceptance, proceed to Agentic AI, GGUF Chat and Coding, then Text to Video; Photo Retouch last. No other scope is deferred and no final release is claimed.
 
-Latest sequencing: **Image to Image is active**; use
-[IMAGE_TO_IMAGE_PLAN.md](IMAGE_TO_IMAGE_PLAN.md). Sidebar source spacing is owner
-approved but not in the USB executable yet. New edit-stack research/preflight is
-complete; downloading, license review, unfiltered-model verification, native
-wiring and real photo/USB tests remain open. Historical evidence below is retained.
-No final release or unchanged expensive regression rerun is authorized by a
-model-acquisition plan. All original release gates remain binding.
+Latest sequencing: **Image to Image is active**, with verified `78fb17f` now
+installed after recovery. Reuse completed provisioning and successful verification.
+Only targeted Mage corrections are currently running; the two heavier editors
+are owner-deferred in their entirety. Owner acceptance is still pending.
+Historical evidence below remains retained, not a request to repeat old work.
 
-The [tab-by-tab directive](TAB_BY_TAB_DIRECTIVE.md) now has Image to Image primary; Image Studio source layout has owner approval. Existing audio is owner-accepted and preserved. Preserve completed image/sidebar evidence and finish the spacing-only USB update alongside model acquisition; document specific experimental blockers and continue executable image requirements. [tab_acceptance.json](tab_acceptance.json) records the 16 actual tabs and their checks. The existing requirement registry is preserved; global and cross-studio requirements remain binding.
+The [tab-by-tab directive](TAB_BY_TAB_DIRECTIVE.md) now has Image to Image primary; Image Studio source layout has owner approval. Existing audio is owner-accepted and preserved. Preserve completed image/sidebar evidence and the delivered guided editor; document actual remaining requirements without repeating acquisition or accepted checks. [tab_acceptance.json](tab_acceptance.json) records the 16 actual tabs and their checks. The existing requirement registry is preserved; global and cross-studio requirements remain binding.
 
-Latest verified development delivery: source/build `4d56f6a`, sixteen native
+Earlier verified development delivery: source/build `4d56f6a`, sixteen native
 studios including Agent Studio and contextual sidebar. Packaged startup/export/
 runtime checks passed; EXE/source archive identity and CRC checked. Frozen
 AgentPane made an actual CPU-model file and revoked permissions. Latest broad

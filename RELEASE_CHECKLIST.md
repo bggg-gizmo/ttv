@@ -1,8 +1,18 @@
 # TTV release checklist (living acceptance record)
 
-**Current delivered milestone:** Image Studio's owner-approved correction is now on USB in development build `06f938c`; its dedicated layout-only check passed. The initial Image Studio gate is accepted, with remaining expansion on the authorized post-release roadmap. Image to Image is primary. All three candidate stacks are downloaded/hash-verified and registered (11 components, 21.04 GiB). Frozen Mage real-photo editing passed in 454.5 seconds at 3.88 GiB native-process peak RAM, and the owner approved its background replacement. The shirtless follow-up is owner-approved; the Hawaiian-shirt/straw-hat render is already running under a standalone completion guard. Full Image to Image acceptance awaits owner inspection; other model runtime/quality gates remain open. See [spacing evidence](docs/benchmarks/spacing-layout-06f938c.json). This supersedes older source-only/sidebar-pending wording below; no final release is claimed.
+**Current owner-authorized state (December 30, 2026):** The verified guided-edit development executable `78fb17f` is installed on USB (delivery journal `0a80ac2b1b534fa4ab2f685289e24b1d`, SUCCEEDED). Image Studio initial acceptance remains valid. Image to Image remains OPEN pending owner review of targeted Mage hat/hair and full-body anatomy corrections; background, shirtless portrait and Hawaiian shirt approvals remain valid. LongCat Image Edit 6B and FLUX.1 Kontext dev 12B are entirely OWNER-AUTHORIZED POST-RELEASE: interrupted jobs cancelled, no restart or further development before release, neither blocks initial acceptance. Preserve their complete verified assets, backends, evidence and visible advanced/heavy-CPU/inference-unverified options. See [the explicit model roadmap](docs/IMAGE_TO_IMAGE_POST_RELEASE.md) and [the preserved owner directive](docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md). After explicit Image to Image acceptance, proceed to Agentic AI, GGUF Chat and Coding, then Text to Video; Photo Retouch last. No other scope is deferred and no final release is claimed.
 
 - [x] Image Studio initial acceptance gate: approved corrected USB executable delivered; layout-only check passed; existing af8bb75 backend evidence reused. Authorized remaining expansion stays on the Image Studio roadmap.
+
+## Current owner Image to Image gate
+
+- [x] Guided workflow source and frozen changed-path checks pass; verified USB update installed (78fb17f).
+- [x] Exact prompt text is saved beside the explicitly requested private examples.
+- [ ] Owner approval of the remaining Mage hat/hair and body-proportion corrections; never substitute assistant judgment. LongCat/Kontext are excluded from this gate.
+- [x] Safe canonical delivery: verified 78fb17f installed after recovery; journal 0a80ac2b1b534fa4ab2f685289e24b1d SUCCEEDED.
+- [ ] Explicit studio acceptance and roadmap authorization; then Agentic AI/Coding, Text to Video; Photo Retouch last.
+
+- [x] Owner-authorized LongCat/Kontext deferral: cancel outstanding jobs; retain assets, backends and visible accurately labeled options; no further development before release. See the explicit model roadmap.
 
 ## Active Image to Image continuation
 
