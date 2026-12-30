@@ -1,0 +1,32 @@
+# December 30 release-day execution — two remaining usage windows
+
+The owner expects approximately two remaining usage cycles, with a cooldown between them, and release-ready candidate by the second cycle. Today's fixed deadline is 11 PM owner local time. Time pressure does not authorize changed scope, quality shortcuts, new roadmap deferrals or publication without explicit owner approval. Read AGENTS.md, the full authoritative sources as relevant to each requirement, the hardware law and owner decision register. Keep all 1,032 original IDs and additive requirements. Do not spend the window rereading/reproducing unchanged documents or repeating already valid tests.
+
+## First remaining window — recover and deliver real work
+
+1. Reconcile actual local TTV repo, both published branch heads, latest working tree, unsigned/unpublished changes, existing journals, current USB source/EXE/manifest identity and rollback. Published snapshot at `3e9da0e91ced115c38541f231e7db554db56e256` is older than reported local training/mage results. Preserve completed local work and private evidence; do not restart completed operations.
+2. Recover real local training result: before/after weight update, checkpoint save/resume/reload, actual adapter selection and inference/reuse receipt, model/format compatibility, duration/RAM and any failures. Owner requires genuine training. Record actual evidence, do not call skills/retrieval training. Latest transcript reports success; separate local receipt is needed.
+3. Hat already accepted. Show existing full-body focused output for owner judgment; no new render unless requested or defect requires it. Overall Image to Image gate remains open until the owner's express decision. Preserve all approved portions and source assets. Verify focused new packaged path. LongCat/Kontext work remains explicitly deferred, do not restart.
+4. Address exact hands-on gaps:
+   - normal typed “continue”/Send vs dedicated Continue reply button; actual model continuation and no rewriting or dropped context/code boundary;
+   - automatic native requested-format plus TXT artifact delivery, not just manual buttons; multi-file output, real valid PDF, actual files and reproducible independent checks;
+   - Agent Studio model-provided reasoning, default ON configurable and separate from answers/logs, not only ChatPane reasoning;
+   - native attachment readiness and correct actual submitted contents, complete UX at reference window, actual persisted history and long project continuity;
+   - genuine training native dataset/configuration, checkpoint/recovery and reload/reuse per full scope;
+   - full Agent Studio authorized PC workflows and real project→build/test→review→authorized Git publication evidence; harness reuse; durable user steering, interruption, permissions and recovery.
+5. Recover exact Qwen 27B recommendation from original records, do not invent it; current import-size limitation must be evaluated under min hardware law. Measure specific observed performance bottlenecks, not a speculative storage or model rewrite. Use existing practical Coder choices without removing broader authorized research.
+6. Continue Text to Video and all remaining required workstreams in established order, Photo Retouch last. Preserve all original scope, broader model and creative requirements. No unilateral deferral. Where owner decision is needed, continue independent authorized work rather than waiting aimlessly.
+7. For each changed path use targeted source checks and real workflow, record evidence/limitations, synchronize documentation and preserve rollback. Commit/push completed authorized source milestones to both established branches, no history rewrite. Reserve checkpoint resources before cutoff; independent operations that can finish safely may continue during cooldown within existing authorization; no competing heavy inference.
+
+## Second remaining window — close blockers and freeze a candidate
+
+- Recover first-window actual outputs and receipts without duplication. Identify specifically open mandatory requirements and blocker evidence. Complete feasible release-blocking changes; do not convert unready work into roadmap without specific owner authorization.
+- Freeze candidate with exact matching source commit/hash, using established CMD/approved BGGG icon/runtime reuse; verify native use on minimum reference CPU/RAM and Windows USB configuration. Confirm all accepted unchanged paths preserved, changed paths genuinely verified, applicable complete regression results with exact skip reasons, no falsely claimed inference/performance.
+- Validate final resulting package identity, actual offline launch, visible saved artifacts, device/Android where applicable, clean peer portable restore, FAT32 per-file size/shards/multipart manifests, exact hash and matching runtime/model licenses; preserve user data/old builds.
+- Audit privacy, credentials, private prompts, media, histories and third-party provenance before public package. Never use GitHub Actions or paid CI. Preserve original Git history and no unauthorized deletes.
+- Update exact registry IDs/acceptance matrix/checklist/evidence and runtime limits; no blanket completion from tests. Prepare actual release candidate files, source, verified model/runtime distributions, APK, checksums, restore instructions, release notes and known limitations. Verify package before claiming ready.
+- Present precise release readiness and request explicit owner publication approval. If a mandatory gate is not closed, show the exact requirement/evidence/blocker and obtain an owner decision; deadline alone is not approval. Tomorrow's roadmap is only explicitly authorized post-release items.
+
+## Current known state to recover (not an assumed live status)
+
+Published main and feature head `3e9da0e91ced115c38541f231e7db554db56e256` at audit. Recorded development EXE 2d880e2 with verified draft/attachment, local command/PDF/skills changed paths; reasoning source at 525747f and focused Mage source at 3e9da0e, no newer package receipt. Owner-supplied later transcript: actual focused hat approved; head output ready but owner not yet accepting; independent CPU training check successful as reported, exact receipts/push/delivery pending. Check actual state rather than repeating the work. See HANDS_ON_ACCEPTANCE_EVIDENCE.md and original checkpoints. No new deferrals or publication approval are implied.

@@ -1,5 +1,11 @@
 # TTV Avatar Studio — realistic neural talking heads on CPU
 
+> **December 30 documentation reconciliation (owner approval required).** Complete original scope remains binding; hardware floor Intel Core i5-1035G1 (4c/8t), 16 GB RAM, Intel UHD integrated graphics, Windows 10/11 x64, CPU-first, offline-first, complete FAT32 portable USB. No independent deletion, narrowing, acceptance or roadmap transfer. See AGENTS.md, docs/HARDWARE_MINIMUM_AND_PORTABILITY.md, docs/RELEASE_SCOPE_AND_OWNER_AUTHORITY.md, docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md, docs/AUTHORITY_AND_FULL_SCOPE_INDEX.md and docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md. The following original text remains preserved; older “current” build/worker states are historical subject to latest matched receipts.
+>
+> Preserve avatar/photo and neural paths. Original broader Text to Video, face/voice transformation, multi-character and actual rendered video requirements remain separate open gates; older launch/synthesis does not prove all video scope. Verify appropriate user authorization for media and private release exclusion.
+
+## Retained original document (historical state where superseded)
+
 Avatar Studio is the **third tab in the same Windows TTV application**. Its
 default renderer is a real audio-driven neural face animator using the pinned
 official SadTalker pipeline, not the earlier mouth-volume animation.
