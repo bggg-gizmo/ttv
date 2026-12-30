@@ -284,12 +284,11 @@ class PersonaLibrary:
         except Exception as error:
             status="interrupted" if isinstance(error,InterruptedError) else "failed"
             history[-1]["status"]=status
-            if partial:
-                if continuation:
-                    history.pop();history[-1].update(content=previous+continuation_suffix(previous,''.join(partial)),status=status,partial=True)
-                else:
-                    history.append(dict(role="assistant",content="".join(partial),model=inference_model,
-                                        sender=card["name"],turn_id=turn_id,status=status,partial=True))
+            if continuation:
+                history.pop();history[-1].update(content=previous+continuation_suffix(previous,''.join(partial)),status=status,partial=True)
+            elif partial:
+                history.append(dict(role="assistant",content="".join(partial),model=inference_model,
+                                    sender=card["name"],turn_id=turn_id,status=status,partial=True))
             with self.lock:
                 current=self.get(identifier)
                 current.update(messages=history,summary=summary,summarized_count=summarized,last_route=route)

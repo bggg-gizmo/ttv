@@ -7,14 +7,14 @@ from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QComboBox,QLineEdit,QPlainTextEdit,QCheckBox,QFileDialog,QMessageBox,QLabel,QHBoxLayout
 from native_studios import NativePane,button
-from local_agents import AgentLibrary,WorkspaceBroker
+from local_agents import AgentLibrary,WorkspaceBroker,AgentControl
 
 
 class AgentPane(NativePane):
     approval_requested=Signal(object)
     def __init__(self,owner):
         super().__init__(owner,'Agent Studio','Local file agents · select a workspace and grant only the file operations you want.')
-        self.library=AgentLibrary(self.service.root/'agents');self.agent=None;self.broker=None
+        self.library=AgentLibrary(self.service.root/'agents');self.agent=None;self.broker=None;self.control=None;self.resume_task_id=None
         self.saved=QComboBox();self.body.addWidget(self.saved);self.saved.activated.connect(self.load_agent)
         management=QHBoxLayout();self.body.addLayout(management)
         button('New agent',self.new_agent,management)
@@ -23,17 +23,22 @@ class AgentPane(NativePane):
         self.instructions=QPlainTextEdit('Complete the task accurately using the permitted file tools.');self.instructions.setMaximumHeight(110);self.body.addWidget(self.instructions)
         self.workspace=QLineEdit();self.workspace.setReadOnly(True);self.body.addWidget(self.workspace)
         self.workspace_button=button('Choose approved workspace…',self.choose_workspace,self.body)
-        self.mode=QComboBox();self.mode.addItem('Ask before each tool','ask');self.mode.addItem('Task · this run only','task');self.mode.addItem('Scoped YOLO · selected workspace/tools','yolo');self.body.addWidget(self.mode)
+        self.mode=QComboBox();self.mode.addItem('Ask before each tool','ask');self.mode.addItem('Task · this run only','task');self.mode.addItem('YOLO · explicitly granted tools','yolo');self.body.addWidget(self.mode)
         self.read=QCheckBox('Read/list workspace files');self.write=QCheckBox('Create workspace files');self.edit=QCheckBox('Edit existing workspace files')
-        for field in (self.read,self.write,self.edit):self.body.addWidget(field)
+        self.execute=QCheckBox('Run commands (account access)')
+        self.execute.setToolTip('Off by default. This separate grant allows programs, compilers, tests and Git as your Windows account. Workspace file grants do not sandbox commands. Ask/Task/Scoped YOLO still apply.')
+        for field in (self.read,self.write,self.edit,self.execute):self.body.addWidget(field)
+        self.command_scope_note=QLabel('Command grants include account-level file and network access. The working directory is not a sandbox.')
+        self.command_scope_note.setWordWrap(True);self.body.addWidget(self.command_scope_note)
         button('Save agent',self.save_agent,management)
         button('Clone agent',self.clone_agent,management)
         button('Export agent…',self.export_agent,management)
         instruction_actions=QHBoxLayout();self.body.addLayout(instruction_actions)
         button('Inspect task history',self.inspect_history,instruction_actions)
+        button('Resume interrupted task',self.resume_last_task,instruction_actions)
         button('Edit agent.md',lambda:self.open_instructions('agent.md'),instruction_actions)
         button('Edit soul.md',lambda:self.open_instructions('soul.md'),instruction_actions)
-        self.body.addWidget(QLabel('Task · file tools only in this first implementation; shell, browser and desktop tools are not yet available.'))
+        self.body.addWidget(QLabel('File tools use the approved workspace. Command execution needs its separate grant; browser/desktop tools remain separate work.'))
         self.task_text=QPlainTextEdit();self.task_text.setMaximumHeight(110);self.task_text.setPlaceholderText('Example: create a complete index.html website in this workspace.');self.body.addWidget(self.task_text)
         self.expected_path=QLineEdit();self.expected_path.setPlaceholderText('Optional independent check: relative output filename');self.body.addWidget(self.expected_path)
         self.expected_text=QLineEdit();self.expected_text.setPlaceholderText('Required text in that file (optional)');self.body.addWidget(self.expected_text)
@@ -43,6 +48,10 @@ class AgentPane(NativePane):
         self.revoke_button=button('Revoke active permissions',self.revoke,self.body)
         button('Open approved workspace',self.open_workspace,self.body)
         self.result=QPlainTextEdit();self.result.setReadOnly(True);self.body.addWidget(self.result)
+        steering=QHBoxLayout();self.body.addLayout(steering)
+        self.task_update=QLineEdit();self.task_update.setPlaceholderText('Add instructions to the active task without restarting it');steering.addWidget(self.task_update,1)
+        button('Send update',self.steer,steering)
+        self.pause_button=button('Pause after current operation',self.pause_task,steering)
         self.approval_requested.connect(self.confirm_tool);self.refresh_saved()
 
     def refresh_models(self):
@@ -63,7 +72,7 @@ class AgentPane(NativePane):
     def new_agent(self):
         if self.active:return
         self.agent=None;self.name.setText('Local assistant');self.workspace.clear()
-        for field in (self.read,self.write,self.edit):field.setChecked(False)
+        for field in (self.read,self.write,self.edit,self.execute):field.setChecked(False)
     def choose_workspace(self):
         if self.active:return
         folder=QFileDialog.getExistingDirectory(self,'Choose the workspace this agent may access')
@@ -79,7 +88,7 @@ class AgentPane(NativePane):
         self.name.setText(self.agent.get('name','Agent'));self.instructions.setPlainText(self.agent.get('instructions',''))
         self.workspace.setText(self.agent.get('workspace',''));self.models.setCurrentIndex(self.models.findData(self.agent.get('model')))
         self.mode.setCurrentIndex(self.mode.findData(self.agent.get('mode','ask')))
-        for field in (self.read,self.write,self.edit):field.setChecked(False)
+        for field in (self.read,self.write,self.edit,self.execute):field.setChecked(False)
     def clone_agent(self):
         if self.active:return
         self.save_agent();self.agent=self.library.clone(self.agent);self.name.setText(self.agent['name']);self.refresh_saved()
@@ -102,8 +111,34 @@ class AgentPane(NativePane):
     def confirm_tool(self,proposal):
         name,args,decision,event=proposal
         if self.broker and not self.broker.revoked:
-            decision['approved']=QMessageBox.question(self,'Agent tool permission',f'{name}\nWorkspace path: {args.get("path",".")}\nAllow this operation?',QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)==QMessageBox.StandardButton.Yes
+            dialog=QMessageBox(self);dialog.setWindowTitle('Agent tool permission')
+            dialog.setText(f'{name}\nWorkspace path: {args.get("path",".")}\n'+('Commands execute as your account, including file and network access.\n' if name=='run_command' else '')+'Allow this operation?')
+            dialog.setDetailedText(json.dumps(args,indent=2,ensure_ascii=False))
+            dialog.setStandardButtons(QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No);dialog.setDefaultButton(QMessageBox.StandardButton.No)
+            decision['approved']=dialog.exec()==QMessageBox.StandardButton.Yes
         event.set()
+    def steer(self):
+        if not self.active or not self.control:self.status.setText('Start a task before sending an update');return
+        try:
+            self.control.steer(self.task_update.text());self.task_update.clear()
+            self.status.setText('Update saved; the agent will consider it before its next tool action')
+        except ValueError as error:self.status.setText(str(error))
+    def pause_task(self):
+        if not self.active or not self.control:return
+        self.control.pause(not self.control.paused)
+        self.pause_button.setText('Resume task' if self.control.paused else 'Pause after current operation')
+        self.status.setText('Pause requested after the current operation' if self.control.paused else 'Task resumed')
+    def resume_last_task(self):
+        if self.active:return
+        self.save_agent()
+        records=[]
+        for path in (self.library.root/'tasks').glob('*.json'):
+            record=json.loads(path.read_text(encoding='utf-8'))
+            if record.get('agent')==self.agent['id'] and record.get('status') in ('interrupted','bounded','failed','verification_failed') and record.get('messages'):
+                records.append((path.stat().st_mtime,record))
+        if not records:self.status.setText('No resumable task for this agent. Inspect task history for older receipts.');return
+        record=max(records,key=lambda item:item[0])[1];self.resume_task_id=record['id']
+        self.task_text.setPlainText(record['task']);self.run_agent()
     def run_agent(self):
         if self.active:return
         try:
@@ -111,10 +146,14 @@ class AgentPane(NativePane):
             if not self.workspace.text():raise ValueError('Choose an approved workspace')
             self.save_agent();agent=dict(self.agent);task=self.task_text.toPlainText()
             expectations=[dict(path=self.expected_path.text(),contains=self.expected_text.text())] if self.expected_path.text().strip() else []
-            capabilities=[name for name,field in (('read',self.read),('write',self.write),('edit',self.edit)) if field.isChecked()]
+            capabilities=[name for name,field in (('read',self.read),('write',self.write),('edit',self.edit),('execute',self.execute)) if field.isChecked()]
             if self.edit.isChecked() and not self.write.isChecked():raise ValueError('Enable file creation/writing before existing-file editing')
             self.broker=WorkspaceBroker(self.workspace.text(),capabilities,protected=[self.service.root])
             broker=self.broker
+            resume_id=self.resume_task_id;self.resume_task_id=None
+            self.control=AgentControl(self.library.root/'controls'/(agent['id']+'.json'),restore=bool(resume_id));control=self.control
+            self.pause_button.setText('Pause after current operation')
+            self.active_mode=agent.get('mode','ask')
             def action(progress,cancelled):
                 def approve(name,args):
                     event=threading.Event();decision={'approved':False}
@@ -123,12 +162,20 @@ class AgentPane(NativePane):
                         if event.wait(.1):return decision['approved']
                         if cancelled() or broker.revoked:return False
                     return False
-                return self.library.run(agent,task,broker,progress,cancelled,approve,expectations=expectations)
+                try:return self.library.run(agent,task,broker,progress,cancelled,approve,expectations=expectations,control=control,resume_id=resume_id)
+                finally:
+                    if agent.get('mode')=='task':broker.revoke()
             self.run_local(action,lambda result:self.result.setPlainText(json.dumps(result,indent=2,ensure_ascii=False)))
         except Exception as error:self.error(str(error))
+    def release_task(self):
+        super().release_task()
+        if getattr(self,'active_mode',None)=='task':
+            for field in (self.read,self.write,self.edit,self.execute):field.setChecked(False)
+        self.pause_button.setText('Pause after current operation')
     def revoke(self):
         if self.broker:self.broker.revoke()
-        for field in (self.read,self.write,self.edit):field.setChecked(False)
-        self.status.setText('All active agent file permissions revoked')
+        if self.control:self.control.stop()
+        for field in (self.read,self.write,self.edit,self.execute):field.setChecked(False)
+        self.status.setText('All active agent permissions revoked')
     def cancel(self):
         self.revoke();super().cancel()

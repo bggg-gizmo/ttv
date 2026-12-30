@@ -110,7 +110,8 @@ class WorkflowSidebar(QStackedWidget):
                 control('Agent model',panel.models);control('Approved workspace',panel.workspace)
                 panel.workspace_button.setText('Choose workspace…')
                 layout.addWidget(panel.workspace_button);control('Execution mode',panel.mode)
-                for widget in (panel.read,panel.write,panel.edit):layout.addWidget(widget)
+                for widget in (panel.read,panel.write,panel.edit,panel.execute):layout.addWidget(widget)
+                layout.addWidget(panel.command_scope_note)
                 layout.addWidget(panel.revoke_button)
             elif panel is owner.meme_studio:
                 action('Choose image…',panel.choose);action('Add text layer',panel.add_text);action('Add image layer…',panel.overlay)
