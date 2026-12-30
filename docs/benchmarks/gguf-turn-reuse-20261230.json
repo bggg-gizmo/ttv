@@ -1,0 +1,55 @@
+{
+  "cold": {
+    "model": "coder-3b",
+    "method": "Actual local CPU completion; no generated content included in measurement receipt",
+    "performance": {
+      "backend_start_seconds": 2.594,
+      "context_preparation_seconds": 0,
+      "first_visible_text_seconds": 0.593,
+      "total_seconds": 4.516,
+      "completion_tokens": 20,
+      "streamed_tokens_per_second": 14.3
+    },
+    "usage": {
+      "completion_tokens": 20,
+      "prompt_tokens": 31,
+      "total_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "context": {
+      "tokens": 31,
+      "limit": 2048,
+      "omitted_messages": 0
+    },
+    "reply_nonempty": true
+  },
+  "reused": {
+    "model": "coder-3b",
+    "method": "Actual local CPU completion; no generated content included in measurement receipt",
+    "performance": {
+      "backend_start_seconds": 0,
+      "context_preparation_seconds": 0,
+      "first_visible_text_seconds": 0.078,
+      "total_seconds": 1.296,
+      "completion_tokens": 20,
+      "streamed_tokens_per_second": 15.6
+    },
+    "usage": {
+      "completion_tokens": 20,
+      "prompt_tokens": 31,
+      "total_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 30
+      }
+    },
+    "context": {
+      "tokens": 31,
+      "limit": 2048,
+      "omitted_messages": 0
+    },
+    "reply_nonempty": true
+  },
+  "scope": "Same model/context within one owned turn; includes normal backend prompt caching"
+}

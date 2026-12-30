@@ -1,5 +1,28 @@
 # TTV development checkpoint — active, not a release
 
+## Chat draft recovery and measured turn-scoped backend reuse
+
+New source restores per-conversation unsent text and already extracted attachment
+content after switching/restarting, without reopening or submitting files silently.
+Drafts are private, atomically saved and retained until successful completion.
+New/switch actions are blocked while this pane is working. Ten focused changed-path
+tests pass, including continuation, cancellation, actual PDF and attachment paths;
+the updated no-inference native verification also checks draft/attachment recovery.
+
+Actual Coder 3B baseline: 5.266 s backend startup / 8.531 s total. A new bounded
+session reuses only compatible model/context calls within one chat turn (for
+example compaction then reply); changes release the previous model first, and
+turn exit releases the backend. No persistent idle model or new public server.
+Real paired measurement: 4.516 s cold versus 1.296 s reused; first text 0.593 s
+versus 0.078 s. Same short prompt, 20 output tokens each, ordinary prompt caching
+included: this is not a general speed/quality benchmark. Both operations completed.
+Evidence: benchmarks/gguf-reply-baseline-20261230.json and
+benchmarks/gguf-turn-reuse-20261230.json. New source packaging remains pending.
+
+Fixed publication deadline is **December 30, 2026, 11:00 PM owner local time**;
+reserve final packaged verification and explicit owner publication approval.
+Original 1,032 requirements, genuine training and all open owner gates remain.
+
 ## Release-day continuation — recovered actual command proof
 
 Independent journal `4552296a69244183a81c79dcf6b9a788` completed successfully.

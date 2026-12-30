@@ -39,6 +39,10 @@ def verify(destination):
         assert pdf.with_name('reply.pdf.txt').exists()
         chat.attachment=pdf;chat.attachment_ready(dict(content=read_document(pdf)))
         assert 'readable' in chat.attachment_text and 'Ready for selected model' in chat.attachment_status.text()
+        original=chat.card['id'];chat.message.setPlainText('Recover my draft');chat.persist_draft()
+        chat.new();chat.saved.setCurrentIndex(chat.saved.findData(original))
+        assert chat.message.toPlainText()=='Recover my draft' and 'readable' in chat.attachment_text
+        report['checks'].append('Native per-conversation draft and extracted attachment recover without automatic submission')
         save_files(workspace,extract('```rust\nfn main() {}\n```\n```gdscript\nextends Node\n```'))
         assert (workspace/'main.rs.txt').read_text()==(workspace/'main.rs').read_text()
         report['checks'].append('Valid PDF plus text partner, code-format pairs and actual attachment extraction work in this runtime')

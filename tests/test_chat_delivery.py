@@ -55,7 +55,7 @@ class ChatDeliveryTests(unittest.TestCase):
         from PySide6.QtCore import QTimer
         from types import SimpleNamespace
         app=QApplication.instance() or QApplication([])
-        pane=SimpleNamespace(attachment=Path('sample.json'),attachment_status=QLabel(),attachment_loading=True,attachment_text=None)
+        pane=SimpleNamespace(attachment=Path('sample.json'),attachment_status=QLabel(),attachment_loading=True,attachment_text=None,persist_draft=lambda **_:None)
         ChatPane.attachment_ready(pane,{'content':'[Selected file]\n{"answer":42}'})
         self.assertIn('Ready for selected model',pane.attachment_status.text())
         self.assertIn('42',pane.attachment_text)

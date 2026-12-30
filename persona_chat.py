@@ -16,6 +16,7 @@ import uuid
 
 
 from render_guard import serialized
+from gguf_session import reuse_within_turn
 
 
 def continuation_suffix(previous,reply):
@@ -64,8 +65,16 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
     progress(.03,"Loading GGUF model on CPU")
     from inference_metrics import InferenceMetrics
     metrics=InferenceMetrics()
-    process=subprocess.Popen(command,env=env,cwd=binary.parent,stdout=subprocess.DEVNULL,
-                             stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+    from gguf_session import current,stop
+    session=current()
+    def launch():
+        return dict(process=subprocess.Popen(command,env=env,cwd=binary.parent,stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)),port=port,token=token)
+    if session:
+        entry,reused=session.acquire((str(binary.resolve()),str(model_file.resolve()),context_tokens),launch)
+        process=entry['process'];port=entry['port'];token=entry['token']
+        if reused:progress(.03,'Reusing the same local model within this conversation turn')
+    else:process=launch()['process']
     def check():
         if cancelled():
             raise InterruptedError("Chat cancelled")
@@ -135,11 +144,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
             progress(1.,"Reply ready")
             return value if return_metadata else value["text"]
     finally:
-        if process.poll() is None:
-            process.terminate()
-            try:process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                process.kill();process.wait(timeout=5)
+        if not session:stop(process)
 
 
 def fit_context(messages,token_count,context_tokens,max_tokens):
@@ -184,6 +189,21 @@ class PersonaLibrary:
     def get(self,identifier):
         with self.lock:return json.loads(self._path(identifier).read_text(encoding="utf-8"))
 
+    def save_draft(self,identifier,text,attachment=None,attachment_text=None):
+        self._path(identifier)
+        from local_agents import atomic
+        with self.lock:
+            atomic(self.root/'drafts'/(identifier+'.json'),dict(text=str(text),attachment=str(attachment) if attachment else None,
+                attachment_text=attachment_text))
+
+    def get_draft(self,identifier):
+        self._path(identifier);path=self.root/'drafts'/(identifier+'.json')
+        with self.lock:return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+
+    def clear_draft(self,identifier):
+        self._path(identifier)
+        with self.lock:(self.root/'drafts'/(identifier+'.json')).unlink(missing_ok=True)
+
     def save(self,card):
         with self.lock:
             identifier=card.get("id") or uuid.uuid4().hex
@@ -226,6 +246,7 @@ class PersonaLibrary:
         card["image"]=image
         return self.save(card)
 
+    @reuse_within_turn
     def chat(self,identifier,text,model_id,progress,cancelled,role="user",on_chunk=None,continuation=False):
         card=self.get(identifier)
         if not text.strip():raise ValueError("Enter a message")

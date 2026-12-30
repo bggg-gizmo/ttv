@@ -200,6 +200,10 @@ class ChatPane(NativePane):
         self.attachment_status.setWordWrap(True);attachment_row.addWidget(self.attachment_status,1)
         button('Remove attachment',self.clear_attachment,attachment_row);self.layout().insertLayout(6,attachment_row)
         self.typing_timer=QTimer(self);self.typing_timer.timeout.connect(self.update_typing)
+        self.draft_timer=QTimer(self);self.draft_timer.setSingleShot(True);self.draft_timer.setInterval(500)
+        self.draft_timer.timeout.connect(self.persist_draft);self.message.textChanged.connect(lambda:self.draft_timer.start())
+        from PySide6.QtWidgets import QApplication
+        QApplication.instance().aboutToQuit.connect(lambda:self.persist_draft(force=True))
         self.refresh_models();self.refresh_saved()
         if self.saved.count():self.load_selected()
         else:self.new()
@@ -237,10 +241,12 @@ class ChatPane(NativePane):
         else:
             self.attachment_text=result['content']
             self.attachment_status.setText('Ready for selected model: '+self.attachment.name+f' · {len(self.attachment_text):,} extracted characters')
+        self.persist_draft(force=True)
     def clear_attachment(self):
         if self.active:return
         self.attachment=None;self.attachment_text=None;self.attachment_loading=False
         self.attachment_status.setText('No attachment')
+        self.persist_draft()
     def attach_webpage(self):
         url,accepted=QInputDialog.getText(self,"Read a public webpage","HTTPS page address")
         if accepted and url:
@@ -257,8 +263,24 @@ class ChatPane(NativePane):
         if index>=0:self.saved.setCurrentIndex(index)
         self.saved.blockSignals(False)
     def new(self):
+        if self.active:return
+        self.persist_draft()
         self.card=self.service.library.save(dict(name="New persona" if self.persona else "New chat",mode="persona" if self.persona else "chat",messages=[]))
-        self.refresh_saved();self.show_card()
+        self.refresh_saved();self.show_card();self.restore_chat_draft()
+    def persist_draft(self,force=False):
+        if not self.card or (self.active and not force):return
+        try:
+            # During generation the submitted draft stays on disk until completion.
+            if self.pending_text:return
+            self.service.library.save_draft(self.card['id'],self.message.toPlainText(),self.attachment,self.attachment_text)
+        except OSError as error:self.status.setText('Draft could not be saved: '+str(error))
+    def restore_chat_draft(self):
+        self.draft_timer.stop();draft=self.service.library.get_draft(self.card['id'])
+        self.message.blockSignals(True);self.message.setPlainText(draft.get('text',''));self.message.blockSignals(False)
+        self.attachment=Path(draft['attachment']) if draft.get('attachment') else None
+        self.attachment_text=draft.get('attachment_text');self.attachment_loading=False
+        self.attachment_status.setText(('Recovered attachment ready: '+self.attachment.name if self.attachment_text is not None else 'Recovered attachment needs processing: '+self.attachment.name) if self.attachment else 'No attachment')
+        if draft.get('text') or self.attachment:self.status.setText('Recovered local draft; review it before sending. Nothing was automatically submitted.')
     def show_card(self):
         if not self.card:return
         scrollbar=self.history.verticalScrollBar()
@@ -305,7 +327,11 @@ class ChatPane(NativePane):
         info=c.get("context_info",{})
         if info:self.status.setText(f"Context: {info.get('tokens',0)}/{info.get('limit',8192)} tokens · all {len(c.get('messages',[]))} messages saved")
     def load_selected(self):
-        if self.saved.currentData():self.card=self.service.library.get(self.saved.currentData());self.show_card()
+        if self.active:
+            self.saved.blockSignals(True);self.saved.setCurrentIndex(self.saved.findData((self.card or {}).get('id')));self.saved.blockSignals(False)
+            self.status.setText('Finish or cancel the active reply before switching conversations');return
+        if self.saved.currentData():
+            self.persist_draft();self.card=self.service.library.get(self.saved.currentData());self.show_card();self.restore_chat_draft()
     def save(self):
         if not self.card:self.new()
         c=dict(self.card,name=self.name.text() or "New chat",memory=self.memory.toPlainText(),summary=self.summary.toPlainText(),
@@ -330,7 +356,7 @@ class ChatPane(NativePane):
                 if self.attachment_loading or self.attachment_text is None:raise ValueError('The attachment is not ready; process it successfully or remove it')
                 text+=self.attachment_text
             if not text.strip():return
-            self.save();self.watch(dict(kind="chat",persona=self.card["id"],text=text,model=self.models.currentData(),continuation=bool(continuation),role="user" if self.role.currentIndex()==0 else "narrator"),self.chat_done)
+            self.save();self.persist_draft();self.watch(dict(kind="chat",persona=self.card["id"],text=text,model=self.models.currentData(),continuation=bool(continuation),role="user" if self.role.currentIndex()==0 else "narrator"),self.chat_done)
             self.pending_input=input_text;self.pending_attachment=self.attachment;self.pending_text=text;self.attachment=None;self.typing_step=0
             self.stream_reply.clear();self.stream_reply.hide();self.show_card()
             self.typing_label.setText(self.card["name"]+" is typing .");self.typing_label.show();self.typing_timer.start(450);self.message.clear()
@@ -359,6 +385,7 @@ class ChatPane(NativePane):
             self.card=self.service.library.get(self.card["id"]);self.show_card()
         super().error(message)
     def chat_done(self,card):
+        self.service.library.clear_draft(card['id'])
         self.pending_text="";self.pending_input="";self.pending_attachment=None
         self.typing_timer.stop();self.typing_label.hide();self.stream_reply.hide()
         self.card=card;self.refresh_saved();self.show_card();self.export()

@@ -1,0 +1,26 @@
+{
+  "model": "coder-3b",
+  "method": "Actual local CPU completion; no generated content included in measurement receipt",
+  "performance": {
+    "backend_start_seconds": 5.266,
+    "context_preparation_seconds": 0,
+    "first_visible_text_seconds": 0.625,
+    "total_seconds": 8.531,
+    "completion_tokens": 32,
+    "streamed_tokens_per_second": 11.74
+  },
+  "usage": {
+    "completion_tokens": 32,
+    "prompt_tokens": 31,
+    "total_tokens": 63,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "context": {
+    "tokens": 31,
+    "limit": 2048,
+    "omitted_messages": 0
+  },
+  "reply_nonempty": true
+}
