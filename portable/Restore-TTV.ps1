@@ -1,4 +1,4 @@
-param([string]$Destination = (Join-Path $PSScriptRoot 'TTV'))
+﻿param([string]$Destination = (Join-Path $PSScriptRoot 'TTV'))
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression
 # Read a logical ZIP across small release parts without joining it into a >4GB file.
@@ -41,6 +41,46 @@ $targetRoot = [IO.Path]::GetFullPath($Destination).TrimEnd('\') + '\'
 [IO.Directory]::CreateDirectory($targetRoot) | Out-Null
 $manifests = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'TTV-*.json' -File)
 if (!$manifests.Count) { throw 'Download all release component manifests and their matching parts beside this script first.' }
+Add-Type -TypeDefinition @"
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+
+public static class TtvNativeFileReplacement
+{
+    private const uint MOVEFILE_REPLACE_EXISTING = 0x00000001;
+    private const uint MOVEFILE_WRITE_THROUGH = 0x00000008;
+
+    [DllImport(
+        "kernel32.dll",
+        EntryPoint = "MoveFileExW",
+        CharSet = CharSet.Unicode,
+        SetLastError = true,
+        ExactSpelling = true
+    )]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool MoveFileEx(
+        string existingFileName,
+        string newFileName,
+        uint flags
+    );
+
+    public static void Replace(string source, string destination)
+    {
+        if (!MoveFileEx(
+            source,
+            destination,
+            MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH
+        ))
+        {
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+        }
+    }
+}
+"@
+
+$verifiedFiles = 0
+$restoredFiles = 0
 foreach ($file in $manifests) {
     $manifest = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json
     if (!$manifest.parts -or !$manifest.archive_sha256) { continue }
@@ -64,17 +104,121 @@ foreach ($file in $manifests) {
         try {
             foreach ($entry in $zip.Entries) {
                 $destinationPath = [IO.Path]::GetFullPath((Join-Path $targetRoot $entry.FullName))
+
+                if ($entry.FullName.Contains(':')) {
+                    throw 'Unsafe archive entry name'
+                }
+
+                $ancestor = $destinationPath
+
+                while ($ancestor) {
+                    if (Test-Path -LiteralPath $ancestor) {
+                        $item = Get-Item -LiteralPath $ancestor -Force
+
+                        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                            throw "Unsafe destination reparse point: $ancestor"
+                        }
+                    }
+
+                    $parent = [IO.Path]::GetDirectoryName($ancestor)
+
+                    if (!$parent -or $parent -eq $ancestor) {
+                        break
+                    }
+
+                    $ancestor = $parent
+                }
                 if (!$destinationPath.StartsWith($targetRoot,[StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe archive path' }
                 if ($entry.FullName.EndsWith('/')) { [IO.Directory]::CreateDirectory($destinationPath) | Out-Null; continue }
                 [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destinationPath)) | Out-Null
+                $expectedHasher = [Security.Cryptography.SHA256]::Create()
                 $inputStream = $entry.Open()
+
                 try {
-                    $outputStream = [IO.File]::Create($destinationPath)
-                    try { $inputStream.CopyTo($outputStream) } finally { $outputStream.Dispose() }
-                } finally { $inputStream.Dispose() }
+                    $expectedHash = [BitConverter]::ToString(
+                        $expectedHasher.ComputeHash($inputStream)
+                    ).Replace('-', '').ToLowerInvariant()
+                }
+                finally {
+                    $inputStream.Dispose()
+                    $expectedHasher.Dispose()
+                }
+
+                if (Test-Path -LiteralPath $destinationPath -PathType Leaf) {
+                    $existing = Get-Item -LiteralPath $destinationPath -Force
+
+                    if ($existing.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                        throw "Unsafe destination file: $destinationPath"
+                    }
+
+                    if ($existing.Length -eq $entry.Length) {
+                        $existingHash = (
+                            Get-FileHash -LiteralPath $destinationPath -Algorithm SHA256
+                        ).Hash.ToLowerInvariant()
+
+                        if ($existingHash -eq $expectedHash) {
+                            $verifiedFiles++
+                            continue
+                        }
+                    }
+                }
+
+                $temporary = "$destinationPath.ttv-recovery-$([Guid]::NewGuid().ToString('N'))"
+
+                try {
+                    $inputStream = $entry.Open()
+
+                    try {
+                        $outputStream = [IO.File]::Open(
+                            $temporary,
+                            [IO.FileMode]::CreateNew,
+                            [IO.FileAccess]::Write,
+                            [IO.FileShare]::None
+                        )
+
+                        try {
+                            $inputStream.CopyTo($outputStream)
+                            $outputStream.Flush($true)
+                        }
+                        finally {
+                            $outputStream.Dispose()
+                        }
+                    }
+                    finally {
+                        $inputStream.Dispose()
+                    }
+
+                    $actualHash = (
+                        Get-FileHash -LiteralPath $temporary -Algorithm SHA256
+                    ).Hash.ToLowerInvariant()
+
+                    if (
+                        (Get-Item -LiteralPath $temporary).Length -ne $entry.Length -or
+                        $actualHash -ne $expectedHash
+                    ) {
+                        throw "Extracted file integrity failure: $destinationPath"
+                    }
+
+                    if ([IO.File]::Exists($destinationPath)) {
+                        [TtvNativeFileReplacement]::Replace($temporary, $destinationPath)
+                    }
+                    else {
+                        [IO.File]::Move($temporary, $destinationPath)
+                    }
+
+                    $restoredFiles++
+                }
+                finally {
+                    if ([IO.File]::Exists($temporary)) {
+                        [IO.File]::Delete($temporary)
+                    }
+                }
             }
         } finally { $zip.Dispose() }
     } finally { $stream.Dispose() }
 }
 if (!(Test-Path -LiteralPath (Join-Path $targetRoot 'Start-TTV.cmd'))) { throw 'Application component missing. Download all release components.' }
 Write-Host "Restored TTV to $targetRoot. Start-TTV.cmd launches the native desktop app; phone access stays OFF."
+
+Write-Host "Existing files verified: $verifiedFiles"
+Write-Host "Files restored or repaired: $restoredFiles"

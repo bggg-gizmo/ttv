@@ -324,7 +324,17 @@ if ($DownloadOnly) {
 $staging = "$Destination.installing"
 
 if (Test-Path -LiteralPath $staging) {
-    throw "Previous installation staging directory exists: $staging"
+    $stagingItem = Get-Item -LiteralPath $staging -Force
+
+    if (!$stagingItem.PSIsContainer) {
+        throw "Invalid installation staging path: $staging"
+    }
+
+    if ($stagingItem.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw "Unsafe installation staging path: $staging"
+    }
+
+    Write-Host "Resuming previous installation: $staging"
 }
 
 & powershell.exe `
@@ -368,7 +378,31 @@ $receipt = [ordered]@{
 $receipt | ConvertTo-Json |
     Set-Content (Join-Path $staging 'distribution-receipt.json') -Encoding UTF8
 
-Move-Item -LiteralPath $staging -Destination $Destination
+if (Test-Path -LiteralPath $Destination) {
+    throw "Final installation destination already exists: $Destination"
+}
+
+[IO.Directory]::Move($staging, $Destination)
+
+$finalExe = Join-Path $Destination 'app\BGGremlin-TTV.exe'
+$finalReceipt = Join-Path $Destination 'distribution-receipt.json'
+$finalLauncher = Join-Path $Destination 'Start-TTV.cmd'
+
+if (!(Test-FileIntegrity $finalExe $index.executable_bytes $index.executable_sha256)) {
+    throw 'Final installation executable verification failed.'
+}
+
+if (!(Test-Path -LiteralPath $finalReceipt -PathType Leaf)) {
+    throw 'Final installation receipt is missing.'
+}
+
+if (!(Test-Path -LiteralPath $finalLauncher -PathType Leaf)) {
+    throw 'Final installation launcher is missing.'
+}
+
+if (Test-Path -LiteralPath $staging) {
+    throw 'Installation staging directory was not finalized.'
+}
 
 Write-Host "PASS: TTV restored to $Destination" -ForegroundColor Green
 Write-Host "Launch: $(Join-Path $Destination 'Start-TTV.cmd')"

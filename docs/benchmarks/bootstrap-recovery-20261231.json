@@ -1,0 +1,28 @@
+﻿{
+    "verified_utc":  "2026-12-31T08:59:52.2972422Z",
+    "passed":  true,
+    "test_type":  "Synthetic split archive recovery",
+    "replacement_method":  "MoveFileExW",
+    "restore_script_sha256":  "98867a283a7e688fcb27be5011ebc687b2f9d87809df8e82c9ca6cb00cf526d5",
+    "ntfs":  {
+                 "passed":  true,
+                 "existing_files_verified":  2,
+                 "files_repaired":  3,
+                 "repeated_files_verified":  5,
+                 "repeated_files_repaired":  0,
+                 "intact_files_preserved":  true,
+                 "content_integrity_verified":  true
+             },
+    "fat32":  {
+                  "passed":  true,
+                  "existing_files_verified":  1,
+                  "files_repaired":  4,
+                  "repeated_files_verified":  5,
+                  "repeated_files_repaired":  0,
+                  "intact_files_preserved":  true,
+                  "content_integrity_verified":  true
+              },
+    "full_network_bootstrap_verified":  false,
+    "forced_process_termination_verified":  false,
+    "production_installation_modified":  false
+}
