@@ -53,10 +53,17 @@ The original purple-and-black visual identity, carbon-fibre aesthetic and BG Gre
 
 The published production update is available from the [GitHub Releases page](https://github.com/bggg-gizmo/ttv/releases).
 
-> [!IMPORTANT]
-> The current production update requires an existing compatible TTV portable installation. It is not a complete fresh-PC installer or a self-contained distribution of every runtime and model.
->
-> Publication of the incremental update does not constitute acceptance of every development requirement.
+## Production distribution
+
+TTV is available as a complete portable application distribution through the main branch.
+
+New users can install TTV using the [portable bootstrap](portable/Bootstrap-TTV.ps1) without requiring an existing TTV installation.
+
+The portable distribution has passed reconstruction integrity verification and owner-confirmed application launch.
+
+Incremental updates and distribution archives are available from the [GitHub Releases page](https://github.com/bggg-gizmo/ttv/releases).
+
+Additional model weights may be required for individual studios.
 
 ## The TTV studios
 
