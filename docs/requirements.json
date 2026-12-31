@@ -21543,7 +21543,7 @@
         "M74"
       ],
       "dependencies": [],
-      "implementation_status": "IN PROGRESS",
+      "implementation_status": "INTEGRATED; ACQUISITION IN PROGRESS",
       "verification_status": "SOURCE TESTED",
       "source_files": [
         "assets/model_manifests/qwen35-27b.json",
@@ -21555,7 +21555,8 @@
         "tests.test_model_sharding"
       ],
       "evidence": [
-        "Owner confirmed Qwen3.5-27B. Pinned mradermacher i1 IQ3_XXS trial (10734172096 bytes) identified. Aggregate import cap removed, separate physical/available-memory loading checks added. Acquisition NOT started; complete storage path unresolved. Recovery journal 784cfc3025a34fc9b686ef5f7cde58a0 found no prior segmented-input adapter in inspected records."
+        "Owner confirmed Qwen3.5-27B. Pinned mradermacher i1 IQ3_XXS trial (10734172096 bytes) identified. Aggregate import cap removed, separate physical/available-memory loading checks added. Acquisition NOT started; complete storage path unresolved. Recovery journal 784cfc3025a34fc9b686ef5f7cde58a0 found no prior segmented-input adapter in inspected records.",
+        "Owner superseded original fixed model with mradermacher/Qwen3.5-27B-uncensored-heretic-i1-GGUF IQ3_XXS, pinned manifest qwen35-27b-uncensored.json. Original transfer stopped by owner; partial preserved. Independent replacement downloader uses temporary C:, native shards G:, tensor-byte comparison before source deletion. Actual model inference/packaged proof remains pending."
       ],
       "limitations": [
         "Exact variant not established by supplied docs; compatible 27B research retained, 6 GiB importer gate."
@@ -22448,7 +22449,8 @@
       "source_files": [],
       "tests": [],
       "evidence": [
-        "Owner-authorized Harnessman browser source adaptation, scoped TTV broker, portable separate runtime; affected source tests pass. Actual frozen runtime check 61a7d82dbf454cfa99e35cea64053614 pending."
+        "Owner-authorized Harnessman browser source adaptation, scoped TTV broker, portable separate runtime; affected source tests pass. Actual frozen runtime check 61a7d82dbf454cfa99e35cea64053614 pending.",
+        "docs/benchmarks/new-studios-904132b.json: real frozen Coder3B browser navigate/fill/click/read, independent DOM result, Task revocation and active process-tree cancellation. Browser subworkflow only; broader desktop/swarm scope remains open."
       ],
       "limitations": [
         "Actual command passed; browser/desktop tools explicitly remain separate work."
@@ -22728,7 +22730,9 @@
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/benchmarks/new-studios-904132b.json: real frozen Coder3B browser navigate/fill/click/read, independent DOM result, Task revocation and active process-tree cancellation. Browser subworkflow only; broader desktop/swarm scope remains open."
+      ],
       "limitations": [
         "Initial broker source/changed-path tests; broad controls open."
       ],
@@ -22807,7 +22811,8 @@
       "source_files": [],
       "tests": [],
       "evidence": [
-        "Owner-authorized Harnessman browser source adaptation, scoped TTV broker, portable separate runtime; affected source tests pass. Actual frozen runtime check 61a7d82dbf454cfa99e35cea64053614 pending."
+        "Owner-authorized Harnessman browser source adaptation, scoped TTV broker, portable separate runtime; affected source tests pass. Actual frozen runtime check 61a7d82dbf454cfa99e35cea64053614 pending.",
+        "docs/benchmarks/new-studios-904132b.json: real frozen Coder3B browser navigate/fill/click/read, independent DOM result, Task revocation and active process-tree cancellation. Browser subworkflow only; broader desktop/swarm scope remains open."
       ],
       "limitations": [
         "Owner reuse permission recorded; no Harnessman code copied as of audit."
@@ -22964,7 +22969,9 @@
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/benchmarks/new-studios-904132b.json: real frozen Coder3B browser navigate/fill/click/read, independent DOM result, Task revocation and active process-tree cancellation. Browser subworkflow only; broader desktop/swarm scope remains open."
+      ],
       "limitations": [
         "108.8s Coder 3B command is one bounded proof, not full Codex parity."
       ],

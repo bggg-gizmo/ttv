@@ -1,0 +1,72 @@
+{
+  "ok": true,
+  "frozen": true,
+  "checks": [
+    "All 18 native tabs loaded; phone off and browser grants off",
+    "Reused prior actual frozen temporal inference; distinct generated frames and independently decoded managed MP4; metadata sidecar off",
+    "Actual frozen Coder selected browser navigation/fill/click/read; DOM result checked independently; Task grant revoked and owned browser closed",
+    "Revocation during an active actual browser action stopped its owned Windows job/process tree"
+  ],
+  "quality_acceptance_claimed": false,
+  "prior_evidence_reused": [
+    "coding-delivery-eda6cb5",
+    "training-lifecycle-908eb22"
+  ],
+  "tabs": [
+    "Voiceover Studio",
+    "Voice Cloning",
+    "Character Actor Studio",
+    "Image Studio",
+    "Image to Image",
+    "Avatar Studio",
+    "Text to Video",
+    "Meme Maker",
+    "GIF Maker",
+    "Unremembering",
+    "GGUF Chat",
+    "Personas",
+    "Agent Studio",
+    "Model Training",
+    "Print Studio",
+    "Models",
+    "Outputs",
+    "Phone Access"
+  ],
+  "reused_frozen_video_evidence": {
+    "source_commit": "32e61af",
+    "report": "new-studios-32e61af/native/new-studios-verification.json",
+    "reason": "Temporal code and runtime unchanged; browser installer/verification changed only"
+  },
+  "video": {
+    "output": "TTV-temporal-f69991b4e84e.mp4",
+    "frames": 8,
+    "seconds": 2.0,
+    "fps": 4.0,
+    "width": 256,
+    "height": 256,
+    "distinct_decoded_frames": 8,
+    "prompt": "A small red sailboat rocking gently on a calm lake, soft sunset light, steady camera, natural subtle motion",
+    "offline": true,
+    "managed_output": true
+  },
+  "browser": {
+    "model": "coder-3b",
+    "actual_model_selected_tools": [
+      "mcp__harnessman_browser__click",
+      "mcp__harnessman_browser__fill",
+      "mcp__harnessman_browser__navigate",
+      "mcp__harnessman_browser__read"
+    ],
+    "page_result_independently_checked": true,
+    "task_status": "answered",
+    "grants_revoked": true,
+    "personal_profile_used": false
+  },
+  "source_commit": "904132b",
+  "exe_bytes": 86913555,
+  "exe_sha256": "5b6c76182759f70f2a8f14fc9cc037d9a9485ffd3ade1d55bfb2e910e7dac806",
+  "build_journal": "79ecaef1250e45db84c3238156d1d685",
+  "verification_journal": "95dc3aa7ca484849a53a3e2a316c6b8d",
+  "canonical_usb_delivered": true,
+  "release": false
+}

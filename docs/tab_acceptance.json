@@ -2633,5 +2633,39 @@
     "genuine_training": "reported successful local CPU check, exact receipts and native final packaging pending",
     "note": "Consult HANDS_ON_ACCEPTANCE_EVIDENCE.md and OWNER_ADDITIVE_CHECKLIST.md for newer item-level evidence and explicit roadmap boundaries. Do not infer any overall acceptance from one individual image, local training check or source test."
   },
-  "image_to_image_owner_decision": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
+  "image_to_image_owner_decision": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding.",
+  "native_runtime_tabs": [
+    "Voiceover Studio",
+    "Voice Cloning",
+    "Character Actor Studio",
+    "Image Studio",
+    "Image to Image",
+    "Avatar Studio",
+    "Text to Video",
+    "Meme Maker",
+    "GIF Maker",
+    "Unremembering",
+    "GGUF Chat",
+    "Personas",
+    "Agent Studio",
+    "Model Training",
+    "Print Studio",
+    "Models",
+    "Outputs",
+    "Phone Access"
+  ],
+  "native_runtime_tab_count": 18,
+  "text_to_video_initial_gate": {
+    "owner_accepted": true,
+    "status": "OWNER ACCEPTED FOR NOW",
+    "owner_statement": "no close it as accepted for now. do rest of work",
+    "evidence": "docs/benchmarks/new-studios-904132b.json",
+    "scope": "Initial short CPU temporal-video workflow only; broader requirements remain, no expansion roadmap authorization inferred"
+  },
+  "latest_development_delivery": {
+    "source_commit": "904132b",
+    "exe_sha256": "5b6c76182759f70f2a8f14fc9cc037d9a9485ffd3ade1d55bfb2e910e7dac806",
+    "verified": true,
+    "final_release": false
+  }
 }

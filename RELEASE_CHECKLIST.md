@@ -1,5 +1,9 @@
 # TTV release checklist (living acceptance record)
 
+- [x] Initial Text to Video gate: owner explicitly accepted for now after inspecting the actual MP4. Preserve this decision; no further render. Broader requirements remain tracked.
+
+Verified USB build 904132b includes actual model-selected managed browser tools, revocation and process-tree cancellation; frozen eighteen-tab startup passed. Prior actual coding and native training evidence is reused where unchanged. Full publication remains awaiting the owner’s explicit approval, even at 11 PM PST.
+
 - [x] Initial Image to Image owner acceptance: focused full-body head refinement and studio accepted; remaining expansion explicitly authorized post-release. Current code delivery remains required.
 
 Owner expressly selected: "Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding.
