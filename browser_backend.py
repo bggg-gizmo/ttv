@@ -16,6 +16,13 @@ def install(progress=lambda *_:None,cancelled=lambda:False):
         if ready():return root
         if shutil.disk_usage(root).free<3*1024**3:raise OSError('Keep space for the isolated browser plus a 2 GiB output reserve')
         env=_environment();env['PLAYWRIGHT_BROWSERS_PATH']=str(root/'chromium');env['UV_NO_CACHE']='1'
+        # proper-lockfile assumes millisecond/one-second mtimes. FAT32 rounds
+        # to two seconds, otherwise a legitimate heartbeat appears compromised.
+        # Preserve the same directory lock and stale timeout; align only its
+        # timestamp object and filesystem write, rather than disabling locking.
+        preload=root/'fat32-lock-clock.cjs'
+        preload.write_text("const fs = require('fs');\nconst original = fs.utimes;\nfs.utimes = function(path, atime, mtime, callback) {\n  if (String(path).endsWith('__dirlock') && mtime instanceof Date) {\n    mtime.setTime(Math.floor(mtime.getTime() / 2000) * 2000);\n  }\n  return original.call(fs, path, atime, mtime, callback);\n};\n",encoding='utf-8')
+        env['NODE_OPTIONS']='--require "'+preload.as_posix()+'"'
         if not (root/'site-packages'/('playwright-'+VERSION+'.dist-info')).is_dir():
             _run([str(_uv(progress,cancelled)),'pip','install','--python',str(image_python()),'--target',str(root/'site-packages'),'--no-cache','playwright=='+VERSION],progress,cancelled,env,timeout=1800)
         bootstrap=root/'install-browser.py';bootstrap.write_text("import sys\nfrom pathlib import Path\nsys.path.insert(0,str(Path(__file__).resolve().parent/'site-packages'))\nfrom playwright.__main__ import main\nmain()\n",encoding='utf-8')

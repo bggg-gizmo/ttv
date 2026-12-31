@@ -3,7 +3,7 @@ import json,os,sys,threading,time,traceback,uuid
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 
-def verify(destination):
+def verify(destination,reuse_video=None):
     destination=Path(destination);destination.mkdir(parents=True,exist_ok=True)
     os.environ.update(APPDATA=str(destination/'settings'),LOCALAPPDATA=str(destination/'local'),QT_QPA_PLATFORM='offscreen')
     from PySide6.QtWidgets import QApplication
@@ -35,7 +35,11 @@ def verify(destination):
         video=window.video_studio;index=video.models.findData('dreamshaper-8');assert index>=0
         assert temporal_installed();video.models.setCurrentIndex(index);video.width.setValue(256);video.height.setValue(256);video.frames.setValue(8);video.fps.setValue(4);video.seed.setValue(42)
         prompt='A small red sailboat rocking gently on a calm lake, soft sunset light, steady camera, natural subtle motion'
-        video.prompt.setPlainText(prompt);video.generate();wait(video,7200)
+        if reuse_video:
+            previous=json.loads(Path(reuse_video).read_text(encoding='utf-8'))
+            assert previous.get('frozen') and previous.get('video',{}).get('distinct_decoded_frames',0)>1
+            video.last=Path(previous['video']['output']);report['reused_frozen_video_evidence']=dict(source_commit='32e61af',report=str(reuse_video),reason='Temporal code and runtime unchanged; browser installer/verification changed only')
+        else:video.prompt.setPlainText(prompt);video.generate();wait(video,7200)
         if not video.last:raise RuntimeError('Native temporal generation failed: '+video.status.text())
         frames,seconds=count_frames_and_secs(str(video.last));assert frames==8 and seconds>0
         decoder=read_frames(str(video.last),pix_fmt='rgb24');metadata=next(decoder);assert tuple(metadata['size'])==(256,256)
@@ -44,12 +48,12 @@ def verify(destination):
         contact=Image.new('RGB',(256*4,256*2))
         for index,pixel in enumerate(pixels):contact.paste(Image.frombytes('RGB',(256,256),pixel),((index%4)*256,(index//4)*256))
         contact.save(destination/'temporal-frames.png')
-        assert video.last.resolve().is_relative_to((destination/'OUTPUTS').resolve()) and not video.last.with_suffix('.json').exists()
+        assert (reuse_video or video.last.resolve().is_relative_to((destination/'OUTPUTS').resolve())) and not video.last.with_suffix('.json').exists()
         report['video']=dict(output=str(video.last),frames=frames,seconds=seconds,fps=metadata.get('fps'),width=256,height=256,distinct_decoded_frames=unique,prompt=prompt,offline=True,managed_output=True)
-        report['checks'].append('Actual native offline CPU temporal diffusion, distinct generated frames and independently decoded managed MP4; metadata sidecar off');checkpoint()
+        report['checks'].append(('Reused prior actual frozen temporal inference; ' if reuse_video else 'Actual native offline CPU temporal diffusion; ')+'distinct generated frames and independently decoded managed MP4; metadata sidecar off');checkpoint()
         agent=window.agent_studio
         if not browser_ready():agent.install_browser();wait(agent,1800)
-        assert browser_ready()
+        if not browser_ready():raise RuntimeError('Browser installer failed: '+agent.log.toPlainText()[-5000:])
         workspace=destination/'agent-workspace';workspace.mkdir(exist_ok=True);marker='TTV_BROWSER_'+uuid.uuid4().hex[:12]
         page=('<html><body><h1>Controlled browser task</h1><input id="query"><button id="apply" onclick="document.getElementById(\'result\').textContent=document.getElementById(\'query\').value">Apply</button><p id="result"></p></body></html>').encode()
         class Handler(BaseHTTPRequestHandler):

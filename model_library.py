@@ -173,3 +173,96 @@ def embeddings():
         except (OSError,ValueError,KeyError):token="<"+path.stem+">"
         result.append(dict(file=str(path),token=token))
     return result
+
+
+def verify_gguf_shards(source,first,progress=lambda *_:None):
+    """Compare metadata, tensor identities and every tensor byte after native split.
+
+    This is a verifier only. The existing official executable creates all shards.
+    Native ggml_row_size provides exact sizes for the installed runtime's types.
+    """
+    import ctypes,hashlib,math,os,struct
+    from gguf_resources import model_files
+    from studio_models import llama_server,digest
+    runtime=llama_server().parent
+    directory=os.add_dll_directory(str(runtime)) if os.name=='nt' else None
+    try:
+        native=ctypes.CDLL(str(runtime/('ggml-base.dll' if os.name=='nt' else 'libggml-base.so')))
+        row_size=native.ggml_row_size;row_size.argtypes=[ctypes.c_int,ctypes.c_int64];row_size.restype=ctypes.c_size_t
+        def index(path):
+            with Path(path).open('rb') as stream:
+                def read(size):
+                    data=stream.read(size)
+                    if len(data)!=size:raise ValueError('Truncated GGUF metadata: '+Path(path).name)
+                    return data
+                def integer(fmt):return struct.unpack(fmt,read(struct.calcsize(fmt)))[0]
+                def string():
+                    count=integer('<Q')
+                    if count>64*1024**2:raise ValueError('Oversized GGUF metadata string')
+                    return read(count).decode('utf-8')
+                formats={0:'<B',1:'<b',2:'<H',3:'<h',4:'<I',5:'<i',6:'<f',7:'<?',10:'<Q',11:'<q',12:'<d'}
+                def value(kind,depth=0):
+                    if depth>4:raise ValueError('GGUF metadata nesting exceeds limit')
+                    if kind in formats:return integer(formats[kind])
+                    if kind==8:return string()
+                    if kind==9:
+                        element=integer('<I');count=integer('<Q')
+                        if count>10000000:raise ValueError('Oversized GGUF array')
+                        if element in formats:read(count*struct.calcsize(formats[element]))
+                        else:
+                            for _ in range(count):value(element,depth+1)
+                        return None
+                    raise ValueError('Unsupported GGUF metadata type')
+                magic,version,tensors,keys=struct.unpack('<4sIQQ',read(24))
+                if magic!=b'GGUF' or version not in (2,3) or tensors>1000000 or keys>1000000:raise ValueError('Invalid GGUF header')
+                metadata={};captured={}
+                for _ in range(keys):
+                    start=stream.tell();key=string();kind=integer('<I');item=value(kind);end=stream.tell()
+                    if not key.startswith('split.'):
+                        stream.seek(start);metadata[key]=hashlib.sha256(read(end-start)).hexdigest()
+                    if key in ('general.alignment','general.architecture','tokenizer.chat_template','split.no','split.count','split.tensors.count'):captured[key]=item
+                entries={}
+                for _ in range(tensors):
+                    name=string();dimensions=integer('<I')
+                    if not 1<=dimensions<=4:raise ValueError('Invalid GGUF tensor rank')
+                    shape=tuple(integer('<Q') for _ in range(dimensions));kind=integer('<I');offset=integer('<Q')
+                    if name in entries or not all(shape):raise ValueError('Duplicate or empty GGUF tensor')
+                    # ggml represents tensors with four axes; its official splitter
+                    # may serialize trailing unit axes omitted in the source header.
+                    size=int(row_size(kind,shape[0]))*math.prod(shape[1:]);entries[name]=dict(shape=shape+(1,)*(4-len(shape)),type=kind,relative=offset,size=size)
+                alignment=int(captured.get('general.alignment',32));data_start=(stream.tell()+alignment-1)//alignment*alignment
+                length=Path(path).stat().st_size
+                for item in entries.values():
+                    item['offset']=data_start+item.pop('relative')
+                    if item['offset']+item['size']>length:raise ValueError('GGUF tensor extends beyond its file')
+                return metadata,captured,entries
+        source_meta,source_values,expected=index(source);paths=model_files(first);found={};shards=[]
+        for number,path in enumerate(paths):
+            metadata,values,entries=index(path)
+            # The official splitter keeps the complete model metadata in shard
+            # zero; subsequent shards may contain split metadata only.
+            if (number==0 and metadata!=source_meta) or any(source_meta.get(key)!=value for key,value in metadata.items()):raise ValueError('Native shard metadata differs from source')
+            if len(paths)>1 and (values.get('split.no')!=number or values.get('split.count')!=len(paths) or values.get('split.tensors.count')!=len(expected)):raise ValueError('Native shard ordering/count metadata mismatch')
+            for name,item in entries.items():
+                if name in found:raise ValueError('Duplicate tensor across shards')
+                original=expected.get(name)
+                if not original or any(item[key]!=original[key] for key in ('shape','type','size')):raise ValueError('Native shard tensor shape/type mismatch: '+name+' source='+str(original)+' shard='+str(item))
+                found[name]=(path,item)
+            shards.append(dict(file=path.name,bytes=path.stat().st_size))
+        if set(found)!=set(expected):raise ValueError('Native shard tensor set is incomplete')
+        progress(0.,'Comparing every tensor byte with the verified original source')
+        with Path(source).open('rb') as original:
+            for number,(name,item) in enumerate(expected.items(),1):
+                path,target=found[name];left=item['size'];original.seek(item['offset']);a=hashlib.sha256();b=hashlib.sha256()
+                with path.open('rb') as shard:
+                    shard.seek(target['offset'])
+                    while left:
+                        count=min(left,4*1024**2);x=original.read(count);y=shard.read(count)
+                        if len(x)!=count or len(y)!=count:raise ValueError('Truncated GGUF tensor payload')
+                        a.update(x);b.update(y);left-=count
+                if a.digest()!=b.digest():raise ValueError('Tensor payload integrity mismatch: '+name)
+                if number%100==0:progress(number/len(expected),f'Verified {number} of {len(expected)} tensors')
+        for item,path in zip(shards,paths):item['sha256']=digest(path)
+        return dict(ok=True,architecture=source_values.get('general.architecture'),chat_template_preserved=bool(source_values.get('tokenizer.chat_template')),tensor_count=len(expected),all_tensor_payloads_identical=True,shards=shards,native_splitter_preserved=True)
+    finally:
+        if directory:directory.close()

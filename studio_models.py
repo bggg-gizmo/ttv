@@ -62,6 +62,10 @@ from video_backend import manifest as temporal_manifest
 _temporal=temporal_manifest()
 MODELS[_temporal['id']]=dict(name=_temporal['name'],kind='video',family='animatediff',gib=_temporal['size']/GIB,
     repo=_temporal['repo'],revision=_temporal['revision'],file=_temporal['file'],license=_temporal['license'])
+_qwen=json.loads((Path(getattr(__import__('sys'),'_MEIPASS',Path(__file__).resolve().parent))/'assets/model_manifests/qwen35-27b.json').read_text(encoding='utf-8'))
+MODELS[_qwen['id']]=dict(name=_qwen['name'],kind='chat',family='gguf',gib=_qwen['size']/GIB,
+    repo=_qwen['repo'],revision=_qwen['revision'],file=_qwen['file'],license=_qwen['license'],
+    capabilities=['code','chat'],priority=10,hardware_status=_qwen['hardware_status'])
 
 LLAMA_TAG = "b13595"
 LLAMA_SHA = "0694c67b00dde53f8db856474cae4b45ae7619bb25dbec16a10dabc540c98a7f"

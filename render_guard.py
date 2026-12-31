@@ -25,7 +25,7 @@ def inference_slot(cancelled=lambda:False,progress=None):
             finally:_local.depth-=1
             return
         from ttv_core import settings_file
-        path=settings_file().parent/"inference.lock"
+        path=Path(os.environ['TTV_INFERENCE_LOCK']) if os.environ.get('TTV_INFERENCE_LOCK') else settings_file().parent/"inference.lock"
         path.parent.mkdir(parents=True,exist_ok=True)
         handle=path.open("a+b")
         if handle.tell()==0:handle.write(b"0");handle.flush()
