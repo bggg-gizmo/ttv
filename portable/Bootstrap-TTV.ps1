@@ -172,11 +172,33 @@ foreach ($component in $index.components) {
             continue
         }
 
-        $sharedPart = Join-Path $Cache $part.name
+        $candidates = @(
+            (Join-Path $Cache $part.name)
+        )
 
-        if (Test-FileIntegrity $sharedPart $part.bytes $part.sha256) {
-            Move-Item -LiteralPath $sharedPart -Destination $path
-            Write-Host "PASS: Reused existing archive $($part.name)"
+        $candidates += @(
+            Get-ChildItem -LiteralPath $Cache -Directory |
+                Where-Object {
+                    $_.FullName -ne $work -and
+                    $_.Name -match '^[0-9a-f]{40}$'
+                } |
+                ForEach-Object {
+                    Join-Path $_.FullName $part.name
+                }
+        )
+
+        $reused = $false
+
+        foreach ($candidate in $candidates) {
+            if (Test-FileIntegrity $candidate $part.bytes $part.sha256) {
+                Move-Item -LiteralPath $candidate -Destination $path -Force
+                Write-Host "PASS: Reused existing archive $($part.name)"
+                $reused = $true
+                break
+            }
+        }
+
+        if ($reused) {
             continue
         }
 
@@ -241,12 +263,32 @@ foreach ($component in $index.components) {
 $exe = Join-Path $work 'BGGremlin-TTV.exe'
 
 if (!(Test-FileIntegrity $exe $index.executable_bytes $index.executable_sha256)) {
-    Get-MainFile `
-        -RepositoryPath $index.executable_path `
-        -OutputPath "$exe.partial"
+    $verifiedDownload = $false
 
-    if (!(Test-FileIntegrity "$exe.partial" $index.executable_bytes $index.executable_sha256)) {
-        throw 'Executable integrity verification failed.'
+    for ($attempt = 1; $attempt -le 5; $attempt++) {
+        try {
+            Get-MainFile `
+                -RepositoryPath $index.executable_path `
+                -OutputPath "$exe.partial"
+
+            if (Test-FileIntegrity "$exe.partial" $index.executable_bytes $index.executable_sha256) {
+                $verifiedDownload = $true
+                break
+            }
+
+            Write-Warning "Executable download failed integrity verification on attempt $attempt."
+        }
+        catch {
+            Write-Warning "Executable download attempt $attempt failed: $($_.Exception.Message)"
+        }
+
+        if ($attempt -lt 5) {
+            Start-Sleep -Seconds (10 * $attempt)
+        }
+    }
+
+    if (!$verifiedDownload) {
+        throw 'Executable integrity verification failed after five attempts.'
     }
 
     Move-Item -LiteralPath "$exe.partial" -Destination $exe -Force
@@ -330,4 +372,3 @@ Move-Item -LiteralPath $staging -Destination $Destination
 
 Write-Host "PASS: TTV restored to $Destination" -ForegroundColor Green
 Write-Host "Launch: $(Join-Path $Destination 'Start-TTV.cmd')"
-
