@@ -4,14 +4,14 @@
 
 # TTV — Development Roadmap
 
-![Build](https://img.shields.io/badge/VERIFIED%20BUILD-904132b-663399?style=for-the-badge)
+![Build](https://img.shields.io/badge/PUBLISHED%20BUILD-727a055-663399?style=for-the-badge)
 ![Studios](https://img.shields.io/badge/NATIVE%20STUDIOS-18-45236B?style=for-the-badge)
 ![Requirements](https://img.shields.io/badge/TRACKED%20REQUIREMENTS-1153-301846?style=for-the-badge)
 ![Branch](https://img.shields.io/badge/BRANCH-MAIN-15101F?style=for-the-badge)
 
 [README](README.md) •
 [Releases](https://github.com/bggg-gizmo/ttv/releases) •
-[Development Checkpoint](docs/DEVELOPMENT_CHECKPOINT.md)
+[Verification](docs/development/VERIFICATION.md)
 
 </div>
 
@@ -21,7 +21,7 @@
 
 **December 30, 2026**
 
-The incremental production update was published using verified executable build `904132b`.
+Published executable: `727a055`. Reference USB executable: `904132b`. Current source organization is newer than both; neither binary has been replaced by this migration.
 
 The repository has been consolidated into `main`, preserving the original development history.
 
@@ -51,6 +51,11 @@ The complete standalone portable distribution and outstanding full-scope accepta
 Completed milestones do not imply that every related expansion requirement has been accepted.
 
 ## Distribution completion
+
+Recorded reconstruction and NTFS/FAT32 recovery are preserved in the
+[verification index](docs/development/VERIFICATION.md). The remaining items below
+retain their original scope and flags; those bounded receipts do not establish
+fresh-PC, empty-cache or universal model completeness.
 
 - [ ] Confirm full portable archive preparation.
 - [ ] Validate every archive segment and integrity manifest.
@@ -196,25 +201,9 @@ No requirement is removed, independently deferred or declared complete merely be
 
 ## Authoritative documents
 
-- [Original specifications](GOAL.md)
-- [Development rules](AGENTS.md)
-- [Release checklist](RELEASE_CHECKLIST.md)
-- [Requirement registry](docs/requirements.json)
-- [Tab acceptance registry](docs/tab_acceptance.json)
-- [Full-spectrum requirements](docs/FULL_SPECTRUM_REQUIREMENTS.md)
-- [Authority and full-scope index](docs/AUTHORITY_AND_FULL_SCOPE_INDEX.md)
-- [Owner requirements and rules](docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md)
-- [Owner priority directive](docs/OWNER_PRIORITY_DIRECTIVE_2026-12-30.md)
-- [Hardware and portability](docs/HARDWARE_MINIMUM_AND_PORTABILITY.md)
-- [Development checkpoint](docs/DEVELOPMENT_CHECKPOINT.md)
-- [Delivery plan](docs/DELIVERY_PLAN.md)
+- [Current requirements and traceability](docs/requirements/README.md).
+- [Release checklist](RELEASE_CHECKLIST.md).
+- [Verification and limitations](docs/development/VERIFICATION.md).
+- [Original roadmap snapshot](docs/history/root/ROADMAP.md).
 
----
-
-<div align="center">
-
-**BG Gremlin Group — TTV**
-
-Development continues. Original scope preserved.
-
-</div>
+All original and additive requirements remain active except explicit owner-authorized scope decisions. This roadmap does not mark unverified work complete.

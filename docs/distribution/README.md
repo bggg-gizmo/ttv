@@ -1,0 +1,25 @@
+# Installation and distribution
+
+The canonical public source branch is `main`. Use the documented
+[portable bootstrap](../../portable/Bootstrap-TTV.ps1) and
+[restore script](../../portable/Restore-TTV.ps1), starting from
+[portable instructions](../../portable/READ-ME.txt). Existing portable installations
+can launch through `Start-TTV.cmd`. See the [README](../../README.md#getting-started)
+for commands and user setup.
+
+[distribution.json](../../portable/distribution/distribution.json) is the public
+artifact index. It identifies published executable **727a055**, runtime build
+**904132b**, exact executable size/hash and component manifests. The reference USB
+executable **904132b** is a different verified artifact. Current source commits
+must not be presented as if either executable had been rebuilt from them.
+
+Archive acquisition, verified cache reuse, resumable extraction and FAT32 recovery
+remain the existing implementation. No archives, caches, runtimes, model weights or
+release binaries are copied or replaced by the source organization round. Large
+files remain in their established distribution mechanism, not newly added to Git.
+
+Recorded reconstruction and NTFS/FAT32 recovery receipts are in
+[benchmarks](../benchmarks/). A fully unattended installation from an empty cache
+remains unverified. Individual studios may need additional compatible model weights.
+Physical Android pairing and full remote connectivity remain separate acceptance
+checks. Phone listeners are optional and explicitly enabled by the user.

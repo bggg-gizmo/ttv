@@ -3,5 +3,11 @@ assets/model_notices/*.txt -text
 *.py text eol=lf
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
-docs/history/** -text
-docs/requirements/*.json -text
+# Immutable originals retain their exact Windows bytes and historical whitespace.
+# Their integrity ledger checks preservation; new source/docs keep normal checks.
+docs/history/** -text whitespace=cr-at-eol
+docs/history/directives/** -whitespace
+docs/history/development/** -whitespace
+docs/history/distribution/** -whitespace
+docs/history/root/** -whitespace
+docs/requirements/*.json -text whitespace=cr-at-eol

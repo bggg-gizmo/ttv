@@ -1,0 +1,52 @@
+December 30 documentation reconciliation (owner approval required). Complete original scope remains binding; hardware floor Intel Core i5-1035G1 (4c/8t), 16 GB RAM, Intel UHD integrated graphics, Windows 10/11 x64, CPU-first, offline-first, complete FAT32 portable USB. No independent deletion, narrowing, acceptance or roadmap transfer. See AGENTS.md, docs/HARDWARE_MINIMUM_AND_PORTABILITY.md, docs/RELEASE_SCOPE_AND_OWNER_AUTHORITY.md, docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md, docs/AUTHORITY_AND_FULL_SCOPE_INDEX.md and docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md. The following original text remains preserved; older “current” build/worker states are historical subject to latest matched receipts.
+Current USB is a development delivery, not final release. Minimum hardware and portable FAT32 contract are binding; exact EXE/source/asset and peer-restore checks require current matched receipts. Existing installer/preservation instructions retained. No mandatory onboard copy/cloud/GPU; optional profiles explicitly authorized by user.
+
+----- ORIGINAL RETAINED DOCUMENT -----
+
+TTV - TEXT TO VARIOUS - CPU / USB EDITION
+
+1. Double-click Start-TTV.cmd. Keep the app folder with the launcher.
+   If you prefer a local installation, run Install-TTV.ps1. The matching
+   Uninstall-TTV.ps1 removes the application and preserves data/ and OUTPUTS/
+   unless you explicitly pass -RemoveUserData.
+2. Choose a native desktop tab, or use the Choose a tool menu. The phone server
+   stays OFF until you explicitly enable it. Desktop tools work offline directly.
+3. Use Models to inspect installed models or import compatible local models.
+4. Use Image Studio (batches 1-6), Image to Image, GGUF Chat, Personas, Meme Maker,
+   GIF Maker, Voice Cloning, Voiceover, Avatar, Character Actor or Print Studio.
+5. Use Setup-Phone.cmd to set up private phone access. Pair PC and phone with
+   your own Tailscale account, then explicitly enable access in Phone Access.
+   The link works while TTV is running on the host PC, including from the USB.
+   Actual mobile-data access still needs your pairing and connection test.
+
+Python, the CPU voice backends, FFmpeg and the browser backend are included.
+Image, avatar and GGUF runtimes/models are under app/engines. CUDA is not needed.
+The reference PC has an i5-1035G1 and 16 GB RAM with integrated graphics.
+Start images at 256 or 384 pixels with LCM/Hyper; higher resolution takes longer.
+Only one memory-heavy render runs at a time. CPU neural avatars are slow; the
+still-image MP4 mode works for long narration without neural animation.
+
+The app resolves its USB drive letter at launch. It stores temporary files,
+settings, references and uploads under data/<local-profile>.
+Finished exports default to OUTPUTS beside this file, with IMAGE_OUT, VOICE_OUT,
+VIDEO_OUT, PRINT_OUT, MEME_OUT, GIF_OUT and CHAT_OUT subfolders. The Outputs tab
+shows the actual location and offers Choose folder / Open folder controls.
+Do not unplug the USB during operation. Close TTV before safely ejecting it.
+
+Peers receive a clean application and create their own profile and pairing.
+To distribute a copy, use the published release archives, which omit data/,
+verification/ and _build/. Those folders can contain personal data or test logs.
+The release has no account, network address, password, certificate, voice sample
+or conversation for the original owner baked into it.
+
+There is no Perchance or Imgflip dependency. Installed local models work offline.
+Model cards and licenses accompany their weights. Local models can be slow on
+this reference CPU; progress, logs and cancellation remain visible.
+Model behavior varies; imported models must match the indicated pipeline family.
+Built with Llama. Dolphin's Llama 3.2 base license and notice are included in
+app/engines/model-cards/dolphin-3b. Each model retains its publisher's terms.
+The bundled 7B coding model uses llama.cpp shards to fit FAT32 USB drives.
+
+Source: https://github.com/bggg-gizmo/ttv
+See verification reports for what was actually tested. A test at localhost
+does not prove that a phone has been paired or connected over mobile data.

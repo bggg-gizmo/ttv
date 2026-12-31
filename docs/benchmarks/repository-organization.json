@@ -1,0 +1,122 @@
+{
+  "format": 1,
+  "scope": "Repository organization; source verification only",
+  "source_package_commits": [
+    "e41261c",
+    "81f8cfe"
+  ],
+  "regressions": {
+    "unique_test_modules": 68,
+    "unique_tests": 384,
+    "passed": 381,
+    "skipped": [
+      {
+        "test": "tests.test_image_panel_looks.LookSelectorTests.test_turbo_uses_a_low_guidance_and_a_lora",
+        "reason": "LCM-LoRA is not installed on this machine"
+      },
+      {
+        "test": "tests.test_native_shard_integrity.NativeShardIntegrityTests.test_real_official_split_preserves_payload_and_corruption_is_rejected",
+        "reason": "Explicit installed CPU runtime required"
+      },
+      {
+        "test": "tests.test_print_studio.GeometryTests.test_depth_relief_is_a_closed_solid_at_the_requested_width",
+        "reason": "Depth Anything V2 ONNX model is not installed"
+      }
+    ],
+    "failures": 0,
+    "errors": 0,
+    "method": "One test module per isolated process; two affected modules rechecked after dependency/fixture corrections; nine new source-layout tests included",
+    "initial_combined_run": "Native access violation before final summary; not counted as a passing run"
+  },
+  "source_desktop": {
+    "ok": true,
+    "frozen": false,
+    "native_tabs": [
+      "Voiceover Studio",
+      "Voice Cloning",
+      "Character Actor Studio",
+      "Image Studio",
+      "Image to Image",
+      "Avatar Studio",
+      "Text to Video",
+      "Meme Maker",
+      "GIF Maker",
+      "Unremembering",
+      "GGUF Chat",
+      "Personas",
+      "Agent Studio",
+      "Model Training",
+      "Print Studio",
+      "Models",
+      "Outputs",
+      "Phone Access"
+    ],
+    "phone_access_off": true,
+    "sidebar_and_installed_lora_discovery_passed": true,
+    "inference_repeated": false
+  },
+  "preservation": {
+    "SPONSOR.md_unchanged": true,
+    ".github/FUNDING.yml_unchanged": true,
+    "sponsor_target_official": true,
+    "all_18_studio_descriptions_unchanged": true,
+    "owner_sponsorship_section_unchanged": true,
+    "relocated_module_definitions_preserved": 101,
+    "acquisition_function_bodies_unchanged": true,
+    "docs/requirements.json_byte_identical": true,
+    "docs/tab_acceptance.json_byte_identical": true,
+    "all_preexisting_docs_and_receipts_byte_identical": 81,
+    "no_new_binary_files": true
+  },
+  "packaging": {
+    "new_executable_built": false,
+    "new_frozen_verification": false,
+    "runtime_reuse_module_paths_checked": true,
+    "isolated_worker_startup_tests_passed": true,
+    "powershell_script_parsers_passed": true
+  },
+  "storage": {
+    "reserve_bytes_per_drive": 2147483648,
+    "projected_source_only_peak_bytes": 268435456,
+    "initial_free_bytes": {
+      "system": 7699759104,
+      "portable": 4594565120
+    },
+    "free_bytes_at_integrity_check": {
+      "system": 7774277632,
+      "portable": 4594565120
+    },
+    "portable_writes_performed": false,
+    "runtime_model_archive_copies_created": false
+  },
+  "preserved_usb_executable": {
+    "executable_bytes": 86913555,
+    "sha256": "5b6c76182759f70f2a8f14fc9cc037d9a9485ffd3ade1d55bfb2e910e7dac806",
+    "matches_existing_manifest": true
+  },
+  "limitations": [
+    "No replacement frozen executable: published 727a055 and reference USB 904132b preserved.",
+    "Initial monolithic regression process crashed; isolated module results recorded above.",
+    "Three dependency/runtime-dependent tests skipped; unchanged inference/training evidence reused with its original build identities.",
+    "Empty-cache unattended installation and physical Android/remote pairing remain separate outstanding acceptance checks."
+  ],
+  "source_layout_verification": {
+    "ok": true,
+    "frozen": false,
+    "checks": {
+      "syntax_files": 215,
+      "package_imports": 110,
+      "pyz_module_names_and_package_flags": 110,
+      "worker_entry_files": 5,
+      "asset_and_model_manifest_resolution": true,
+      "unchanged_originals": 43,
+      "requirement_records": 1153,
+      "original_reference_resolution": true,
+      "operational_document_pages": 15,
+      "published_executable_sha256": "1ada6676b4556e271c5146f4ea08da77a209cfbbf1459949d37176d9eab6641b",
+      "published_executable_build": "727a055",
+      "reference_usb_build": "904132b"
+    },
+    "failures": []
+  }
+}

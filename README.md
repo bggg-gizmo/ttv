@@ -24,7 +24,7 @@
 &nbsp; • &nbsp;
 [**Source Code**](https://github.com/bggg-gizmo/ttv/tree/main)
 &nbsp; • &nbsp;
-[**Development Evidence**](docs/DEVELOPMENT_CHECKPOINT.md)
+[**Development Evidence**](docs/development/VERIFICATION.md)
 &nbsp; • &nbsp;
 [**Sponsor TTV**](SPONSOR.md)
 
@@ -36,11 +36,9 @@
 
 ## What is TTV?
 
-TTV began as Text to Voice, a branded Windows narration studio powered by Kokoro and Piper. It has evolved into Text to Various: an integrated desktop environment for local artificial intelligence, creative media, voice synthesis, image processing, coding, model training and agent-assisted workflows.
+TTV (Text to Various) is an integrated desktop environment for local artificial intelligence, creative media, voice synthesis, image processing, coding, model training and agent-assisted workflows.
 
 TTV prioritizes local processing, CPU compatibility, user-controlled model selection, portable storage and independence from mandatory cloud inference services.
-
-The original purple-and-black visual identity, carbon-fibre aesthetic and BG Gremlin Group branding remain part of the application.
 
 ### Core architecture
 
@@ -118,7 +116,7 @@ A fully unattended installation from an empty download cache remains a separate 
 
 The table describes the application workspaces and their intended capabilities. Individual features have different implementation and verification states.
 
-See the [roadmap](ROADMAP.md), [release checklist](RELEASE_CHECKLIST.md) and [development checkpoint](docs/DEVELOPMENT_CHECKPOINT.md) for the exact acceptance boundaries.
+See the [roadmap](ROADMAP.md), [release checklist](RELEASE_CHECKLIST.md) and [development checkpoint](docs/development/VERIFICATION.md) for the exact acceptance boundaries.
 
 ## Hardware and operating system
 
@@ -420,29 +418,13 @@ TTV prioritizes:
 
 ## Build TTV yourself
 
-TTV uses a local Windows CMD build workflow.
-
-From the repository root:
+Use the existing Windows CMD entry point, `build_windows.cmd`, with Python 3.11 x64. The runtime-reuse mode retains the approved BGGG icon and matching native runtime:
 
 ```cmd
-build_windows.cmd
+build_windows.cmd --reuse-runtime --base "X:\TTV\app\BGGremlin-TTV.exe" --out "X:\TTV-dev\app"
 ```
 
-For supported runtime-reuse builds:
-
-```cmd
-cmd.exe /d /c ".venv\Scripts\python.exe tools\build_portable.py --base G:\TTV\app --out C:\TTV-builds\portable --reuse-runtime"
-```
-
-The runtime-reuse command uses the reference development installation on drive G and requires that the referenced portable runtime and local Python environment already exist.
-
-The build system uses the existing BG Gremlin Group icon and branding.
-
-Building requires sufficient local storage, compatible dependencies and the appropriate runtime and model assets.
-
-A successful executable build is not equivalent to successful end-to-end verification. Frozen application checks, runtime relocation checks and actual generation evidence are tracked separately.
-
-GitHub Actions is not required for local builds.
+The destination must already have the compatible `_internal` runtime. See [build instructions](docs/development/BUILD.md) for storage checks, clean-build setup and verification. Source/package reorganization has source-level verification only; it has not replaced either verified executable listed below. GitHub Actions remains disabled.
 
 ## Verified executable integrity
 
@@ -510,48 +492,16 @@ Outstanding distribution verification includes a fully unattended installation f
 
 ## Development documentation
 
-| Document | Purpose |
-|:---|:---|
-| [ROADMAP.md](ROADMAP.md) | Current development roadmap |
-| [GOAL.md](GOAL.md) | Original project specifications |
-| [AGENTS.md](AGENTS.md) | Development rules |
-| [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | Release acceptance requirements |
-| [Requirements registry](docs/requirements.json) | Individual requirement tracking |
-| [Tab acceptance](docs/tab_acceptance.json) | Studio-level acceptance checks |
-| [Development checkpoint](docs/DEVELOPMENT_CHECKPOINT.md) | Implementation and verification history |
-| [Full-spectrum requirements](docs/FULL_SPECTRUM_REQUIREMENTS.md) | Expanded project scope |
-| [Authority and scope index](docs/AUTHORITY_AND_FULL_SCOPE_INDEX.md) | Governing requirements |
-| [Hardware and portability](docs/HARDWARE_MINIMUM_AND_PORTABILITY.md) | Hardware and portable execution requirements |
-| [Delivery plan](docs/DELIVERY_PLAN.md) | Delivery and acceptance gates |
-| [Owner priority directive](docs/OWNER_PRIORITY_DIRECTIVE_2026-12-30.md) | Current owner-directed priorities |
-| [Master directive](docs/MASTER_DIRECTIVE_2026-12-27.md) | Comprehensive development requirements |
-| [Owner requirements and rules](docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md) | Owner-authorized development rules |
-| [Tab-by-tab directive](docs/TAB_BY_TAB_DIRECTIVE.md) | Studio-specific development and acceptance |
-| [Release scope and owner authority](docs/RELEASE_SCOPE_AND_OWNER_AUTHORITY.md) | Release authorization and scope |
-| [Execution recovery](docs/EXECUTION_RECOVERY.md) | Development execution recovery |
-| [Hands-on acceptance evidence](docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md) | Recorded owner acceptance evidence |
-
-All original requirements remain governed by their authoritative documents. This README does not remove, replace or independently defer those requirements.
+- [Documentation index](docs/README.md): architecture, installation, build and evidence.
+- [Source architecture](docs/architecture/README.md): subsystem ownership and runtime boundaries.
+- [Requirements](docs/requirements/README.md): all 1,153 records and studio acceptance criteria.
+- [Release checklist](RELEASE_CHECKLIST.md) and [roadmap](ROADMAP.md): evidence, open gates and authorized expansion.
+- [Contributing](CONTRIBUTING.md) and [agent instructions](AGENTS.md): focused development workflow.
+- [Historical originals](docs/history/README.md): preserved directives and chronological evidence.
 
 ## Contributing
 
-TTV development is governed by the existing project requirements, acceptance criteria and owner-authorized development rules.
-
-Before proposing changes, review:
-
-- [AGENTS.md](AGENTS.md)
-- [GOAL.md](GOAL.md)
-- [ROADMAP.md](ROADMAP.md)
-- [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)
-- [Owner requirements and rules](docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md)
-
-Contributions should preserve existing functionality, application branding, portable execution compatibility and documented requirements.
-
-Do not include private user data, credentials, unauthorized model weights or unverified release binaries in contributions.
-
-Report reproducible application issues through the [GitHub Issues page](https://github.com/bggg-gizmo/ttv/issues), where enabled.
-
-Include the application build, operating system, relevant hardware configuration, affected studio, reproduction steps and relevant non-sensitive diagnostic information.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for source setup, targeted testing and pull-request guidance. Report reproducible application issues through [GitHub Issues](https://github.com/bggg-gizmo/ttv/issues), where enabled. Exclude private data, credentials, model weights and generated user content.
 
 ## Support TTV
 

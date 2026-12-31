@@ -1,0 +1,174 @@
+{
+  "docs/AGENT_STUDIO.md": {
+    "path": "docs/history/development/AGENT_STUDIO.md",
+    "sha256": "76f698ae40fe9108200e151f59643087e91fea443465264c6986e28c262d133b"
+  },
+  "docs/APPROVED_RESEARCH_AND_MODEL_CANDIDATES.md": {
+    "path": "docs/history/development/APPROVED_RESEARCH_AND_MODEL_CANDIDATES.md",
+    "sha256": "011f3676c725523357f6f95a5b6d931d95e2825007172736c89668f2224a0299"
+  },
+  "docs/AUTHORITY_AND_FULL_SCOPE_INDEX.md": {
+    "path": "docs/history/directives/AUTHORITY_AND_FULL_SCOPE_INDEX.md",
+    "sha256": "0e5e96504a64d5e8fd634fb4f04d033f7752bf3474c92132a24436f54795edd6"
+  },
+  "docs/AVATAR_STUDIO.md": {
+    "path": "docs/history/development/AVATAR_STUDIO.md",
+    "sha256": "07ec9591e9489b24bfb86ef433945e237bfed987f9d0190310db2518ee50832a"
+  },
+  "docs/CHARACTER_STUDIO.md": {
+    "path": "docs/history/development/CHARACTER_STUDIO.md",
+    "sha256": "486b9aa607b1bdf8934c62ae1511aa39b6f9c6d958bda4b08c590005a5627ab4"
+  },
+  "docs/CONTINUATION_2026-12-26.md": {
+    "path": "docs/history/development/CONTINUATION_2026-12-26.md",
+    "sha256": "0189934ab1ea3318bdd2a035748fdd81a210051e006897b44489a7ce6e4d41f4"
+  },
+  "docs/DELIVERY_PLAN.md": {
+    "path": "docs/history/development/DELIVERY_PLAN.md",
+    "sha256": "f7f2972d90a2445f225bde15cab8b89dc88f8a3bf1934a3a6b587aa27a7f78a2"
+  },
+  "docs/DEVELOPMENT_CHECKPOINT.md": {
+    "path": "docs/history/development/DEVELOPMENT_CHECKPOINT.md",
+    "sha256": "91a94116fb05047a1b19f541b3673a6a678d9358b964b768ba05303efe7b3958"
+  },
+  "docs/EXECUTION_RECOVERY.md": {
+    "path": "docs/history/development/EXECUTION_RECOVERY.md",
+    "sha256": "e3ce1eccc5fe53273f664e21292105062a470a2d2188ac05d416228a17128c07"
+  },
+  "docs/FAT32_MODEL_SHARDING.md": {
+    "path": "docs/history/development/FAT32_MODEL_SHARDING.md",
+    "sha256": "d0576544f24aa98fdd3f1d5aa902e28d7a56749500acb8d17c422339f6521597"
+  },
+  "docs/FLUX_CPU_MODELS.md": {
+    "path": "docs/history/development/FLUX_CPU_MODELS.md",
+    "sha256": "c86163e8496c337845f42553bc69740b0f9951ac018590bcc49e2e5f0703283b"
+  },
+  "docs/FULL_SPECTRUM_REQUIREMENTS.md": {
+    "path": "docs/history/directives/FULL_SPECTRUM_REQUIREMENTS.md",
+    "sha256": "423263e17379cea40bec0cba36875f3939525b16e4474429bae510438289cd96"
+  },
+  "docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md": {
+    "path": "docs/history/development/HANDS_ON_ACCEPTANCE_EVIDENCE.md",
+    "sha256": "0aa409d8e691bef7bff718e324d665ed4988c45ffc2615892d3d2b1161bad039"
+  },
+  "docs/HARDWARE_MINIMUM_AND_PORTABILITY.md": {
+    "path": "docs/history/directives/HARDWARE_MINIMUM_AND_PORTABILITY.md",
+    "sha256": "11b3e4841413aca2c5c366578d9ce60ad2843dbba08d18bdcb2f9c2b73b02e41"
+  },
+  "docs/HARNESSMAN_BROWSER_PROVENANCE.md": {
+    "path": "docs/history/development/HARNESSMAN_BROWSER_PROVENANCE.md",
+    "sha256": "b700568b45c5959bef24c71cb199b9cb9c9e38e236481b48fa170936f9106f58"
+  },
+  "docs/HARNESSMAN_REUSE_AUDIT.md": {
+    "path": "docs/history/development/HARNESSMAN_REUSE_AUDIT.md",
+    "sha256": "4665661d7d1eabfe4780136254af7a187a719f944f68a2e9a190557d8c7ef1a4"
+  },
+  "docs/IMAGE_STUDIO_POST_RELEASE.md": {
+    "path": "docs/history/development/IMAGE_STUDIO_POST_RELEASE.md",
+    "sha256": "af7ffc558e16099a6b9c3466b13d183972ffa65a2880e91cd18b75ac439c4fa2"
+  },
+  "docs/IMAGE_STUDIO_PROGRESS.md": {
+    "path": "docs/history/development/IMAGE_STUDIO_PROGRESS.md",
+    "sha256": "7c5c43cb544da81e39ee0a441ef6667a28cb0379a9e02cf206ab31a07967cc1d"
+  },
+  "docs/IMAGE_TO_IMAGE_DIRECTIVE.md": {
+    "path": "docs/history/directives/IMAGE_TO_IMAGE_DIRECTIVE.md",
+    "sha256": "4f5ecafbd0de9e97302af30b4c87c5c167669530e1cfce4630c0da09ed060f45"
+  },
+  "docs/IMAGE_TO_IMAGE_PLAN.md": {
+    "path": "docs/history/development/IMAGE_TO_IMAGE_PLAN.md",
+    "sha256": "ad2d0ac135e5a4b20f8d67446d4abfd2ff4710cf764e941554038d570380ab79"
+  },
+  "docs/IMAGE_TO_IMAGE_POST_RELEASE.md": {
+    "path": "docs/history/development/IMAGE_TO_IMAGE_POST_RELEASE.md",
+    "sha256": "9a788cdafcc7641956e57b9626c945e579e5d965272894ede88d8d89568e2ab5"
+  },
+  "docs/MASTER_DIRECTIVE_2026-12-27.md": {
+    "path": "docs/history/directives/MASTER_DIRECTIVE_2026-12-27.md",
+    "sha256": "5c60905406a609dac8cc4a41412f683ea10a19396934b0617f0488772bfc465d"
+  },
+  "docs/OWNER_ADDITIVE_CHECKLIST.md": {
+    "path": "docs/history/directives/OWNER_ADDITIVE_CHECKLIST.md",
+    "sha256": "f19e7871240384738b9520720619c2718d7e2a77414fcd059508c22003b4b96c"
+  },
+  "docs/OWNER_HANDS_ON_NOTES_2026-12-30.md": {
+    "path": "docs/history/directives/OWNER_HANDS_ON_NOTES_2026-12-30.md",
+    "sha256": "a2b81c13f03d3f2a2db7f53cb011dbd5464e888b24e2800840be628b669a0312"
+  },
+  "docs/OWNER_IMAGE_FINALIZATION_2026-12-30.md": {
+    "path": "docs/history/directives/OWNER_IMAGE_FINALIZATION_2026-12-30.md",
+    "sha256": "10629710e281c2f59698aba5f0bd3de368fd50526a04ec30c912fc8f8095bc84"
+  },
+  "docs/OWNER_PRIORITY_DIRECTIVE_2026-12-30.md": {
+    "path": "docs/history/directives/OWNER_PRIORITY_DIRECTIVE_2026-12-30.md",
+    "sha256": "c9ea29d923d7e5047b763e599187390a45bb55984ee6ddf1fff30c00afee1a99"
+  },
+  "docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md": {
+    "path": "docs/history/directives/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md",
+    "sha256": "9f23cc3dc4213d74894fd8ce453a0cc9f8c1f6bf03aacc9d67555df0c699585b"
+  },
+  "docs/POWER_RECOVERY_HANDOFF.md": {
+    "path": "docs/history/development/POWER_RECOVERY_HANDOFF.md",
+    "sha256": "267ebafd0e3344ceae6771c839fb3346a540120b11529951c1ff6c75f7a7d19a"
+  },
+  "docs/QA_SCREENSHOTS.md": {
+    "path": "docs/history/development/QA_SCREENSHOTS.md",
+    "sha256": "8b9a72bffc7707ad9ef1b3bf5e76194bac6b2adf9e5ec1779e0d4ff743298580"
+  },
+  "docs/RELEASE_DAY_TWO_WINDOWS.md": {
+    "path": "docs/history/development/RELEASE_DAY_TWO_WINDOWS.md",
+    "sha256": "bd67f2fd3312c39099fc889c5914e0f4e27675dc4d97c1d65f08efe89c2a6a61"
+  },
+  "docs/RELEASE_SCOPE_AND_OWNER_AUTHORITY.md": {
+    "path": "docs/history/directives/RELEASE_SCOPE_AND_OWNER_AUTHORITY.md",
+    "sha256": "fa41f3dc6d38b2ce9a916283dab31ce503df45bb2d139cf52259031ecb1d5463"
+  },
+  "docs/SD15_INPAINTING.md": {
+    "path": "docs/history/development/SD15_INPAINTING.md",
+    "sha256": "4657daafeb76effd3268d2b575c95fc7e7dcf93546c4cd5842cad6f5e759d3ec"
+  },
+  "docs/TAB_BY_TAB_DIRECTIVE.md": {
+    "path": "docs/history/directives/TAB_BY_TAB_DIRECTIVE.md",
+    "sha256": "926a66e8b5b85389c363d65b08d5f10b1b16b86b97bf9f6bfd4be7b87e4019ad"
+  },
+  "docs/TRIPOSR_CPU_RESEARCH.md": {
+    "path": "docs/history/development/TRIPOSR_CPU_RESEARCH.md",
+    "sha256": "02ed11ec695c72767f34ad80f48b956b9da99e81df78696ca0be1690af3b8dad"
+  },
+  "docs/UNIFIED_DEVELOPMENT_AND_ACCEPTANCE.md": {
+    "path": "docs/history/directives/UNIFIED_DEVELOPMENT_AND_ACCEPTANCE.md",
+    "sha256": "5ffdf0ed8223ca6891294001b7685ff18aa17df173a286e197d7c4f7c6144730"
+  },
+  "docs/WORKFLOW_SIDEBAR.md": {
+    "path": "docs/history/development/WORKFLOW_SIDEBAR.md",
+    "sha256": "e8f218566fdd8920006bd6f9d021d220b7ab11838d0883ac445b0249bba5deaf"
+  },
+  "docs/requirements.json": {
+    "path": "docs/requirements/requirements.json",
+    "sha256": "94dd62c3061fb8b5d9fb4ae4c56ec6d429a2a113f7a3959c58c229856c546d23"
+  },
+  "docs/tab_acceptance.json": {
+    "path": "docs/requirements/tab_acceptance.json",
+    "sha256": "349405445ccb0faf172d97bd5648ecc3ebc0cc3958536c7cc2bd3c8217949aea"
+  },
+  "AGENTS.md": {
+    "path": "docs/history/root/AGENTS.md",
+    "sha256": "14efac858f81a5fe1ecc233262ed50f025871a4db8b2c73aecdb8dbfb6b69334"
+  },
+  "GOAL.md": {
+    "path": "docs/history/root/GOAL.md",
+    "sha256": "d22664f9d62b4953c9b4c0b13729c98a2e55a88ff7c8264e051bd14272aeef2a"
+  },
+  "RELEASE_CHECKLIST.md": {
+    "path": "docs/history/root/RELEASE_CHECKLIST.md",
+    "sha256": "7a191ab4d58a21a605254f646167e70198ace805a1408f0f5d795cea0737b71b"
+  },
+  "ROADMAP.md": {
+    "path": "docs/history/root/ROADMAP.md",
+    "sha256": "a4dfdf17fc52b6a0271c59d2d355fdbc78668a4c90ba30766f04f80601f125fc"
+  },
+  "portable/READ-ME.txt": {
+    "path": "docs/history/distribution/PORTABLE-READ-ME.txt",
+    "sha256": "7c32c7a16b7f201b57d21429f7afd3f8c527fcf2bd27776005671d1f35960460"
+  }
+}

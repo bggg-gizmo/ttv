@@ -6,12 +6,12 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parent.parent
-DESTINATION = ROOT / 'docs/requirements.json'
+DESTINATION = ROOT / 'docs/requirements/requirements.json'
 
 
 def collect():
     records = []
-    source = ROOT / 'docs/MASTER_DIRECTIVE_2026-12-27.md'
+    source = ROOT / 'docs/history/directives/MASTER_DIRECTIVE_2026-12-27.md'
     text = source.read_text(encoding='utf-8-sig')
     for section in re.split(r'(?m)^## ', text)[1:]:
         title, body = section.split('\n', 1)
@@ -22,16 +22,16 @@ def collect():
             if not paragraph.strip(): continue
             records.append(dict(id=f'M{number:02d}.{index:03d}',
                 original_item=original[1] if original else None,
-                reference=f'docs/MASTER_DIRECTIVE_2026-12-27.md:{line}',
+                reference=f'docs/history/directives/MASTER_DIRECTIVE_2026-12-27.md:{line}',
                 section=title, description=paragraph.strip()))
-    for number, line in enumerate((ROOT/'RELEASE_CHECKLIST.md').read_text(encoding='utf-8').splitlines(), 1):
+    for number, line in enumerate((ROOT/'docs/history/root/RELEASE_CHECKLIST.md').read_text(encoding='utf-8').splitlines(), 1):
         match=re.match(r'- \[([ x])\] (.+)', line)
         if not match: continue
         description=match[2]
         prefix=re.match(r'([ABC]\d+)\b', description)
         identifier='LEGACY-'+(prefix[1] if prefix else hashlib.sha256(description.encode()).hexdigest()[:12])
         records.append(dict(id=identifier, original_item=None,
-            reference=f'RELEASE_CHECKLIST.md:{number}', section='Original release checklist',
+            reference=f'docs/history/root/RELEASE_CHECKLIST.md:{number}', section='Original release checklist',
             description=description, legacy_checked=match[1]=='x'))
     return records
 
@@ -50,8 +50,8 @@ def sync():
     removed=[identifier for identifier in previous if re.match(r'^(?:M\d{2}\.|LEGACY-)',identifier)]
     if removed: raise RuntimeError('Requirements disappeared; reconcile explicitly: '+', '.join(removed))
     records.extend(previous.values())  # Preserve separately authored additive requests.
-    result={'schema':1,'authority':['GOAL.md','RELEASE_CHECKLIST.md','docs/FULL_SPECTRUM_REQUIREMENTS.md',
-                                  'docs/MASTER_DIRECTIVE_2026-12-27.md'],
+    result={'schema':1,'authority':['GOAL.md','docs/history/root/RELEASE_CHECKLIST.md','docs/history/directives/FULL_SPECTRUM_REQUIREMENTS.md',
+                                  'docs/history/directives/MASTER_DIRECTIVE_2026-12-27.md'],
             'note':'Acceptance status lives here; verbatim source requirements remain binding. Legacy checked flags are historical, not new verification.',
             'requirements':records}
     temp=DESTINATION.with_suffix('.partial')

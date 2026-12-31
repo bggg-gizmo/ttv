@@ -1,0 +1,15 @@
+# TTV documentation
+
+| Question | Start here |
+| --- | --- |
+| How is the application organized? | [Architecture and subsystem map](architecture/README.md) |
+| How do I install or restore it? | [Distribution and installation](distribution/README.md) |
+| How do I develop, test or build? | [Development](development/README.md), [build commands](development/BUILD.md) |
+| What requirements remain binding? | [Requirements and traceability](requirements/README.md) |
+| What has actually been verified? | [Verification and limitations](development/VERIFICATION.md), [receipts](benchmarks/) |
+| What remains outstanding? | [Release checklist](../RELEASE_CHECKLIST.md), [roadmap](../ROADMAP.md), [registry](requirements/requirements.json) |
+| Where are original directives and earlier checkpoints? | [Historical archive](history/README.md) |
+
+The architecture describes current source. Verification reports name the exact
+source or executable they tested. Archiving a directive does not withdraw its
+requirements or make its historical status text current.

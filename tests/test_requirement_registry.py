@@ -15,7 +15,7 @@ class RequirementRegistryTests(unittest.TestCase):
                 sync_requirements.sync()
             self.assertEqual(json.loads(path.read_text())['requirements'][0]['id'],'UX-SIDEBAR-001')
     def test_all_master_sections_and_original_duplicate_19_are_preserved(self):
-        path=Path(__file__).resolve().parent.parent/'docs/requirements.json'
+        path=Path(__file__).resolve().parent.parent/'docs/requirements/requirements.json'
         records=json.loads(path.read_text(encoding='utf-8'))['requirements']
         identifiers=[item['id'] for item in records]
         self.assertEqual(len(identifiers),len(set(identifiers)))
