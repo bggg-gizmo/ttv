@@ -18,5 +18,8 @@
     "components":  [
                        "portable/distribution/TTV-application-full-904132b.json",
                        "portable/distribution/TTV-new-engines-904132b.json"
-                   ]
+                   ],
+    "reconstruction_verified":  true,
+    "owner_launch_confirmed":  true,
+    "reconstruction_report":  "docs/benchmarks/distribution-reconstruction-727a055.json"
 }

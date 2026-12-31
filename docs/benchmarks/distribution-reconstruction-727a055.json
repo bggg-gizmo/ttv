@@ -1,0 +1,17 @@
+﻿{
+    "repository":  "bggg-gizmo/ttv",
+    "branch":  "main",
+    "revision":  "ebfd14d4d0f9e673b32d86cddc638f64872385c5",
+    "runtime_build":  "904132b",
+    "executable_build":  "727a055",
+    "executable_sha256":  "1ada6676b4556e271c5146f4ea08da77a209cfbbf1459949d37176d9eab6641b",
+    "installed_utc":  "2026-12-31T08:47:48.958825+00:00",
+    "integrity_verified":  true,
+    "local_functional_verification":  false,
+    "recovered_interrupted_extraction":  true,
+    "archive_files_verified":  7520,
+    "archive_files_repaired":  55,
+    "owner_launch_confirmed":  true,
+    "owner_launch_confirmed_utc":  "2026-12-31T08:50:07.9438065Z",
+    "clean_cache_installation_verified":  false
+}
