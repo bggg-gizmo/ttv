@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/readme-banner.svg" alt="BG Gremlin Group TTV" width="100%">
+<img src="assets/ttvbanner.jpeg" alt="BG Gremlin Group TTV" width="100%">
 
 # TTV — Development Roadmap
 
