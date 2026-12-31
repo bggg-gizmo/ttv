@@ -1,5 +1,20 @@
 # TTV development checkpoint — active, not a release
 
+## Current chat/coding integration checkpoint — December 30
+
+Typed continuation, automatic requested native-format + TXT delivery, nested safe project filenames, managed output-folder access, and separate Agent Studio provider-reasoning streaming/persistence are implemented. Explicit export controls remain. The original user task supplies routing/knowledge/artifact intent during continuation. Provider reasoning remains optional actual model output, never invented. Command cancellation now closes the owned Windows process handle after stopping. Focused isolated tests: 29 passed, zero failures/errors/skips (2.888 s); do not repeat unchanged.
+
+The 6 GiB aggregate GGUF import cap is removed. CPU loading separately validates complete ordered GGUF headers, model-weight bytes, conservative runtime/OS physical-memory reserves and available RAM. Custom discovery reports summed shard bytes. First shard is published last after import/splitting; the official splitter is unchanged. These source checks are not 27B inference proof.
+
+Owner confirmed Qwen3.5-27B; selected pinned mradermacher i1 IQ3_XXS trial is in assets/model_manifests/qwen35-27b.json. No model weights downloaded. Launches 2e1b7118926b4084b2df35b449f18db0 and 60eb61e8bd7e4007a9fa46b2e17c839c FAILED before acquisition. New acquisition prototypes were created in this cycle, not recovered originals; they must not be adopted as established architecture. Read-only recovery 784cfc3025a34fc9b686ef5f7cde58a0 SUCCEEDED: 14 source archives, 16 packaged executable module inventories, matching Codex source and relevant Git history. No prior segmented-input adapter found within inspected records. No new splitter created. Complete acquisition storage path remains a real blocker; owner asked about a checksum-preserved builder relocation fallback. Do not download until complete path/owner decision is established.
+
+Training baseline evidence is already real: docs/benchmarks/cpu-peft-training.json (weight changes, checkpoints, resume, cold reload). New frozen native adapter selection/generation proof: docs/benchmarks/training-native-72c305a.json. Build b3035dd110e04a4ba25834244f8115b9; frozen check 44117a8c088b4354936f617d48ff293c SUCCEEDED. Development alias 72c305a was verified beside existing runtime; canonical USB remains 2d880e2 until explicit matched delivery. Do not claim complete native training lifecycle or owner acceptance.
+
+Actual native coding-delivery verifier is coding_delivery_verification.py with --ttv-coding-delivery-check. It checks real selected-model two-file output, genuine PDF reopening and ordinary typed continuation. Its execution and the newer build remain pending until matched journal receipts establish results. New source packaging must include all current modules using existing CMD builder, runtime reuse and BGGG icon. Preserve rollback. Image to Image gate remains OPEN; accepted hat must not be rerendered. Latest focused head output remains awaiting owner inspection. LongCat/Kontext remain the only model-wide owner deferrals; no additional scope moved.
+
+Latest owner final-development directive attachment was read in full (including mandatory final substantive-round clarification). Original 1032 descriptions and all 1153 IDs remain unchanged. Final release requires owner approval; December 30 11 PM PST deadline does not authorize false completion.
+
+
 ## Genuine CPU training milestone recovered — not yet a new packaged release
 
 Pinned trainable Qwen2.5 0.5B base (999602607 bytes, nine files, all FAT32-safe) provisioned under journal 265534c41e864d6b9f50924eb47742d2. Actual CPU PEFT verification 458f094145ad4f8990a42f4fd3449e7a SUCCEEDED: rank 4, 270336 trainable parameters, three real steps then checkpoint resume to four, positive weight deltas 71.573946 and 26.185194, cold stored-adapter reload generated text. Peak working set 3675869184 bytes; peak commit 4410314752 bytes. Evidence: benchmarks/cpu-peft-training.json. This is a narrow verified training baseline, not broad training completion or output-quality acceptance.

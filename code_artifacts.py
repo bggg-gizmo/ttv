@@ -1,6 +1,14 @@
 """Extract generated website/code files without executing them or accepting paths."""
 import re
 from pathlib import Path
+from pathlib import PurePosixPath
+
+def safe_target(folder,name):
+    normalized=str(name).replace('\\','/');parts=PurePosixPath(normalized).parts
+    if not parts or normalized.startswith('/') or any(p in ('.','..','.git') or re.search(r'[<>:"|?*\x00]',p) or p.endswith((' ','.')) or p.split('.')[0].upper() in {'CON','PRN','AUX','NUL',*[f'COM{i}' for i in range(1,10)],*[f'LPT{i}' for i in range(1,10)]} for p in parts):raise ValueError('Use a safe relative artifact filename')
+    root=Path(folder).resolve();target=root.joinpath(*parts).resolve()
+    if not target.is_relative_to(root) or target==root:raise ValueError('Artifact must stay inside its output folder')
+    return target
 
 
 def extract(text):
@@ -19,13 +27,19 @@ def extract(text):
         info=match[1].strip();language=info.split()[0].lower() if info else ""
         preceding=text[max(previous_end,match.start()-180):match.start()]
         previous_end=match.end()
-        candidates=re.findall(r'([A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:'+ '|'.join(sorted(allowed,key=len,reverse=True))+r'))\b',info+"\n"+preceding,re.I)
+        pattern=r'((?:[A-Za-z0-9_.-]+[/\\])*[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:'+ '|'.join(sorted(allowed,key=len,reverse=True))+r'))\b'
+        content=match[2]
+        lines=content.splitlines(keepends=True)
+        banner=re.fullmatch(r'\s*(?:#|//|<!--)\s*(?:[Ff]ile(?:name)?:\s*)?('+pattern+r')\s*(?:-->)?\s*',lines[0].strip()) if lines else None
+        candidates=re.findall(pattern,info,re.I) or ([banner[1]] if banner else []) or re.findall(pattern,preceding,re.I)
         filename=candidates[-1] if candidates else defaults.get(language,f"code-{number}.txt")
         if not candidates and language in ("css","javascript","js"):
             extension="css" if language=="css" else "js"
             filename=next((r for r in references if r.endswith("."+extension)),filename)
         if filename.rsplit(".",1)[-1].lower() not in allowed:continue
-        files[filename]=match[2]
+        # A pure filename comment is delivery metadata, including in JSON where
+        # comments would otherwise make the requested native format invalid.
+        files[filename]=''.join(lines[1:]) if banner else content
     if not files:
         start=re.search(r"<!doctype\s+html|<html\b",text,re.I)
         if start:files["index.html"]=text[start.start():]
@@ -36,13 +50,11 @@ def save_files(folder,files):
     """Write native text formats and an explicit plain-text partner; never execute."""
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True);written=[]
     for name,content in files.items():
-        if Path(name).name!=name or '/' in name or '\\' in name or ':' in name:
-            raise ValueError('Artifact names must be plain filenames')
-        target=folder/name
+        target=safe_target(folder,name)
         partner=target.with_name(target.name+'.txt') if target.suffix.lower()!='.txt' else target
         if target.exists() or (partner!=target and partner.exists()):
             raise FileExistsError('An artifact already exists: '+name)
-        target.write_text(content,encoding='utf-8');written.append(target)
+        target.parent.mkdir(parents=True,exist_ok=True);target.write_text(content,encoding='utf-8');written.append(target)
         if partner!=target:partner.write_text(content,encoding='utf-8');written.append(partner)
     return written
 
@@ -56,7 +68,8 @@ def save_document(path,text):
     path.parent.mkdir(parents=True,exist_ok=True)
     if path.suffix.lower()=='.pdf':
         import os
-        from PySide6.QtGui import QPdfWriter,QTextDocument,QFont,QFontDatabase
+        from PySide6.QtGui import QPdfWriter,QTextDocument,QFont,QFontDatabase,QGuiApplication
+        if QGuiApplication.instance() is None:raise RuntimeError('PDF export requires the running desktop application')
         if not QFontDatabase.families():
             QFontDatabase.addApplicationFont(str(Path(os.environ.get('SystemRoot','C:/Windows'))/'Fonts/segoeui.ttf'))
         families=QFontDatabase.families()

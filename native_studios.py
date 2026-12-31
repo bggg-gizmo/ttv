@@ -162,6 +162,7 @@ class ChatPane(NativePane):
         button("Edit soul.md",lambda:self.open_instruction("soul.md"),row)
         button("Save generated code…",self.save_code,row);button("Save reply as PDF / text…",self.save_reply,row)
         button("Continue reply",self.continue_reply,row);self.body.addLayout(row)
+        button('Open generated files',self.open_generated_files,row)
         self.history=QTextBrowser();self.history.setOpenExternalLinks(False);self.history.setMinimumHeight(300)
         self.history.setStyleSheet("QTextBrowser {background:#313338;color:#dbdee1;border:0;padding:12px;}")
         self.body.addWidget(self.history,1)
@@ -326,6 +327,10 @@ class ChatPane(NativePane):
             if m.get("status") in ("pending","failed","interrupted"):
                 model+=" · "+("partial reply · " if m.get("partial") else "")+m["status"]
             rows.append(f'<tr><td width="52" valign="top">{icon}</td><td><b style="color:#ffffff">{html.escape(sender)}</b><small>{html.escape(model)}</small><br>{content}</td></tr><tr><td height="12"></td></tr>')
+            delivery=m.get('artifact_delivery',{})
+            if delivery:
+                names=', '.join(f['name'] for f in delivery.get('files',[]))
+                rows.append('<tr><td></td><td><b>File delivery: '+html.escape(delivery.get('status',''))+'</b><br>'+html.escape(names or delivery.get('message',''))+'</td></tr>')
         self.history.setHtml('<table width="100%" cellspacing="6">'+"".join(rows)+'</table>')
         scrollbar.setValue(scrollbar.maximum() if follow_new else saved_scroll)
         info=c.get("context_info",{})
@@ -356,6 +361,8 @@ class ChatPane(NativePane):
         try:
             if not self.models.currentData():raise ValueError("Install or import a GGUF in Models first")
             input_text=self.message.toPlainText();text=input_text
+            from conversation_intent import is_continuation
+            if not continuation and not self.attachment and self.role.currentIndex()==0 and is_continuation(input_text) and self.card and self.card.get('messages') and self.card['messages'][-1]['role']=='assistant':continuation=True
             if self.attachment:
                 if self.attachment_loading or self.attachment_text is None:raise ValueError('The attachment is not ready; process it successfully or remove it')
                 text+=self.attachment_text
@@ -397,6 +404,11 @@ class ChatPane(NativePane):
         self.pending_text="";self.pending_input="";self.pending_attachment=None
         self.typing_timer.stop();self.typing_label.hide();self.stream_reply.hide()
         self.card=card;self.refresh_saved();self.show_card();self.export()
+        delivery=next((m.get('artifact_delivery') for m in reversed(card.get('messages',[])) if m.get('role')=='assistant'),None)
+        if delivery:
+            files=delivery.get('files',[])
+            self.status.setText(('Files saved: '+str(Path(files[0]['path']).parent)) if files else delivery.get('message','File delivery pending'))
+            self.log.appendPlainText(self.status.text())
     def generate_persona(self):
         try:
             if not self.models.currentData():raise ValueError("Install or import a GGUF in Models first")
@@ -432,6 +444,14 @@ class ChatPane(NativePane):
         folder=output_dir("chat",read_settings().get("output_root"))/("website-"+self.card["id"][:8]+"-"+uuid.uuid4().hex[:6]);folder.mkdir()
         save_files(folder,files)
         self.status.setText("Code saved: "+str(folder));self.log.appendPlainText(self.status.text())
+    def open_generated_files(self):
+        from output_paths import output_dir
+        from ttv_core import read_settings
+        root=output_dir('chat',read_settings().get('output_root')).resolve()
+        deliveries=[m.get('artifact_delivery',{}) for m in (self.card or {}).get('messages',[]) if m.get('role')=='assistant']
+        paths=[Path(f['path']).parent.resolve() for d in deliveries for f in d.get('files',[])]
+        folder=next((p for p in reversed(paths) if p.is_relative_to(root) and p.is_dir()),root)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
     def save_reply(self):
         answers=[m['content'] for m in (self.card or {}).get('messages',[]) if m['role']=='assistant']
         if not answers:self.error('No assistant reply to save yet');return
@@ -539,6 +559,8 @@ class OutputsPane(NativePane):
         for name in ('chat_studio','persona_studio'):
             pane=getattr(self.owner,name,None)
             if pane and pane.card:pane.show_card()
+        agent=getattr(self.owner,'agent_studio',None)
+        if agent:agent.refresh_reasoning_visibility()
     def refresh(self):
         from output_paths import ensure_all,output_root
         from ttv_core import read_settings

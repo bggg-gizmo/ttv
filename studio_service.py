@@ -177,7 +177,10 @@ class StudioService:
                     if count<1 or any(not path.with_name(f"{match[1]}-{i:05d}-of-{count:05d}.gguf").is_file() for i in range(1,count+1)):continue
                     if any(studio_models.model_path(m["id"])==path for m in models if m["id"] in studio_models.MODELS and m["kind"]=="chat"):continue
                 if path.name not in known:
-                    models.append(dict(id="gguf:"+path.name,name=path.stem,kind="chat",family="gguf",installed=True,gib=round(path.stat().st_size/2**30,2)))
+                    from gguf_resources import model_files
+                    try:files=model_files(path)
+                    except (ValueError,OSError):continue
+                    models.append(dict(id="gguf:"+path.name,name=path.stem,kind="chat",family="gguf",installed=True,gib=round(sum(p.stat().st_size for p in files)/2**30,2),shards=len(files),hardware_status='CPU/RAM suitability requires actual inference'))
         # Custom GGUF and Diffusers models stay inside a selected local model library;
         # remote requests use IDs and never arbitrary filesystem paths.
         custom=studio_models.engines()/"image-studio/models"

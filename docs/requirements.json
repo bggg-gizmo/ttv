@@ -21279,23 +21279,26 @@
         "M74"
       ],
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
-      "verification_status": "UNVERIFIED",
+      "implementation_status": "IMPLEMENTED SOURCE",
+      "verification_status": "SOURCE TESTED",
       "source_files": [
+        "conversation_intent.py",
         "native_studios.py",
         "persona_chat.py"
       ],
       "tests": [
+        "tests.test_typed_continuation",
         "tests/test_chat_delivery.py"
       ],
       "evidence": [
-        "docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md"
+        "docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md",
+        "Ordinary exact continuation intents now append to the existing response; unrelated new instructions remain new turns."
       ],
       "limitations": [
         "Concrete gap: current normal Send does not set continuation flag."
       ],
       "blockers": [],
-      "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
+      "next_action": "Complete actual native and frozen changed-path verification; owner acceptance remains separate.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Concrete gap: current normal Send does not set continuation flag.",
       "existing_owner_acceptance": false
@@ -21321,16 +21324,23 @@
         "M74"
       ],
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
-      "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
+      "implementation_status": "IMPLEMENTED SOURCE",
+      "verification_status": "SOURCE TESTED",
+      "source_files": [
+        "persona_chat.py"
+      ],
+      "tests": [
+        "tests.test_artifact_delivery",
+        "tests.test_typed_continuation"
+      ],
+      "evidence": [
+        "Original response and original artifact request survive continuation. Exact overlap only; arbitrary paraphrased replay is not claimed solved."
+      ],
       "limitations": [
         "Source fixture tests exact overlap; ordinary typed and real-model behavior open."
       ],
       "blockers": [],
-      "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
+      "next_action": "Complete actual native and frozen changed-path verification; owner acceptance remains separate.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Source fixture tests exact overlap; ordinary typed and real-model behavior open.",
       "existing_owner_acceptance": false
@@ -21496,16 +21506,25 @@
         "M74"
       ],
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
-      "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
+      "implementation_status": "IN PROGRESS",
+      "verification_status": "SOURCE TESTED",
+      "source_files": [
+        "assets/model_manifests/qwen35-27b.json",
+        "gguf_resources.py",
+        "model_library.py"
+      ],
+      "tests": [
+        "tests.test_gguf_resources",
+        "tests.test_model_sharding"
+      ],
+      "evidence": [
+        "Owner confirmed Qwen3.5-27B. Pinned mradermacher i1 IQ3_XXS trial (10734172096 bytes) identified. Aggregate import cap removed, separate physical/available-memory loading checks added. Acquisition NOT started; complete storage path unresolved. Recovery journal 784cfc3025a34fc9b686ef5f7cde58a0 found no prior segmented-input adapter in inspected records."
+      ],
       "limitations": [
         "Exact variant not established by supplied docs; compatible 27B research retained, 6 GiB importer gate."
       ],
       "blockers": [],
-      "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
+      "next_action": "Complete actual native and frozen changed-path verification; owner acceptance remains separate.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Exact variant not established by supplied docs; compatible 27B research retained, 6 GiB importer gate.",
       "existing_owner_acceptance": false
@@ -21601,23 +21620,27 @@
         "M74"
       ],
       "dependencies": [],
-      "implementation_status": "IN PROGRESS",
-      "verification_status": "UNVERIFIED",
+      "implementation_status": "IMPLEMENTED SOURCE",
+      "verification_status": "SOURCE TESTED",
       "source_files": [
+        "artifact_delivery.py",
+        "code_artifacts.py",
         "native_studios.py",
-        "code_artifacts.py"
+        "persona_chat.py"
       ],
       "tests": [
+        "tests.test_artifact_delivery",
         "tests/test_chat_delivery.py"
       ],
       "evidence": [
-        "docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md"
+        "docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md",
+        "Requested supported source formats and TXT companions automatically saved in managed outputs; incomplete fences and invalid Python/JSON produce explicit delivery status. Actual model and packaged verification pending."
       ],
       "limitations": [
         "Concrete gap: current user must use manual save controls."
       ],
       "blockers": [],
-      "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
+      "next_action": "Complete actual native and frozen changed-path verification; owner acceptance remains separate.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Concrete gap: current user must use manual save controls.",
       "existing_owner_acceptance": false
@@ -21678,16 +21701,23 @@
         "M74"
       ],
       "dependencies": [],
-      "implementation_status": "NOT STARTED",
-      "verification_status": "UNVERIFIED",
-      "source_files": [],
-      "tests": [],
-      "evidence": [],
+      "implementation_status": "IMPLEMENTED SOURCE",
+      "verification_status": "SOURCE TESTED",
+      "source_files": [
+        "artifact_delivery.py",
+        "code_artifacts.py"
+      ],
+      "tests": [
+        "tests.test_artifact_delivery"
+      ],
+      "evidence": [
+        "Nested relative project filenames supported with containment checks and TXT companions; multi-file intent fixture passed, actual selected-model project proof pending."
+      ],
       "limitations": [
         "No full end-to-end proof."
       ],
       "blockers": [],
-      "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
+      "next_action": "Complete actual native and frozen changed-path verification; owner acceptance remains separate.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "No full end-to-end proof.",
       "existing_owner_acceptance": false
@@ -21748,24 +21778,28 @@
         "M74"
       ],
       "dependencies": [],
-      "implementation_status": "IN PROGRESS",
-      "verification_status": "UNVERIFIED",
+      "implementation_status": "IMPLEMENTED SOURCE",
+      "verification_status": "SOURCE TESTED",
       "source_files": [
+        "agent_panel.py",
+        "local_agents.py",
         "model_stream.py",
         "native_studios.py",
         "persona_chat.py"
       ],
       "tests": [
+        "tests.test_model_reasoning",
         "tests/test_model_reasoning.py"
       ],
       "evidence": [
-        "docs/DEVELOPMENT_CHECKPOINT.md"
+        "docs/DEVELOPMENT_CHECKPOINT.md",
+        "Agent provider-reasoning callback now persists separately, displays separately, obeys visibility toggle and retains interrupted streams. Actual supported-model reasoning proof pending."
       ],
       "limitations": [
         "525747f source tests; actual provider/included EXE evidence pending."
       ],
       "blockers": [],
-      "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
+      "next_action": "Complete actual native and frozen changed-path verification; owner acceptance remains separate.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "525747f source tests; actual provider/included EXE evidence pending.",
       "existing_owner_acceptance": false

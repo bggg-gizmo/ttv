@@ -2296,6 +2296,9 @@ if __name__ == "__main__":
     elif len(sys.argv)>3 and sys.argv[1]=='--ttv-training-check':
         from training_verification import verify as verify_training
         raise SystemExit(verify_training(Path(sys.argv[2]),Path(sys.argv[3])))
+    elif len(sys.argv)>2 and sys.argv[1]=='--ttv-coding-delivery-check':
+        from coding_delivery_verification import verify as verify_coding_delivery
+        raise SystemExit(verify_coding_delivery(Path(sys.argv[2]),sys.argv[3] if len(sys.argv)>3 else 'coder-3b'))
     elif len(sys.argv) > 3 and sys.argv[1] == "--ttv-flux-check":
         from flux_verification import verify as verify_flux
         raise SystemExit(verify_flux(Path(sys.argv[2]), sys.argv[3], edit="--edit" in sys.argv))

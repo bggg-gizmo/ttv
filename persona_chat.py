@@ -55,6 +55,8 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
     binary = llama_server()
     if not binary.is_file():
         raise ValueError("Install the CPU GGUF backend in Models first")
+    from gguf_resources import load_plan
+    resources=load_plan(model_file)
     with socket.socket() as probe:
         probe.bind(("127.0.0.1",0))
         port = probe.getsockname()[1]
@@ -67,7 +69,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
     windows=Path(env.get("SystemRoot","C:/Windows"))
     env["PATH"]=os.pathsep.join((str(binary.parent),str(windows/"System32"),str(windows)))
     env["CUDA_VISIBLE_DEVICES"]="-1"
-    progress(.03,"Loading GGUF model on CPU")
+    progress(.03,f"Loading exact selected GGUF on CPU · {resources['shards']} file(s), {resources['model_bytes']/2**30:.2f} GiB weights")
     from inference_metrics import InferenceMetrics
     metrics=InferenceMetrics()
     from gguf_session import current,stop
@@ -87,7 +89,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
             raise RuntimeError(f"GGUF backend stopped ({process.returncode}). Check the selected model and CPU runtime.")
     try:
         ready=False
-        for _ in range(600):
+        for _ in range(3000 if resources['model_bytes']>6*1024**3 else 600):
             check()
             try:
                 req=urllib.request.Request(f"http://127.0.0.1:{port}/health",headers={"Authorization":"Bearer "+token})
@@ -96,7 +98,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
                 if ready:break
             except (OSError,urllib.error.URLError):
                 time.sleep(.1)
-        if not ready:raise RuntimeError("GGUF backend did not become ready in one minute")
+        if not ready:raise RuntimeError("GGUF backend did not become ready within its model-loading allowance")
         metrics.mark('backend_ready')
         def post(path,data):
             req=urllib.request.Request(f"http://127.0.0.1:{port}"+path,json.dumps(data).encode(),
@@ -141,7 +143,9 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
                         if events and events%8==0:progress(.2,f"Generating reply · {sum(map(len,pieces))} characters received")
                 value="".join(pieces)
                 if not value.strip():raise RuntimeError("The model returned an empty reply")
-                response_queue.put((True,dict(text=value,reasoning=''.join(reasoning),usage=usage,context=context_info,performance=metrics.finish(usage))))
+                from optional_engines import _process_memory
+                performance=dict(metrics.finish(usage),**_process_memory(process))
+                response_queue.put((True,dict(text=value,reasoning=''.join(reasoning),usage=usage,context=context_info,performance=performance,resources=resources)))
             except Exception as error:response_queue.put((False,error))
         threading.Thread(target=request,daemon=True).start()
         progress(.2,"Writing the reply locally")
@@ -230,7 +234,7 @@ class PersonaLibrary:
                 for message in card["messages"]:
                     if not isinstance(message, dict) or message.get("role") not in ("user", "assistant"):
                         raise ValueError("Conversation messages must have user or assistant roles")
-                    result["messages"].append({"role": message["role"], "content": str(message.get("content", "")), **{k:message[k] for k in ("model","capability","sender","turn_id","status","partial","continuation","continuation_count","model_reasoning") if k in message}})
+                    result["messages"].append({"role": message["role"], "content": str(message.get("content", "")), **{k:message[k] for k in ("model","capability","sender","turn_id","status","partial","continuation","continuation_count","model_reasoning","artifact_delivery") if k in message}})
             partial=target.with_suffix(".partial")
             partial.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
             partial.replace(target)
@@ -259,11 +263,16 @@ class PersonaLibrary:
     def chat(self,identifier,text,model_id,progress,cancelled,role="user",on_chunk=None,continuation=False,on_reasoning=None):
         card=self.get(identifier)
         if not text.strip():raise ValueError("Enter a message")
+        from conversation_intent import is_continuation
+        if not continuation and role=='user' and is_continuation(text) and card.get('messages') and card['messages'][-1]['role']=='assistant':continuation=True
+        task_text=next((m['content'] for m in reversed(card.get('messages',[])) if m['role']=='user'),text) if continuation else text
+        from artifact_delivery import request_plan,prompt_guidance
+        artifact_plan=request_plan(task_text) if role=='user' else None
         from model_router import choose
         from studio_models import catalogue
         # The selected model owns the turn unless this conversation explicitly
         # enables coding handoffs. Older routing flags never opt a user in.
-        route=choose(text,model_id,catalogue(),card.get("allow_handoffs",False),card.get("unrestricted_only",True))
+        route=choose(task_text,model_id,catalogue(),card.get("allow_handoffs",False),card.get("unrestricted_only",True))
         inference_model=route["model"]
         progress(.02,"Model route: "+route["reason"])
         context_tokens=max(1024,min(16384,int(card.get("context_tokens",8192))))
@@ -308,10 +317,11 @@ class PersonaLibrary:
             if len(instructions)>16000:raise ValueError(name+" exceeds 16,000 characters")
             system+="\n"+name+" (editable local instructions):\n"+instructions
         if route["capability"]=="code":system+="\nFor this coding task, provide a usable implementation, complete files and practical instructions, maintaining the conversation facts.\n"
+        system+=prompt_guidance(artifact_plan)
         if continuation:
             system+='\nContinue the final assistant response from its exact stopping point. Output only its missing suffix, preserving any open code fence. Do not restart or repeat completed text. The application appends this suffix to the existing response.'
         from local_knowledge import KnowledgeStore
-        knowledge,selected=KnowledgeStore(self.root.parent/'knowledge').context(text,budget=min(6000,context_tokens))
+        knowledge,selected=KnowledgeStore(self.root.parent/'knowledge').context(task_text,budget=min(6000,context_tokens))
         if knowledge:
             system+='\nRelevant user-taught knowledge (retrieval, not weight training):\n'+knowledge
             progress(.09,'Using local knowledge / skills: '+', '.join(item['name'] for item in selected))
@@ -354,4 +364,11 @@ class PersonaLibrary:
             if reasoning:history[-1]['model_reasoning']=(history[-1].get('model_reasoning','')+'\n' if continuation and history[-1].get('model_reasoning') else '')+reasoning
             if isinstance(result,dict):
                 current['context_info']=result.get('context',{});current['usage']=result.get('usage',{});current['performance']=result.get('performance',{})
-            return self.save(current)
+            saved=self.save(current)
+        if artifact_plan:
+            from artifact_delivery import for_reply
+            delivery=for_reply(artifact_plan,history[-1]['content'])
+            with self.lock:
+                saved=self.get(identifier);saved['messages'][-1]['artifact_delivery']=delivery
+                saved=self.save(saved)
+        return saved

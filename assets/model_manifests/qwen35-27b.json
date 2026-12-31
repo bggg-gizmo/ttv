@@ -1,0 +1,16 @@
+{
+  "id": "qwen35-27b-iq3xxs",
+  "name": "Qwen3.5 27B IQ3_XXS · CPU coding/reasoning trial",
+  "repo": "mradermacher/Qwen3.5-27B-i1-GGUF",
+  "revision": "9553b636d25ba04f6e36a4db29fff417932e11ab",
+  "file": "Qwen3.5-27B.i1-IQ3_XXS.gguf",
+  "size": 10734172096,
+  "sha256": "7ea14c765da24a0b1d140f55a5bf76e35e6c9ab3b6874330e8b44bc3782dac78",
+  "base_repo": "Qwen/Qwen3.5-27B",
+  "architecture": "qwen35",
+  "license": "Apache-2.0",
+  "quantization": "IQ3_XXS",
+  "default_context": 2048,
+  "hardware_status": "Experimental on 16 GB CPU; download is not inference verification",
+  "inference_verified": false
+}

@@ -134,7 +134,10 @@ class WorkspaceBroker:
                 output.seek(0);data=output.read(65536).decode('utf-8',errors='replace')
                 return json.dumps(dict(exit_code=process.returncode,output=data,
                     output_truncated=os.fstat(output.fileno()).st_size>65536,seconds=round(time.monotonic()-started,3)))
-            finally:stop(process,job)
+            finally:
+                try:stop(process,job)
+                finally:
+                    if os.name=='nt':process._handle.Close()
 
 
 class AgentControl:
@@ -181,7 +184,7 @@ class AgentLibrary:
         for name,path in self.instruction_paths(agent['id']).items():
             self.instruction_paths(result['id'])[name].write_text(path.read_text(encoding='utf-8'),encoding='utf-8')
         return result
-    def run(self, agent, task, broker, progress, cancelled, approve=lambda *_:False, rounds=6, expectations=(),control=None,resume_id=None):
+    def run(self, agent, task, broker, progress, cancelled, approve=lambda *_:False, rounds=6, expectations=(),control=None,resume_id=None,on_reasoning=None):
         from persona_chat import complete
         if not task.strip():raise ValueError('Describe the task')
         control=control or AgentControl()
@@ -232,7 +235,13 @@ class AgentLibrary:
             for index in range(min(12,max(1,rounds))):
                 checkpoint()
                 progress(index/max(1,rounds),'Agent round '+str(index+1)+' · '+agent['model'])
-                reply=complete(messages,agent['model'],progress,cancelled,max_tokens=2048,temperature=.1,**({'private_root':self.root.parent} if agent['model'].startswith('trained:') else {}))
+                def reasoning(chunk):
+                    if run['events'] and run['events'][-1].get('kind')=='model_reasoning' and run['events'][-1].get('round')==index+1:run['events'][-1]['text']+=chunk
+                    else:run['events'].append(dict(kind='model_reasoning',round=index+1,text=chunk))
+                    if on_reasoning:on_reasoning(chunk)
+                try:
+                    reply=complete(messages,agent['model'],progress,cancelled,max_tokens=2048,temperature=.1,on_reasoning=reasoning,**({'private_root':self.root.parent} if agent['model'].startswith('trained:') else {}))
+                finally:atomic(receipt,run)
                 run['events'].append(dict(kind='model',text=reply));atomic(receipt,run)
                 if checkpoint():continue  # reconsider the proposal after a new owner instruction
                 text=reply.strip()

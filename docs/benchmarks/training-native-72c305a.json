@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "frozen": true,
+  "source_commit": "72c305a",
+  "build_journal": "b3035dd110e04a4ba25834244f8115b9",
+  "verification_journal": "44117a8c088b4354936f617d48ff293c",
+  "exe_bytes": 86830421,
+  "exe_sha256": "aa7f278a802f860ed75894822bcafa1b9459830908d31f9d274f0034fba31e1b",
+  "checks": [
+    "Actual trained adapter imported into native Model Training and exact selected adapter used by native ChatPane for CPU generation"
+  ],
+  "base_id": "qwen25-05b",
+  "rank": 4,
+  "trained_parameters": 270336,
+  "seconds": 86.3,
+  "complete_native_training_lifecycle_verified": false,
+  "owner_accepted": false,
+  "canonical_exe_replaced": false
+}

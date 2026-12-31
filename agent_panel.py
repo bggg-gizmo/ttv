@@ -5,13 +5,14 @@ from pathlib import Path
 from PySide6.QtCore import Signal
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QComboBox,QLineEdit,QPlainTextEdit,QCheckBox,QFileDialog,QMessageBox,QLabel,QHBoxLayout
+from PySide6.QtWidgets import QComboBox,QLineEdit,QPlainTextEdit,QCheckBox,QFileDialog,QMessageBox,QLabel,QHBoxLayout,QGroupBox,QVBoxLayout
 from native_studios import NativePane,button
 from local_agents import AgentLibrary,WorkspaceBroker,AgentControl
 
 
 class AgentPane(NativePane):
     approval_requested=Signal(object)
+    reasoning_received=Signal(str)
     def __init__(self,owner):
         super().__init__(owner,'Agent Studio','Local file agents · select a workspace and grant only the file operations you want.')
         self.library=AgentLibrary(self.service.root/'agents');self.agent=None;self.broker=None;self.control=None;self.resume_task_id=None
@@ -49,6 +50,10 @@ class AgentPane(NativePane):
         self.revoke_button=button('Revoke active permissions',self.revoke,self.body)
         button('Open approved workspace',self.open_workspace,self.body)
         self.result=QPlainTextEdit();self.result.setReadOnly(True);self.body.addWidget(self.result)
+        self.reasoning_panel=QGroupBox('Model-provided reasoning · separate from tools and answer')
+        reasoning_layout=QVBoxLayout(self.reasoning_panel);self.reasoning_view=QPlainTextEdit();self.reasoning_view.setReadOnly(True);self.reasoning_view.setMaximumHeight(180)
+        reasoning_layout.addWidget(self.reasoning_view);self.body.addWidget(self.reasoning_panel);self.reasoning_panel.hide()
+        self.reasoning_received.connect(self.append_reasoning)
         steering=QHBoxLayout();self.body.addLayout(steering)
         self.task_update=QLineEdit();self.task_update.setPlaceholderText('Add instructions to the active task without restarting it');steering.addWidget(self.task_update,1)
         button('Send update',self.steer,steering)
@@ -61,6 +66,14 @@ class AgentPane(NativePane):
             if model['kind']=='chat' and model['installed']:self.models.addItem(model['name'],model['id'])
         index=self.models.findData(previous)
         if index>=0:self.models.setCurrentIndex(index)
+    def append_reasoning(self,chunk):
+        self.reasoning_view.insertPlainText(chunk);self.refresh_reasoning_visibility()
+    def refresh_reasoning_visibility(self):
+        from ttv_core import read_settings
+        self.reasoning_panel.setVisible(bool(self.reasoning_view.toPlainText()) and bool(read_settings().get('show_model_reasoning',True)))
+    def show_result(self,result):
+        visible=dict(result,events=[e for e in result.get('events',[]) if e.get('kind')!='model_reasoning'])
+        self.result.setPlainText(json.dumps(visible,indent=2,ensure_ascii=False))
     def refresh_saved(self):
         selected=self.agent.get('id') if self.agent else self.saved.currentData()
         self.saved.clear()
@@ -107,7 +120,10 @@ class AgentPane(NativePane):
         records=[]
         for path in sorted((self.library.root/'tasks').glob('*.json')):
             record=json.loads(path.read_text(encoding='utf-8'))
-            if record.get('agent')==self.agent['id']:records.append(record)
+            if record.get('agent')==self.agent['id']:
+                records.append(dict(record,events=[e for e in record.get('events',[]) if e.get('kind')!='model_reasoning']))
+        reasoning=[e['text'] for path in sorted((self.library.root/'tasks').glob('*.json')) for record in [json.loads(path.read_text(encoding='utf-8'))] if record.get('agent')==self.agent['id'] for e in record.get('events',[]) if e.get('kind')=='model_reasoning']
+        self.reasoning_view.setPlainText('\n\n'.join(reasoning));self.refresh_reasoning_visibility()
         self.result.setPlainText(json.dumps(records,indent=2,ensure_ascii=False))
     def confirm_tool(self,proposal):
         name,args,decision,event=proposal
@@ -162,6 +178,7 @@ class AgentPane(NativePane):
             self.control=AgentControl(self.library.root/'controls'/(agent['id']+'.json'),restore=bool(resume_id));control=self.control
             self.pause_button.setText('Pause after current operation')
             self.active_mode=agent.get('mode','ask')
+            self.reasoning_view.clear();self.reasoning_panel.hide()
             def action(progress,cancelled):
                 def approve(name,args):
                     event=threading.Event();decision={'approved':False}
@@ -170,10 +187,10 @@ class AgentPane(NativePane):
                         if event.wait(.1):return decision['approved']
                         if cancelled() or broker.revoked:return False
                     return False
-                try:return self.library.run(agent,task,broker,progress,cancelled,approve,expectations=expectations,control=control,resume_id=resume_id)
+                try:return self.library.run(agent,task,broker,progress,cancelled,approve,expectations=expectations,control=control,resume_id=resume_id,on_reasoning=self.reasoning_received.emit)
                 finally:
                     if agent.get('mode')=='task':broker.revoke()
-            self.run_local(action,lambda result:self.result.setPlainText(json.dumps(result,indent=2,ensure_ascii=False)))
+            self.run_local(action,self.show_result)
         except Exception as error:self.error(str(error))
     def release_task(self):
         super().release_task()

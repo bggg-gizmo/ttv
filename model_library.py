@@ -95,14 +95,16 @@ def import_model(source,progress=lambda *_:None,cancelled=lambda:False,token="")
             import struct
             header=stream.read(24)
             if len(header)!=24 or header[:4]!=b"GGUF" or struct.unpack_from('<I',header,4)[0] not in (2,3):raise ValueError("Invalid or unsupported GGUF header")
-        if source.stat().st_size>6*1024**3:raise ValueError("Choose a GGUF up to 6 GiB for this baseline")
         if "-of-" in source.stem:
             match=re.fullmatch(r"(.+)-00001-of-(\d{5})",source.stem)
             if not match:raise ValueError("Select the first shard (-00001-of-...) to import a split GGUF")
             count=int(match[2]);shards=[source.with_name(f"{match[1]}-{i:05d}-of-{count:05d}.gguf") for i in range(1,count+1)]
             if count<1 or any(not p.is_file() for p in shards):raise ValueError("All GGUF shards must be present beside the first shard")
             for shard in shards:_fits_fat32(shard)
-            if sum(p.stat().st_size for p in shards)>6*1024**3:raise ValueError("Choose a GGUF up to 6 GiB for this baseline")
+            for shard in shards:
+                with shard.open('rb') as stream:
+                    header=stream.read(24)
+                if len(header)!=24 or header[:4]!=b'GGUF' or struct.unpack_from('<I',header,4)[0] not in (2,3):raise ValueError('Invalid GGUF shard: '+shard.name)
             import tempfile
             destination=engines()/"gguf/models"
             destination.mkdir(parents=True,exist_ok=True)
@@ -113,7 +115,8 @@ def import_model(source,progress=lambda *_:None,cancelled=lambda:False,token="")
             with tempfile.TemporaryDirectory(prefix='.importing-',dir=destination) as staging:
                 for i,path in enumerate(shards):
                     copy_file(path,Path(staging)/path.name,lambda f,m:progress((i+f)/count,m),cancelled)
-                for path in shards:(Path(staging)/path.name).rename(destination/path.name)
+                # Publish the first shard last: discovery cannot select a partial set.
+                for path in shards[1:]+shards[:1]:(Path(staging)/path.name).rename(destination/path.name)
             return "Split GGUF installed: "+source.name
         if source.stat().st_size>FAT32_MAX_FILE:
             return split_gguf(source,engines()/"gguf/models",progress,cancelled)
@@ -157,7 +160,7 @@ def split_gguf(source,folder,progress=lambda *_:None,cancelled=lambda:False):
             for index,shard in enumerate(shards,1)):
             raise RuntimeError("GGUF splitting produced an incomplete shard set")
         for shard in shards:_fits_fat32(shard)
-        for shard in shards:shard.rename(folder/shard.name)
+        for shard in shards[1:]+shards[:1]:shard.rename(folder/shard.name)
     progress(1.,"Split GGUF installed")
     return "Split GGUF installed: "+source.stem
 
