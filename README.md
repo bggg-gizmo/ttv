@@ -12,16 +12,21 @@
 ![Offline](https://img.shields.io/badge/ARCHITECTURE-OFFLINE%20FIRST-301846?style=for-the-badge)
 ![Studios](https://img.shields.io/badge/NATIVE%20STUDIOS-18-45236B?style=for-the-badge)
 ![Portable](https://img.shields.io/badge/PORTABILITY-USB%20%2F%20FAT32-301846?style=for-the-badge)
-![Build](https://img.shields.io/badge/VERIFIED%20BUILD-904132b-663399?style=for-the-badge)
+![Build](https://img.shields.io/badge/PUBLISHED%20BUILD-727a055-663399?style=for-the-badge)
 ![License](https://img.shields.io/badge/APP%20CODE-MIT-15101F?style=for-the-badge)
+![Sponsor](https://img.shields.io/badge/SUPPORT-TTV-663399?style=for-the-badge&logo=githubsponsors&logoColor=CC99FF)
 
 [**Portable Distribution**](portable/distribution/)
+&nbsp; • &nbsp;
+[**Releases**](https://github.com/bggg-gizmo/ttv/releases)
 &nbsp; • &nbsp;
 [**Roadmap**](ROADMAP.md)
 &nbsp; • &nbsp;
 [**Source Code**](https://github.com/bggg-gizmo/ttv/tree/main)
 &nbsp; • &nbsp;
 [**Development Evidence**](docs/DEVELOPMENT_CHECKPOINT.md)
+&nbsp; • &nbsp;
+[**Sponsor TTV**](SPONSOR.md)
 
 <sub>BG Gremlin Group · TTV · Windows x64 · Local AI</sub>
 
@@ -37,33 +42,56 @@ TTV prioritizes local processing, CPU compatibility, user-controlled model selec
 
 The original purple-and-black visual identity, carbon-fibre aesthetic and BG Gremlin Group branding remain part of the application.
 
+### Core architecture
+
+- Native Windows desktop application.
+- Eighteen integrated studios.
+- CPU-first inference architecture.
+- Offline-first operation.
+- Local language models and creative media generation.
+- User-controlled model acquisition and management.
+- Portable application and runtime directories.
+- FAT32-compatible distribution and supported model sharding.
+- Permission-controlled agent workflows.
+- Local model training and adaptation.
+- Optional mobile connectivity.
+- User-controlled outputs and application data.
+- No mandatory cloud inference subscription.
+
 ## Release and build information
 
 | Component | Status |
 |:---|:---|
-| Verified executable build | `904132b` |
-| Release source revision | `50a0195` |
+| Published executable build | `727a055` |
+| Verified reference USB build | `904132b` |
+| Original production release source revision | `50a0195` |
 | Repository consolidation baseline | `4beed56` |
 | Canonical branch | `main` |
 | Production update | Published December 30, 2026 |
+| Full portable distribution | Published |
+| Distribution reconstruction | Integrity verified |
+| Reconstructed application launch | Owner-confirmed |
+| NTFS archive recovery | Verified |
+| FAT32 archive recovery | Verified |
 | Native studio tabs | 18 |
 | Tracked requirements | 1,153 |
-| Full portable distribution | Published; reconstruction integrity verified and owner-confirmed launch passed |
 | Application source license | MIT |
-
-The published production update is available from the [GitHub Releases page](https://github.com/bggg-gizmo/ttv/releases).
 
 ## Production distribution
 
-TTV is available as a complete portable application distribution through the main branch.
+TTV is available as a portable application distribution through the main branch.
 
 New users can install TTV using the [portable bootstrap](portable/Bootstrap-TTV.ps1) without requiring an existing TTV installation.
 
+The portable distribution includes the published application executable and distributed runtime components. The bootstrap retrieves the distribution index, downloads the required components, verifies their integrity and reconstructs the portable application.
+
 The portable distribution has passed reconstruction integrity verification and owner-confirmed application launch.
 
-Incremental updates and distribution archives are available from the [GitHub Releases page](https://github.com/bggg-gizmo/ttv/releases).
+Incremental updates and distribution archives are also available from the [GitHub Releases page](https://github.com/bggg-gizmo/ttv/releases).
 
 Additional model weights may be required for individual studios.
+
+A fully unattended installation from an empty download cache remains a separate verification milestone.
 
 ## The TTV studios
 
@@ -111,6 +139,21 @@ Individual models have different memory, storage and processing requirements. Re
 
 Larger models and advanced media workflows may require considerable processing time or additional resources.
 
+### Storage requirements
+
+| Component | Approximate storage |
+|:---|:---|
+| Compressed distribution archives | 4.64 GiB |
+| Published application executable | 90.42 MiB |
+| Reconstructed portable distribution | Approximately 6 GiB |
+| Recommended initial free storage when using one drive | At least 12 GiB |
+| Additional model weights | Model-dependent |
+| Generated media and training checkpoints | Workflow-dependent |
+
+The recommended initial free storage is a planning estimate, not a guaranteed maximum installation footprint.
+
+The download cache and reconstructed application can be stored on separate drives. Additional free space may be required for temporary files, model acquisition, generated outputs and future updates.
+
 ## Getting started
 
 ### Install the portable distribution from main
@@ -120,17 +163,23 @@ The canonical installation entry point is maintained on the main branch.
 Requirements:
 
 - Windows 10 or Windows 11, x64.
-- Git for Windows and Windows PowerShell.
-- GitHub repository access.
+- Git for Windows.
+- Windows PowerShell.
+- Internet connectivity for initial distribution acquisition.
+- GitHub repository and release asset access.
+- GitHub authentication as required by the current bootstrap implementation.
 - Sufficient storage for the download cache and extracted application.
 
 Run the following commands in PowerShell:
 
 ```powershell
-git clone https://github.com/bggg-gizmo/ttv.git
-Set-Location ttv
+git clone --depth 1 --single-branch --branch main --filter=blob:none --sparse https://github.com/bggg-gizmo/ttv.git TTV-bootstrap
+Set-Location TTV-bootstrap
+git sparse-checkout set --no-cone /portable/Bootstrap-TTV.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\portable\Bootstrap-TTV.ps1 -Destination "$env:LOCALAPPDATA\BGGremlinGroup\TTV" -Cache "$env:LOCALAPPDATA\BGGremlinGroup\TTV-DownloadCache"
 ```
+
+The shallow, filtered and sparse checkout limits the initial Git download to the files needed to access the bootstrap rather than retrieving the complete repository history and all published binaries.
 
 After successful reconstruction, launch:
 
@@ -139,21 +188,46 @@ Set-Location "$env:LOCALAPPDATA\BGGremlinGroup\TTV"
 cmd.exe /d /c Start-TTV.cmd
 ```
 
-The bootstrap retrieves the distribution index from main, acquires the required release components, verifies SHA-256 checksums, reconstructs the portable application and installs the published executable.
+### Distribution acquisition and recovery
 
-Verified archive parts can be reused across repository revisions. Interrupted extraction can resume using the existing staging directory without rewriting intact files.
+The bootstrap:
 
-The restoration engine has passed synthetic split-archive recovery tests on NTFS and FAT32.
+- Retrieves the distribution index from main.
+- Resolves the required distribution components.
+- Downloads the required release archive parts.
+- Verifies component sizes and SHA-256 checksums.
+- Reuses compatible verified archive parts across repository revisions.
+- Reconstructs the portable application.
+- Installs the published executable.
+- Generates an installation receipt.
 
-Distribution resources:
+Interrupted extraction can resume using the existing staging directory without rewriting intact files.
+
+The restoration engine verifies existing archived files and repairs missing or invalid files.
+
+The restoration engine has passed synthetic split-archive recovery tests on both NTFS and FAT32.
+
+If installation is interrupted, preserve the existing download cache and staging directory. Run the bootstrap again using the same destination and cache paths.
+
+Do not run multiple bootstrap processes against the same destination or cache simultaneously.
+
+### Distribution resources
 
 - [Bootstrap script](portable/Bootstrap-TTV.ps1)
 - [Restoration script](portable/Restore-TTV.ps1)
 - [Distribution index](portable/distribution/distribution.json)
+- [Application archive manifest](portable/distribution/TTV-application-full-904132b.json)
+- [Engine archive manifest](portable/distribution/TTV-new-engines-904132b.json)
+- [Incremental update manifest](portable/distribution/TTV-update-904132b.json)
+- [Published executable](portable/distribution/builds/727a055/BGGremlin-TTV.exe)
+- [Published executable build manifest](portable/distribution/builds/727a055/build-manifest.json)
+- [Packaged application verification](docs/benchmarks/new-studios-727a055.json)
 - [Reconstruction verification](docs/benchmarks/distribution-reconstruction-727a055.json)
 - [Recovery verification](docs/benchmarks/bootstrap-recovery-20261231.json)
 
-The reconstructed application has passed integrity verification and owner-confirmed launch. A fully unattended installation from an empty cache remains unverified. Additional model weights may be required for individual studios.
+The reconstructed application has passed integrity verification and owner-confirmed launch.
+
+A fully unattended installation from an empty cache remains unverified. Additional model weights may be required for individual studios.
 
 ### Existing portable installation
 
@@ -235,9 +309,16 @@ Development includes:
 - Durable execution state and cancellation.
 - Expanded agent supervision and orchestration.
 
-Actual managed browser interaction has been verified in frozen build `904132b`.
+Actual managed browser interaction has been verified in frozen build `904132b`, with additional packaged verification recorded for build `727a055`.
 
 Broader autonomous computer interaction, supervision and multi-agent orchestration remain subject to their individual acceptance requirements.
+
+See:
+
+- [Reference frozen application verification](docs/benchmarks/new-studios-904132b.json)
+- [Published frozen application verification](docs/benchmarks/new-studios-727a055.json)
+- [GGUF reply baseline](docs/benchmarks/gguf-reply-baseline-20261230.json)
+- [GGUF turn reuse verification](docs/benchmarks/gguf-turn-reuse-20261230.json)
 
 ## Model training
 
@@ -279,6 +360,29 @@ Model acquisition and registration are designed to preserve existing assets, sup
 
 Model weights, runtimes and application files are separate distribution components where required.
 
+### Portable storage
+
+TTV supports a portable directory architecture intended for local disks and compatible removable storage.
+
+FAT32 has an individual-file size limit of 4,294,967,295 bytes. Compatible large GGUF models can use native model shards rather than requiring a single oversized model file.
+
+Distribution archives are also divided into independently verifiable parts.
+
+Keep associated runtime directories, model components and application assets together when relocating a portable installation.
+
+### Offline operation
+
+Internet connectivity may be required for:
+
+- Initial application acquisition.
+- Runtime and dependency acquisition.
+- Model discovery and downloads.
+- Application updates.
+- Explicitly authorized network-dependent workflows.
+- Optional connectivity features.
+
+Once the required components are installed, supported local inference workflows are designed to operate without mandatory cloud inference services.
+
 ## Outputs
 
 Generated files are managed through the visible OUTPUTS directory and the Outputs studio.
@@ -303,7 +407,16 @@ The native desktop application does not require the phone server for its core wo
 
 The Android companion has a built and signature-verified APK. Physical-device pairing and full mobile connectivity remain separate acceptance requirements.
 
-Private conversations, credentials, personal media, network configuration and private development journals are excluded from public distribution.
+Private conversations, credentials, personal media, network configuration and private development journals are excluded from the intended public distribution.
+
+TTV prioritizes:
+
+- Local processing.
+- User-controlled application data.
+- Explicit model selection.
+- Permission-controlled external operations.
+- Optional rather than mandatory network connectivity.
+- Revocable permissions for supported agent operations.
 
 ## Build TTV yourself
 
@@ -321,6 +434,8 @@ For supported runtime-reuse builds:
 cmd.exe /d /c ".venv\Scripts\python.exe tools\build_portable.py --base G:\TTV\app --out C:\TTV-builds\portable --reuse-runtime"
 ```
 
+The runtime-reuse command uses the reference development installation on drive G and requires that the referenced portable runtime and local Python environment already exist.
+
 The build system uses the existing BG Gremlin Group icon and branding.
 
 Building requires sufficient local storage, compatible dependencies and the appropriate runtime and model assets.
@@ -330,6 +445,33 @@ A successful executable build is not equivalent to successful end-to-end verific
 GitHub Actions is not required for local builds.
 
 ## Verified executable integrity
+
+### Published portable executable
+
+| Property | Value |
+|:---|:---|
+| Executable | `BGGremlin-TTV.exe` |
+| Build | `727a055` |
+| Size | 94,812,314 bytes |
+| SHA-256 | `1ada6676b4556e271c5146f4ea08da77a209cfbbf1459949d37176d9eab6641b` |
+| Packaged verification | Passed |
+| Binary publication verification | Passed |
+| Distribution reconstruction | Passed |
+| Owner-confirmed application launch | Passed |
+
+For the default bootstrap installation, verify the executable using PowerShell:
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath "$env:LOCALAPPDATA\BGGremlinGroup\TTV\app\BGGremlin-TTV.exe"
+```
+
+See:
+
+- [Published executable build manifest](portable/distribution/builds/727a055/build-manifest.json)
+- [Packaged verification report](docs/benchmarks/new-studios-727a055.json)
+- [Distribution reconstruction report](docs/benchmarks/distribution-reconstruction-727a055.json)
+
+### Reference USB executable
 
 | Property | Value |
 |:---|:---|
@@ -344,7 +486,27 @@ For the reference USB installation, verify the executable using PowerShell:
 Get-FileHash -Algorithm SHA256 -LiteralPath 'G:\TTV\app\BGGremlin-TTV.exe'
 ```
 
-The hash applies specifically to the recorded verified executable, not every future build.
+See [reference USB build verification](docs/benchmarks/new-studios-904132b.json).
+
+The hashes apply specifically to their recorded executable builds, not every future build.
+
+## Distribution verification
+
+The published portable distribution has undergone archive integrity verification, executable integrity verification, reconstruction verification and owner-confirmed application launch.
+
+The recorded reconstruction verified or repaired 7,575 unique archived files:
+
+| Reconstruction result | Files |
+|:---|---:|
+| Existing files verified | 7,520 |
+| Files repaired | 55 |
+| Total | 7,575 |
+
+The restoration engine has also passed synthetic recovery tests on NTFS and FAT32.
+
+Verification of these distribution and application milestones does not replace the individual acceptance requirements for every studio, model architecture or workflow.
+
+Outstanding distribution verification includes a fully unattended installation from an empty cache and additional interruption-recovery testing.
 
 ## Development documentation
 
@@ -362,8 +524,59 @@ The hash applies specifically to the recorded verified executable, not every fut
 | [Hardware and portability](docs/HARDWARE_MINIMUM_AND_PORTABILITY.md) | Hardware and portable execution requirements |
 | [Delivery plan](docs/DELIVERY_PLAN.md) | Delivery and acceptance gates |
 | [Owner priority directive](docs/OWNER_PRIORITY_DIRECTIVE_2026-12-30.md) | Current owner-directed priorities |
+| [Master directive](docs/MASTER_DIRECTIVE_2026-12-27.md) | Comprehensive development requirements |
+| [Owner requirements and rules](docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md) | Owner-authorized development rules |
+| [Tab-by-tab directive](docs/TAB_BY_TAB_DIRECTIVE.md) | Studio-specific development and acceptance |
+| [Release scope and owner authority](docs/RELEASE_SCOPE_AND_OWNER_AUTHORITY.md) | Release authorization and scope |
+| [Execution recovery](docs/EXECUTION_RECOVERY.md) | Development execution recovery |
+| [Hands-on acceptance evidence](docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md) | Recorded owner acceptance evidence |
 
 All original requirements remain governed by their authoritative documents. This README does not remove, replace or independently defer those requirements.
+
+## Contributing
+
+TTV development is governed by the existing project requirements, acceptance criteria and owner-authorized development rules.
+
+Before proposing changes, review:
+
+- [AGENTS.md](AGENTS.md)
+- [GOAL.md](GOAL.md)
+- [ROADMAP.md](ROADMAP.md)
+- [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)
+- [Owner requirements and rules](docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md)
+
+Contributions should preserve existing functionality, application branding, portable execution compatibility and documented requirements.
+
+Do not include private user data, credentials, unauthorized model weights or unverified release binaries in contributions.
+
+Report reproducible application issues through the [GitHub Issues page](https://github.com/bggg-gizmo/ttv/issues), where enabled.
+
+Include the application build, operating system, relevant hardware configuration, affected studio, reproduction steps and relevant non-sensitive diagnostic information.
+
+## Support TTV
+
+Support the continued development of BG Gremlin Group TTV through direct cryptocurrency donations.
+
+Accepted cryptocurrencies and payment networks include:
+
+| Network or payment method | Accepted assets |
+|:---|:---|
+| Ethereum Mainnet | ETH, USDG, USDE, USDC, USDT, DEURO, DAI |
+| Bitcoin On-chain | BTC |
+| Bitcoin Lightning Network | BTC |
+| Bitcoin Silent Payments | BTC |
+| Solana Mainnet | SOL, USDT, USDC |
+| Monero Mainnet | XMR |
+
+Official receiving addresses are maintained in the [TTV sponsorship and donation page](SPONSOR.md).
+
+Donations are voluntary and sent directly to the listed receiving wallets without a mandatory third-party donation processor or intermediary commission. Standard cryptocurrency network fees may apply.
+
+Always verify the cryptocurrency, receiving network and payment method before sending a donation.
+
+[**View official cryptocurrency donation wallets**](SPONSOR.md)
+
+Thank you for supporting the continued development of BG Gremlin Group TTV.
 
 ## Licensing
 
@@ -391,7 +604,9 @@ The MIT license covering TTV application code does not automatically apply to th
 Local AI · Creative Media · Portable Computing
 
 [GitHub](https://github.com/bggg-gizmo/ttv) •
+[Portable Distribution](portable/distribution/) •
 [Releases](https://github.com/bggg-gizmo/ttv/releases) •
-[Roadmap](ROADMAP.md)
+[Roadmap](ROADMAP.md) •
+[Sponsor](SPONSOR.md)
 
 </div>
