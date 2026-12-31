@@ -48,7 +48,7 @@ The original purple-and-black visual identity, carbon-fibre aesthetic and BG Gre
 | Production update | Published December 30, 2026 |
 | Native studio tabs | 18 |
 | Tracked requirements | 1,153 |
-| Full portable distribution | Archives prepared and integrity verified; binary publication pending |
+| Full portable distribution | Published; reconstruction integrity verified and owner-confirmed launch passed |
 | Application source license | MIT |
 
 The published production update is available from the [GitHub Releases page](https://github.com/bggg-gizmo/ttv/releases).
@@ -105,6 +105,48 @@ Individual models have different memory, storage and processing requirements. Re
 Larger models and advanced media workflows may require considerable processing time or additional resources.
 
 ## Getting started
+
+### Install the portable distribution from main
+
+The canonical installation entry point is maintained on the main branch.
+
+Requirements:
+
+- Windows 10 or Windows 11, x64.
+- Git for Windows and Windows PowerShell.
+- GitHub repository access.
+- Sufficient storage for the download cache and extracted application.
+
+Run the following commands in PowerShell:
+
+```powershell
+git clone https://github.com/bggg-gizmo/ttv.git
+Set-Location ttv
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\portable\Bootstrap-TTV.ps1 -Destination "$env:LOCALAPPDATA\BGGremlinGroup\TTV" -Cache "$env:LOCALAPPDATA\BGGremlinGroup\TTV-DownloadCache"
+```
+
+After successful reconstruction, launch:
+
+```powershell
+Set-Location "$env:LOCALAPPDATA\BGGremlinGroup\TTV"
+cmd.exe /d /c Start-TTV.cmd
+```
+
+The bootstrap retrieves the distribution index from main, acquires the required release components, verifies SHA-256 checksums, reconstructs the portable application and installs the published executable.
+
+Verified archive parts can be reused across repository revisions. Interrupted extraction can resume using the existing staging directory without rewriting intact files.
+
+The restoration engine has passed synthetic split-archive recovery tests on NTFS and FAT32.
+
+Distribution resources:
+
+- [Bootstrap script](portable/Bootstrap-TTV.ps1)
+- [Restoration script](portable/Restore-TTV.ps1)
+- [Distribution index](portable/distribution/distribution.json)
+- [Reconstruction verification](docs/benchmarks/distribution-reconstruction-727a055.json)
+- [Recovery verification](docs/benchmarks/bootstrap-recovery-20261231.json)
+
+The reconstructed application has passed integrity verification and owner-confirmed launch. A fully unattended installation from an empty cache remains unverified. Additional model weights may be required for individual studios.
 
 ### Existing portable installation
 
@@ -269,7 +311,7 @@ build_windows.cmd
 For supported runtime-reuse builds:
 
 ```cmd
-build_windows.cmd --reuse-runtime
+cmd.exe /d /c ".venv\Scripts\python.exe tools\build_portable.py --base G:\TTV\app --out C:\TTV-builds\portable --reuse-runtime"
 ```
 
 The build system uses the existing BG Gremlin Group icon and branding.
