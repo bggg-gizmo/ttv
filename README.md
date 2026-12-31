@@ -15,7 +15,7 @@
 ![Build](https://img.shields.io/badge/VERIFIED%20BUILD-904132b-663399?style=for-the-badge)
 ![License](https://img.shields.io/badge/APP%20CODE-MIT-15101F?style=for-the-badge)
 
-[**Downloads**](https://github.com/bggg-gizmo/ttv/releases)
+[**Portable Distribution**](portable/distribution/)
 &nbsp; • &nbsp;
 [**Roadmap**](ROADMAP.md)
 &nbsp; • &nbsp;
@@ -48,7 +48,7 @@ The original purple-and-black visual identity, carbon-fibre aesthetic and BG Gre
 | Production update | Published December 30, 2026 |
 | Native studio tabs | 18 |
 | Tracked requirements | 1,153 |
-| Full portable distribution | Preparation pending confirmation |
+| Full portable distribution | Archives prepared and integrity verified; binary publication pending |
 | Application source license | MIT |
 
 The published production update is available from the [GitHub Releases page](https://github.com/bggg-gizmo/ttv/releases).
