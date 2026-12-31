@@ -11,7 +11,7 @@ def run(request):
     motion=MotionAdapter();motion.load_state_dict(load_file(request['motion'],device='cpu'))
     base=Path(request['base_path']);variant='fp16' if any((base/'unet').glob('*.fp16.safetensors')) else None
     pipeline=AnimateDiffPipeline.from_pretrained(str(base),motion_adapter=motion,torch_dtype=torch.float32,
-        variant=variant,local_files_only=True).to('cpu')
+        variant=variant,local_files_only=True,feature_extractor=None,image_encoder=None).to('cpu')
     pipeline.scheduler=EulerDiscreteScheduler.from_config(pipeline.scheduler.config,timestep_spacing='trailing',beta_schedule='linear')
     pipeline.enable_vae_slicing();pipeline.enable_vae_tiling();pipeline.enable_attention_slicing('max');pipeline.set_progress_bar_config(disable=True)
     def step(pipe,index,timestep,kwargs):

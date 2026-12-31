@@ -1,5 +1,6 @@
 """Provision and actually render the initial offline CPU temporal video workflow."""
 import argparse,json,os,sys
+sys.stdout.reconfigure(encoding='utf-8',errors='replace')
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 import video_backend

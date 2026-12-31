@@ -5,8 +5,8 @@ from pathlib import Path
 from PySide6.QtCore import Signal
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QComboBox,QLineEdit,QPlainTextEdit,QCheckBox,QFileDialog,QMessageBox,QLabel,QHBoxLayout,QGroupBox,QVBoxLayout
-from native_studios import NativePane,button
+from PySide6.QtWidgets import QComboBox,QLineEdit,QPlainTextEdit,QCheckBox,QFileDialog,QMessageBox,QLabel,QHBoxLayout,QGroupBox,QVBoxLayout,QFormLayout,QApplication
+from native_studios import NativePane,button,spin
 from local_agents import AgentLibrary,WorkspaceBroker,AgentControl
 
 
@@ -43,6 +43,11 @@ class AgentPane(NativePane):
         button('Edit agent.md',lambda:self.open_instructions('agent.md'),instruction_actions)
         button('Edit soul.md',lambda:self.open_instructions('soul.md'),instruction_actions)
         self.knowledge_button=button('Knowledge / skills…',self.open_knowledge,self.body)
+        self.inference_settings=QGroupBox('Task limits and inference');settings=QFormLayout(self.inference_settings)
+        self.rounds=spin(1,200,24);self.task_minutes=spin(1,240,60);self.context_tokens=spin(1024,16384,8192);self.reply_tokens=spin(32,4096,2048)
+        self.notify=QCheckBox('Notify when task stops');self.notify.setChecked(True)
+        for label,field in [('Maximum rounds',self.rounds),('Maximum minutes',self.task_minutes),('Context tokens',self.context_tokens),('Reply tokens',self.reply_tokens)]:settings.addRow(label,field)
+        settings.addRow(self.notify);self.body.addWidget(self.inference_settings)
         self.body.addWidget(QLabel('File tools use the approved workspace. Browser tools use a new isolated session. Commands run with your Windows account permissions.'))
         self.task_text=QPlainTextEdit();self.task_text.setMaximumHeight(110);self.task_text.setPlaceholderText('Example: create a complete index.html website in this workspace.');self.body.addWidget(self.task_text)
         self.expected_path=QLineEdit();self.expected_path.setPlaceholderText('Optional independent check: relative output filename');self.body.addWidget(self.expected_path)
@@ -77,6 +82,8 @@ class AgentPane(NativePane):
     def show_result(self,result):
         visible=dict(result,events=[e for e in result.get('events',[]) if e.get('kind')!='model_reasoning'])
         self.result.setPlainText(json.dumps(visible,indent=2,ensure_ascii=False))
+        self.status.setText('Task '+result.get('status','finished')+(' · independent output check passed' if result.get('verified') else ' · review the actual answer and tool results'))
+        if self.notify.isChecked():QApplication.beep();QApplication.alert(self.window(),4000)
     def refresh_saved(self):
         selected=self.agent.get('id') if self.agent else self.saved.currentData()
         self.saved.clear()
@@ -95,7 +102,7 @@ class AgentPane(NativePane):
         folder=QFileDialog.getExistingDirectory(self,'Choose the workspace this agent may access')
         if folder:self.workspace.setText(folder)
     def save_agent(self):
-        value=dict(self.agent or {},name=self.name.text(),model=self.models.currentData(),instructions=self.instructions.toPlainText(),workspace=self.workspace.text(),mode=self.mode.currentData())
+        value=dict(self.agent or {},name=self.name.text(),model=self.models.currentData(),instructions=self.instructions.toPlainText(),workspace=self.workspace.text(),mode=self.mode.currentData(),rounds=self.rounds.value(),task_minutes=self.task_minutes.value(),context_tokens=self.context_tokens.value(),max_tokens=self.reply_tokens.value())
         self.agent=self.library.save(value);self.refresh_saved();self.status.setText('Agent saved. File permissions must be granted explicitly for each application session.')
     def load_agent(self,*_):
         if self.active:return
@@ -105,6 +112,7 @@ class AgentPane(NativePane):
         self.name.setText(self.agent.get('name','Agent'));self.instructions.setPlainText(self.agent.get('instructions',''))
         self.workspace.setText(self.agent.get('workspace',''));self.models.setCurrentIndex(self.models.findData(self.agent.get('model')))
         self.mode.setCurrentIndex(self.mode.findData(self.agent.get('mode','ask')))
+        for field,key,default in ((self.rounds,'rounds',24),(self.task_minutes,'task_minutes',60),(self.context_tokens,'context_tokens',8192),(self.reply_tokens,'max_tokens',2048)):field.setValue(self.agent.get(key,default))
         for field in (self.read,self.write,self.edit,self.execute,self.browser):field.setChecked(False)
     def clone_agent(self):
         if self.active:return
@@ -190,7 +198,7 @@ class AgentPane(NativePane):
                         if event.wait(.1):return decision['approved']
                         if cancelled() or broker.revoked:return False
                     return False
-                try:return self.library.run(agent,task,broker,progress,cancelled,approve,expectations=expectations,control=control,resume_id=resume_id,on_reasoning=self.reasoning_received.emit)
+                try:return self.library.run(agent,task,broker,progress,cancelled,approve,rounds=agent.get('rounds',24),expectations=expectations,control=control,resume_id=resume_id,on_reasoning=self.reasoning_received.emit)
                 finally:
                     if agent.get('mode')=='task':broker.revoke()
             self.run_local(action,self.show_result)

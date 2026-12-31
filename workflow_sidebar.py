@@ -114,6 +114,7 @@ class WorkflowSidebar(QStackedWidget):
                 layout.addWidget(panel.workspace_button);control('Execution mode',panel.mode)
                 for widget in (panel.read,panel.write,panel.edit,panel.execute,panel.browser):layout.addWidget(widget)
                 layout.addWidget(panel.browser_install)
+                layout.addWidget(panel.inference_settings)
                 layout.addWidget(panel.command_scope_note)
                 layout.addWidget(panel.knowledge_button)
                 layout.addWidget(panel.revoke_button)

@@ -16,7 +16,8 @@ def install(progress=lambda *_:None,cancelled=lambda:False):
         if ready():return root
         if shutil.disk_usage(root).free<3*1024**3:raise OSError('Keep space for the isolated browser plus a 2 GiB output reserve')
         env=_environment();env['PLAYWRIGHT_BROWSERS_PATH']=str(root/'chromium');env['UV_NO_CACHE']='1'
-        _run([str(_uv(progress,cancelled)),'pip','install','--python',str(image_python()),'--target',str(root/'site-packages'),'--no-cache','playwright=='+VERSION],progress,cancelled,env,timeout=1800)
+        if not (root/'site-packages'/('playwright-'+VERSION+'.dist-info')).is_dir():
+            _run([str(_uv(progress,cancelled)),'pip','install','--python',str(image_python()),'--target',str(root/'site-packages'),'--no-cache','playwright=='+VERSION],progress,cancelled,env,timeout=1800)
         bootstrap=root/'install-browser.py';bootstrap.write_text("import sys\nfrom pathlib import Path\nsys.path.insert(0,str(Path(__file__).resolve().parent/'site-packages'))\nfrom playwright.__main__ import main\nmain()\n",encoding='utf-8')
         _run([str(image_python()),str(bootstrap),'install','chromium'],progress,cancelled,env,timeout=1800)
         files=[p for p in root.rglob('*') if p.is_file()]

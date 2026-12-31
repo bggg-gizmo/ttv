@@ -1,5 +1,6 @@
 """Actual owned Chromium navigate/read/fill/click plus independent permission checks."""
 import argparse,json,sys,threading
+sys.stdout.reconfigure(encoding='utf-8',errors='replace')
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))

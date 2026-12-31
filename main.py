@@ -2304,6 +2304,9 @@ if __name__ == "__main__":
     elif len(sys.argv)>2 and sys.argv[1]=='--ttv-training-lifecycle-check':
         from training_lifecycle_verification import verify as verify_training_lifecycle
         raise SystemExit(verify_training_lifecycle(Path(sys.argv[2])))
+    elif len(sys.argv)>2 and sys.argv[1]=='--ttv-new-studios-check':
+        from new_studios_verification import verify as verify_new_studios
+        raise SystemExit(verify_new_studios(Path(sys.argv[2])))
     elif len(sys.argv) > 3 and sys.argv[1] == "--ttv-flux-check":
         from flux_verification import verify as verify_flux
         raise SystemExit(verify_flux(Path(sys.argv[2]), sys.argv[3], edit="--edit" in sys.argv))
