@@ -1,0 +1,12 @@
+{
+  "name": "TTV-update-904132b",
+  "archive": "TTV-update-904132b.zip",
+  "archive_sha256": "96ddf0dce631654735c8335302a74924b25bf3f933c6edf25caa35d567c3a9d5",
+  "parts": [
+    {
+      "name": "TTV-update-904132b.zip.part01",
+      "bytes": 86254224,
+      "sha256": "96ddf0dce631654735c8335302a74924b25bf3f933c6edf25caa35d567c3a9d5"
+    }
+  ]
+}

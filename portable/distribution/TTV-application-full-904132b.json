@@ -1,0 +1,17 @@
+{
+  "name": "TTV-application-full-904132b",
+  "archive": "TTV-application-full-904132b.zip",
+  "archive_sha256": "d7964a7cfec4f232fe69ca2e806eecda4be6eb4ef17271f6f120237f5d4863e1",
+  "parts": [
+    {
+      "name": "TTV-application-full-904132b.zip.part01",
+      "bytes": 1835008000,
+      "sha256": "45f3af7241e0f7dcb63c37a1ac376db771e8bad6dab23e30dbd18ae68c43cfa1"
+    },
+    {
+      "name": "TTV-application-full-904132b.zip.part02",
+      "bytes": 1158940987,
+      "sha256": "b9ea966885db600e12ae9a44afece44094594380a18a9d7e53aeb1beefcc04b5"
+    }
+  ]
+}

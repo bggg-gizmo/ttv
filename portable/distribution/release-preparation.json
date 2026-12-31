@@ -1,0 +1,32 @@
+{
+  "state": "PREPARED LOCALLY ONLY",
+  "source_commit": "904132b",
+  "files": [
+    {
+      "name": "TTV-application-full-904132b.zip.part01",
+      "bytes": 1835008000
+    },
+    {
+      "name": "TTV-application-full-904132b.zip.part02",
+      "bytes": 1158940987
+    },
+    {
+      "name": "TTV-application-full-904132b.json",
+      "bytes": 574
+    },
+    {
+      "name": "TTV-new-engines-904132b.zip.part01",
+      "bytes": 1835008000
+    },
+    {
+      "name": "TTV-new-engines-904132b.zip.part02",
+      "bytes": 154672993
+    },
+    {
+      "name": "TTV-new-engines-904132b.json",
+      "bytes": 553
+    }
+  ],
+  "publication_requires_owner_approval": true,
+  "uploaded": false
+}
