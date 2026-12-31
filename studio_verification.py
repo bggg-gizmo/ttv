@@ -56,7 +56,7 @@ def verify(destination, serve=False, layout_only=False):
                 preceding=window.voice_sidebar if window.voice_sidebar.isVisible() else sidebar
                 assert window.phone_sidebar_toggle.y()-(preceding.y()+preceding.height())<=20
                 assert window.sidebar_logo.height()==52 and not window.phone.is_on
-            report['checks'].append('All 16 sidebars fit the active page and keep consecutive controls together without stretch gaps')
+            report['checks'].append(f'All {tabs.count()} sidebars fit the active page and keep consecutive controls together without stretch gaps')
             editor=window.image_edit_studio;window.studio_tabs.setCurrentWidget(editor);app.processEvents()
             from image_edit_widgets import ProgressivePrompt
             assert isinstance(editor.prompt,ProgressivePrompt)
