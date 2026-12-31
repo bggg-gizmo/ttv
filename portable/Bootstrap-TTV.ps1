@@ -172,6 +172,14 @@ foreach ($component in $index.components) {
             continue
         }
 
+        $sharedPart = Join-Path $Cache $part.name
+
+        if (Test-FileIntegrity $sharedPart $part.bytes $part.sha256) {
+            Move-Item -LiteralPath $sharedPart -Destination $path
+            Write-Host "PASS: Reused existing archive $($part.name)"
+            continue
+        }
+
         $asset = $assets[$part.name]
 
         if (!$asset) {
@@ -322,3 +330,4 @@ Move-Item -LiteralPath $staging -Destination $Destination
 
 Write-Host "PASS: TTV restored to $Destination" -ForegroundColor Green
 Write-Host "Launch: $(Join-Path $Destination 'Start-TTV.cmd')"
+
