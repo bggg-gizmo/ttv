@@ -1,0 +1,22 @@
+﻿{
+    "format":  1,
+    "application":  "BGGremlin-TTV",
+    "repository":  "bggg-gizmo/ttv",
+    "branch":  "main",
+    "release_id":  505022053,
+    "runtime_build":  "904132b",
+    "executable_build":  "727a055",
+    "executable_path":  "portable/distribution/builds/727a055/BGGremlin-TTV.exe",
+    "executable_bytes":  94812314,
+    "executable_sha256":  "1ada6676b4556e271c5146f4ea08da77a209cfbbf1459949d37176d9eab6641b",
+    "build_manifest":  "portable/distribution/builds/727a055/build-manifest.json",
+    "verification_report":  "docs/benchmarks/new-studios-727a055.json",
+    "packaged_verification_passed":  true,
+    "binary_publication_verified":  true,
+    "fresh_installation_verified":  false,
+    "restore_script":  "portable/Restore-TTV.ps1",
+    "components":  [
+                       "portable/distribution/TTV-application-full-904132b.json",
+                       "portable/distribution/TTV-new-engines-904132b.json"
+                   ]
+}
