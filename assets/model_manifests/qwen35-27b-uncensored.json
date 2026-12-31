@@ -1,0 +1,17 @@
+{
+  "id": "qwen35-27b-uncensored-iq3xxs",
+  "name": "Qwen3.5 27B Uncensored Heretic IQ3_XXS",
+  "repo": "mradermacher/Qwen3.5-27B-uncensored-heretic-i1-GGUF",
+  "revision": "89979989f3799d9cf475613f4f00971ae2196f68",
+  "file": "Qwen3.5-27B-uncensored-heretic.i1-IQ3_XXS.gguf",
+  "size": 11186370912,
+  "sha256": "611894faafc9805a96aa17d297695c0eaf159ff62148a7382bdec080c239417a",
+  "base_repo": "llmfan46/Qwen3.5-27B-uncensored-heretic-v1",
+  "architecture": "qwen35",
+  "license": "Apache-2.0",
+  "quantization": "IQ3_XXS",
+  "default_context": 2048,
+  "hardware_status": "Experimental 16 GB CPU; acquisition is not inference proof",
+  "inference_verified": false,
+  "unrestricted": true
+}

@@ -65,7 +65,11 @@ MODELS[_temporal['id']]=dict(name=_temporal['name'],kind='video',family='animate
 _qwen=json.loads((Path(getattr(__import__('sys'),'_MEIPASS',Path(__file__).resolve().parent))/'assets/model_manifests/qwen35-27b.json').read_text(encoding='utf-8'))
 MODELS[_qwen['id']]=dict(name=_qwen['name'],kind='chat',family='gguf',gib=_qwen['size']/GIB,
     repo=_qwen['repo'],revision=_qwen['revision'],file=_qwen['file'],license=_qwen['license'],
-    capabilities=['code','chat'],priority=10,hardware_status=_qwen['hardware_status'])
+    capabilities=['code','chat'],priority=10,hardware_status=_qwen['hardware_status'],verified_shards_required=True,source_sha256=_qwen['sha256'])
+_uncensored=json.loads((Path(getattr(__import__('sys'),'_MEIPASS',Path(__file__).resolve().parent))/'assets/model_manifests/qwen35-27b-uncensored.json').read_text(encoding='utf-8'))
+MODELS[_uncensored['id']]=dict(name=_uncensored['name'],kind='chat',family='gguf',gib=_uncensored['size']/GIB,
+    repo=_uncensored['repo'],revision=_uncensored['revision'],file=_uncensored['file'],license=_uncensored['license'],unrestricted=True,
+    capabilities=['code','chat'],priority=10,hardware_status=_uncensored['hardware_status'],verified_shards_required=True,source_sha256=_uncensored['sha256'])
 
 LLAMA_TAG = "b13595"
 LLAMA_SHA = "0694c67b00dde53f8db856474cae4b45ae7619bb25dbec16a10dabc540c98a7f"
@@ -101,6 +105,12 @@ def model_path(identifier: str) -> Path:
 
 
 def installed(identifier: str) -> bool:
+    if MODELS[identifier].get('verified_shards_required'):
+        marker=engines()/'model-cards'/identifier/'native-shard-integrity.json'
+        try:
+            verification=json.loads(marker.read_text(encoding='utf-8'))
+            if not verification.get('ok') or verification.get('source_sha256')!=MODELS[identifier]['source_sha256']:return False
+        except (OSError,ValueError):return False
     if MODELS[identifier]['family']=='animatediff':
         from video_backend import installed as temporal_installed
         return temporal_installed()
@@ -211,14 +221,24 @@ def install(identifier, progress=lambda *_:None, cancelled=lambda:False):
             # portable build already contains shards; this is an optional install.
             scratch=Path.home()/"AppData/Local/Temp" if os.name=="nt" else Path(tempfile.gettempdir())
             scratch.mkdir(parents=True,exist_ok=True)
-            if shutil.disk_usage(scratch).free<f["size"]+GIB:
-                raise OSError("This optional large model needs temporary local disk space for the verified download before USB sharding. Use the bundled models or free at least 6 GiB on the system drive.")
-            with tempfile.TemporaryDirectory(prefix="ttv-gguf-download-",dir=scratch) as staging:
-                raw=Path(staging)/item["file"]
+            source_sha=f.get('lfs',{}).get('sha256')
+            staging=scratch/'ttv-gguf-downloads'/(source_sha[:16] if source_sha else identifier)
+            staging.mkdir(parents=True,exist_ok=True);raw=staging/item['file'];partial=raw.with_name(raw.name+'.download')
+            present=raw.stat().st_size if raw.is_file() else partial.stat().st_size if partial.is_file() else 0
+            if shutil.disk_usage(scratch).free<max(0,f['size']-present)+GIB:
+                raise OSError('Keep enough temporary local space for the remaining source download plus 1 GiB; partial download is preserved for resume')
+            from edit_asset_lock import installation_slot
+            with installation_slot(target.parent):
                 download(url,raw,f["size"],f.get("lfs",{}).get("sha256"),progress,cancelled)
                 install_chat_runtime(progress,cancelled)
-                from model_library import split_gguf
-                split_gguf(raw,target.parent,progress,cancelled)
+                from model_library import split_gguf,verify_gguf_shards
+                if not list(target.parent.glob(Path(item['file']).stem+'-00001-of-*.gguf')):
+                    split_gguf(raw,target.parent,progress,cancelled)
+                verification=verify_gguf_shards(raw,model_path(identifier),progress)
+                card=engines()/'model-cards'/identifier;card.mkdir(parents=True,exist_ok=True)
+                (card/'native-shard-integrity.json').write_text(json.dumps(dict(verification,source_sha256=source_sha,repo=item['repo'],revision=item['revision']),indent=2),encoding='utf-8')
+                # Delete only our temporary source after tensor-level verification.
+                raw.unlink()
             continue
         download(url,path,f.get("size",0),f.get("lfs",{}).get("sha256"),
                  lambda fraction,message:progress((index+fraction)/max(1,len(files)),message),cancelled)
