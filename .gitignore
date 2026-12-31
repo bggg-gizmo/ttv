@@ -42,6 +42,7 @@ renders/
 data/
 engines/
 verification/
+!src/ttv/core/verification/
 _build/
 *.gguf
 *.7z
