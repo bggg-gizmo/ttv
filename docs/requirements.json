@@ -20751,7 +20751,10 @@
       "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Frozen guided-edit receipt 78fb17f; precise visual interpretation needs owner check.",
-      "existing_owner_acceptance": false
+      "existing_owner_acceptance": false,
+      "owner_initial_gate_accepted": true,
+      "remaining_expansion_owner_authorized_post_release": true,
+      "owner_acceptance_evidence": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
     },
     {
       "id": "OWN-20261230-I2I-02",
@@ -20782,7 +20785,10 @@
       "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Current implementation in image_model_status.py, image_panel.py; user UX gate open.",
-      "existing_owner_acceptance": false
+      "existing_owner_acceptance": false,
+      "owner_initial_gate_accepted": true,
+      "remaining_expansion_owner_authorized_post_release": true,
+      "owner_acceptance_evidence": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
     },
     {
       "id": "OWN-20261230-I2I-03",
@@ -20820,7 +20826,10 @@
       "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Frozen guided-edit receipt; verify expected visibility.",
-      "existing_owner_acceptance": false
+      "existing_owner_acceptance": false,
+      "owner_initial_gate_accepted": true,
+      "remaining_expansion_owner_authorized_post_release": true,
+      "owner_acceptance_evidence": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
     },
     {
       "id": "OWN-20261230-I2I-04",
@@ -20851,7 +20860,10 @@
       "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Some real and focused frozen evidence; full acceptance open.",
-      "existing_owner_acceptance": false
+      "existing_owner_acceptance": false,
+      "owner_initial_gate_accepted": true,
+      "remaining_expansion_owner_authorized_post_release": true,
+      "owner_acceptance_evidence": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
     },
     {
       "id": "OWN-20261230-I2I-05",
@@ -20882,7 +20894,10 @@
       "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Partial native source/receipt; latest focused package pending.",
-      "existing_owner_acceptance": false
+      "existing_owner_acceptance": false,
+      "owner_initial_gate_accepted": true,
+      "remaining_expansion_owner_authorized_post_release": true,
+      "owner_acceptance_evidence": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
     },
     {
       "id": "OWN-20261230-I2I-06",
@@ -20913,7 +20928,10 @@
       "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Local actual runs reported; source tests fixture; latest packaged gate open.",
-      "existing_owner_acceptance": false
+      "existing_owner_acceptance": false,
+      "owner_initial_gate_accepted": true,
+      "remaining_expansion_owner_authorized_post_release": true,
+      "owner_acceptance_evidence": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
     },
     {
       "id": "OWN-20261230-I2I-07",
@@ -20944,7 +20962,10 @@
       "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Owner approval recorded.",
-      "existing_owner_acceptance": false
+      "existing_owner_acceptance": false,
+      "owner_initial_gate_accepted": true,
+      "remaining_expansion_owner_authorized_post_release": true,
+      "owner_acceptance_evidence": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
     },
     {
       "id": "OWN-20261230-I2I-08",
@@ -20978,7 +20999,10 @@
       "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Owner accepted from transcript.",
-      "existing_owner_acceptance": true
+      "existing_owner_acceptance": true,
+      "owner_initial_gate_accepted": true,
+      "remaining_expansion_owner_authorized_post_release": true,
+      "owner_acceptance_evidence": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
     },
     {
       "id": "OWN-20261230-I2I-09",
@@ -21009,7 +21033,10 @@
       "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Generated result reported; owner judgment not evidenced.",
-      "existing_owner_acceptance": false
+      "existing_owner_acceptance": false,
+      "owner_initial_gate_accepted": true,
+      "remaining_expansion_owner_authorized_post_release": true,
+      "owner_acceptance_evidence": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
     },
     {
       "id": "OWN-20261230-I2I-10",
@@ -21040,7 +21067,10 @@
       "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Owner-approved exceptions, not general image deferral.",
-      "existing_owner_acceptance": false
+      "existing_owner_acceptance": false,
+      "owner_initial_gate_accepted": true,
+      "remaining_expansion_owner_authorized_post_release": true,
+      "owner_acceptance_evidence": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
     },
     {
       "id": "OWN-20261230-I2I-11",
@@ -21071,7 +21101,10 @@
       "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Installed is not inference verified.",
-      "existing_owner_acceptance": false
+      "existing_owner_acceptance": false,
+      "owner_initial_gate_accepted": true,
+      "remaining_expansion_owner_authorized_post_release": true,
+      "owner_acceptance_evidence": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
     },
     {
       "id": "OWN-20261230-I2I-12",
@@ -21102,7 +21135,10 @@
       "next_action": "Read the exact authoritative original requirements and current matched evidence, recover existing receipts before repeating work, then verify remaining item-specific functionality or obtain owner decision.",
       "release_implications": "Binding scope; no new roadmap deferral. Existing owner-authorized narrow exceptions apply only to their named scope. Owner acceptance and publication remain separate.",
       "documentation_review_status": "Open.",
-      "existing_owner_acceptance": false
+      "existing_owner_acceptance": false,
+      "owner_initial_gate_accepted": true,
+      "remaining_expansion_owner_authorized_post_release": true,
+      "owner_acceptance_evidence": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
     },
     {
       "id": "OWN-20261230-CHAT-01",

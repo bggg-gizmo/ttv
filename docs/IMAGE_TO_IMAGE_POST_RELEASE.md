@@ -1,5 +1,13 @@
 # Image to Image — explicitly authorized model roadmap
 
+## Latest owner decision — initial Image to Image accepted
+
+Owner expressly selected: "Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding.
+
+Initial Mage evidence: focused hat 469176507ab94beba76c46c2b98d0b25 and focused head b8512b26efb74a75a9d084161c75cc74. Preserve approved outputs, source photos privately, exact prompts and all acquired assets. Do not rerender accepted results. Continue Agentic AI, GGUF Chat, Coding and genuine training; then Text to Video, with Photo Retouch last. No final release publication approval is implied.
+
+## Preserved earlier decisions and evidence (historical where superseded)
+
 ## Owner decision, December 30, 2026
 
 LongCat Image Edit 6B Q4_K_M and FLUX.1 Kontext dev 12B Q2_K are entirely

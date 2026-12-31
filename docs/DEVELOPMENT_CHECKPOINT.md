@@ -1,5 +1,15 @@
 # TTV development checkpoint — active, not a release
 
+Native training dataset creation, immutable edit copies with parent provenance, validation and dataset export are now wired. Five focused dataset/panel tests passed. Added an actual native full training-lifecycle verifier (start, positive weight delta, checkpoint files, resume, export/import, exact adapter reuse); execution remains pending. This supplements the already verified real CPU training and frozen adapter-inference receipts.
+
+## Latest owner decision — initial Image to Image accepted
+
+Owner expressly selected: "Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding.
+
+Initial Mage evidence: focused hat 469176507ab94beba76c46c2b98d0b25 and focused head b8512b26efb74a75a9d084161c75cc74. Preserve approved outputs, source photos privately, exact prompts and all acquired assets. Do not rerender accepted results. Continue Agentic AI, GGUF Chat, Coding and genuine training; then Text to Video, with Photo Retouch last. No final release publication approval is implied.
+
+## Preserved earlier decisions and evidence (historical where superseded)
+
 ## Current chat/coding integration checkpoint — December 30
 
 Typed continuation, automatic requested native-format + TXT delivery, nested safe project filenames, managed output-folder access, and separate Agent Studio provider-reasoning streaming/persistence are implemented. Explicit export controls remain. The original user task supplies routing/knowledge/artifact intent during continuation. Provider reasoning remains optional actual model output, never invented. Command cancellation now closes the owned Windows process handle after stopping. Focused isolated tests: 29 passed, zero failures/errors/skips (2.888 s); do not repeat unchanged.

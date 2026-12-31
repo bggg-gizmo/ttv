@@ -1,5 +1,13 @@
 # Delivery gates — work in progress
 
+## Latest owner decision — initial Image to Image accepted
+
+Owner expressly selected: "Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding.
+
+Initial Mage evidence: focused hat 469176507ab94beba76c46c2b98d0b25 and focused head b8512b26efb74a75a9d084161c75cc74. Preserve approved outputs, source photos privately, exact prompts and all acquired assets. Do not rerender accepted results. Continue Agentic AI, GGUF Chat, Coding and genuine training; then Text to Video, with Photo Retouch last. No final release publication approval is implied.
+
+## Preserved earlier decisions and evidence (historical where superseded)
+
 Current December 30 integration: see DEVELOPMENT_CHECKPOINT.md first. 29 focused changed-path tests pass; actual coding-delivery workflow and new frozen delivery remain pending matched receipts. Frozen trained-adapter selection/generation 44117a8c088b4354936f617d48ff293c succeeded; full training baseline evidence is separate. Qwen3.5-27B variant pinned, acquisition NOT started; recover storage path before downloads. No new roadmap authorization.
 
 > **December 30 documentation reconciliation (owner approval required).** Complete original scope remains binding; hardware floor Intel Core i5-1035G1 (4c/8t), 16 GB RAM, Intel UHD integrated graphics, Windows 10/11 x64, CPU-first, offline-first, complete FAT32 portable USB. No independent deletion, narrowing, acceptance or roadmap transfer. See AGENTS.md, docs/HARDWARE_MINIMUM_AND_PORTABILITY.md, docs/RELEASE_SCOPE_AND_OWNER_AUTHORITY.md, docs/OWNER_REQUIREMENTS_AND_RULES_2026-12-30.md, docs/AUTHORITY_AND_FULL_SCOPE_INDEX.md and docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md. The following original text remains preserved; older “current” build/worker states are historical subject to latest matched receipts.

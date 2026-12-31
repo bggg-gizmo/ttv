@@ -1,5 +1,13 @@
 # Hands-on acceptance / evidence reconciliation — December 30, 2026
 
+## Latest owner decision — initial Image to Image accepted
+
+Owner expressly selected: "Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding.
+
+Initial Mage evidence: focused hat 469176507ab94beba76c46c2b98d0b25 and focused head b8512b26efb74a75a9d084161c75cc74. Preserve approved outputs, source photos privately, exact prompts and all acquired assets. Do not rerender accepted results. Continue Agentic AI, GGUF Chat, Coding and genuine training; then Text to Video, with Photo Retouch last. No final release publication approval is implied.
+
+## Preserved earlier decisions and evidence (historical where superseded)
+
 Pinned published source: `3e9da0e91ced115c38541f231e7db554db56e256`. Later owner-supplied Codex progress transcript separately corroborates local results; it does not establish newer GitHub source or installed executable. The exact owner notes remain unchanged in OWNER_HANDS_ON_NOTES_2026-12-30.md. The complete original directives and additive requirements remain binding. Status below is comparison evidence, not release acceptance.
 
 **Verdict: direction is correct, but not all of the requested functionality is on a proven release path yet.** Some requirements that looked done in the progress report are narrower in the actual source than the owner requested. Nine supplied documents were read in full (22,673 text lines, all read windows accounted for), plus today's provided Codex transcript, original pinned GitHub review and changed-path source. Active branches still at `3e9da0e`; the later local training report is not yet independently reproducible from GitHub. The table below separates source implementation, recorded packaged/evidence, reported local work, and remaining owner/device acceptance. It is a documentation addendum, not new approval or a code change.

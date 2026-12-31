@@ -39,6 +39,18 @@ def read_examples(path):
 class DatasetStore:
     def __init__(self,root):self.root=Path(root);self.root.mkdir(parents=True,exist_ok=True)
     def list(self):return [json.loads(p.read_text(encoding='utf-8')) for p in sorted(self.root.glob('*/dataset.json'))]
+    def create(self,records,name,parent=None):
+        if not isinstance(records,list) or not 1<=len(records)<=10000:raise ValueError('Use 1–10,000 examples')
+        clean=[normalize(record) for record in records]
+        text=''.join(json.dumps(record,ensure_ascii=False)+'\n' for record in clean)
+        if len(text.encode('utf-8'))>20*1024**2:raise ValueError('Dataset limit is 20 MiB')
+        if parent:self.path(parent)  # Validate lineage before creating a new version.
+        identifier=uuid.uuid4().hex;folder=self.root/identifier;folder.mkdir()
+        target=folder/'train.jsonl';target.write_text(text,encoding='utf-8')
+        card=dict(id=identifier,name=str(name).strip() or 'Local training dataset',examples=len(clean),
+            sha256=hashlib.sha256(target.read_bytes()).hexdigest(),source_kind='native dataset editor',
+            parent_dataset=parent,format='validated text or chat JSONL',trained=False)
+        atomic(folder/'dataset.json',card);return card
     def import_file(self,path,name=None):
         path=Path(path);records=read_examples(path);identifier=uuid.uuid4().hex;folder=self.root/identifier;folder.mkdir()
         target=folder/'train.jsonl';target.write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in records),encoding='utf-8')

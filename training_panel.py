@@ -3,7 +3,7 @@ import json,os
 from pathlib import Path
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QComboBox,QLineEdit,QPlainTextEdit,QGroupBox,QFormLayout,QHBoxLayout,QFileDialog,QLabel
+from PySide6.QtWidgets import QComboBox,QLineEdit,QPlainTextEdit,QGroupBox,QFormLayout,QHBoxLayout,QFileDialog,QLabel,QDialog,QVBoxLayout,QDialogButtonBox
 from native_studios import NativePane,button,spin
 from training_data import DatasetStore
 import model_training as backend
@@ -16,6 +16,8 @@ class TrainingPane(NativePane):
         self.datasets=QComboBox();self.datasets.currentIndexChanged.connect(self.preview);self.body.addWidget(self.datasets)
         row=QHBoxLayout();self.body.addLayout(row)
         button('Import training data…',self.import_data,row);button('Install verified base',self.install_base,row);button('Refresh',self.refresh,row)
+        editing=QHBoxLayout();self.body.addLayout(editing)
+        button('New dataset…',lambda:self.edit_dataset(False),editing);button('Edit dataset copy…',lambda:self.edit_dataset(True),editing);button('Export dataset…',self.export_dataset,editing)
         self.settings_group=QGroupBox('Training settings');form=QFormLayout(self.settings_group)
         self.name=QLineEdit('Local trained adapter');form.addRow('Adapter name',self.name)
         self.steps=spin(1,100000,20);self.sequence=spin(32,2048,128);self.rank=spin(1,64,4)
@@ -51,6 +53,33 @@ class TrainingPane(NativePane):
         if path:
             try:item=self.store.import_file(path);self.refresh();self.datasets.setCurrentIndex(self.datasets.findData(item['id']))
             except Exception as error:self.error(str(error))
+    def edit_dataset(self,existing=False):
+        if self.active:return
+        parent=self.datasets.currentData() if existing else None
+        if existing and not parent:self.status.setText('Choose a dataset to edit');return
+        dialog=QDialog(self);dialog.setWindowTitle('Edit a new dataset version' if existing else 'Create training dataset');dialog.resize(760,560)
+        layout=QVBoxLayout(dialog);name=QLineEdit('Edited dataset' if existing else 'My training dataset');layout.addWidget(name)
+        help=QLabel('One JSON object per line. Text example: {"text":"Your training text"}. Chat example: {"prompt":"Your question","completion":"Your desired answer"}. Saving creates a new validated dataset; the original remains unchanged.');help.setWordWrap(True);layout.addWidget(help)
+        editor=QPlainTextEdit();editor.setObjectName('trainingDatasetEditor');layout.addWidget(editor,1)
+        if parent:editor.setPlainText(self.store.path(parent).read_text(encoding='utf-8'))
+        error=QLabel();error.setWordWrap(True);layout.addWidget(error)
+        buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Save|QDialogButtonBox.StandardButton.Cancel);layout.addWidget(buttons)
+        def save():
+            try:
+                records=[json.loads(line) for line in editor.toPlainText().splitlines() if line.strip()]
+                item=self.store.create(records,name.text(),parent);self.refresh();self.datasets.setCurrentIndex(self.datasets.findData(item['id']))
+                self.status.setText('Validated dataset saved: '+item['name']+f" · {item['examples']} examples");dialog.accept()
+            except (ValueError,OSError) as problem:error.setText(str(problem))
+        buttons.accepted.connect(save);buttons.rejected.connect(dialog.reject);dialog.exec()
+    def export_dataset(self):
+        if self.active or not self.datasets.currentData():return
+        path,_=QFileDialog.getSaveFileName(self,'Export validated dataset','training-data.jsonl','Training JSONL (*.jsonl)')
+        if path:
+            try:
+                target=Path(path)
+                if target.suffix.lower()!='.jsonl':target=target.with_suffix('.jsonl')
+                target.write_bytes(self.store.path(self.datasets.currentData()).read_bytes());self.status.setText('Dataset exported: '+str(target))
+            except (ValueError,OSError) as error:self.error(str(error))
     def install_base(self):
         if self.active:return
         from training_provision import provision

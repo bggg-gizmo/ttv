@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "authority": "docs/TAB_BY_TAB_DIRECTIVE.md",
-  "primary_workstream": "Image to Image",
+  "primary_workstream": "Agentic AI, GGUF Chat and Coding",
   "audio_owner_accepted": true,
   "tabs": [
     {
@@ -700,7 +700,7 @@
       "requirement_prefixes": [
         "M24"
       ],
-      "owner_accepted": false,
+      "owner_accepted": true,
       "checks": {
         "T01": {
           "description": "Main workspace",
@@ -876,17 +876,19 @@
       "owner_background_example_approved": true,
       "owner_shirtless_example_approved": true,
       "owner_acceptance": {
-        "status": "OPEN: PENDING OWNER REVIEW OF MAGE HAT/HAIR AND ANATOMY CORRECTIONS",
+        "status": "INITIAL GATE OWNER ACCEPTED",
         "approved": [
           "beach background",
           "shirtless image",
           "Hawaiian shirt",
-          "focused straw-hat correction"
+          "focused straw-hat correction",
+          "focused full-body head correction",
+          "initial Image to Image studio"
         ],
         "rejected": [
           "straw hat placement"
         ],
-        "next_action": "Present targeted Mage corrections and exact reproducible prompts; owner decides. After acceptance go directly to Agentic AI, GGUF Chat and Coding.",
+        "next_action": "Preserve accepted initial workflow and deliver current package; remaining studio expansion on authorized roadmap. Continue Agent/GGUF/Coding.",
         "principle": "Owner alone accepts/rejects creative results; technical successful execution is separate.",
         "feedback": {
           "background": "approved",
@@ -897,7 +899,8 @@
           "Mage full-body": "Full proposal about 99%; head slightly too large; not studio acceptance",
           "LongCat hat": "CANCELLED; owner-authorized post-release, not acceptance requirement",
           "Kontext full-body": "CANCELLED; owner-authorized post-release, not acceptance requirement",
-          "focused Mage hat": "ACCEPTED AND APPROVED by owner"
+          "focused Mage hat": "ACCEPTED AND APPROVED by owner",
+          "focused Mage head": "OWNER APPROVED; initial studio also accepted"
         }
       },
       "delivery_status": "Verified 78fb17f installed; recovery delivery 0a80ac2b1b534fa4ab2f685289e24b1d SUCCEEDED",
@@ -922,7 +925,10 @@
           "remaining_work": "All further integration, inference, testing, benchmarking, optimization and quality verification after release only",
           "reference": "docs/IMAGE_TO_IMAGE_POST_RELEASE.md"
         }
-      }
+      },
+      "initial_release_gate": "OWNER ACCEPTED",
+      "remaining_expansion": "OWNER-AUTHORIZED POST-RELEASE",
+      "owner_acceptance_decision": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
     },
     {
       "name": "Avatar Studio",
@@ -2622,9 +2628,10 @@
     "recorded_usb_build": "2d880e2",
     "existing_432_tab_checks_and_owner_flags_preserved": true,
     "individual_hat_correction_owner_accepted": true,
-    "overall_image_to_image_owner_accepted": false,
-    "head_correction": "reported generated; owner inspection pending",
+    "overall_image_to_image_owner_accepted": true,
+    "head_correction": "OWNER APPROVED; initial studio gate accepted",
     "genuine_training": "reported successful local CPU check, exact receipts and native final packaging pending",
     "note": "Consult HANDS_ON_ACCEPTANCE_EVIDENCE.md and OWNER_ADDITIVE_CHECKLIST.md for newer item-level evidence and explicit roadmap boundaries. Do not infer any overall acceptance from one individual image, local training check or source test."
-  }
+  },
+  "image_to_image_owner_decision": "Owner expressly selected: \"Approve this image and the initial Image to Image gate; authorize remaining expansion for the post-release roadmap\" after inspecting focused head correction b8512b26efb74a75a9d084161c75cc74. Hat approval remains preserved. This accepts the initial studio and authorizes only its remaining expansion; current implementation delivery and all unrelated scopes remain binding."
 }
