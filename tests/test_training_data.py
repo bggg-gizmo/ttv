@@ -1,7 +1,7 @@
 import json,tempfile,unittest
 from pathlib import Path
-from training_data import DatasetStore,read_examples,normalize
-from training_worker import load_base
+from ttv.training.training_data import DatasetStore,read_examples,normalize
+from ttv.training.training_worker import load_base
 
 
 class DatasetTests(unittest.TestCase):
@@ -25,7 +25,7 @@ class DatasetVersionTests(__import__('unittest').TestCase):
     def test_native_editor_versions_preserve_original_and_validate_targets(self):
         import tempfile,json
         from pathlib import Path
-        from training_data import DatasetStore
+        from ttv.training.training_data import DatasetStore
         with tempfile.TemporaryDirectory() as directory:
             store=DatasetStore(Path(directory));first=store.create([{'prompt':'Question','completion':'Original answer'}],'Original')
             original=store.path(first['id']).read_bytes()

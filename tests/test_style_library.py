@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import unittest
 
-import style_library as styles
+import ttv.image.style_library as styles
 
 
 class StyleCatalogueTests(unittest.TestCase):

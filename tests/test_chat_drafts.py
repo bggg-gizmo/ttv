@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from persona_chat import PersonaLibrary
+from ttv.chat.persona_chat import PersonaLibrary
 
 
 class DraftTests(unittest.TestCase):
@@ -16,7 +16,7 @@ class DraftTests(unittest.TestCase):
     def test_native_chat_switch_restores_draft_and_blocks_switch_during_work(self):
         from PySide6.QtWidgets import QApplication,QWidget
         from types import SimpleNamespace
-        from native_studios import ChatPane
+        from ttv.ui.native_studios import ChatPane
         app=QApplication.instance() or QApplication([])
         with tempfile.TemporaryDirectory() as folder:
             owner=QWidget();owner.local_studio=SimpleNamespace(root=Path(folder),library=PersonaLibrary(Path(folder)/'personas'),catalogue=lambda:{'models':[]})

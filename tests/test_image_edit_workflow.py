@@ -2,17 +2,17 @@ import json,os,sys,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 from PIL import Image
-from execution_journal import ExecutionJournal
-from image_edit_operations import protected_composite,export_prompt,source_dimensions
+from ttv.core.execution_journal import ExecutionJournal
+from ttv.image.image_edit_operations import protected_composite,export_prompt,source_dimensions
 
 
 class EditOperations(unittest.TestCase):
     def test_empty_native_edit_mask_stops_before_any_model_process(self):
-        from instruction_edit_backend import generate,model_dir,IDS
+        from ttv.image.instruction_edit_backend import generate,model_dir,IDS
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);source=root/'source.png';mask=root/'empty.png'
             Image.new('RGB',(64,64),'red').save(source);Image.new('L',(64,64)).save(mask)
-            with patch('instruction_edit_backend.installed',return_value=True),patch('optional_engines._run') as run:
+            with patch('ttv.image.instruction_edit_backend.installed',return_value=True),patch('ttv.core.optional_engines._run') as run:
                 with self.assertRaisesRegex(ValueError,'Paint white'):
                     generate(source,root/'out.png','Fix hat','',4,1,42,64,64,1,lambda *_:None,lambda:False,
                              model_dir_path=model_dir(IDS[0]),mask=mask)
@@ -57,7 +57,7 @@ class HumanEditingWorkflow(unittest.TestCase):
         from PySide6.QtWidgets import QApplication
         cls.app=QApplication.instance() or QApplication([])
     def test_ghost_guidance_fades_without_entering_user_input(self):
-        from image_edit_widgets import ProgressivePrompt
+        from ttv.image.image_edit_widgets import ProgressivePrompt
         widget=ProgressivePrompt();widget.set_example('Put the person on a beach.')
         self.assertEqual(widget.toPlainText(),'');self.assertEqual(widget.ghost_fraction(),1.)
         widget.setPlainText('A');self.assertGreater(widget.ghost_fraction(),0);self.assertLess(widget.ghost_fraction(),1)
@@ -66,7 +66,7 @@ class HumanEditingWorkflow(unittest.TestCase):
     def test_native_recipe_mask_and_manual_json_work_without_changing_metadata_default(self):
         from PySide6.QtWidgets import QWidget,QFileDialog
         from PySide6.QtCore import QCoreApplication,QEvent
-        from image_panel import ImageStudio
+        from ttv.image.image_panel import ImageStudio
         with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,{'APPDATA':folder,'LOCALAPPDATA':folder,'TTV_ENGINE_ROOT':str(Path(folder)/'engines')}):
             owner=QWidget();panel=ImageStudio(owner,workflow_id='image-edit',default_mode='edit')
             try:

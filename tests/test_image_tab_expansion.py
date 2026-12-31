@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from PIL import Image
-from image_capabilities import describe
-from image_engine import generate_image
+from ttv.image.image_capabilities import describe
+from ttv.image.image_engine import generate_image
 
 
 class ImageTabExpansionTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class ImageTabExpansionTests(unittest.TestCase):
             def worker(mode,request,*_):
                 self.assertEqual(request['mask'],str(mask));self.assertEqual(request['cpu_threads'],1)
                 self.assertFalse(request['save_metadata']);Image.new('RGB',(64,64),'blue').save(output)
-            with patch('image_engine.image_ready',return_value=True),patch('image_engine._worker',side_effect=worker):
+            with patch('ttv.image.image_engine.image_ready',return_value=True),patch('ttv.image.image_engine._worker',side_effect=worker):
                 generate_image(source,output,'edit','',.5,4,7,42,256,lambda *_:None,lambda:False,
                                model_dir=model,mask=mask,cpu_threads=1)
             self.assertTrue(output.exists());self.assertEqual(Image.open(source).getpixel((0,0)),(255,0,0))
@@ -42,19 +42,19 @@ class ImageTabExpansionTests(unittest.TestCase):
             self.assertTrue(cap['mask']);self.assertFalse(cap['text']);self.assertFalse(cap['edit'])
             source=root/'source.png';mask=root/'mask.png';output=root/'output.png'
             Image.new('RGB',(64,64),'red').save(source);Image.new('L',(64,64),255).save(mask)
-            with patch('image_engine.image_ready',return_value=True),patch('image_engine._worker') as worker:
+            with patch('ttv.image.image_engine.image_ready',return_value=True),patch('ttv.image.image_engine._worker') as worker:
                 with self.assertRaisesRegex(ValueError,'requires masked'):
                     generate_image(source,output,'edit','',.5,4,7,42,256,lambda *_:None,lambda:False,model_dir=model)
                 worker.assert_not_called()
             def render(mode,request,*_):
                 self.assertEqual(request['model_dir'],str(model));self.assertEqual(request['mask'],str(mask))
                 Image.new('RGB',(64,64),'blue').save(output)
-            with patch('image_engine.image_ready',return_value=True),patch('image_engine._worker',side_effect=render):
+            with patch('ttv.image.image_engine.image_ready',return_value=True),patch('ttv.image.image_engine._worker',side_effect=render):
                 generate_image(source,output,'edit','',.5,4,7,42,256,lambda *_:None,lambda:False,model_dir=model,mask=mask)
 
     def test_dedicated_pipeline_import_preserves_notice_and_checks_architecture(self):
         import os
-        from model_library import import_model
+        from ttv.models.model_library import import_model
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);source=root/'selected-inpaint';source.mkdir()
             (source/'model_index.json').write_text(json.dumps({'_class_name':'StableDiffusionInpaintPipeline'}))

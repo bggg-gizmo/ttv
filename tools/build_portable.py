@@ -16,6 +16,7 @@ from pathlib import Path
 import shutil
 import struct
 import sys
+import stat
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 
@@ -27,13 +28,31 @@ import pefile
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def project_modules():
+    """Canonical PYZ names; also used by the lightweight packaging checks."""
+    for path in sorted((ROOT / "src" / "ttv").rglob("*.py")):
+        parts = list(path.relative_to(ROOT / "src").with_suffix("").parts)
+        package = parts[-1] == "__init__"
+        if package:
+            parts.pop()
+        yield ".".join(parts), path, package
+
+
 def copy_tree(source, destination, *, verify_content=False):
     source, destination = Path(source), Path(destination)
     if not source.is_dir():
         raise FileNotFoundError(source)
+    def reparse(path):
+        return bool(getattr(path.lstat(), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT) or path.is_symlink()
+    if reparse(source):
+        raise ValueError("Runtime copy cannot traverse a reparse point: " + str(source))
     pending = []
     excluded = {"__pycache__", ".git", ".cache", "logs", "jobs", "scripts", "test", "tests", "idlelib", "turtledemo", "ensurepip", "include", "libs", "tcl"}
     for directory, folders, files in os.walk(source):
+        if reparse(Path(directory)):
+            raise ValueError("Runtime copy cannot traverse a reparse point: " + directory)
+        if any(reparse(Path(directory) / name) for name in folders + files):
+            raise ValueError("Runtime copy contains a reparse point: " + directory)
         folders[:] = [name for name in folders if name.lower() not in excluded]
         for filename in files:
             path = Path(directory) / filename
@@ -56,10 +75,27 @@ def copy_tree(source, destination, *, verify_content=False):
 def stage(base, out, engines=None, reuse_runtime=False):
     if sys.version_info[:2] != (3, 11):
         raise RuntimeError("The verified archive requires Python 3.11")
+    if reuse_runtime and not (out / "_internal" / "python311.dll").is_file():
+        raise RuntimeError("Runtime reuse needs an existing compatible _internal/python311.dll at --out")
+    # Budget conservatively before staging. Existing runtime/model copy sizes are
+    # additional, not hidden behind the small executable estimate.
+    reserve = 2 * 1024**3
+    reader = CArchiveReader(str(base))
+    needed = 512 * 1024**2
+    if not reuse_runtime:
+        needed += sum(entry[2] for entry in reader.toc.values() if entry[-1] in ("b", "x"))
+    if engines:
+        needed += sum(path.stat().st_size for path in Path(engines).rglob("*") if path.is_file() and not path.is_symlink())
+    existing_parent = out
+    while not existing_parent.exists():
+        existing_parent = existing_parent.parent
+    if shutil.disk_usage(existing_parent).free - needed < reserve:
+        raise RuntimeError(f"Build requires {needed} bytes plus a 2 GiB reserve on the destination drive")
+    if shutil.disk_usage(ROOT).free < reserve:
+        raise RuntimeError("System/source drive must retain at least 2 GiB free")
     out.mkdir(parents=True, exist_ok=True)
     internal = out / "_internal"
     internal.mkdir(exist_ok=True)
-    reader = CArchiveReader(str(base))
     for index, (name, entry) in enumerate(reader.toc.items()):
         if reuse_runtime:
             break
@@ -99,9 +135,13 @@ def stage(base, out, engines=None, reuse_runtime=False):
             parts.pop()
         module(".".join(parts), path, package)
 
-    for path in ROOT.glob("*.py"):
-        if path.stem != "main":
-            module(path.stem, path)
+    # Retire old flat project names from reused archives; do not keep two
+    # implementations that can diverge depending on an import's spelling.
+    relocations = json.loads((ROOT / "docs/architecture/source-map.json").read_text(encoding="utf-8"))
+    for old in relocations:
+        toc.pop(Path(old).stem, None)
+    for name, path, package in project_modules():
+        module(name, path, package)
     site = Path(sys.prefix) / "Lib/site-packages"
     for name in ("asyncssh", "cryptography", "cffi", "bcrypt", "pycparser", "pypdf"):
         folder = site / name
@@ -138,11 +178,9 @@ def stage(base, out, engines=None, reuse_runtime=False):
     copy_tree(ROOT / "webstudio", internal / "webstudio")
     copy_tree(ROOT / "assets/model_manifests", internal / "assets/model_manifests",verify_content=True)
     copy_tree(ROOT / "assets/model_notices", internal / "assets/model_notices",verify_content=True)
-    shutil.copy2(ROOT / "image_worker.py", internal / "image_worker.py")
-    shutil.copy2(ROOT / "training_worker.py", internal / "training_worker.py")
-    shutil.copy2(ROOT / "video_worker.py", internal / "video_worker.py")
-    for name in ('browser_worker.py','harness_browser_hands.py','harness_browser_registry.py'):
-        shutil.copy2(ROOT/name,internal/name)
+    # Isolated engine interpreters cannot read the application PYZ. Ship the
+    # same source package on disk, retaining its normal qualified imports.
+    copy_tree(ROOT / "src/ttv", internal / "ttv", verify_content=True)
 
     toc_offset = len(pyz)
     pyz.extend(marshal.dumps(list(toc.items())))
@@ -206,7 +244,7 @@ def stage(base, out, engines=None, reuse_runtime=False):
         copy_tree(engines / "gguf", portable / "gguf")
     manifest = {"format": "TTV portable directory", "python": "3.11", "cpu_only": True,
                 "executable_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
-                "modules_updated": sorted(p.stem for p in ROOT.glob("*.py")),
+                "modules_updated": [name for name, _, _ in project_modules()],
                 "private_user_data_included": False, "verified": False}
     (out / "build-manifest.json").write_text(json.dumps(manifest, indent=2))
     print("STAGED. Run packaged verification before calling this a release.", flush=True)

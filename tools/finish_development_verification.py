@@ -11,8 +11,8 @@ import time
 import zipfile
 
 ROOT=Path(__file__).resolve().parent.parent
-sys.path.insert(0,str(ROOT))
-from execution_journal import ExecutionJournal
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from ttv.core.execution_journal import ExecutionJournal
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--portable',type=Path,required=True)
@@ -70,7 +70,7 @@ with zipfile.ZipFile(archive) as bundle:
 status=dict(development_only=True,release_approved=False,source_commit=commit,
             reference_edit='passed; inspect its PNG for visual quality',packaged_check='passed',
             source_archive=archive.name,exe=exe.name,
-            remaining_scope='See GOAL.md, RELEASE_CHECKLIST.md and docs/requirements.json')
+            remaining_scope='See GOAL.md, docs/history/root/RELEASE_CHECKLIST.md and docs/requirements/requirements.json')
 if args.image_source:status['native_image_check']='passed'
 if args.image_workflows:status['native_image_workflows']=args.image_workflows
 target=args.portable/'verification/development-verification-latest.json'

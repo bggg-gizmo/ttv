@@ -15,8 +15,8 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import first_run
-import uninstall
+import ttv.core.first_run as first_run
+import ttv.core.uninstall as uninstall
 
 
 class FirstRunTests(unittest.TestCase):
@@ -104,9 +104,9 @@ class FirstRunTests(unittest.TestCase):
                 raise RuntimeError("download failed")
 
         with mock.patch.object(first_run.Component, "installed", return_value=False), \
-             mock.patch("optional_engines.install_engine", fake_install), \
-             mock.patch("image_engine.install_image_engine"), \
-             mock.patch("neural_avatar.install_neural_avatar"), \
+             mock.patch('ttv.core.optional_engines.install_engine', fake_install), \
+             mock.patch('ttv.image.image_engine.install_image_engine'), \
+             mock.patch('ttv.media.neural_avatar.install_neural_avatar'), \
              mock.patch.object(first_run, "_download"), \
              mock.patch.object(first_run, "mark_complete"):
             report = first_run.install_missing()
@@ -170,14 +170,14 @@ class UninstallTests(unittest.TestCase):
 
 class ThemeTests(unittest.TestCase):
     def test_palette_values_match_the_stylesheet_tokens(self):
-        import theme
+        import ttv.ui.theme as theme
         self.assertEqual(theme.DARK["window"], "#100D17")
         self.assertEqual(theme.DARK["window_text"], "#F1ECFA")
         self.assertEqual(theme.DARK["highlight"], "#6E39B5")
         self.assertEqual(theme.DARK["link"], "#B782FF")
 
     def test_console_colours_are_provided_without_a_terminal(self):
-        import theme
+        import ttv.ui.theme as theme
         colours = theme.console_colours()
         self.assertIn("accent", colours)
         self.assertTrue(colours["reset"].startswith("\033["))

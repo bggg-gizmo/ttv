@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from phone_server import PhoneDoor, hash_passphrase
+from ttv.phone.phone_server import PhoneDoor, hash_passphrase
 
 PASSPHRASE = "Correct9x"
 

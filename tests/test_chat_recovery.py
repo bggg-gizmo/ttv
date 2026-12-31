@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from persona_chat import PersonaLibrary
+from ttv.chat.persona_chat import PersonaLibrary
 
 
 class ChatRecoveryTests(unittest.TestCase):
@@ -15,7 +15,7 @@ class ChatRecoveryTests(unittest.TestCase):
                 self.assertEqual(stored['messages'][-1]['content'],'Keep this request')
                 kwargs['on_chunk']('Partial response')
                 raise InterruptedError('cancelled')
-            with patch('persona_chat.complete',side_effect=fail),patch('studio_models.catalogue',return_value=[]):
+            with patch('ttv.chat.persona_chat.complete',side_effect=fail),patch('ttv.models.studio_models.catalogue',return_value=[]):
                 with self.assertRaises(InterruptedError):
                     library.chat(card['id'],'Keep this request','selected',lambda *_:None,lambda:False)
             saved=PersonaLibrary(Path(folder)).get(card['id'])

@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from phone_panel import PhoneAccessController
-from phone_server import hash_passphrase
+from ttv.phone.phone_panel import PhoneAccessController
+from ttv.phone.phone_server import hash_passphrase
 
 
 def listening(port: int) -> bool:

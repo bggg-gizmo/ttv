@@ -2,7 +2,7 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication,QWidget,QVBoxLayout,QLabel,QSplitter,QScrollArea
 from PySide6.QtTest import QTest
-from sidebar_sections import SectionDeck
+from ttv.ui.sidebar_sections import SectionDeck
 
 
 class SidebarSectionTests(unittest.TestCase):

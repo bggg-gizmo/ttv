@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from image_worker import configure_adapters, normalize_adapters
+from ttv.image.image_worker import configure_adapters, normalize_adapters
 
 
 class AdapterExecutionTests(unittest.TestCase):
@@ -53,7 +53,7 @@ class AdapterControlTests(unittest.TestCase):
         cls.app=QApplication.instance() or QApplication([])
 
     def test_rows_keep_independent_weights_and_require_deliberate_selection(self):
-        from image_adapter_controls import AdapterStack
+        from ttv.image.image_adapter_controls import AdapterStack
         stack=AdapterStack(lambda:[Path('first.safetensors'),Path('second.safetensors')])
         stack.add_row(dict(file='first.safetensors',scale=.6))
         stack.add_row(dict(file='second.safetensors',scale=.3))

@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from image_engine import image_ready
+from ttv.image.image_engine import image_ready
 
 
 class SelectedPipelineReadinessTests(unittest.TestCase):
@@ -14,7 +14,7 @@ class SelectedPipelineReadinessTests(unittest.TestCase):
             for name in ('unet','text_encoder','vae'):
                 component=selected/name;component.mkdir()
                 (component/'weights.safetensors').touch()
-            with patch('image_engine.image_home',return_value=root),patch('image_engine.image_python',return_value=runtime):
+            with patch('ttv.image.image_engine.image_home',return_value=root),patch('ttv.image.image_engine.image_python',return_value=runtime):
                 self.assertFalse(image_ready())
                 self.assertTrue(image_ready(selected))
                 (selected/'vae/weights.safetensors').unlink()

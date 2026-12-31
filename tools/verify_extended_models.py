@@ -7,7 +7,7 @@ import sys
 import time
 import traceback
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 
 def main():
     parser = argparse.ArgumentParser()
@@ -16,8 +16,8 @@ def main():
     parser.add_argument('models', nargs='*', default=['sd-turbo', 'absolute-reality', 'anime-mix', 'epic-realism'])
     args = parser.parse_args()
     os.environ.update(TTV_ENGINE_ROOT=str(args.engines.resolve()), HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
-    from image_engine import generate_image
-    from studio_models import model_path
+    from ttv.image.image_engine import generate_image
+    from ttv.models.studio_models import model_path
     from PIL import Image, ImageStat
     args.out.mkdir(parents=True, exist_ok=True)
     report_path = args.out/'extended-model-verification.json'

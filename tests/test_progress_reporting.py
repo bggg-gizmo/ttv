@@ -16,7 +16,7 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from optional_engines import _fraction_from
+from ttv.core.optional_engines import _fraction_from
 
 try:
     from PySide6.QtWidgets import QApplication
@@ -50,7 +50,7 @@ class ProgressWidgetTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
-        from image_panel import ImageStudio
+        from ttv.image.image_panel import ImageStudio
         cls.panel = ImageStudio()
 
     def test_bar_follows_the_step_fraction(self):

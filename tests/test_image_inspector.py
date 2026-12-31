@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from PIL import Image,PngImagePlugin
 from PySide6.QtWidgets import QApplication
-from image_inspector import ImageInspector,export_image
+from ttv.image.image_inspector import ImageInspector,export_image
 
 
 class ImageInspectionTests(unittest.TestCase):

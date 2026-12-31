@@ -1,5 +1,5 @@
 import unittest
-from request_validation import validate_image_request
+from ttv.core.request_validation import validate_image_request
 
 
 class RequestValidationTests(unittest.TestCase):

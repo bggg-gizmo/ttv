@@ -31,7 +31,7 @@ class LookSelectorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
-        from image_panel import ImageStudio
+        from ttv.image.image_panel import ImageStudio
         cls.panel = ImageStudio()
 
     def test_every_size_a_look_asks_for_is_offered(self):

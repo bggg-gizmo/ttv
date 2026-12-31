@@ -3,9 +3,9 @@ import argparse,json,sys,threading
 sys.stdout.reconfigure(encoding='utf-8',errors='replace')
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
-from browser_backend import install
-from local_agents import WorkspaceBroker
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from ttv.agents.browser_backend import install
+from ttv.agents.local_agents import WorkspaceBroker
 parser=argparse.ArgumentParser();parser.add_argument('destination',type=Path);args=parser.parse_args();args.destination.mkdir(parents=True,exist_ok=True)
 install(lambda f,m:print(m,flush=True))
 page=b'<html><body><h1>TTV browser fixture</h1><input id="query"><button id="apply" onclick="document.getElementById(\'result\').textContent=document.getElementById(\'query\').value">Apply</button><p id="result"></p></body></html>'

@@ -7,7 +7,7 @@ import sys
 import time
 import traceback
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 
 
 def verify(output, engines):
@@ -34,9 +34,9 @@ def verify(output, engines):
         (output / "model-verification.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
         print(json.dumps(item), flush=True)
 
-    from persona_chat import complete, PersonaLibrary
-    from image_engine import generate_image
-    import studio_models
+    from ttv.chat.persona_chat import complete, PersonaLibrary
+    from ttv.image.image_engine import generate_image
+    import ttv.models.studio_models as studio_models
     from PIL import Image, ImageDraw, ImageChops
     progress = lambda f, message: print(f"{f:.2f} {message}", flush=True)
     for identifier in ("qwen-05b", "qwen-15b"):

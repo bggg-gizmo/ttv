@@ -15,13 +15,13 @@ import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 
 MODULES = [
-    "ttv_core", "optional_engines", "image_engine", "image_panel", "avatar_studio",
-    "character_studio", "neural_avatar", "style_library", "output_paths", "prompt_check",
-    "print_studio", "first_run", "uninstall", "theme", "voice_cards", "voice_import",
-    "voice_training", "image_worker", "optional_worker", "bootstrap_voices",
+    'ttv.voice.ttv_core', 'ttv.core.optional_engines', 'ttv.image.image_engine', 'ttv.image.image_panel', 'ttv.media.avatar_studio',
+    'ttv.voice.character_studio', 'ttv.media.neural_avatar', 'ttv.image.style_library', 'ttv.core.output_paths', 'ttv.image.prompt_check',
+    'ttv.printing.print_studio', 'ttv.core.first_run', 'ttv.core.uninstall', 'ttv.ui.theme', 'ttv.voice.voice_cards', 'ttv.voice.voice_import',
+    'ttv.voice.voice_training', 'ttv.image.image_worker', 'ttv.voice.optional_worker', 'ttv.voice.bootstrap_voices',
 ]
 
 
@@ -60,28 +60,28 @@ UNREMEMBER_REQUEST = tuple(k for k in IMAGE_REQUEST if k != "output") + ("gif", 
 
 def check_contracts() -> list[str]:
     problems: list[str] = []
-    problems += check_signature("image_engine", "generate_image", IMAGE_REQUEST)
-    problems += check_signature("image_engine", "unremember_image", UNREMEMBER_REQUEST)
-    problems += check_signature("optional_engines", "run_engine",
+    problems += check_signature('ttv.image.image_engine', "generate_image", IMAGE_REQUEST)
+    problems += check_signature('ttv.image.image_engine', "unremember_image", UNREMEMBER_REQUEST)
+    problems += check_signature('ttv.core.optional_engines', "run_engine",
                                 ("kind", "text", "reference", "target", "speed", "progress",
                                  "cancelled", "base_audio", "reference_start", "reference_duration"))
-    problems += check_signature("ttv_core", "synthesize",
+    problems += check_signature('ttv.voice.ttv_core', "synthesize",
                                 ("voice", "voice_dir", "text", "speed", "wav_path",
                                  "speaker_id", "progress", "cancelled"))
-    problems += check_signature("avatar_studio", "render_avatar",
+    problems += check_signature('ttv.media.avatar_studio', "render_avatar",
                                 ("photo", "audio", "destination", "mouth_x", "mouth_y",
                                  "mouth_width", "intensity", "style", "resolution", "fps",
                                  "progress", "cancelled"))
-    problems += check_signature("voice_training", "prepare_dataset",
+    problems += check_signature('ttv.voice.voice_training', "prepare_dataset",
                                 ("folder", "out_dir", "speaker", "ffmpeg", "transcribe_with",
                                  "progress", "cancelled"))
-    problems += check_signature("voice_import", "import_folder",
+    problems += check_signature('ttv.voice.voice_import', "import_folder",
                                 ("library", "folder", "engine", "base_voice", "excerpt_seconds",
                                  "catalog_csv", "progress", "cancelled"))
-    problems += check_signature("print_studio", "lithophane",
+    problems += check_signature('ttv.printing.print_studio', "lithophane",
                                 ("image_path", "output", "width_mm", "min_mm", "max_mm",
                                  "invert", "max_pixels"))
-    problems += check_signature("print_studio", "depth_relief",
+    problems += check_signature('ttv.printing.print_studio', "depth_relief",
                                 ("image_path", "output", "width_mm", "base_mm", "depth_mm",
                                  "samples"))
     return problems

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 class TrainingPanelTests(unittest.TestCase):
     def test_native_training_workflow_has_real_dataset_and_configuration(self):
         from PySide6.QtWidgets import QApplication,QWidget
-        from training_panel import TrainingPane
+        from ttv.training.training_panel import TrainingPane
         app=QApplication.instance() or QApplication([])
         with tempfile.TemporaryDirectory() as folder:
             owner=QWidget();owner.local_studio=SimpleNamespace(root=Path(folder))

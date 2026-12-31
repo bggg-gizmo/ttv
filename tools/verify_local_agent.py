@@ -3,8 +3,8 @@ import argparse
 import json
 from pathlib import Path
 import sys
-sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
-from local_agents import AgentLibrary,WorkspaceBroker
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from ttv.agents.local_agents import AgentLibrary,WorkspaceBroker
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--root',type=Path,required=True)

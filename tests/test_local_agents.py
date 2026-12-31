@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from local_agents import AgentLibrary,WorkspaceBroker
+from ttv.agents.local_agents import AgentLibrary,WorkspaceBroker
 
 
 class LocalAgentTests(unittest.TestCase):
@@ -13,7 +13,7 @@ class LocalAgentTests(unittest.TestCase):
             library.instruction_paths(agent['id'])['soul.md'].write_text('Use the operator phrase: blue comet',encoding='utf-8')
             clone=library.clone(agent)
             self.assertIn('blue comet',library.instruction_paths(clone['id'])['soul.md'].read_text())
-            with patch('persona_chat.complete',return_value='{"answer":"done"}') as model:
+            with patch('ttv.chat.persona_chat.complete',return_value='{"answer":"done"}') as model:
                 library.run(clone,'Hello',WorkspaceBroker(workspace),lambda *_:None,lambda:False)
             self.assertIn('blue comet',model.call_args.args[0][0]['content'])
     def test_workspace_grants_traversal_edit_and_revocation(self):
@@ -44,7 +44,7 @@ class LocalAgentTests(unittest.TestCase):
             library=AgentLibrary(root/'state')
             agent=library.save(dict(name='Coder',model='selected-model',mode='task'))
             answers=['{"tool":"write_file","arguments":{"path":"index.html","content":"<html>Agent output</html>"}}','{"answer":"Saved index.html"}']
-            with patch('persona_chat.complete',side_effect=answers) as model:
+            with patch('ttv.chat.persona_chat.complete',side_effect=answers) as model:
                 result=library.run(agent,'Make a website',WorkspaceBroker(workspace,['write']),lambda *_:None,lambda:False)
             self.assertEqual(result['status'],'answered')
             self.assertFalse(result['verified'])
@@ -56,7 +56,7 @@ class LocalAgentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);workspace=root/'workspace';workspace.mkdir()
             library=AgentLibrary(root/'state');agent=library.save(dict(model='selected',mode='task'))
-            with patch('persona_chat.complete',return_value='{"answer":"I created everything successfully"}'):
+            with patch('ttv.chat.persona_chat.complete',return_value='{"answer":"I created everything successfully"}'):
                 result=library.run(agent,'Create a website',WorkspaceBroker(workspace,['read']),lambda *_:None,lambda:False,
                                    expectations=[dict(path='missing.html',contains='<html')])
             self.assertFalse(result['verified']);self.assertEqual(result['status'],'verification_failed')

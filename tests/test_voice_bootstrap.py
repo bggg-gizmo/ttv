@@ -5,6 +5,8 @@ folder. Temporary voices and ZIP assets are created beneath a sandbox only.
 """
 from __future__ import annotations
 
+import importlib
+
 import json
 import os
 import tempfile
@@ -13,9 +15,9 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-import bootstrap_voices
-import voice_discovery
-from ttv_core import VOICE_BY_KEY, default_voice_directory, model_files
+import ttv.voice.bootstrap_voices as bootstrap_voices
+import ttv.voice.voice_discovery as voice_discovery
+from ttv.voice.ttv_core import VOICE_BY_KEY, default_voice_directory, model_files
 
 
 class VoicePathDiscoveryTests(unittest.TestCase):
@@ -91,7 +93,7 @@ class VoicePathDiscoveryTests(unittest.TestCase):
         report = voice_discovery.discover(missing)
         self.assertFalse(missing.exists())
         self.assertEqual(len(report.missing_voices), len(
-            __import__("ttv_core").CATALOGUE))
+            importlib.import_module('ttv.voice.ttv_core').CATALOGUE))
 
 
 class BootstrapSafetyTests(unittest.TestCase):
@@ -103,8 +105,8 @@ class BootstrapSafetyTests(unittest.TestCase):
     def test_status_only_performs_no_installations(self):
         source = self.root / "voices"
         source.mkdir()
-        with patch("bootstrap_voices.install_voice") as download, \
-             patch("bootstrap_voices.install_engine") as install:
+        with patch('ttv.voice.bootstrap_voices.install_voice') as download, \
+             patch('ttv.voice.bootstrap_voices.install_engine') as install:
             result = bootstrap_voices.bootstrap(source, status_only=True)
         download.assert_not_called()
         install.assert_not_called()
@@ -115,13 +117,13 @@ class BootstrapSafetyTests(unittest.TestCase):
         source = self.root / "voices"
         source.mkdir()
         report_path = self.root / "report.json"
-        with patch("bootstrap_voices._print_inventory", return_value={}), \
-             patch("bootstrap_voices.ready", return_value=True), \
-             patch("bootstrap_voices.engine_ready", return_value=True), \
-             patch("bootstrap_voices.verify_existing_engine", return_value=True), \
-             patch("bootstrap_voices.install_engine") as install, \
-             patch("bootstrap_voices.install_voice") as download, \
-             patch("bootstrap_voices.output_report_path", return_value=report_path):
+        with patch('ttv.voice.bootstrap_voices._print_inventory', return_value={}), \
+             patch('ttv.voice.bootstrap_voices.ready', return_value=True), \
+             patch('ttv.voice.bootstrap_voices.engine_ready', return_value=True), \
+             patch('ttv.voice.bootstrap_voices.verify_existing_engine', return_value=True), \
+             patch('ttv.voice.bootstrap_voices.install_engine') as install, \
+             patch('ttv.voice.bootstrap_voices.install_voice') as download, \
+             patch('ttv.voice.bootstrap_voices.output_report_path', return_value=report_path):
             result = bootstrap_voices.bootstrap(source)
         install.assert_not_called()
         download.assert_not_called()
@@ -141,13 +143,13 @@ class BootstrapSafetyTests(unittest.TestCase):
                 raise RuntimeError("Simulated unavailable network")
             installed.add(kind)
 
-        with patch("bootstrap_voices._print_inventory", return_value={}), \
-             patch("bootstrap_voices.ready", return_value=True), \
-             patch("bootstrap_voices.engine_ready",
+        with patch('ttv.voice.bootstrap_voices._print_inventory', return_value={}), \
+             patch('ttv.voice.bootstrap_voices.ready', return_value=True), \
+             patch('ttv.voice.bootstrap_voices.engine_ready',
                    side_effect=lambda kind: kind in installed), \
-             patch("bootstrap_voices.install_engine",
+             patch('ttv.voice.bootstrap_voices.install_engine',
                    side_effect=simulate_install), \
-             patch("bootstrap_voices.output_report_path",
+             patch('ttv.voice.bootstrap_voices.output_report_path',
                    return_value=self.root / "report.json"):
             result = bootstrap_voices.bootstrap(source)
         self.assertFalse(result["success"])
@@ -165,7 +167,7 @@ class BootstrapSafetyTests(unittest.TestCase):
         with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as z:
             z.writestr("nested/" + files[0][1].name, b"test model" * 130_000)
             z.writestr("nested/" + files[1][1].name, config)
-        with patch("ttv_core.bundled_voice_directory",
+        with patch('ttv.voice.ttv_core.bundled_voice_directory',
                    return_value=self.root / "no bundled models"):
             self.assertTrue(bootstrap_voices.reuse_piper_archive(voice, source))
             self.assertTrue(files[0][1].is_file())
@@ -198,14 +200,14 @@ class BootstrapSafetyTests(unittest.TestCase):
             imported.write_bytes(b"converted test style")
             return imported
 
-        with patch("bootstrap_voices._print_inventory", return_value={}), \
-             patch("bootstrap_voices.ready", return_value=True), \
-             patch("bootstrap_voices.engine_ready", return_value=True), \
-             patch("bootstrap_voices.verify_existing_engine", return_value=True), \
-             patch("bootstrap_voices.imported_style_root", return_value=style_root), \
-             patch("bootstrap_voices.import_kokoro_pt",
+        with patch('ttv.voice.bootstrap_voices._print_inventory', return_value={}), \
+             patch('ttv.voice.bootstrap_voices.ready', return_value=True), \
+             patch('ttv.voice.bootstrap_voices.engine_ready', return_value=True), \
+             patch('ttv.voice.bootstrap_voices.verify_existing_engine', return_value=True), \
+             patch('ttv.voice.bootstrap_voices.imported_style_root', return_value=style_root), \
+             patch('ttv.voice.bootstrap_voices.import_kokoro_pt',
                    side_effect=simulate_import) as converter, \
-             patch("bootstrap_voices.output_report_path",
+             patch('ttv.voice.bootstrap_voices.output_report_path',
                    return_value=self.root / "report.json"):
             report = bootstrap_voices.bootstrap(source)
         converter.assert_called_once()
@@ -219,7 +221,7 @@ class BootstrapSafetyTests(unittest.TestCase):
             encoding="utf-8")
         self.assertIn("if not errorlevel 1 goto source_selftest", script)
         self.assertIn(':source_selftest', script)
-        self.assertIn("bootstrap_voices.py", script)
+        self.assertIn("-m ttv.voice.bootstrap_voices", script)
         self.assertIn("TTV_SKIP_VOICE_BOOTSTRAP", script)
         self.assertIn('if defined TTV_VOICE_SOURCE (', script)
         self.assertLess(script.index(":prepare_voices"), script.index(":launch"))

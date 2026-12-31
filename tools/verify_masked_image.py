@@ -6,11 +6,11 @@ import os
 from pathlib import Path
 import sys
 import time
-sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 from PIL import Image,ImageDraw
 import numpy as np
-from studio_models import model_path
-from image_engine import generate_image
+from ttv.models.studio_models import model_path
+from ttv.image.image_engine import generate_image
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--destination',type=Path,required=True)
@@ -37,7 +37,7 @@ def progress(fraction,message):
 generate_image(args.source,root/'masked.png',args.prompt,args.negative,args.strength,args.steps,args.guidance,42,args.size,
     progress,lambda:False,
     model_dir=model_path(args.model),width=args.size,height=args.size,mask=root/'mask.png',mask_blur=args.feather,cpu_threads=4)
-from image_worker import prepare_source
+from ttv.image.image_worker import prepare_source
 source=np.array(prepare_source(args.source,args.size,args.size,args.size))
 with Image.open(root/'masked.png') as image:output=np.array(image.convert('RGB'))
 from PIL import ImageFilter

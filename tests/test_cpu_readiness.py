@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import optional_engines
-from optional_worker import SUPPORTED_NANO_TAGS, _chunks
+import ttv.core.optional_engines as optional_engines
+from ttv.voice.optional_worker import SUPPORTED_NANO_TAGS, _chunks
 
 
 class NanoExpressionTests(unittest.TestCase):
@@ -63,9 +63,9 @@ class CpuReadinessTests(unittest.TestCase):
         self.python.write_bytes(b"interpreter test stub")
 
     def test_openvoice_checks_actual_isolated_python_imports_and_cpu(self):
-        with patch("optional_engines.python_for", return_value=self.python), \
-             patch("optional_engines._engine_environment", return_value={}), \
-             patch("optional_engines._run") as run:
+        with patch('ttv.core.optional_engines.python_for', return_value=self.python), \
+             patch('ttv.core.optional_engines._engine_environment', return_value={}), \
+             patch('ttv.core.optional_engines._run') as run:
             optional_engines.verify_engine_runtime(
                 "openvoice", lambda *_: None, lambda: False)
         run.assert_called_once()
@@ -81,11 +81,11 @@ class CpuReadinessTests(unittest.TestCase):
         local.mkdir()
         (root / "local_nano.json").write_text(
             json.dumps({"folder": str(local)}), encoding="utf-8")
-        with patch("optional_engines.python_for", return_value=self.python), \
-             patch("optional_engines.engine_home", return_value=self.root), \
-             patch("optional_engines._engine_environment", return_value={}), \
-             patch("optional_engines._run") as run, \
-             patch("voice_discovery.find_nano_models", return_value=local):
+        with patch('ttv.core.optional_engines.python_for', return_value=self.python), \
+             patch('ttv.core.optional_engines.engine_home', return_value=self.root), \
+             patch('ttv.core.optional_engines._engine_environment', return_value={}), \
+             patch('ttv.core.optional_engines._run') as run, \
+             patch('ttv.voice.voice_discovery.find_nano_models', return_value=local):
             optional_engines.verify_engine_runtime(
                 "chatterbox", lambda *_: None, lambda: False)
         run.assert_called_once()
@@ -93,10 +93,10 @@ class CpuReadinessTests(unittest.TestCase):
 
     def test_missing_nano_assets_fail_even_after_successful_torch_import(self):
         (self.root / "chatterbox").mkdir()
-        with patch("optional_engines.python_for", return_value=self.python), \
-             patch("optional_engines.engine_home", return_value=self.root), \
-             patch("optional_engines._engine_environment", return_value={}), \
-             patch("optional_engines._run"):
+        with patch('ttv.core.optional_engines.python_for', return_value=self.python), \
+             patch('ttv.core.optional_engines.engine_home', return_value=self.root), \
+             patch('ttv.core.optional_engines._engine_environment', return_value={}), \
+             patch('ttv.core.optional_engines._run'):
             with self.assertRaisesRegex(RuntimeError, "model cache missing"):
                 optional_engines.verify_engine_runtime(
                     "chatterbox", lambda *_: None, lambda: False)
@@ -104,9 +104,9 @@ class CpuReadinessTests(unittest.TestCase):
     def test_legacy_engine_installs_get_a_once_only_validation_stamp(self):
         root = self.root / "openvoice"
         root.mkdir()
-        with patch("optional_engines.engine_ready", return_value=True), \
-             patch("optional_engines.engine_home", return_value=self.root), \
-             patch("optional_engines.verify_engine_runtime") as verified:
+        with patch('ttv.core.optional_engines.engine_ready', return_value=True), \
+             patch('ttv.core.optional_engines.engine_home', return_value=self.root), \
+             patch('ttv.core.optional_engines.verify_engine_runtime') as verified:
             self.assertTrue(optional_engines.verify_existing_engine(
                 "openvoice", lambda *_: None, lambda: False))
             self.assertTrue((root / ".cpu-verified-v1").is_file())
@@ -115,7 +115,7 @@ class CpuReadinessTests(unittest.TestCase):
         verified.assert_called_once()
 
     def test_broken_existing_engine_is_repaired_by_bootstrap(self):
-        import bootstrap_voices
+        import ttv.voice.bootstrap_voices as bootstrap_voices
         source = self.root / "voices"
         source.mkdir()
         root = self.root / "chatterbox"
@@ -139,13 +139,13 @@ class CpuReadinessTests(unittest.TestCase):
             self.assertFalse((root / ".ready-v1").exists())
             (root / ".ready-v1").write_text("repaired", encoding="ascii")
 
-        with patch("bootstrap_voices._print_inventory", return_value={}), \
-             patch("bootstrap_voices.ready", return_value=True), \
-             patch("bootstrap_voices.engine_ready", side_effect=fake_ready), \
-             patch("bootstrap_voices.verify_existing_engine", side_effect=fake_verify), \
-             patch("bootstrap_voices.engine_home", return_value=self.root), \
-             patch("bootstrap_voices.install_engine", side_effect=fake_install) as install, \
-             patch("bootstrap_voices.output_report_path",
+        with patch('ttv.voice.bootstrap_voices._print_inventory', return_value={}), \
+             patch('ttv.voice.bootstrap_voices.ready', return_value=True), \
+             patch('ttv.voice.bootstrap_voices.engine_ready', side_effect=fake_ready), \
+             patch('ttv.voice.bootstrap_voices.verify_existing_engine', side_effect=fake_verify), \
+             patch('ttv.voice.bootstrap_voices.engine_home', return_value=self.root), \
+             patch('ttv.voice.bootstrap_voices.install_engine', side_effect=fake_install) as install, \
+             patch('ttv.voice.bootstrap_voices.output_report_path',
                    return_value=self.root / "report.json"):
             result = bootstrap_voices.bootstrap(source)
         self.assertTrue(result["success"])

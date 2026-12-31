@@ -1,14 +1,14 @@
 """Execute already journal-enqueued native edits sequentially; never retry silently."""
 import argparse,ctypes,json,os,shutil,sys
 from pathlib import Path
-ROOT=Path(__file__).resolve().parent.parent;os.chdir(ROOT);sys.path.insert(0,str(ROOT))
-from execution_journal import ExecutionJournal,now
+ROOT=Path(__file__).resolve().parent.parent;os.chdir(ROOT);sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from ttv.core.execution_journal import ExecutionJournal,now
 
 parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--queue',type=Path,required=True);parser.add_argument('--status',type=Path,required=True)
 args=parser.parse_args();journal=ExecutionJournal('.private/development-journal')
 state=dict(worker_pid=os.getpid(),finished=False,jobs=[])
 def save():
-    from local_agents import atomic
+    from ttv.agents.local_agents import atomic
     state['updated']=now();atomic(args.status,state)
 awake=ctypes.windll.kernel32.SetThreadExecutionState if os.name=='nt' else None
 if awake:awake(0x80000001)

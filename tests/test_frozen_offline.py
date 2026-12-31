@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from optional_engines import (
+from ttv.core.optional_engines import (
     _worker_command, _engine_environment, engine_ready, install_engine,
     offline_bundle_root, pt_style_environment,
 )

@@ -43,7 +43,7 @@ class WindowsLauncherTests(unittest.TestCase):
         self.assertIn("pause >nul", script)
 
     def test_same_application_contains_both_studios(self):
-        main = (ROOT / "main.py").read_text(encoding="utf-8")
+        main = (ROOT / "src/ttv/ui/desktop.py").read_text(encoding="utf-8")
         self.assertIn('tabs.addTab(area, "Voiceover Studio")', main)
         self.assertIn('tabs.addTab(self._build_actor_tab(), "Character Actor Studio")', main)
         self.assertIn('tabs.addTab(self._build_avatar_tab(), "Avatar Studio")', main)
@@ -51,7 +51,7 @@ class WindowsLauncherTests(unittest.TestCase):
         self.assertIn('elif self.kind == "avatar_render":', main)
         self.assertIn('elif self.kind == "neural_install":', main)
         self.assertIn('"neural512"', main)
-        bootstrap = (ROOT / "bootstrap_voices.py").read_text(encoding="utf-8")
+        bootstrap = (ROOT / "src/ttv/voice/bootstrap_voices.py").read_text(encoding="utf-8")
         self.assertIn("install_neural_avatar", bootstrap)
         self.assertIn("install_neural=(not args.skip_neural", bootstrap)
 

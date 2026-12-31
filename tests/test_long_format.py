@@ -11,9 +11,9 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
-import neural_avatar
-from avatar_studio import render_avatar
-from ttv_core import synthesize, VOICE_BY_KEY
+import ttv.media.neural_avatar as neural_avatar
+from ttv.media.avatar_studio import render_avatar
+from ttv.voice.ttv_core import synthesize, VOICE_BY_KEY
 
 
 class LongFormatTests(unittest.TestCase):
@@ -36,8 +36,8 @@ class LongFormatTests(unittest.TestCase):
             def create(self, *args, **kwargs):
                 return np.ones(2400, dtype=np.float32) * .1, 24000
         output = self.root / "narration.wav"
-        with patch("ttv_core.ready", return_value=True), \
-             patch("ttv_core.located_model_files", return_value=[("", self.audio, 0)] * 2), \
+        with patch('ttv.voice.ttv_core.ready', return_value=True), \
+             patch('ttv.voice.ttv_core.located_model_files', return_value=[("", self.audio, 0)] * 2), \
              patch("kokoro_onnx.Kokoro", return_value=Voice()), \
              patch("numpy.concatenate", side_effect=AssertionError("Whole narration held in memory")):
             synthesize(VOICE_BY_KEY["bf_emma"], self.root,
@@ -76,8 +76,8 @@ class LongFormatTests(unittest.TestCase):
                         "-c:a", "aac", str(result / "render.mp4")], result, env, progress, cancelled)
         output = self.root / "resume.mp4"
         stages = []
-        with patch("neural_avatar.neural_ready", return_value=True), \
-             patch("neural_avatar._run_checked", side_effect=worker):
+        with patch('ttv.media.neural_avatar.neural_ready', return_value=True), \
+             patch('ttv.media.neural_avatar._run_checked', side_effect=worker):
             with self.assertRaisesRegex(RuntimeError, "Interrupted"):
                 neural_avatar.render_neural_avatar(self.photo, self.audio, output, size=256)
             checkpoint = output.with_name(output.name + ".ttv-render")
@@ -96,7 +96,7 @@ class LongFormatTests(unittest.TestCase):
         folder = output.with_name(output.name + ".ttv-render")
         folder.mkdir()
         (folder / "job.json").write_text(json.dumps({"photo_sha256": "other photo"}))
-        with patch("neural_avatar.neural_ready", return_value=True):
+        with patch('ttv.media.neural_avatar.neural_ready', return_value=True):
             with self.assertRaisesRegex(ValueError, "Inputs or settings changed"):
                 neural_avatar.render_neural_avatar(self.photo, self.audio, output)
 

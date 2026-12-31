@@ -12,7 +12,7 @@ from pathlib import Path
 
 import asyncssh
 
-from phone_ssh import SshDoor
+from ttv.phone.phone_ssh import SshDoor
 
 WEB_PORT = 8790
 SSH_PORT = 8791

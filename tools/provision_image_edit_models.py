@@ -14,8 +14,8 @@ import sys
 import time
 
 PROJECT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT))
-from studio_models import download, digest
+sys.path.insert(0, str(PROJECT));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from ttv.core.acquisition import download, digest
 
 FAT32_MAX = 2**32 - 1
 GIB = 1024**3
@@ -53,7 +53,7 @@ def blob_sha(content):
 
 def provision(root, identifiers, *, plan=False):
     if plan:return _provision(root,identifiers,plan=True)
-    from edit_asset_lock import installation_slot
+    from ttv.core.edit_asset_lock import installation_slot
     with installation_slot(root):return _provision(root,identifiers)
 
 
@@ -124,7 +124,7 @@ def _provision(root, identifiers, *, plan=False):
                   manifest_sha256=digest(MANIFEST), documentation=docs,
                   components={k: manifest["components"][k] for k in keys},
                   runtime=manifest["runtime"])
-    from instruction_edit_backend import register_assets,retain_notices
+    from ttv.image.instruction_edit_backend import register_assets,retain_notices
     for identifier in identifiers:
         retain_notices(identifier,asset_root=root)
         register_assets(identifier,verify=False,asset_root=root)

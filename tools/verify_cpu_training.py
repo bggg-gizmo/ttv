@@ -1,10 +1,10 @@
 """Real CPU weight-update, checkpoint/resume and stored-adapter inference check."""
 import argparse,json,os,sys
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
-from training_worker import wait_dependencies
-from training_data import DatasetStore
-from model_training import train,generate,root
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from ttv.training.training_worker import wait_dependencies
+from ttv.training.training_data import DatasetStore
+from ttv.training.model_training import train,generate,root
 
 parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--root',type=Path,required=True);parser.add_argument('--dataset',type=Path,required=True)
 parser.add_argument('--after-pid',type=int,action='append',default=[]);args=parser.parse_args()

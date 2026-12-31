@@ -10,9 +10,9 @@ import urllib.error
 import http.cookiejar
 from unittest.mock import patch
 from PIL import Image
-from phone_server import PhoneDoor,hash_passphrase
-from media_studio import render_gif,render_meme
-from image_worker import prepare_source,render_batch
+from ttv.phone.phone_server import PhoneDoor,hash_passphrase
+from ttv.media.media_studio import render_gif,render_meme
+from ttv.image.image_worker import prepare_source,render_batch
 
 
 class WebStudioTests(unittest.TestCase):
@@ -73,7 +73,7 @@ class WebStudioTests(unittest.TestCase):
         self.login()
         with self.call('/api/personas/save',{'name':'Test character','description':'A quiet traveller'}) as response:card=json.load(response)
         self.assertEqual(card['description'],'A quiet traveller')
-        with patch('persona_chat.complete',return_value='Hello traveller.'):
+        with patch('ttv.chat.persona_chat.complete',return_value='Hello traveller.'):
             with self.call('/api/jobs',{'kind':'chat','persona':card['id'],'text':'Hello','model':'qwen-15b'}) as response:job=json.load(response)
             result=self.wait(job)
         self.assertEqual(result['status'],'complete',result)
@@ -88,13 +88,13 @@ class ImageBatchTests(unittest.TestCase):
     def test_batch_six_uses_one_pipeline_and_distinct_seeds(self):
         with tempfile.TemporaryDirectory() as root:
             seen=[]
-            with patch('image_worker.load_pipeline',return_value=object()) as load,patch('image_worker.render',side_effect=lambda request,pipeline:seen.append(request)):
+            with patch('ttv.image.image_worker.load_pipeline',return_value=object()) as load,patch('ttv.image.image_worker.render',side_effect=lambda request,pipeline:seen.append(request)):
                 render_batch({'model_dir':'local','output':str(Path(root)/'batch.png'),'count':6,'seed':40})
             load.assert_called_once()
             self.assertEqual([r['seed'] for r in seen],list(range(40,46)))
             self.assertEqual(len({r['output'] for r in seen}),6)
     def test_invalid_batch_fails_before_loading_model(self):
-        with patch('image_worker.load_pipeline') as load:
+        with patch('ttv.image.image_worker.load_pipeline') as load:
             with self.assertRaises(ValueError):render_batch({'count':7})
             load.assert_not_called()
 

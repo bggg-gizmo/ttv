@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import image_engine
+import ttv.image.image_engine as image_engine
 
 # Every keyword the panel puts in the shared request dict it hands to the engine.
 PANEL_KEYWORDS = (
@@ -50,7 +50,7 @@ class EngineSignatureTests(unittest.TestCase):
         self.assertEqual(parameters["frames"].default, 8)
 
     def test_the_worker_offers_both_unremembering_methods(self):
-        import image_worker
+        import ttv.image.image_worker as image_worker
         for name in ("render_unremembering", "render_forgetting_ladder"):
             self.assertTrue(callable(getattr(image_worker, name, None)), name)
 

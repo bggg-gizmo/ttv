@@ -24,7 +24,7 @@ class EditModelProvisioning(unittest.TestCase):
             self.assertEqual((target/'model.json').read_bytes(),(source/'model.json').read_bytes())
 
     def test_concurrent_installer_is_rejected_and_lock_recovers(self):
-        from edit_asset_lock import installation_slot
+        from ttv.core.edit_asset_lock import installation_slot
         with tempfile.TemporaryDirectory() as folder:
             with installation_slot(folder):
                 with self.assertRaisesRegex(RuntimeError,'Another'):

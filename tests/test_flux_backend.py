@@ -7,15 +7,15 @@ from unittest.mock import patch
 
 from PIL import Image
 
-import flux_backend
-import studio_models
+import ttv.image.flux_backend as flux_backend
+import ttv.models.studio_models as studio_models
 
 
 class FluxBackendTests(unittest.TestCase):
     def setUp(self):
         self.temporary=tempfile.TemporaryDirectory();self.addCleanup(self.temporary.cleanup)
         self.root=Path(self.temporary.name)
-        self.home_patch=patch("flux_backend.home",return_value=self.root)
+        self.home_patch=patch('ttv.image.flux_backend.home',return_value=self.root)
         self.home_patch.start();self.addCleanup(self.home_patch.stop)
 
     def test_each_variant_is_installed_only_with_its_own_weights_and_shared_components(self):
@@ -45,7 +45,7 @@ class FluxBackendTests(unittest.TestCase):
             report(0.,"|============> 1/4 - 86.56s/it - ETA 04:19")
             report(0.,"memory report after sampling")
             Image.new("RGB",(64,64),"blue").save(command[command.index("-o")+1])
-        with patch("flux_backend.installed",return_value=True),patch("optional_engines._run",side_effect=run):
+        with patch('ttv.image.flux_backend.installed',return_value=True),patch('ttv.core.optional_engines._run',side_effect=run):
             flux_backend.generate(source,self.root/"result.png","change to blue","",10,64,64,2,
                                   lambda f,m:updates.append((f,m)),lambda:False,model_dir_path=folder)
         self.assertEqual(len(calls),2)

@@ -17,7 +17,7 @@ from unittest import mock
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import ttv_core
+import ttv.voice.ttv_core as ttv_core
 
 try:
     from PySide6.QtWidgets import QApplication
@@ -79,7 +79,7 @@ class DraftPersistenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             settings = Path(temp) / "settings.json"
             with mock.patch.object(ttv_core, "settings_file", return_value=settings):
-                from image_panel import ImageStudio
+                from ttv.image.image_panel import ImageStudio
                 first = ImageStudio()
                 first.prompt.setPlainText("draft survives a restart")
                 first.negative.setText("blurry")

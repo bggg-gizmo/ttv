@@ -22,8 +22,8 @@ from unittest.mock import patch
 
 from PIL import Image
 
-import neural_avatar
-from avatar_studio import render_avatar
+import ttv.media.neural_avatar as neural_avatar
+from ttv.media.avatar_studio import render_avatar
 
 
 class _Response(io.BytesIO):
@@ -71,14 +71,14 @@ class NeuralAvatarInstallerTests(unittest.TestCase):
                 headers={"Content-Range":
                          f"bytes {cut}-{len(payload) - 1}/{len(payload)}"})
 
-        with patch("neural_avatar.urllib.request.urlopen", side_effect=open_url):
+        with patch('ttv.media.neural_avatar.urllib.request.urlopen', side_effect=open_url):
             neural_avatar._download_resumable(
                 model, self.root, lambda *_: None, lambda: False)
         self.assertEqual(headers_seen, [f"bytes={cut}-"])
         target = self.root / model.path
         self.assertEqual(target.read_bytes(), payload)
         self.assertFalse(partial.exists())
-        with patch("neural_avatar.urllib.request.urlopen") as network:
+        with patch('ttv.media.neural_avatar.urllib.request.urlopen') as network:
             neural_avatar._download_resumable(
                 model, self.root, lambda *_: None, lambda: False)
         network.assert_not_called()
@@ -123,8 +123,8 @@ class NeuralAvatarInstallerTests(unittest.TestCase):
                 "https://github.com/test/weights", 6, hashlib.sha256(b"WEIGHT").hexdigest())
         (code / "checkpoints").mkdir()
         (code / model.path).write_bytes(b"WEIGHT")
-        with patch("neural_avatar.neural_home", return_value=root), \
-             patch("neural_avatar.MODEL_ASSETS", (model,)):
+        with patch('ttv.media.neural_avatar.neural_home', return_value=root), \
+             patch('ttv.media.neural_avatar.MODEL_ASSETS', (model,)):
             self.assertTrue(neural_avatar.neural_ready())
             (code / model.path).unlink()
             self.assertFalse(neural_avatar.neural_ready())
@@ -148,7 +148,7 @@ class NeuralAvatarRenderingTests(unittest.TestCase):
 
     def test_neural_selection_does_not_silently_fall_back_without_model(self):
         destination = self.root / "should-not-exist.mp4"
-        with patch("neural_avatar.neural_ready", return_value=False):
+        with patch('ttv.media.neural_avatar.neural_ready', return_value=False):
             with self.assertRaisesRegex(RuntimeError, "run_windows.cmd"):
                 render_avatar(self.portrait, self.voice, destination,
                               style="neural512", resolution=512)
@@ -156,7 +156,7 @@ class NeuralAvatarRenderingTests(unittest.TestCase):
 
     def test_neural_high_quality_requests_512px_weights(self):
         destination = self.root / "high-quality.mp4"
-        with patch("neural_avatar.render_neural_avatar",
+        with patch('ttv.media.neural_avatar.render_neural_avatar',
                    return_value=destination) as render:
             result = render_avatar(
                 self.portrait, self.voice, destination,
@@ -168,7 +168,7 @@ class NeuralAvatarRenderingTests(unittest.TestCase):
 
     def test_low_memory_setting_requests_256px_neural_weights(self):
         destination = self.root / "low-memory.mp4"
-        with patch("neural_avatar.render_neural_avatar",
+        with patch('ttv.media.neural_avatar.render_neural_avatar',
                    return_value=destination) as render:
             result = render_avatar(
                 self.portrait, self.voice, destination,
@@ -211,9 +211,9 @@ class NeuralAvatarRenderingTests(unittest.TestCase):
         original_photo_hash = hashlib.sha256(self.portrait.read_bytes()).digest()
         original_audio_hash = hashlib.sha256(self.voice.read_bytes()).digest()
         stages = []
-        with patch("neural_avatar.neural_ready", return_value=True), \
-             patch("neural_avatar._run_checked", side_effect=fake_neural_worker), \
-             patch("neural_avatar.neural_python", return_value=Path(sys.executable)):
+        with patch('ttv.media.neural_avatar.neural_ready', return_value=True), \
+             patch('ttv.media.neural_avatar._run_checked', side_effect=fake_neural_worker), \
+             patch('ttv.media.neural_avatar.neural_python', return_value=Path(sys.executable)):
             result = neural_avatar.render_neural_avatar(
                 self.portrait, self.voice, finished,
                 size=256, resolution=512, fps=20,
@@ -240,7 +240,7 @@ class NeuralAvatarRenderingTests(unittest.TestCase):
     def test_cancel_does_not_create_avatar_file_or_modify_originals(self):
         output = self.root / "cancelled.mp4"
         before = self.portrait.read_bytes()
-        with patch("neural_avatar.neural_ready", return_value=True):
+        with patch('ttv.media.neural_avatar.neural_ready', return_value=True):
             with self.assertRaises(InterruptedError):
                 neural_avatar.render_neural_avatar(
                     self.portrait, self.voice, output,
@@ -251,7 +251,7 @@ class NeuralAvatarRenderingTests(unittest.TestCase):
     def test_neural_export_never_replaces_an_existing_video(self):
         output = self.root / "existing.mp4"
         output.write_bytes(b"existing valuable export")
-        with patch("neural_avatar.neural_ready", return_value=True):
+        with patch('ttv.media.neural_avatar.neural_ready', return_value=True):
             with self.assertRaises(FileExistsError):
                 neural_avatar.render_neural_avatar(self.portrait, self.voice, output)
         self.assertEqual(output.read_bytes(), b"existing valuable export")

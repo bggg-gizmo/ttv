@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import output_paths
+import ttv.core.output_paths as output_paths
 
 
 class OutputPathTests(unittest.TestCase):

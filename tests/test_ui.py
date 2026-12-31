@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QApplication, QScrollArea, QTabWidget
 from PySide6.QtMultimedia import QMediaPlayer
 from PySide6.QtGui import QTextCursor
 
-from main import Studio
+from ttv.ui.desktop import Studio
 
 
 class PlaybackUiTests(unittest.TestCase):
@@ -64,7 +64,7 @@ class PlaybackUiTests(unittest.TestCase):
     def test_actor_studio_is_additive_and_preserves_original_tab(self):
         tabs = self.studio.findChild(QTabWidget, "studioTabs")
         self.assertIsNotNone(tabs)
-        from native_studios import TAB_NAMES
+        from ttv.ui.native_studios import TAB_NAMES
         self.assertEqual([tabs.tabText(i) for i in range(tabs.count())],TAB_NAMES)
         self.assertEqual(tabs.tabText(0), "Voiceover Studio")
         for label in ("Character Actor Studio","Avatar Studio","Image Studio","Print Studio"):
@@ -83,7 +83,7 @@ class PlaybackUiTests(unittest.TestCase):
 
     def test_both_studios_accept_mp4_and_mp3_voice_references(self):
         selected = str(Path.home() / "recorded-speaking-voice.mp4")
-        with patch("main.QFileDialog.getOpenFileName",
+        with patch('ttv.ui.desktop.QFileDialog.getOpenFileName',
                    return_value=(selected, "")) as chooser:
             self.studio._choose_reference()
             self.assertEqual(self.studio._reference_audio, Path(selected))
@@ -142,7 +142,7 @@ class PlaybackUiTests(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as folder:
             from PIL import Image
-            from avatar_studio import AvatarLibrary
+            from ttv.media.avatar_studio import AvatarLibrary
             self.studio.avatar_library = AvatarLibrary(Path(folder) / "avatars")
             photo = Path(folder) / "portrait.png"
             Image.effect_noise((400, 400), 35).convert("RGB").save(photo)
@@ -153,10 +153,10 @@ class PlaybackUiTests(unittest.TestCase):
             self.studio.preview = voice
             self.studio.avatar_external_audio = None
             destination = str(Path(folder) / "talking_self.mp4")
-            with patch("main.QFileDialog.getSaveFileName",
+            with patch('ttv.ui.desktop.QFileDialog.getSaveFileName',
                        return_value=(destination, "MP4 Video (*.mp4)")), \
                  patch.object(self.studio, "_begin") as start, \
-                 patch("main.neural_ready", return_value=True), \
+                 patch('ttv.ui.desktop.neural_ready', return_value=True), \
                  patch.object(self.studio, "_save_preferences"):
                 self.studio._avatar_render()
             start.assert_called_once()

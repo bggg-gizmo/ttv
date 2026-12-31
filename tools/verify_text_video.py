@@ -2,8 +2,8 @@
 import argparse,json,os,sys
 sys.stdout.reconfigure(encoding='utf-8',errors='replace')
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
-import video_backend
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+import ttv.media.video_backend as video_backend
 from imageio_ffmpeg import count_frames_and_secs
 parser=argparse.ArgumentParser();parser.add_argument('destination',type=Path);args=parser.parse_args()
 args.destination.mkdir(parents=True,exist_ok=True)

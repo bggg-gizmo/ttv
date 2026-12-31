@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ttv_core import (
+from ttv.voice.ttv_core import (
     CATALOGUE, VOICE_BY_KEY, Voice, export_audio, model_files,
     ready, settings_file, split_text, speaker_options,
 )
@@ -31,7 +31,7 @@ class VoiceLibraryTests(unittest.TestCase):
             self.assertTrue(files[1][0].endswith("en_GB-alba-medium.onnx.json"))
             # A previous local build may have already staged bundled models.
             # Isolate this test from the project-wide staging directory.
-            with patch("ttv_core.bundled_voice_directory",
+            with patch('ttv.voice.ttv_core.bundled_voice_directory',
                        return_value=Path(temp) / "nonexistent-bundle"):
                 self.assertFalse(ready(VOICE_BY_KEY["piper_alba"], Path(temp)))
 
@@ -66,7 +66,7 @@ class VoiceLibraryTests(unittest.TestCase):
 
     def test_speaker_options_default_when_voice_not_installed(self):
         with tempfile.TemporaryDirectory() as directory:
-            with patch("ttv_core.bundled_voice_directory",
+            with patch('ttv.voice.ttv_core.bundled_voice_directory',
                        return_value=Path(directory) / "nonexistent-bundle"):
                 self.assertEqual(
                     speaker_options(VOICE_BY_KEY["piper_vctk"], Path(directory)),

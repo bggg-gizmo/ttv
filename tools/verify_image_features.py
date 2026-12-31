@@ -17,13 +17,13 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 
-import image_engine
-import output_paths
-import prompt_check
-import style_library
-import ttv_core
+import ttv.image.image_engine as image_engine
+import ttv.core.output_paths as output_paths
+import ttv.image.prompt_check as prompt_check
+import ttv.image.style_library as style_library
+import ttv.voice.ttv_core as ttv_core
 
 MODEL = Path(os.environ.get("LOCALAPPDATA", "")) / "BGGremlinGroup" / "TTV" / "engines" / "image-studio"
 LCM = MODEL / "lora" / "lcm-sd15.safetensors"

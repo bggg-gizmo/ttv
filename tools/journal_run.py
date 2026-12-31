@@ -3,8 +3,8 @@ import argparse
 import json
 from pathlib import Path
 import sys
-sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
-from execution_journal import ExecutionJournal
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from ttv.core.execution_journal import ExecutionJournal
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--root',default='.private/development-journal')

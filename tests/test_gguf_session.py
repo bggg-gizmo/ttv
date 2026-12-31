@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import Mock
-from gguf_session import TurnSession
+from ttv.models.gguf_session import TurnSession
 
 
 class TurnTests(unittest.TestCase):

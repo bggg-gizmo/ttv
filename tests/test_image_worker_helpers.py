@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import image_worker
+import ttv.image.image_worker as image_worker
 
 
 class NegativeTests(unittest.TestCase):

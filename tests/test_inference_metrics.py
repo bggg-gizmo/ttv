@@ -1,5 +1,5 @@
 import unittest
-from inference_metrics import InferenceMetrics
+from ttv.core.inference_metrics import InferenceMetrics
 
 
 class MetricsTests(unittest.TestCase):

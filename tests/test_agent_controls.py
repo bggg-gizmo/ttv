@@ -5,7 +5,7 @@ import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from local_agents import AgentControl,AgentLibrary,WorkspaceBroker
+from ttv.agents.local_agents import AgentControl,AgentLibrary,WorkspaceBroker
 
 
 class AgentControlTests(unittest.TestCase):
@@ -55,7 +55,7 @@ class AgentControlTests(unittest.TestCase):
                 reply=next(replies)
                 if reply.get('arguments',{}).get('path')=='wrong.txt':control.steer('Write updated.txt instead')
                 return json.dumps(reply)
-            with patch('persona_chat.complete',side_effect=model):
+            with patch('ttv.chat.persona_chat.complete',side_effect=model):
                 result=library.run(agent,'Create a file',WorkspaceBroker(work,['write']),lambda *_:None,lambda:False,control=control)
             self.assertFalse((work/'wrong.txt').exists());self.assertEqual((work/'updated.txt').read_text(),'new')
             self.assertTrue(any(e['kind']=='operator' for e in result['events']))
@@ -64,10 +64,10 @@ class AgentControlTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);work=root/'work';work.mkdir();library=AgentLibrary(root/'state')
             agent=library.save(dict(model='chosen',mode='task'));broker=WorkspaceBroker(work,['write'])
-            with patch('persona_chat.complete',return_value='{"tool":"write_file","arguments":{"path":"kept.txt","content":"completed work"}}'):
+            with patch('ttv.chat.persona_chat.complete',return_value='{"tool":"write_file","arguments":{"path":"kept.txt","content":"completed work"}}'):
                 first=library.run(agent,'Create file',broker,lambda *_:None,lambda:False,rounds=1)
             self.assertTrue(broker.revoked);before=(work/'kept.txt').stat().st_mtime_ns
-            with patch('persona_chat.complete',return_value='{"answer":"Already created"}') as model:
+            with patch('ttv.chat.persona_chat.complete',return_value='{"answer":"Already created"}') as model:
                 final=library.run(agent,'Resume',WorkspaceBroker(work,['read']),lambda *_:None,lambda:False,resume_id=first['id'],expectations=[dict(path='kept.txt',contains='completed')])
             self.assertEqual(final['id'],first['id']);self.assertTrue(final['verified'])
             self.assertIn('Actual tool result: Saved kept.txt',str(model.call_args.args[0]))
@@ -90,7 +90,7 @@ class AgentControlTests(unittest.TestCase):
     def test_native_agent_controls_start_without_grants_and_task_grants_clear(self):
         from PySide6.QtWidgets import QApplication,QWidget
         from types import SimpleNamespace
-        from agent_panel import AgentPane
+        from ttv.agents.agent_panel import AgentPane
         app=QApplication.instance() or QApplication([])
         with tempfile.TemporaryDirectory() as folder:
             owner=QWidget();owner.local_studio=SimpleNamespace(root=Path(folder),catalogue=lambda:{'models':[]})

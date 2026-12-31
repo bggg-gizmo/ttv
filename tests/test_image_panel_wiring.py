@@ -28,7 +28,7 @@ class ImagePanelWiringTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def make_panel(self):
-        from image_panel import ImageStudio
+        from ttv.image.image_panel import ImageStudio
         # The panel parents itself to this widget; keep a live reference or Qt
         # destroys the C++ objects the moment it is collected.
         self._parent = QWidget()
@@ -48,7 +48,7 @@ class ImagePanelWiringTests(unittest.TestCase):
         panel=self.make_panel()
         panel.prompt.setPlainText('a ceramic teapot')
         panel.mode.setCurrentIndex(panel.mode.findData('edit'))
-        with patch('image_panel.image_ready',return_value=True):
+        with patch('ttv.image.image_panel.image_ready',return_value=True):
             findings=panel.request_findings()
         self.assertTrue(any('source image' in text for text in findings))
         self.assertEqual(panel.prompt.toPlainText(),'a ceramic teapot')
@@ -64,7 +64,9 @@ class ImagePanelWiringTests(unittest.TestCase):
         self.assertEqual(panel.adapter_pick.currentIndex(),0)
 
     def test_masked_mode_and_custom_dimensions_are_real_request_settings(self):
-        panel=self.make_panel();panel.mode.setCurrentIndex(panel.mode.findData('masked'))
+        panel=self.make_panel()
+        panel.pipeline_pick.setCurrentIndex(panel.pipeline_pick.findData('dreamshaper-8'))
+        panel.mode.setCurrentIndex(panel.mode.findData('masked'))
         panel.custom_dimensions.setChecked(True);panel.width_px.setValue(320);panel.height_px.setValue(256)
         self.assertEqual(panel.dimensions(),(320,256))
         self.assertFalse(panel.mask_button.isHidden())
@@ -77,7 +79,7 @@ class ImagePanelWiringTests(unittest.TestCase):
         self.assertIn("flux-klein-4b-q4",panel.model_dir.text())
         self.assertEqual(panel.steps.value(),4)
         self.assertEqual(panel.guidance.value(),1.)
-        with patch("flux_backend.is_flux_model",return_value=True):
+        with patch('ttv.image.flux_backend.is_flux_model',return_value=True):
             captured=self.capture_job(panel,ready=False)
         self.assertEqual(captured["settings"]["model_dir"],Path(panel.model_dir.text()))
         self.assertEqual(captured["settings"]["steps"],4)
@@ -100,8 +102,8 @@ class ImagePanelWiringTests(unittest.TestCase):
 
         panel.start_job = stop_start
         panel.prompt.setPlainText("a lighthouse in fog")
-        with patch("image_panel.image_ready", return_value=ready), \
-             patch("image_panel.QFileDialog.getSaveFileName",
+        with patch('ttv.image.image_panel.image_ready', return_value=ready), \
+             patch('ttv.image.image_panel.QFileDialog.getSaveFileName',
                    return_value=(str(Path(os.environ.get("TEMP", ".")) / "wiring-test.png"), "")):
             panel.mode.setCurrentIndex(max(0, panel.mode.findData(mode)))
             panel.mode_changed()

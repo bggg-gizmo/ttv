@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from avatar_studio import (
+from ttv.media.avatar_studio import (
     AvatarLibrary, PhotoMouthRenderer, audio_envelope, portrait_image,
     render_avatar,
 )

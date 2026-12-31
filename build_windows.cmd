@@ -1,7 +1,9 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0"
+set "PYTHONPATH=%CD%\src;%CD%;%PYTHONPATH%"
 title BG Gremlin Group - TTV Windows Build
+if /I "%~1"=="--reuse-runtime" goto reuse_runtime
 
 echo.
 echo  BG GREMLIN GROUP  /  TTV
@@ -95,7 +97,7 @@ if errorlevel 1 (
 )
 echo.
 echo Creating BG Gremlin Windows icon...
-".venv\Scripts\python.exe" build_icon.py
+".venv\Scripts\python.exe" tools\build_icon.py
 if errorlevel 1 exit /b 1
 echo.
 echo Running core tests...
@@ -105,9 +107,9 @@ echo.
 echo Preparing ALL voice models to embed inside the EXE...
 echo Source folder: %USERPROFILE%\Desktop\TextToVoice\voices
 if defined TTV_VOICE_SOURCE (
-  ".venv\Scripts\python.exe" bundle_models.py --source "%TTV_VOICE_SOURCE%"
+  ".venv\Scripts\python.exe" tools\bundle_models.py --source "%TTV_VOICE_SOURCE%"
 ) else (
-  ".venv\Scripts\python.exe" bundle_models.py
+  ".venv\Scripts\python.exe" tools\bundle_models.py
 )
 if errorlevel 1 (
   echo ERROR: Some voice models could not be embedded. Build stopped.
@@ -115,14 +117,14 @@ if errorlevel 1 (
 )
 echo.
 echo Running end-to-end CPU audio checks (Kokoro, Piper, WAV and MP3)...
-".venv\Scripts\python.exe" smoke_audio.py
+".venv\Scripts\python.exe" tools\smoke_audio.py
 if errorlevel 1 (
   echo ERROR: Voice synthesis verification failed. Build stopped.
   exit /b 1
 )
 echo.
 echo Preparing full offline Chatterbox Nano and OpenVoice checkpoints...
-".venv\Scripts\python.exe" prepare_full_offline.py
+".venv\Scripts\python.exe" tools\prepare_full_offline.py
 if errorlevel 1 (
   echo ERROR: One or more optional engine models are missing. No EXE will be built.
   exit /b 1
@@ -130,9 +132,9 @@ if errorlevel 1 (
 echo.
 echo Importing compatible Kokoro .pt styles from the existing voice folder...
 if defined TTV_VOICE_SOURCE (
-  ".venv\Scripts\python.exe" bundle_pt_styles.py --source "%TTV_VOICE_SOURCE%"
+  ".venv\Scripts\python.exe" tools\bundle_pt_styles.py --source "%TTV_VOICE_SOURCE%"
 ) else (
-  ".venv\Scripts\python.exe" bundle_pt_styles.py
+  ".venv\Scripts\python.exe" tools\bundle_pt_styles.py
 )
 if errorlevel 1 (
   echo ERROR: Embedded PT-style preparation failed.
@@ -140,7 +142,7 @@ if errorlevel 1 (
 )
 echo.
 echo Testing actual CPU-only Chatterbox Nano and OpenVoice synthesis without network...
-".venv\Scripts\python.exe" smoke_full_offline.py
+".venv\Scripts\python.exe" tools\smoke_full_offline.py
 if errorlevel 1 (
   echo ERROR: Optional engine offline verification failed. No EXE will be built.
   exit /b 1
@@ -161,8 +163,8 @@ set "PATH=%CD%\.venv\Scripts;%SystemRoot%\System32;%SystemRoot%"
  --collect-all "asyncssh" ^
  --collect-all "cryptography" ^
  --add-data "bundle\voices;voices" ^
- --add-data "optional_worker.py;." ^
- --add-data "image_worker.py;." ^
+ --add-data "src\ttv;ttv" ^
+ --paths "src" ^
  --add-data "bundle\full;offline" ^
  --paths "bundle\full\openvoice_code" ^
  --collect-all "openvoice" ^
@@ -196,10 +198,10 @@ set "PATH=%CD%\.venv\Scripts;%SystemRoot%\System32;%SystemRoot%"
  --collect-all "imageio_ffmpeg" ^
  --collect-all "soundfile" ^
  --collect-all "onnxruntime" ^
- --hidden-import "optional_worker" ^
- --hidden-import "offline_selftest" ^
- --hidden-import "avatar_studio" ^
- --hidden-import "neural_avatar" ^
+ --hidden-import "ttv.voice.optional_worker" ^
+ --hidden-import "ttv.core.verification.offline_selftest" ^
+ --hidden-import "ttv.media.avatar_studio" ^
+ --hidden-import "ttv.media.neural_avatar" ^
  --hidden-import "openvoice" ^
  %ICON_ARGS% main.py
 if errorlevel 1 (
@@ -211,7 +213,7 @@ if not exist "dist\BGGremlin-TTV.exe" exit /b 1
 echo.
 echo Running post-build verification INSIDE the actual Windows EXE...
 echo This tests local CPU speech synthesis and MP3/WAV with internet models disabled.
-".venv\Scripts\python.exe" verify_offline_exe.py
+".venv\Scripts\python.exe" tools\verify_offline_exe.py
 if errorlevel 1 (
   echo.
   echo ERROR: EXE did not pass fully offline verification.
@@ -225,3 +227,11 @@ echo Kokoro, Piper, Chatterbox Nano, OpenVoice V2, and the PT voice importer are
 echo No internet, external Python installation, or model download is needed when running the EXE.
 echo.
 exit /b 0
+
+:reuse_runtime
+if not exist ".venv\Scripts\python.exe" (
+  echo ERROR: Runtime reuse requires the existing Python 3.11 build environment.
+  exit /b 1
+)
+".venv\Scripts\python.exe" tools\build_portable.py %*
+exit /b %ERRORLEVEL%

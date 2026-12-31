@@ -203,7 +203,7 @@ if __name__ == "__main__":
     exclude = ()
     if args.component == "native":
         sources = [root/"app/_internal"]
-        exclude = ("app/_internal/webstudio", "app/_internal/image_worker.py")
+        exclude = ("app/_internal/webstudio", "app/_internal/image_worker.py", "app/_internal/ttv")
     elif args.component == "image-backend":
         sources = [root/"app/engines/image-studio/python", root/"app/engines/image-studio/.ready-v1"]
     elif args.component == "avatar-backend":
@@ -218,7 +218,10 @@ if __name__ == "__main__":
         else:
             sources = [root/"app/engines/image-studio/models"/args.model]
     else:
-        sources = [root/"app/BGGremlin-TTV.exe", root/"app/build-manifest.json", root/"app/_internal/webstudio", root/"app/_internal/image_worker.py", root/"Start-TTV.cmd", root/"Setup-Phone.cmd", root/"Install-TTV.ps1", root/"Uninstall-TTV.ps1", root/"READ-ME.txt", root/"installers", root/"android"]
+        external = root/"app/_internal/ttv"
+        if not external.is_dir():
+            external = root/"app/_internal/image_worker.py"  # preserved pre-package distributions
+        sources = [root/"app/BGGremlin-TTV.exe", root/"app/build-manifest.json", root/"app/_internal/webstudio", external, root/"Start-TTV.cmd", root/"Setup-Phone.cmd", root/"Install-TTV.ps1", root/"Uninstall-TTV.ps1", root/"READ-ME.txt", root/"installers", root/"android"]
     if any(not source.exists() for source in sources):
         raise FileNotFoundError("A component is not fully staged")
     name = "TTV-"+args.component+("-"+args.model if args.model else "")

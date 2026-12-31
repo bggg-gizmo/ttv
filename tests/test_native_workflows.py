@@ -12,8 +12,8 @@ from PIL import Image
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import QPoint, QPointF, Qt, QCoreApplication, QEvent
 from PySide6.QtGui import QWheelEvent
-from persona_chat import PersonaLibrary,fit_context
-from model_router import choose
+from ttv.chat.persona_chat import PersonaLibrary,fit_context
+from ttv.chat.model_router import choose
 
 
 class NativeWorkflows(unittest.TestCase):
@@ -23,7 +23,7 @@ class NativeWorkflows(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.root=Path(self.temp.name)
         self.environment=patch.dict(os.environ,{"APPDATA":str(self.root/"settings"),"LOCALAPPDATA":str(self.root/"local"),"TTV_OUTPUT_ROOT":str(self.root/"OUTPUTS"),"TTV_ENGINE_ROOT":str(self.root/"engines")})
         self.environment.start();self.addCleanup(self.environment.stop)
-        from main import Studio
+        from ttv.ui.desktop import Studio
         with patch("socket.socket.bind",side_effect=AssertionError("Native startup must not bind a listener")):
             self.window=Studio(playback_device=False)
         self.addCleanup(self.dispose_window,self.window)
@@ -39,7 +39,7 @@ class NativeWorkflows(unittest.TestCase):
         self.assertFalse(panel.active,panel.status.text())
         self.assertFalse(self.window.phone.is_on)
     def test_all_native_tabs_exist_and_phone_is_off(self):
-        from native_studios import TAB_NAMES
+        from ttv.ui.native_studios import TAB_NAMES
         self.assertEqual([self.window.studio_tabs.tabText(i) for i in range(self.window.studio_tabs.count())],TAB_NAMES)
         self.assertFalse(self.window.phone.is_on)
         self.assertEqual(self.window.chat_studio.card["mode"],"chat")
@@ -114,7 +114,7 @@ class NativeWorkflows(unittest.TestCase):
         edit.steps.setValue(23);edit.save_draft()
         self.window.persist_sidebar_section('Image Studio/Generation',False)
         self.window.close()
-        from main import Studio
+        from ttv.ui.desktop import Studio
         from PySide6.QtWidgets import QToolButton
         other=Studio(playback_device=False);self.addCleanup(self.dispose_window,other)
         self.assertEqual(other.image_studio.steps.value(),17);self.assertEqual(other.image_edit_studio.steps.value(),23)
@@ -147,7 +147,7 @@ class NativeWorkflows(unittest.TestCase):
         panel.read.setChecked(True);panel.write.setChecked(True)
         panel.task_text.setPlainText('Create the output');panel.expected_path.setText('result.txt');panel.expected_text.setText('actual output')
         replies=['{"tool":"write_file","arguments":{"path":"result.txt","content":"actual output"}}','{"answer":"Written"}']
-        with patch('persona_chat.complete',side_effect=replies):
+        with patch('ttv.chat.persona_chat.complete',side_effect=replies):
             panel.run_agent();self.wait(panel)
         self.assertEqual((workspace/'result.txt').read_text(),'actual output')
         self.assertTrue(json.loads(panel.result.toPlainText())['verified'])
@@ -187,7 +187,7 @@ class NativeWorkflows(unittest.TestCase):
         card=library.save(dict(name="Rowan",mode="persona",image="a"*32,user_avatar="b"*32,routing=False,auto_memory=False))
         received=[]
         def reply(messages,*args,**kwargs):received.append(messages);return "Remembered reply"
-        with patch("persona_chat.complete",side_effect=reply):
+        with patch('ttv.chat.persona_chat.complete',side_effect=reply):
             for i in range(15):card=library.chat(card["id"],f"Remember fact {i}","selected",lambda *_:None,lambda:False)
         self.assertEqual(len(card["messages"]),30)
         self.assertIn("Remember fact 0",str(received[-1]))
@@ -211,7 +211,7 @@ class NativeWorkflows(unittest.TestCase):
         card=library.save(dict(name="Selected",mode="chat",routing=True,auto_memory=False))
         used=[]
         def reply(messages,model_id,*args,**kwargs):used.append(model_id);return dict(text="Here is a page",context={},usage={})
-        with patch("persona_chat.complete",side_effect=reply):
+        with patch('ttv.chat.persona_chat.complete',side_effect=reply):
             library.chat(card["id"],"Build a website","dolphin-3b",lambda *_:None,lambda:False)
         self.assertEqual(used,["dolphin-3b"])
 
@@ -222,7 +222,7 @@ class NativeWorkflows(unittest.TestCase):
         models=[dict(id="dolphin-3b",name="Dolphin",kind="chat",installed=True,unrestricted=True,capabilities=["chat"],priority=20),
                 dict(id="coder-7b-unrestricted",name="Coder",kind="chat",installed=True,unrestricted=True,capabilities=["code"],priority=30)]
         def reply(messages,model_id,*args,**kwargs):used.append(model_id);return dict(text="<html>Done</html>",context={},usage={})
-        with patch("persona_chat.complete",side_effect=reply),patch("studio_models.catalogue",return_value=models):
+        with patch('ttv.chat.persona_chat.complete',side_effect=reply),patch('ttv.models.studio_models.catalogue',return_value=models):
             updated=library.chat(card["id"],"Build a website with CSS","dolphin-3b",lambda *_:None,lambda:False)
         self.assertEqual(used,["coder-7b-unrestricted"])
         self.assertTrue(updated["last_route"]["changed"])
@@ -266,7 +266,7 @@ class NativeWorkflows(unittest.TestCase):
             if not release.wait(5):raise TimeoutError("Test response was not released")
             kwargs["on_chunk"](" second")
             return dict(text="First second",context={},usage={})
-        with patch("persona_chat.complete",side_effect=reply):
+        with patch('ttv.chat.persona_chat.complete',side_effect=reply):
             pane.send()
             self.assertTrue(started.wait(5))
             self.assertIn("Make a small page",pane.history.toPlainText())
@@ -285,7 +285,7 @@ class NativeWorkflows(unittest.TestCase):
         pane.models.addItem("Test GGUF", "test-gguf")
         pane.models.setCurrentIndex(pane.models.count()-1)
         pane.message.setPlainText("Keep this draft")
-        with patch("persona_chat.complete",side_effect=RuntimeError("Backend failed")):
+        with patch('ttv.chat.persona_chat.complete',side_effect=RuntimeError("Backend failed")):
             pane.send();self.wait(pane)
         self.assertEqual(pane.message.toPlainText(),"Keep this draft")
         self.assertFalse(pane.pending_text)
@@ -317,7 +317,7 @@ class NativeWorkflows(unittest.TestCase):
 
     def test_generated_persona_opens_a_visible_conversation(self):
         library=self.window.local_studio.library
-        with patch("persona_chat.complete",return_value='{"name":"Gardie","description":"A rooftop gardener"}'):
+        with patch('ttv.chat.persona_chat.complete',return_value='{"name":"Gardie","description":"A rooftop gardener"}'):
             card=library.generate("robot gardener","","dolphin-3b",lambda *_:None,lambda:False)
         self.assertTrue(card["first_mes"])
         self.assertEqual(card["mode"],"persona")
@@ -337,7 +337,7 @@ class NativeWorkflows(unittest.TestCase):
         self.assertIn("avatar-previews",pane.history.toHtml())
 
     def test_generated_website_assets_keep_linked_filenames(self):
-        from code_artifacts import extract
+        from ttv.chat.code_artifacts import extract
         files=extract('```html\n<html><link href="theme.css"><script src="app.js"></script></html>\n```\n```css\nbody{color:teal}\n```\n```js\nconsole.log("ready");\n```')
         self.assertEqual(set(files),{"index.html","theme.css","app.js"})
         self.assertEqual(extract('<!doctype html><html>Hi</html>')["index.html"],'<!doctype html><html>Hi</html>')

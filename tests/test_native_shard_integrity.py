@@ -1,7 +1,7 @@
 import os,struct,subprocess,tempfile,unittest
 from pathlib import Path
-from studio_models import llama_server
-from model_library import verify_gguf_shards
+from ttv.models.studio_models import llama_server
+from ttv.models.model_library import verify_gguf_shards
 
 class NativeShardIntegrityTests(unittest.TestCase):
     @unittest.skipUnless(os.name=='nt','Windows native runtime verification')

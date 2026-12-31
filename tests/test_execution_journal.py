@@ -5,7 +5,7 @@ import sys
 import subprocess
 import tempfile
 import unittest
-from execution_journal import ExecutionJournal
+from ttv.core.execution_journal import ExecutionJournal
 
 
 class ExecutionJournalTests(unittest.TestCase):
@@ -41,7 +41,7 @@ class ExecutionJournalTests(unittest.TestCase):
 
     def test_abrupt_monitor_exit_preserves_committed_start(self):
         with tempfile.TemporaryDirectory() as folder:
-            code=('import os,sys; from execution_journal import ExecutionJournal; '
+            code=('import os,sys; from ttv.core.execution_journal import ExecutionJournal; '
                   'ExecutionJournal(sys.argv[1]).start("M76","abrupt monitor",["command"]); '
                   'os._exit(9)')
             result=subprocess.run([sys.executable,'-c',code,folder],cwd=Path(__file__).resolve().parent.parent)

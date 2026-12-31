@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from model_library import FAT32_MAX_FILE, _fits_fat32, split_gguf, import_model
+from ttv.models.model_library import FAT32_MAX_FILE, _fits_fat32, split_gguf, import_model
 
 
 class ModelShardingTests(unittest.TestCase):
@@ -18,7 +18,7 @@ class ModelShardingTests(unittest.TestCase):
                 (source/f'model-{number:05d}-of-00002.gguf').write_bytes(b'GGUF'+struct.pack('<I',3)+bytes(16))
             calls=[]
             def progress(fraction,message):calls.append(fraction)
-            with patch('studio_models.engines',return_value=destination):
+            with patch('ttv.models.studio_models.engines',return_value=destination):
                 with self.assertRaises(InterruptedError):
                     import_model(source/'model-00001-of-00002.gguf',progress,lambda:bool(calls))
                 self.assertEqual(list((destination/'gguf/models').glob('*.gguf')),[])
@@ -45,8 +45,8 @@ class ModelShardingTests(unittest.TestCase):
             def incomplete(command, progress, cancelled, env, timeout):
                 Path(str(command[-1]) + "-00001-of-00002.gguf").write_bytes(b"GGUF")
 
-            with patch("studio_models.llama_server", return_value=runtime), \
-                 patch("optional_engines._run", side_effect=incomplete):
+            with patch('ttv.models.studio_models.llama_server', return_value=runtime), \
+                 patch('ttv.core.optional_engines._run', side_effect=incomplete):
                 with self.assertRaisesRegex(RuntimeError, "incomplete shard set"):
                     split_gguf(source, destination)
             self.assertEqual(list(destination.glob("*.gguf")), [])
@@ -55,8 +55,8 @@ class ModelShardingTests(unittest.TestCase):
                 for number in (1, 2):
                     Path(str(command[-1]) + f"-{number:05d}-of-00002.gguf").write_bytes(b"GGUF")
 
-            with patch("studio_models.llama_server", return_value=runtime), \
-                 patch("optional_engines._run", side_effect=complete):
+            with patch('ttv.models.studio_models.llama_server', return_value=runtime), \
+                 patch('ttv.core.optional_engines._run', side_effect=complete):
                 split_gguf(source, destination)
             self.assertEqual(len(list(destination.glob("*.gguf"))), 2)
 

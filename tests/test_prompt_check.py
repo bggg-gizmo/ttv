@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import prompt_check
+import ttv.image.prompt_check as prompt_check
 
 FAILED_PROMPT = (
     "unexpected photograph of a woman by a lake, her hair is golden blonde with neon "

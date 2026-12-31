@@ -10,7 +10,9 @@ import tempfile
 import unittest
 
 project = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(project))
+sys.path.insert(0, str(project));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+# Child-interpreter tests must see the same installed/source package layout.
+os.environ["PYTHONPATH"] = os.pathsep.join([str(project / "src"), str(project), os.environ.get("PYTHONPATH", "")])
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--engines', type=Path,

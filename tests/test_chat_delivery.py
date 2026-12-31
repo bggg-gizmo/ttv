@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from code_artifacts import extract,save_files,save_document
-from persona_chat import PersonaLibrary
+from ttv.chat.code_artifacts import extract,save_files,save_document
+from ttv.chat.persona_chat import PersonaLibrary
 
 
 class ChatDeliveryTests(unittest.TestCase):
@@ -13,7 +13,7 @@ class ChatDeliveryTests(unittest.TestCase):
             library=PersonaLibrary(folder)
             original='```python\ndef main():\n    print("hello")\n'
             card=library.save(dict(name='Code',mode='chat',messages=[dict(role='assistant',content=original)]))
-            with patch('persona_chat.complete',return_value={'text':original+'main()\n```'}),patch('studio_models.catalogue',return_value=[]):
+            with patch('ttv.chat.persona_chat.complete',return_value={'text':original+'main()\n```'}),patch('ttv.models.studio_models.catalogue',return_value=[]):
                 card=library.chat(card['id'],'Continue','chosen',lambda *_:None,lambda:False,continuation=True)
             self.assertEqual(len(card['messages']),1)
             self.assertEqual(card['messages'][0]['content'],original+'main()\n```')
@@ -25,7 +25,7 @@ class ChatDeliveryTests(unittest.TestCase):
             card=library.save(dict(name='Code',mode='chat',messages=[dict(role='assistant',content='Existing answer. ')]))
             def interrupted(*args,**kwargs):
                 kwargs['on_chunk']('New partial.');raise InterruptedError('stop')
-            with patch('persona_chat.complete',side_effect=interrupted),patch('studio_models.catalogue',return_value=[]):
+            with patch('ttv.chat.persona_chat.complete',side_effect=interrupted),patch('ttv.models.studio_models.catalogue',return_value=[]):
                 with self.assertRaises(InterruptedError):library.chat(card['id'],'Continue','chosen',lambda *_:None,lambda:False,continuation=True)
             saved=library.get(card['id'])['messages'][-1]
             self.assertEqual(saved['content'],'Existing answer. New partial.');self.assertTrue(saved['partial'])
@@ -50,7 +50,7 @@ class ChatDeliveryTests(unittest.TestCase):
             self.assertIn('Second line.',path.with_name('reply.pdf.txt').read_text())
 
     def test_ready_attachment_content_is_submitted_and_failed_processing_is_blocked(self):
-        from native_studios import ChatPane
+        from ttv.ui.native_studios import ChatPane
         from PySide6.QtWidgets import QApplication,QLabel,QPlainTextEdit,QTextBrowser
         from PySide6.QtCore import QTimer
         from types import SimpleNamespace

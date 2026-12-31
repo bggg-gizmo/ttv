@@ -19,9 +19,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP = {".venv", "build", "dist", "bundle", "assets", "__pycache__", ".git"}
-APP_FILES = sorted(p for p in ROOT.rglob("*.py")
-                   if not any(part in SKIP for part in p.relative_to(ROOT).parts))
-SHIPPING = [p for p in APP_FILES if "tests" not in p.parts and "tools" not in p.parts]
+APP_FILES = sorted([*(ROOT / "src/ttv").rglob("*.py"),
+                    *(ROOT / "tests").glob("*.py"), *(ROOT / "tools").glob("*.py")])
+SHIPPING = [p for p in APP_FILES if "src" in p.relative_to(ROOT).parts]
 
 # Functions that legitimately have no internal caller.
 ENTRY_POINTS = {"main", "run", "verify", "install", "uninstall", "compose", "apply",
@@ -126,7 +126,7 @@ def orphan_modules() -> list[str]:
     for name in sorted(names):
         if name in {"main", "__init__"} or f"{name}.py" in SCRIPT_FILES:
             continue
-        if not re.search(rf"\b(import|from)\s+{re.escape(name)}\b", all_text):
+        if not re.search(rf"\b(import|from)\s+(?:ttv\.[\w.]+\.)?{re.escape(name)}\b", all_text):
             problems.append(f"{name}.py is imported by nothing")
     return problems
 

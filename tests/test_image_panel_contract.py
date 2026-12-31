@@ -10,9 +10,9 @@ import inspect
 import unittest
 from pathlib import Path
 
-import image_engine
+import ttv.image.image_engine as image_engine
 
-PANEL = Path(__file__).resolve().parent.parent / "image_panel.py"
+PANEL = Path(__file__).resolve().parent.parent / "src/ttv/image/image_panel.py"
 
 
 def shared_keys() -> list[str]:

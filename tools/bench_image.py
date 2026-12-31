@@ -85,7 +85,7 @@ def run_once(size: int, steps: int, prompt: str, workdir: Path, tag: str, schedu
     environment.update({"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
                         "CUDA_VISIBLE_DEVICES": "-1"})
     started = time.perf_counter()
-    process = subprocess.run([str(engine_python()), "-u", "image_worker.py", "generate", str(request_path)],
+    process = subprocess.run([str(engine_python()), "-u", str(ROOT/"src/ttv/image/image_worker.py"), "generate", str(request_path)],
                              cwd=str(ROOT), env=environment, capture_output=True, text=True)
     elapsed = time.perf_counter() - started
     ok = process.returncode == 0 and output.is_file()

@@ -1,9 +1,9 @@
 import json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
-from artifact_delivery import request_plan,deliver
-from code_artifacts import safe_target
-from persona_chat import PersonaLibrary
+from ttv.chat.artifact_delivery import request_plan,deliver
+from ttv.chat.code_artifacts import safe_target
+from ttv.chat.persona_chat import PersonaLibrary
 
 class ArtifactDeliveryTests(unittest.TestCase):
     def test_complete_project_and_txt_companions(self):
@@ -33,7 +33,7 @@ class ArtifactDeliveryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             library=PersonaLibrary(Path(root)/'state');card=library.save(dict(mode='chat',name='Code',messages=[dict(role='user',content='Create hello.py'),dict(role='assistant',content='```python hello.py\nprint(')]))
             def save(plan,text):return deliver(plan,text,Path(root)/'files')
-            with patch('persona_chat.complete',return_value={'text':'"hello")\n```'}),patch('studio_models.catalogue',return_value=[]),patch('artifact_delivery.for_reply',side_effect=save):
+            with patch('ttv.chat.persona_chat.complete',return_value={'text':'"hello")\n```'}),patch('ttv.models.studio_models.catalogue',return_value=[]),patch('ttv.chat.artifact_delivery.for_reply',side_effect=save):
                 result=library.chat(card['id'],'continue','selected',lambda *_:None,lambda:False)
             delivery=result['messages'][-1]['artifact_delivery'];self.assertEqual(delivery['status'],'saved')
             self.assertEqual((Path(root)/'files/hello.py').read_text(),'print("hello")\n')

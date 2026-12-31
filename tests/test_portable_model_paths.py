@@ -10,10 +10,10 @@ class PortableModelPaths(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);engine=root/'usb/app/engines'
             with patch.dict(os.environ,{'TTV_ENGINE_ROOT':str(engine),'LOCALAPPDATA':str(root/'private-state')}):
-                from first_run import COMPONENTS
-                from model_registry import model_root
-                from print_studio import _depth_model
-                from voice_cards import find_ffmpeg
+                from ttv.core.first_run import COMPONENTS
+                from ttv.models.model_registry import model_root
+                from ttv.printing.print_studio import _depth_model
+                from ttv.voice.voice_cards import find_ffmpeg
                 depth=engine/'image-studio/depth/depth-v2-small.onnx';depth.parent.mkdir(parents=True);depth.touch()
                 ffmpeg=engine/'sadtalker/tools/ffmpeg.exe';ffmpeg.parent.mkdir(parents=True);ffmpeg.touch()
                 self.assertEqual(model_root(),engine/'image-studio/models')
@@ -22,7 +22,7 @@ class PortableModelPaths(unittest.TestCase):
                 self.assertEqual(next(c for c in COMPONENTS if c.key=='depth').path(),depth)
 
     def test_builtin_split_model_requires_every_shard(self):
-        import studio_models
+        import ttv.models.studio_models as studio_models
         with tempfile.TemporaryDirectory() as temp,patch.dict(os.environ,{'TTV_ENGINE_ROOT':temp}):
             folder=Path(temp)/'gguf/models';folder.mkdir(parents=True)
             stem=Path(studio_models.MODELS['coder-7b-unrestricted']['file']).stem

@@ -22,7 +22,7 @@ try:
 except Exception:  # pragma: no cover
     QApplication = None
 
-import print_studio
+import ttv.printing.print_studio as print_studio
 
 
 def make_image(path: Path, size: int = 64) -> Path:
@@ -62,7 +62,7 @@ class PrintPanelTests(unittest.TestCase):
             time.sleep(0.05)
 
     def test_lithophane_tab_writes_a_watertight_stl(self):
-        from print_panel import PrintStudio
+        from ttv.printing.print_panel import PrintStudio
         with tempfile.TemporaryDirectory() as temp:
             source = make_image(Path(temp) / "src.png")
             output = Path(temp) / "out" / "print.stl"
@@ -71,8 +71,8 @@ class PrintPanelTests(unittest.TestCase):
             panel.source = source
             panel.mode.setCurrentIndex(0)  # lithophane
             panel.width_mm.setValue(40)
-            with mock.patch("print_panel.default_target", return_value=output), \
-                 mock.patch("print_panel.QFileDialog.getSaveFileName",
+            with mock.patch('ttv.printing.print_panel.default_target', return_value=output), \
+                 mock.patch('ttv.printing.print_panel.QFileDialog.getSaveFileName',
                             return_value=(str(output), "")), \
                  mock.patch.object(panel, "failed", wraps=panel.failed) as failed:
                 panel.create_stl()
@@ -84,26 +84,26 @@ class PrintPanelTests(unittest.TestCase):
             self.assertIn("watertight", panel.status.text())
 
     def test_depth_mode_explains_a_missing_model(self):
-        from print_panel import PrintStudio
+        from ttv.printing.print_panel import PrintStudio
         with tempfile.TemporaryDirectory() as temp:
             source = make_image(Path(temp) / "src.png")
             output = Path(temp) / "print.stl"
             panel = PrintStudio()
             panel.source = source
             panel.mode.setCurrentIndex(1)  # depth
-            with mock.patch("print_panel.default_target", return_value=output), \
-                 mock.patch("print_panel.QFileDialog.getSaveFileName",
+            with mock.patch('ttv.printing.print_panel.default_target', return_value=output), \
+                 mock.patch('ttv.printing.print_panel.QFileDialog.getSaveFileName',
                             return_value=(str(output), "")), \
                  mock.patch.object(print_studio, "_depth_model", return_value=None), \
-                 mock.patch("print_panel.QMessageBox.warning") as warning:
+                 mock.patch('ttv.printing.print_panel.QMessageBox.warning') as warning:
                 panel.create_stl()
                 self._wait(panel)
             self.assertTrue(warning.called or "depth" in panel.status.text().lower())
 
     def test_no_source_image_is_refused_politely(self):
-        from print_panel import PrintStudio
+        from ttv.printing.print_panel import PrintStudio
         panel = PrintStudio()
-        with mock.patch("print_panel.QMessageBox.information") as info:
+        with mock.patch('ttv.printing.print_panel.QMessageBox.information') as info:
             panel.create_stl()
         self.assertTrue(info.called)
 

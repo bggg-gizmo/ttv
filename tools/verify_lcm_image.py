@@ -14,7 +14,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--engines', type=Path, required=True)
 parser.add_argument('--destination', type=Path, required=True)
@@ -24,8 +24,8 @@ parser.add_argument('--extra-weight', type=float, default=.3)
 args = parser.parse_args()
 os.environ['TTV_ENGINE_ROOT'] = str(args.engines.resolve())
 from PIL import Image, ImageStat
-from studio_models import model_path
-from image_worker import load_pipeline, render, report_memory
+from ttv.models.studio_models import model_path
+from ttv.image.image_worker import load_pipeline, render, report_memory
 
 destination = args.destination
 destination.mkdir(parents=True, exist_ok=True)

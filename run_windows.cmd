@@ -1,6 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0"
+set "PYTHONPATH=%CD%\src;%CD%;%PYTHONPATH%"
 title BG Gremlin Group - TTV Voice and Character Actor Studio
 
 echo.
@@ -143,9 +144,9 @@ if /I "%TTV_SKIP_VOICE_BOOTSTRAP%"=="1" (
   goto launch
 )
 if defined TTV_VOICE_SOURCE (
-  "%TTV_ENV_PY%" bootstrap_voices.py --source "%TTV_VOICE_SOURCE%"
+  "%TTV_ENV_PY%" -m ttv.voice.bootstrap_voices --source "%TTV_VOICE_SOURCE%"
 ) else (
-  "%TTV_ENV_PY%" bootstrap_voices.py
+  "%TTV_ENV_PY%" -m ttv.voice.bootstrap_voices
 )
 if errorlevel 1 (
   echo.

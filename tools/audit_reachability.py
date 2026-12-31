@@ -21,8 +21,7 @@ SKIP = {".venv", "build", "dist", "bundle", "assets", "__pycache__", ".git", "te
 
 
 def app_files() -> list[Path]:
-    return [p for p in ROOT.rglob("*.py")
-            if not any(part in SKIP for part in p.relative_to(ROOT).parts)]
+    return list((ROOT / "src/ttv").rglob("*.py"))
 
 
 def collect(paths: list[Path]):

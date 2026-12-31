@@ -5,11 +5,11 @@ import json
 from pathlib import Path
 import sys
 import time
-sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent));sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 from PIL import Image
 import numpy as np
-from image_engine import generate_image
-from studio_models import model_path
+from ttv.image.image_engine import generate_image
+from ttv.models.studio_models import model_path
 
 parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--destination',type=Path,required=True)
 args=parser.parse_args();root=args.destination;root.mkdir(parents=True,exist_ok=True);resources=[];started=time.monotonic()

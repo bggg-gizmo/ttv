@@ -6,13 +6,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from PIL import Image
-from instruction_edit_backend import command, identify, manifest, model_dir, IDS
+from ttv.image.instruction_edit_backend import command, identify, manifest, model_dir, IDS
 
 
 class InstructionEditors(unittest.TestCase):
     def test_resource_report_measures_a_real_child_process(self):
         import sys
-        from optional_engines import _run
+        from ttv.core.optional_engines import _run
         messages=[]
         # Windows venv python.exe is a redirector. Measure a real executable,
         # like sd-cli.exe, and touch allocated pages so residency is observable.
@@ -40,10 +40,10 @@ class InstructionEditors(unittest.TestCase):
                 self.assertEqual(cmd[cmd.index('--guidance')+1],'4.5')
 
     def test_selected_editor_cannot_fall_through_to_diffusers(self):
-        from image_engine import generate_image
+        from ttv.image.image_engine import generate_image
         with tempfile.TemporaryDirectory() as folder:
             source=Path(folder)/'reference.png';Image.new('RGB',(512,768),'blue').save(source)
-            with patch('instruction_edit_backend.generate') as generate,patch('image_engine._worker') as worker:
+            with patch('ttv.image.instruction_edit_backend.generate') as generate,patch('ttv.image.image_engine._worker') as worker:
                 generate_image(source,Path(folder)/'out.png','move to beach','',.35,4,1,4,512,
                                lambda *_:None,lambda:False,model_dir=model_dir(IDS[0]),width=512,height=768)
                 worker.assert_not_called();generate.assert_called_once()
@@ -52,14 +52,14 @@ class InstructionEditors(unittest.TestCase):
                 self.assertEqual(generate.call_args.kwargs['model_dir_path'],model_dir(IDS[0]))
 
     def test_missing_editor_assets_are_not_advertised_as_installed(self):
-        from instruction_edit_backend import installed
+        from ttv.image.instruction_edit_backend import installed
         with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,{'TTV_ENGINE_ROOT':folder}):
             self.assertTrue(all(not installed(identifier) for identifier in IDS))
 
     def test_bundled_notices_are_verified_and_existing_notices_preserved(self):
-        from instruction_edit_backend import retain_notices
+        from ttv.image.instruction_edit_backend import retain_notices
         fixture=dict(models={'editor':dict(components=[],license='MIT')},components={},sources=[])
-        with tempfile.TemporaryDirectory() as folder,patch('instruction_edit_backend.manifest',return_value=fixture):
+        with tempfile.TemporaryDirectory() as folder,patch('ttv.image.instruction_edit_backend.manifest',return_value=fixture):
             receipt=retain_notices('editor',asset_root=folder)
             records=json.loads(receipt.read_text(encoding='utf-8'))['notices']
             self.assertEqual(len(records),2)
@@ -68,7 +68,7 @@ class InstructionEditors(unittest.TestCase):
             self.assertEqual(existing.read_text(encoding='utf-8'),'owner notice')
 
     def test_new_family_capabilities_reject_unsupported_sd_options(self):
-        from image_capabilities import describe
+        from ttv.image.image_capabilities import describe
         for identifier in IDS:
             cap=describe(identifier,model_dir(identifier))
             self.assertTrue(cap['edit']);self.assertFalse(cap['text'])
@@ -82,7 +82,7 @@ class NativeInstructionControls(unittest.TestCase):
     def test_model_choice_selects_editor_and_controls_without_any_server(self):
         from PySide6.QtWidgets import QApplication,QWidget
         from PySide6.QtCore import QCoreApplication,QEvent
-        from image_panel import ImageStudio
+        from ttv.image.image_panel import ImageStudio
         app=QApplication.instance() or QApplication([])
         with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,{'APPDATA':folder,'LOCALAPPDATA':folder,'TTV_ENGINE_ROOT':str(Path(folder)/'engines')}):
             owner=QWidget();panel=ImageStudio(owner,workflow_id='edit',default_mode='edit')
@@ -105,11 +105,11 @@ class NativeInstructionControls(unittest.TestCase):
                 self.assertEqual(panel.guidance.value(),2.5)
                 panel.steps.setValue(17);panel.guidance.setValue(3.2)
                 installed_models=[dict(id=i,name=manifest()['models'][i]['name'],kind='image',installed=True) for i in IDS]
-                with patch('studio_models.catalogue',return_value=installed_models):panel.refresh_models()
+                with patch('ttv.models.studio_models.catalogue',return_value=installed_models):panel.refresh_models()
                 self.assertEqual(panel.pipeline_pick.currentData(),IDS[2])
                 self.assertEqual(panel.steps.value(),17);self.assertEqual(panel.guidance.value(),3.2)
                 panel.preserve_subject.setChecked(False);panel.save_draft()
-                from ttv_core import read_settings
+                from ttv.voice.ttv_core import read_settings
                 self.assertFalse(read_settings()['image_workflows']['edit']['preserve_subject'])
             finally:
                 panel.draft_timer.stop();owner.close();owner.deleteLater()

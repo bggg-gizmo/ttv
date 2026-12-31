@@ -5,8 +5,8 @@ from PySide6.QtCore import QPointF,Qt
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
 from PIL import Image
-from image_worker import outpaint_canvas
-from mask_editor import MaskCanvas
+from ttv.image.image_worker import outpaint_canvas
+from ttv.image.mask_editor import MaskCanvas
 
 
 class ImageMaskTests(unittest.TestCase):

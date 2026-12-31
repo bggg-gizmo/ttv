@@ -16,7 +16,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import print_studio
+import ttv.printing.print_studio as print_studio
 
 
 def gradient_image(path: Path, width: int = 48, height: int = 32) -> Path:

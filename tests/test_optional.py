@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import optional_engines
-from ttv_core import Voice, imported_style_root, imported_voice_catalogue
+import ttv.core.optional_engines as optional_engines
+from ttv.voice.ttv_core import Voice, imported_style_root, imported_voice_catalogue
 
 
 class ExtraVoiceTests(unittest.TestCase):

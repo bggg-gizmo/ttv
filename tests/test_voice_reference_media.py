@@ -17,8 +17,8 @@ from pathlib import Path
 
 import imageio_ffmpeg
 
-from character_studio import ActorLibrary
-from optional_engines import normalise_reference
+from ttv.voice.character_studio import ActorLibrary
+from ttv.core.optional_engines import normalise_reference
 
 
 class ReferenceMediaTests(unittest.TestCase):

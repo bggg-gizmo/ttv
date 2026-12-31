@@ -9,7 +9,7 @@ import wave
 from pathlib import Path
 from unittest.mock import patch
 
-from character_studio import (
+from ttv.voice.character_studio import (
     ActorLibrary, PAUSE_FRAMES, SAMPLE_RATE, parse_dialogue, render_dialogue,
 )
 
@@ -128,9 +128,9 @@ class DialogueTests(unittest.TestCase):
 
     def test_render_outputs_wav_mp3_srt_stems_and_manifest(self):
         destination = self.root / "episode"
-        with patch("character_studio._render_cue", side_effect=self.fake_synth), \
-             patch("character_studio._normalise_track", side_effect=shutil.copyfile), \
-             patch("character_studio._export_master",
+        with patch('ttv.voice.character_studio._render_cue', side_effect=self.fake_synth), \
+             patch('ttv.voice.character_studio._normalise_track', side_effect=shutil.copyfile), \
+             patch('ttv.voice.character_studio._export_master',
                    side_effect=lambda src, dst: dst.write_bytes(b"MP3 TEST")):
             report = render_dialogue(
                 self.lib, "Host: Hello there.\nGuest: Great episode!", destination,
