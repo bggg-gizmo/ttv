@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "frozen": true,
+  "method": "Actual native TrainingPane dataset, start, checkpoint resume, export/import and exact adapter ChatPane generation",
+  "quality_acceptance_claimed": false,
+  "steps_initial": 1,
+  "steps_resumed": 2,
+  "initial_delta_l1": 0.0978999029030092,
+  "resumed_delta_l1": 0.18477331806207076,
+  "trainable_parameters": 270336,
+  "rank": 4,
+  "resources": {
+    "peak_working_set_bytes": 3674857472,
+    "peak_commit_bytes": 4409954304
+  },
+  "evaluation_before": 5.184574127197266,
+  "evaluation_after": 5.183089733123779,
+  "checkpoint_state_verified": true,
+  "adapter_export_import_verified": true,
+  "exact_selected_adapter_generated": true,
+  "base_id": "qwen25-05b",
+  "source_commit": "908eb22",
+  "exe_bytes": 86859976,
+  "exe_sha256": "bcfbce7ac6dc1aa3bbe17f108f0ae34f2b0b5c37ee901f2075374496f812c9c9",
+  "build_journal": "d834946bf0e84b3080e74ed5de150b46",
+  "verification_journal": "ea97f60ab2f74fc6bfdf4a541fd1a7c5",
+  "canonical_usb_delivered": true,
+  "owner_accepted": false,
+  "release": false
+}

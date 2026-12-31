@@ -58,6 +58,10 @@ MODELS = {
 }
 from instruction_edit_backend import entries as instruction_edit_entries
 MODELS.update(instruction_edit_entries())
+from video_backend import manifest as temporal_manifest
+_temporal=temporal_manifest()
+MODELS[_temporal['id']]=dict(name=_temporal['name'],kind='video',family='animatediff',gib=_temporal['size']/GIB,
+    repo=_temporal['repo'],revision=_temporal['revision'],file=_temporal['file'],license=_temporal['license'])
 
 LLAMA_TAG = "b13595"
 LLAMA_SHA = "0694c67b00dde53f8db856474cae4b45ae7619bb25dbec16a10dabc540c98a7f"
@@ -70,6 +74,9 @@ def engines() -> Path:
 
 def model_path(identifier: str) -> Path:
     item = MODELS[identifier]
+    if item['family']=='animatediff':
+        from video_backend import home
+        return home()/item['file']
     from instruction_edit_backend import IDS, model_dir as edit_model_dir
     if identifier in IDS:return edit_model_dir(identifier)
     if item["family"] == "flux2-klein-4b":
@@ -90,6 +97,9 @@ def model_path(identifier: str) -> Path:
 
 
 def installed(identifier: str) -> bool:
+    if MODELS[identifier]['family']=='animatediff':
+        from video_backend import installed as temporal_installed
+        return temporal_installed()
     from instruction_edit_backend import IDS, installed as edit_installed
     if identifier in IDS:return edit_installed(identifier)
     if MODELS[identifier]["family"] == "flux2-klein-4b":
@@ -158,6 +168,9 @@ def download(url, target, size=0, sha=None, progress=lambda *_:None, cancelled=l
 
 def install(identifier, progress=lambda *_:None, cancelled=lambda:False):
     item = MODELS[identifier]
+    if item['family']=='animatediff':
+        from video_backend import install as temporal_install
+        return temporal_install(progress,cancelled)
     from instruction_edit_backend import IDS, install as install_edit
     if identifier in IDS:return install_edit(identifier,progress,cancelled)
     if item["family"] == "flux2-klein-4b":

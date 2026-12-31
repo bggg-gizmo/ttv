@@ -14,7 +14,7 @@ class AgentPane(NativePane):
     approval_requested=Signal(object)
     reasoning_received=Signal(str)
     def __init__(self,owner):
-        super().__init__(owner,'Agent Studio','Local file agents · select a workspace and grant only the file operations you want.')
+        super().__init__(owner,'Agent Studio','Select a workspace, choose a model and grant the tools for your task. You can steer, pause or revoke access while it works.')
         self.library=AgentLibrary(self.service.root/'agents');self.agent=None;self.broker=None;self.control=None;self.resume_task_id=None
         self.saved=QComboBox();self.body.addWidget(self.saved);self.saved.activated.connect(self.load_agent)
         management=QHBoxLayout();self.body.addLayout(management)
@@ -27,8 +27,11 @@ class AgentPane(NativePane):
         self.mode=QComboBox();self.mode.addItem('Ask before each tool','ask');self.mode.addItem('Task · this run only','task');self.mode.addItem('YOLO · explicitly granted tools','yolo');self.body.addWidget(self.mode)
         self.read=QCheckBox('Read/list workspace files');self.write=QCheckBox('Create workspace files');self.edit=QCheckBox('Edit existing workspace files')
         self.execute=QCheckBox('Run commands (account access)')
+        self.browser=QCheckBox('Use isolated managed browser (network access)')
+        self.browser.setToolTip('Separate explicit grant for navigation, reading, clicking and form filling in a new browser session. Existing browser profiles are not opened.')
         self.execute.setToolTip('Off by default. This separate grant allows programs, compilers, tests and Git as your Windows account. Workspace file grants do not sandbox commands. Ask/Task/Scoped YOLO still apply.')
-        for field in (self.read,self.write,self.edit,self.execute):self.body.addWidget(field)
+        for field in (self.read,self.write,self.edit,self.execute,self.browser):self.body.addWidget(field)
+        self.browser_install=button('Install portable browser runtime',self.install_browser,self.body)
         self.command_scope_note=QLabel('Command grants include account-level file and network access. The working directory is not a sandbox.')
         self.command_scope_note.setWordWrap(True);self.body.addWidget(self.command_scope_note)
         button('Save agent',self.save_agent,management)
@@ -40,7 +43,7 @@ class AgentPane(NativePane):
         button('Edit agent.md',lambda:self.open_instructions('agent.md'),instruction_actions)
         button('Edit soul.md',lambda:self.open_instructions('soul.md'),instruction_actions)
         self.knowledge_button=button('Knowledge / skills…',self.open_knowledge,self.body)
-        self.body.addWidget(QLabel('File tools use the approved workspace. Command execution needs its separate grant; browser/desktop tools remain separate work.'))
+        self.body.addWidget(QLabel('File tools use the approved workspace. Browser tools use a new isolated session. Commands run with your Windows account permissions.'))
         self.task_text=QPlainTextEdit();self.task_text.setMaximumHeight(110);self.task_text.setPlaceholderText('Example: create a complete index.html website in this workspace.');self.body.addWidget(self.task_text)
         self.expected_path=QLineEdit();self.expected_path.setPlaceholderText('Optional independent check: relative output filename');self.body.addWidget(self.expected_path)
         self.expected_text=QLineEdit();self.expected_text.setPlaceholderText('Required text in that file (optional)');self.body.addWidget(self.expected_text)
@@ -86,7 +89,7 @@ class AgentPane(NativePane):
     def new_agent(self):
         if self.active:return
         self.agent=None;self.name.setText('Local assistant');self.workspace.clear()
-        for field in (self.read,self.write,self.edit,self.execute):field.setChecked(False)
+        for field in (self.read,self.write,self.edit,self.execute,self.browser):field.setChecked(False)
     def choose_workspace(self):
         if self.active:return
         folder=QFileDialog.getExistingDirectory(self,'Choose the workspace this agent may access')
@@ -102,7 +105,7 @@ class AgentPane(NativePane):
         self.name.setText(self.agent.get('name','Agent'));self.instructions.setPlainText(self.agent.get('instructions',''))
         self.workspace.setText(self.agent.get('workspace',''));self.models.setCurrentIndex(self.models.findData(self.agent.get('model')))
         self.mode.setCurrentIndex(self.mode.findData(self.agent.get('mode','ask')))
-        for field in (self.read,self.write,self.edit,self.execute):field.setChecked(False)
+        for field in (self.read,self.write,self.edit,self.execute,self.browser):field.setChecked(False)
     def clone_agent(self):
         if self.active:return
         self.save_agent();self.agent=self.library.clone(self.agent);self.name.setText(self.agent['name']);self.refresh_saved()
@@ -170,9 +173,9 @@ class AgentPane(NativePane):
             if not self.workspace.text():raise ValueError('Choose an approved workspace')
             self.save_agent();agent=dict(self.agent);task=self.task_text.toPlainText()
             expectations=[dict(path=self.expected_path.text(),contains=self.expected_text.text())] if self.expected_path.text().strip() else []
-            capabilities=[name for name,field in (('read',self.read),('write',self.write),('edit',self.edit),('execute',self.execute)) if field.isChecked()]
+            capabilities=[name for name,field in (('read',self.read),('write',self.write),('edit',self.edit),('execute',self.execute),('browser',self.browser)) if field.isChecked()]
             if self.edit.isChecked() and not self.write.isChecked():raise ValueError('Enable file creation/writing before existing-file editing')
-            self.broker=WorkspaceBroker(self.workspace.text(),capabilities,protected=[self.service.root])
+            self.broker=WorkspaceBroker(self.workspace.text(),capabilities,protected=[self.service.root],browser_root=self.service.root/'agents/browser-sessions')
             broker=self.broker
             resume_id=self.resume_task_id;self.resume_task_id=None
             self.control=AgentControl(self.library.root/'controls'/(agent['id']+'.json'),restore=bool(resume_id));control=self.control
@@ -195,12 +198,16 @@ class AgentPane(NativePane):
     def release_task(self):
         super().release_task()
         if getattr(self,'active_mode',None)=='task':
-            for field in (self.read,self.write,self.edit,self.execute):field.setChecked(False)
+            for field in (self.read,self.write,self.edit,self.execute,self.browser):field.setChecked(False)
         self.pause_button.setText('Pause after current operation')
     def revoke(self):
         if self.broker:self.broker.revoke()
         if self.control:self.control.stop()
-        for field in (self.read,self.write,self.edit,self.execute):field.setChecked(False)
+        for field in (self.read,self.write,self.edit,self.execute,self.browser):field.setChecked(False)
         self.status.setText('All active agent permissions revoked')
     def cancel(self):
         self.revoke();super().cancel()
+    def install_browser(self):
+        if self.active:return
+        from browser_backend import install
+        self.run_local(install,lambda _:self.status.setText('Portable browser ready. Grant browser access explicitly before an agent task.'))

@@ -1,5 +1,15 @@
 # TTV development checkpoint — active, not a release
 
+## Active substantive development after power pause
+
+Full native training lifecycle PASSED in frozen 908eb22: dataset → real weight updates → persisted adapter/optimizer/RNG checkpoint → resume → adapter export/import → exact adapter selection in Chat → real generation. CPU deltas 0.0978999 and 0.1847733; 270336 trainable parameters; peak working 3674857472 bytes, peak commit 4409954304 bytes. Verified development USB 908eb22 delivered with eda6cb5 rollback. Evidence: benchmarks/training-lifecycle-908eb22.json. This is a narrow Qwen0.5B CPU LoRA workflow, not all training architectures/quality acceptance. Do not repeat it.
+
+New actual implementation: native Text to Video tab, contextual settings, pinned 4-step AnimateDiff temporal adapter, shared exact SD1.5 base, isolated offline CPU temporal diffusion and MP4 export, opt-in prompt JSON. Two targeted tests pass. Actual provisioning/render worker launched independently (PID 4320); completion pending journal result, not claimed.
+
+New owner-authorized Harnessman browser hands/registry adaptation is wired through the existing Agent permission broker with a separate default-off grant, real navigation/read/click/fill, task-owned process tree and no personal browser profile. Provenance: HARNESSMAN_BROWSER_PROVENANCE.md. Sixteen affected agent/broker tests pass. Actual isolated-runtime browser workflow launched independently (PID 14800); completion pending. These changes still require new packaged verification and delivery. Broader PC/desktop, supervisor and XIE/SNUFE remain open.
+
+The targeted installed splitter/receipt check confirms no supported segmented-input mode or recovered adapter. Qwen selected 27B trial remains unstarted; no substitute, builder movement, new splitter, paid service or broad re-scan was used. Specific missing connection remains a seekable segmented-input adapter or publisher-native shards for the exact fixed quantization. Continue independent work; do not repeat recovery.
+
 ## Owner power pause — read POWER_RECOVERY_HANDOFF.md first
 
 Owner is plugging in the PC. Source pushed through 9f595c1; canonical USB eda6cb5 was successfully delivered after real frozen automatic-file/PDF/typed-continuation proof. No incomplete journal operations remain. New dataset-versioning/full native training-lifecycle verifier still needs packaging/execution. Initial Image to Image is explicitly owner accepted and its remaining expansion authorized post-release. Qwen acquisition remains unstarted with an unresolved storage/conversion path. Exact receipts, hashes and next actions: [power recovery handoff](POWER_RECOVERY_HANDOFF.md). No new heavy job during this pause.

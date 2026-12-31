@@ -112,7 +112,8 @@ class WorkflowSidebar(QStackedWidget):
                 control('Agent model',panel.models);control('Approved workspace',panel.workspace)
                 panel.workspace_button.setText('Choose workspace…')
                 layout.addWidget(panel.workspace_button);control('Execution mode',panel.mode)
-                for widget in (panel.read,panel.write,panel.edit,panel.execute):layout.addWidget(widget)
+                for widget in (panel.read,panel.write,panel.edit,panel.execute,panel.browser):layout.addWidget(widget)
+                layout.addWidget(panel.browser_install)
                 layout.addWidget(panel.command_scope_note)
                 layout.addWidget(panel.knowledge_button)
                 layout.addWidget(panel.revoke_button)
@@ -127,6 +128,10 @@ class WorkflowSidebar(QStackedWidget):
             elif panel is getattr(owner,'training_studio',None):
                 layout.addWidget(panel.settings_group)
                 action('Refresh datasets / adapters',panel.refresh)
+            elif panel is getattr(owner,'video_studio',None):
+                layout.addWidget(panel.settings_group)
+                action('Refresh SD 1.5 bases',panel.refresh)
+                action('Install temporal adapter',panel.install)
             elif panel is owner.outputs_studio:
                 action('Refresh outputs',panel.refresh)
             elif panel is owner.web_studio:

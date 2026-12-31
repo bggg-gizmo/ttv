@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QLabe
 
 
 TAB_NAMES=["Voiceover Studio","Voice Cloning","Character Actor Studio","Image Studio","Image to Image",
-           "Avatar Studio","Meme Maker","GIF Maker","Unremembering","GGUF Chat","Personas",
+           "Avatar Studio","Text to Video","Meme Maker","GIF Maker","Unremembering","GGUF Chat","Personas",
            "Agent Studio","Model Training","Print Studio","Models","Outputs","Phone Access"]
 
 

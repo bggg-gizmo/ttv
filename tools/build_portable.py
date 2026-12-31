@@ -140,6 +140,9 @@ def stage(base, out, engines=None, reuse_runtime=False):
     copy_tree(ROOT / "assets/model_notices", internal / "assets/model_notices",verify_content=True)
     shutil.copy2(ROOT / "image_worker.py", internal / "image_worker.py")
     shutil.copy2(ROOT / "training_worker.py", internal / "training_worker.py")
+    shutil.copy2(ROOT / "video_worker.py", internal / "video_worker.py")
+    for name in ('browser_worker.py','harness_browser_hands.py','harness_browser_registry.py'):
+        shutil.copy2(ROOT/name,internal/name)
 
     toc_offset = len(pyz)
     pyz.extend(marshal.dumps(list(toc.items())))

@@ -1,0 +1,13 @@
+{
+  "id": "animatediff-lightning-4step",
+  "name": "AnimateDiff Lightning 4-step · SD 1.5 text-to-video",
+  "repo": "ByteDance/AnimateDiff-Lightning",
+  "revision": "027c893eec01df7330f5d4b733bc9485ee02e8b2",
+  "file": "animatediff_lightning_4step_diffusers.safetensors",
+  "size": 907702248,
+  "sha256": "8f3330914edd8fc2ee5659e6944323858feb0ec21cc913789202d043f69b5e17",
+  "license": "CreativeML OpenRAIL-M",
+  "license_file": "LICENSE.md",
+  "license_size": 14349,
+  "license_git_blob": "3cc493e2369172e822e2715e0a2809fd68760e61"
+}
