@@ -22009,10 +22009,12 @@
       ],
       "dependencies": [],
       "implementation_status": "IN PROGRESS",
-      "verification_status": "UNVERIFIED",
+      "verification_status": "VERIFIED PACKAGED WITH LIMITATIONS",
       "source_files": [],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/benchmarks/training-lifecycle-908eb22.json: actual frozen CPU Qwen0.5B LoRA lifecycle including dataset, positive weight deltas, full checkpoint state, resume, export/import and exact adapter generation. Narrow baseline only; broader architecture/quality scope remains open."
+      ],
       "limitations": [
         "Local CPU check reported successful; raw receipt not recovered."
       ],
@@ -22043,10 +22045,12 @@
       ],
       "dependencies": [],
       "implementation_status": "IN PROGRESS",
-      "verification_status": "UNVERIFIED",
+      "verification_status": "VERIFIED PACKAGED WITH LIMITATIONS",
       "source_files": [],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/benchmarks/training-lifecycle-908eb22.json: actual frozen CPU Qwen0.5B LoRA lifecycle including dataset, positive weight deltas, full checkpoint state, resume, export/import and exact adapter generation. Narrow baseline only; broader architecture/quality scope remains open."
+      ],
       "limitations": [
         "Local implementation reported; precise compatibility evidence pending."
       ],
@@ -22077,10 +22081,12 @@
       ],
       "dependencies": [],
       "implementation_status": "IN PROGRESS",
-      "verification_status": "UNVERIFIED",
+      "verification_status": "VERIFIED PACKAGED WITH LIMITATIONS",
       "source_files": [],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/benchmarks/training-lifecycle-908eb22.json: actual frozen CPU Qwen0.5B LoRA lifecycle including dataset, positive weight deltas, full checkpoint state, resume, export/import and exact adapter generation. Narrow baseline only; broader architecture/quality scope remains open."
+      ],
       "limitations": [
         "Earlier voice dataset preparation exists; genuine general training evidence pending."
       ],
@@ -22145,10 +22151,12 @@
       ],
       "dependencies": [],
       "implementation_status": "NOT STARTED",
-      "verification_status": "UNVERIFIED",
+      "verification_status": "VERIFIED PACKAGED WITH LIMITATIONS",
       "source_files": [],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/benchmarks/training-lifecycle-908eb22.json: actual frozen CPU Qwen0.5B LoRA lifecycle including dataset, positive weight deltas, full checkpoint state, resume, export/import and exact adapter generation. Narrow baseline only; broader architecture/quality scope remains open."
+      ],
       "limitations": [
         "Receipt pending, do not rerun first."
       ],
@@ -22213,10 +22221,12 @@
       ],
       "dependencies": [],
       "implementation_status": "NOT STARTED",
-      "verification_status": "UNVERIFIED",
+      "verification_status": "VERIFIED PACKAGED WITH LIMITATIONS",
       "source_files": [],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/benchmarks/training-lifecycle-908eb22.json: actual frozen CPU Qwen0.5B LoRA lifecycle including dataset, positive weight deltas, full checkpoint state, resume, export/import and exact adapter generation. Narrow baseline only; broader architecture/quality scope remains open."
+      ],
       "limitations": [
         "Adapter-reload receipt pending; final native integration open."
       ],
@@ -22315,10 +22325,12 @@
       ],
       "dependencies": [],
       "implementation_status": "IN PROGRESS",
-      "verification_status": "UNVERIFIED",
+      "verification_status": "VERIFIED PACKAGED WITH LIMITATIONS",
       "source_files": [],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/benchmarks/training-lifecycle-908eb22.json: actual frozen CPU Qwen0.5B LoRA lifecycle including dataset, positive weight deltas, full checkpoint state, resume, export/import and exact adapter generation. Narrow baseline only; broader architecture/quality scope remains open."
+      ],
       "limitations": [
         "Local reported; current GitHub source does not show newer training changes."
       ],
@@ -22435,7 +22447,9 @@
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "Owner-authorized Harnessman browser source adaptation, scoped TTV broker, portable separate runtime; affected source tests pass. Actual frozen runtime check 61a7d82dbf454cfa99e35cea64053614 pending."
+      ],
       "limitations": [
         "Actual command passed; browser/desktop tools explicitly remain separate work."
       ],
@@ -22792,7 +22806,9 @@
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "Owner-authorized Harnessman browser source adaptation, scoped TTV broker, portable separate runtime; affected source tests pass. Actual frozen runtime check 61a7d82dbf454cfa99e35cea64053614 pending."
+      ],
       "limitations": [
         "Owner reuse permission recorded; no Harnessman code copied as of audit."
       ],

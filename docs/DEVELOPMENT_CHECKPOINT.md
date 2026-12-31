@@ -1,5 +1,13 @@
 # TTV development checkpoint — active, not a release
 
+## Current candidate 32e61af — actual frozen checks running
+
+Both branches contain current functional source 32e61af. CMD build 6b2338d691f243f0885f92d794112f6f SUCCEEDED: candidate 86904545 bytes, SHA-256 e86fbafe2c3f7e2cb042285552f7a0fa71772621933d64ade267551600c65921. Durable delivery worker PID 11644; native check 61a7d82dbf454cfa99e35cea64053614 (child 10732). Private launcher .private/deliver_new_studios_32e61af.py; stdout/stderr .private/new-studios-delivery-32e61af.log/.err. USB verification case verification/new-studios-32e61af; delivery.json remains RUNNING, canonical_replaced=false. Actual frozen startup already verified all eighteen native tabs, phone off, browser grants off. Actual temporal MP4 and model-selected browser interaction/cancellation checks remain pending; do not claim success until final receipt. Worker installs only if checks pass and preserves 908eb22 rollback. Current verified canonical remains 908eb22.
+
+Earlier source jobs cb1eae5115f24bc392e5bd3fe29c3d9a and 32772f7bf3af4c5b9327330d48cc0cb7 FAILED: first CLI log encoding, then optional image preprocessor loading. Browser source job e5d3549299334ca5b5ae2b57c9a83d2b FAILED on CLI log encoding during Chromium install. Both failures were specifically corrected in 32e61af. Verified motion weights and already installed Playwright package are reused; no duplicate source worker is running. The candidate runs the actual new functionality directly rather than repeating those failed source campaigns.
+
+Agent settings now expose owner round/time/context/reply budgets, retain the exact active task in the model system context, keep a compatible model only within the task, release it on pause/end, record measured performance and notify at stop. Seventeen affected source tests passed. This does not close full Agent/Desktop/XIE/SNUFE scope. Qwen selected 27B remains unstarted with the documented missing segmented-input connection; no new searches or unauthorized workaround.
+
 ## Active substantive development after power pause
 
 Full native training lifecycle PASSED in frozen 908eb22: dataset → real weight updates → persisted adapter/optimizer/RNG checkpoint → resume → adapter export/import → exact adapter selection in Chat → real generation. CPU deltas 0.0978999 and 0.1847733; 270336 trainable parameters; peak working 3674857472 bytes, peak commit 4409954304 bytes. Verified development USB 908eb22 delivered with eda6cb5 rollback. Evidence: benchmarks/training-lifecycle-908eb22.json. This is a narrow Qwen0.5B CPU LoRA workflow, not all training architectures/quality acceptance. Do not repeat it.
