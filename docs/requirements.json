@@ -21316,7 +21316,7 @@
       ],
       "dependencies": [],
       "implementation_status": "IMPLEMENTED SOURCE",
-      "verification_status": "SOURCE TESTED",
+      "verification_status": "VERIFIED PACKAGED WITH LIMITATIONS",
       "source_files": [
         "conversation_intent.py",
         "native_studios.py",
@@ -21328,7 +21328,8 @@
       ],
       "evidence": [
         "docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md",
-        "Ordinary exact continuation intents now append to the existing response; unrelated new instructions remain new turns."
+        "Ordinary exact continuation intents now append to the existing response; unrelated new instructions remain new turns.",
+        "docs/benchmarks/coding-delivery-eda6cb5.json: actual frozen Coder 3B small two-file project, readable PDF and typed continuation; narrow workflow proof, broader quality/long projects remain open."
       ],
       "limitations": [
         "Concrete gap: current normal Send does not set continuation flag."
@@ -21657,7 +21658,7 @@
       ],
       "dependencies": [],
       "implementation_status": "IMPLEMENTED SOURCE",
-      "verification_status": "SOURCE TESTED",
+      "verification_status": "VERIFIED PACKAGED WITH LIMITATIONS",
       "source_files": [
         "artifact_delivery.py",
         "code_artifacts.py",
@@ -21670,7 +21671,8 @@
       ],
       "evidence": [
         "docs/HANDS_ON_ACCEPTANCE_EVIDENCE.md",
-        "Requested supported source formats and TXT companions automatically saved in managed outputs; incomplete fences and invalid Python/JSON produce explicit delivery status. Actual model and packaged verification pending."
+        "Requested supported source formats and TXT companions automatically saved in managed outputs; incomplete fences and invalid Python/JSON produce explicit delivery status. Actual model and packaged verification pending.",
+        "docs/benchmarks/coding-delivery-eda6cb5.json: actual frozen Coder 3B small two-file project, readable PDF and typed continuation; narrow workflow proof, broader quality/long projects remain open."
       ],
       "limitations": [
         "Concrete gap: current user must use manual save controls."
@@ -21738,7 +21740,7 @@
       ],
       "dependencies": [],
       "implementation_status": "IMPLEMENTED SOURCE",
-      "verification_status": "SOURCE TESTED",
+      "verification_status": "VERIFIED PACKAGED WITH LIMITATIONS",
       "source_files": [
         "artifact_delivery.py",
         "code_artifacts.py"
@@ -21747,7 +21749,8 @@
         "tests.test_artifact_delivery"
       ],
       "evidence": [
-        "Nested relative project filenames supported with containment checks and TXT companions; multi-file intent fixture passed, actual selected-model project proof pending."
+        "Nested relative project filenames supported with containment checks and TXT companions; multi-file intent fixture passed, actual selected-model project proof pending.",
+        "docs/benchmarks/coding-delivery-eda6cb5.json: actual frozen Coder 3B small two-file project, readable PDF and typed continuation; narrow workflow proof, broader quality/long projects remain open."
       ],
       "limitations": [
         "No full end-to-end proof."

@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "frozen": true,
+  "model": "coder-3b",
+  "method": "Actual native ChatPane selected-model multi-file delivery, PDF delivery and ordinary typed continuation",
+  "checks": [
+    "Actual selected-model Python + JSON project automatically saved with exact TXT companions; Python parsed and JSON independently checked",
+    "Requested PDF automatically saved from actual model text; binary PDF independently reopened and readable text extracted",
+    "Ordinary typed continue retained original partial answer, appended real model suffix without a new turn, and automatically delivered complete parseable Python"
+  ],
+  "performance": {
+    "backend_start_seconds": 3.234,
+    "context_preparation_seconds": 0,
+    "first_visible_text_seconds": 5.828,
+    "total_seconds": 18.921,
+    "completion_tokens": 105,
+    "streamed_tokens_per_second": 10.55,
+    "peak_working_set_bytes": 3518570496,
+    "peak_commit_bytes": 1666203648
+  },
+  "quality_acceptance_claimed": false,
+  "source_commit": "eda6cb5",
+  "exe_bytes": 86851463,
+  "exe_sha256": "6b2d9a46df2df7596db9a886a639c2a9f374c49641334ce6fb264bbf933b7c4d",
+  "build_journal": "fe9965b7164c494288f5d87084fe4a5a",
+  "verification_journal": "4ff67a7bc410416c9e2f8fff0d1b69a5",
+  "layout_receipt_sha256": "057d00af4ff872fcfca11892913e7194acdaf75a1b5474f6e9c263fba64165de",
+  "canonical_usb_delivered": true,
+  "rollback_preserved": true,
+  "source_archive_sha256": "97c24d9e45fffb86230a91388c387176c0a5b6c3be59efcc554142797e26a4d3",
+  "release": false
+}

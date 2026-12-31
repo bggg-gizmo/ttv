@@ -1,5 +1,9 @@
 # TTV development checkpoint — active, not a release
 
+## Owner power pause — read POWER_RECOVERY_HANDOFF.md first
+
+Owner is plugging in the PC. Source pushed through 9f595c1; canonical USB eda6cb5 was successfully delivered after real frozen automatic-file/PDF/typed-continuation proof. No incomplete journal operations remain. New dataset-versioning/full native training-lifecycle verifier still needs packaging/execution. Initial Image to Image is explicitly owner accepted and its remaining expansion authorized post-release. Qwen acquisition remains unstarted with an unresolved storage/conversion path. Exact receipts, hashes and next actions: [power recovery handoff](POWER_RECOVERY_HANDOFF.md). No new heavy job during this pause.
+
 Native training dataset creation, immutable edit copies with parent provenance, validation and dataset export are now wired. Five focused dataset/panel tests passed. Added an actual native full training-lifecycle verifier (start, positive weight delta, checkpoint files, resume, export/import, exact adapter reuse); execution remains pending. This supplements the already verified real CPU training and frozen adapter-inference receipts.
 
 ## Latest owner decision — initial Image to Image accepted
