@@ -130,3 +130,6 @@ the reasoning profile. Other models retain their original default arguments.
 The 27B alone uses a 32-token batch/microbatch and no repacking to reduce CPU
 memory overhead; its bounded thinking budget reserves final-answer capacity.
 See the [frozen verification](../benchmarks/dual-model-frozen-20261231.json).
+
+
+The owner USB and reconstructed public `9c5aeda` use the identical executable; the [reconstructed receipt](../benchmarks/distribution-9c5aeda.json) verifies six native-plus-process gates and the [publication receipt](../benchmarks/publication-9c5aeda.json) confirms the public update. Older source-only limitations describe their original checkpoints. Do not repeat successful 7B/27B smoke tests without changed inputs or a distinct documented test objective. Match executable/source, backend, model shards, context, thinking profile, environment and acceptance scope; reuse matching evidence. New process is not controlled cold OS cache.

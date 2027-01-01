@@ -41,6 +41,4 @@ delivery and owner acceptance evidence separate. Reuse unchanged expensive
 inference evidence only with its original build identity. Source checks cannot
 certify a newly reorganized frozen build.
 
-The organization round preserves published build `727a055` and reference USB
-build `904132b`. It does not create or publish a replacement executable. Distribution
-manifests and their hashes continue to describe those original artifacts.
+Historical organization preserved `727a055` and `904132b`. Current `9c5aeda` is the verified owner USB and public executable; publication `d49107d` does not identify another build. Preserve all original manifests and see [current verification](VERIFICATION.md). Do not repeat successful 7B/27B smoke tests without changed inputs or a distinct documented test objective. Match executable/source, backend, model shards, context, thinking profile, environment and acceptance scope; reuse matching evidence. New process is not controlled cold OS cache.

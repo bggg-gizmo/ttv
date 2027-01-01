@@ -16,13 +16,23 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -141,8 +151,13 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -165,13 +180,23 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -290,8 +315,13 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -313,13 +343,23 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -438,8 +478,13 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -469,17 +514,23 @@
           "description": "Main workspace",
           "status": "PARTIALLY VERIFIED",
           "evidence": [
-            "docs/IMAGE_STUDIO_PROGRESS.md"
+            "docs/IMAGE_STUDIO_PROGRESS.md",
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
           ],
-          "verification_detail": "All 16 frozen native tabs loaded in 4f7440f; full visual, DPI and keyboard acceptance remains open."
+          "verification_detail": "All 16 frozen native tabs loaded in 4f7440f; full visual, DPI and keyboard acceptance remains open. 2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
           "status": "VERIFIED PACKAGED / OWNER ACCEPTED",
           "evidence": [
-            "docs/benchmarks/spacing-layout-06f938c.json"
+            "docs/benchmarks/spacing-layout-06f938c.json",
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
           ],
-          "verification_detail": "Approved spacing corrections delivered in 06f938c USB executable; layout-only check passed. Reused af8bb75 inference evidence without repeating unchanged tests."
+          "verification_detail": "Approved spacing corrections delivered in 06f938c USB executable; layout-only check passed. Reused af8bb75 inference evidence without repeating unchanged tests. 2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -669,9 +720,12 @@
           "description": "Packaged verification",
           "status": "VERIFIED PACKAGED / OWNER ACCEPTED",
           "evidence": [
-            "docs/benchmarks/spacing-layout-06f938c.json"
+            "docs/benchmarks/spacing-layout-06f938c.json",
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
           ],
-          "verification_detail": "Approved spacing corrections delivered in 06f938c USB executable; layout-only check passed. Reused af8bb75 inference evidence without repeating unchanged tests."
+          "verification_detail": "Approved spacing corrections delivered in 06f938c USB executable; layout-only check passed. Reused af8bb75 inference evidence without repeating unchanged tests. 2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -706,17 +760,23 @@
           "description": "Main workspace",
           "status": "VERIFIED PACKAGED CHANGED PATH",
           "evidence": [
-            "docs/benchmarks/guided-image-edit-78fb17f.json"
+            "docs/benchmarks/guided-image-edit-78fb17f.json",
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
           ],
-          "verification_detail": "78fb17f dedicated layout-only check passed; verified executable delivered. Owner creative/studio acceptance remains pending."
+          "verification_detail": "78fb17f dedicated layout-only check passed; verified executable delivered. Owner creative/studio acceptance remains pending. 2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
           "status": "VERIFIED PACKAGED CHANGED PATH",
           "evidence": [
-            "docs/benchmarks/guided-image-edit-78fb17f.json"
+            "docs/benchmarks/guided-image-edit-78fb17f.json",
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
           ],
-          "verification_detail": "78fb17f dedicated layout-only check passed; verified executable delivered. Owner creative/studio acceptance remains pending."
+          "verification_detail": "78fb17f dedicated layout-only check passed; verified executable delivered. Owner creative/studio acceptance remains pending. 2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -858,9 +918,12 @@
           "status": "PARTIALLY VERIFIED PACKAGED",
           "evidence": [
             "docs/benchmarks/instruction-mage-cpu.json",
-            "docs/benchmarks/guided-image-edit-78fb17f.json"
+            "docs/benchmarks/guided-image-edit-78fb17f.json",
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
           ],
-          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open. Latest owner decision: LongCat/Kontext entirely post-release, assets verified only, not initial-release blockers; Mage remains practical baseline. Guided UI 78fb17f delivered."
+          "verification_detail": "Mage complete stack selected via native widgets and rendered a genuine private-photo edit in USB build 19258af; 454.5 s and 3.88 GiB native-process peak RAM. Owner approved background replacement. Other candidate runtime/quality gates remain open. Latest owner decision: LongCat/Kontext entirely post-release, assets verified only, not initial-release blockers; Mage remains practical baseline. Guided UI 78fb17f delivered. 2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -943,13 +1006,23 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -1068,8 +1141,13 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -1091,13 +1169,23 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -1216,8 +1304,13 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -1239,13 +1332,23 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -1364,8 +1467,13 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -1387,13 +1495,23 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -1512,8 +1630,13 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -1537,41 +1660,74 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
           "status": "VERIFIED PACKAGED CHANGED PATH",
           "evidence": [
-            "docs/benchmarks/agent-chat-skills-be75602.json"
+            "docs/benchmarks/agent-chat-skills-be75602.json",
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
           ],
-          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance."
+          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance. 2027-01-01 bounded evidence: Shared ChatPane has saved Thinking and display-only Show reasoning, adjustable scale and split, and original actions; complete control integration remains open."
         },
         "T04": {
           "description": "Approved additions",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Approved adjustable 70–150% scale and default 50/50 split when reasoning present; /think and /no_think supported. Other slash commands and requested additions remain open."
         },
         "T05": {
           "description": "Model discovery",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Exact two installed GGUF model IDs visible in native selector checks; broad model discovery remains open."
         },
         "T06": {
           "description": "Exact model selection",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 7B and exact Qwen3.5 27B Heretic IQ3_XXS selectors verified in this studio; no other models or tasks inferred."
         },
         "T07": {
           "description": "Compatibility",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Two exact models completed bounded chat inference on reference/reconstructed build; this studio's own broad task compatibility remains open."
         },
         "T08": {
           "description": "Backend selection",
@@ -1585,13 +1741,23 @@
         },
         "T10": {
           "description": "Parameters",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Explicit 27B selection applies adjustable context/reply defaults 2048/512, 7B 4096/1024 starting defaults; tested inference contexts 2048/8192."
         },
         "T11": {
           "description": "Backend execution",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual paired fresh/hot and persisted native conversation replies, both modes, both exact models; broader coding/context/agent quality unverified."
         },
         "T12": {
           "description": "Preview",
@@ -1600,18 +1766,33 @@
         },
         "T13": {
           "description": "Generated outputs",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Real short final answers; genuine provider reasoning separately visible on 27B, none fabricated for 7B; long/other artifact outputs not established."
         },
         "T14": {
           "description": "Output inspection",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Native rendered reply and separated reasoning verified; broader output inspection remains open."
         },
         "T15": {
           "description": "Saving",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Additional actual saved conversation reply verified with matched owned process; all export formats/storage flows not established."
         },
         "T16": {
           "description": "Opening outputs",
@@ -1620,33 +1801,63 @@
         },
         "T17": {
           "description": "Progress",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual startup elapsed/health, first generated/final and reply state measured; broader progress/streaming UX open."
         },
         "T18": {
           "description": "Cancellation",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Memory protection cancelled prior failures; owned backend closed on passing gates; full UI interruption/cancellation cases open."
         },
         "T19": {
           "description": "Errors",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Bounded startup diagnostic log and memory-cancel evidence preserved; all error handling not established."
         },
         "T20": {
           "description": "Persistent settings",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Saved controls/defaults and adjustable scale; full cross-restart/settings acceptance not established."
         },
         "T21": {
           "description": "Layout persistence",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Default and adjustable split/scale with persistence source checks and native layout evidence; full restart/screen coverage open."
         },
         "T22": {
           "description": "Resources",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Measured resource profile, RAM min, peak working set/commit and model reuse; all workloads remain open."
         },
         "T23": {
           "description": "Permissions",
@@ -1660,21 +1871,35 @@
         },
         "T25": {
           "description": "Focused regression",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 35 targeted application regression tests passed for exact executable; broader suite not claimed."
         },
         "T26": {
           "description": "Packaged verification",
           "status": "VERIFIED PACKAGED CHANGED PATH",
           "evidence": [
-            "docs/benchmarks/agent-chat-skills-be75602.json"
+            "docs/benchmarks/agent-chat-skills-be75602.json",
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
           ],
-          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance."
+          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance. 2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/publication-9c5aeda.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Owner USB/frozen and reconstructed/publication evidence linked; full studio docs/owner acceptance open."
         }
       },
       "current_source_milestones": {
@@ -1704,38 +1929,73 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Shared ChatPane has saved Thinking and display-only Show reasoning, adjustable scale and split, and original actions; complete control integration remains open."
         },
         "T04": {
           "description": "Approved additions",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Approved adjustable 70–150% scale and default 50/50 split when reasoning present; /think and /no_think supported. Other slash commands and requested additions remain open."
         },
         "T05": {
           "description": "Model discovery",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Exact two installed GGUF model IDs visible in native selector checks; broad model discovery remains open."
         },
         "T06": {
           "description": "Exact model selection",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 7B and exact Qwen3.5 27B Heretic IQ3_XXS selectors verified in this studio; no other models or tasks inferred."
         },
         "T07": {
           "description": "Compatibility",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Two exact models completed bounded chat inference on reference/reconstructed build; this studio's own broad task compatibility remains open."
         },
         "T08": {
           "description": "Backend selection",
@@ -1749,8 +2009,13 @@
         },
         "T10": {
           "description": "Parameters",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Explicit 27B selection applies adjustable context/reply defaults 2048/512, 7B 4096/1024 starting defaults; tested inference contexts 2048/8192."
         },
         "T11": {
           "description": "Backend execution",
@@ -1799,13 +2064,23 @@
         },
         "T20": {
           "description": "Persistent settings",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Saved controls/defaults and adjustable scale; full cross-restart/settings acceptance not established."
         },
         "T21": {
           "description": "Layout persistence",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Default and adjustable split/scale with persistence source checks and native layout evidence; full restart/screen coverage open."
         },
         "T22": {
           "description": "Resources",
@@ -1824,18 +2099,34 @@
         },
         "T25": {
           "description": "Focused regression",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 35 targeted application regression tests passed for exact executable; broader suite not claimed."
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/publication-9c5aeda.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Owner USB/frozen and reconstructed/publication evidence linked; full studio docs/owner acceptance open."
         }
       }
     },
@@ -1856,13 +2147,23 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -1879,18 +2180,33 @@
         },
         "T05": {
           "description": "Model discovery",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Exact two installed GGUF model IDs visible in native selector checks; broad model discovery remains open."
         },
         "T06": {
           "description": "Exact model selection",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 7B and exact Qwen3.5 27B Heretic IQ3_XXS selectors verified in this studio; no other models or tasks inferred."
         },
         "T07": {
           "description": "Compatibility",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Two exact models completed bounded chat inference on reference/reconstructed build; this studio's own broad task compatibility remains open."
         },
         "T08": {
           "description": "Backend selection",
@@ -1904,8 +2220,13 @@
         },
         "T10": {
           "description": "Parameters",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Explicit 27B selection applies adjustable context/reply defaults 2048/512, 7B 4096/1024 starting defaults; tested inference contexts 2048/8192."
         },
         "T11": {
           "description": "Backend execution",
@@ -1986,14 +2307,23 @@
           "description": "Packaged verification",
           "status": "VERIFIED PACKAGED CHANGED PATH",
           "evidence": [
-            "docs/benchmarks/agent-chat-skills-be75602.json"
+            "docs/benchmarks/agent-chat-skills-be75602.json",
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
           ],
-          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance."
+          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance. 2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/publication-9c5aeda.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Exact selector and native layout evidence only for this update; earlier agent work preserved and broad agent quality remains open."
         }
       },
       "current_source_milestones": {
@@ -2018,13 +2348,23 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -2143,8 +2483,13 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -2169,13 +2514,23 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -2294,8 +2649,13 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -2318,13 +2678,23 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -2443,8 +2813,13 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -2468,13 +2843,23 @@
       "checks": {
         "T01": {
           "description": "Main workspace",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
         },
         "T02": {
           "description": "Contextual sidebar",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: All 18 native sidebars fit active pages and existing layout checks pass; individual settings functionality and owner acceptance remain separate."
         },
         "T03": {
           "description": "Controls",
@@ -2593,8 +2978,13 @@
         },
         "T26": {
           "description": "Packaged verification",
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIALLY VERIFIED PACKAGED",
+          "evidence": [
+            "docs/benchmarks/dual-model-frozen-20261231.json",
+            "docs/benchmarks/distribution-9c5aeda.json",
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+          ],
+          "verification_detail": "2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -2663,9 +3053,30 @@
     "scope": "Initial short CPU temporal-video workflow only; broader requirements remain, no expansion roadmap authorization inferred"
   },
   "latest_development_delivery": {
-    "source_commit": "904132b",
-    "exe_sha256": "5b6c76182759f70f2a8f14fc9cc037d9a9485ffd3ade1d55bfb2e910e7dac806",
+    "source_commit": "9c5aeda57bb6ddad1d4753afd6b5fe03052a6089",
+    "exe_sha256": "20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47",
     "verified": true,
-    "final_release": false
+    "final_release": false,
+    "targeted_public_update": true,
+    "owner_usb_receipt": "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+    "distribution_receipt": "docs/benchmarks/distribution-9c5aeda.json",
+    "publication_receipt": "docs/benchmarks/publication-9c5aeda.json",
+    "publication_commit": "d49107dd9a6ea68a0fe3b35760266cec9828fb65",
+    "previous_delivery": {
+      "source_commit": "904132b",
+      "exe_sha256": "5b6c76182759f70f2a8f14fc9cc037d9a9485ffd3ade1d55bfb2e910e7dac806",
+      "verified": true,
+      "final_release": false
+    }
+  },
+  "current_evidence_reconciliation": {
+    "date": "2027-01-01",
+    "recorded_studio_rows": 16,
+    "native_studio_entrypoints": 18,
+    "original_snapshot": "docs/history/requirements/tab_acceptance-pre-20270101.json",
+    "scope": "All native entry points/layout only; detailed original matrix remains 16 rows. Model Training and Text to Video have existing independent requirements and milestone records; no all-function acceptance implied.",
+    "owner_acceptance_unchanged": true,
+    "changed_checks": 81,
+    "do_not_repeat": "No repeat of 7B/27B smoke tests without changed inputs or a distinct test objective."
   }
 }

@@ -2,9 +2,7 @@
 
 The [complete registry](requirements.json) contains **1,153 requirement records**:
 the original 1,032 IDs and 121 additive records. The [studio acceptance matrix](tab_acceptance.json)
-preserves every original check and owner decision. Both files are relocated
-byte-for-byte: IDs, descriptions, metadata, flags, evidence and reference strings
-are unchanged. They are detailed tracking records, not a blanket completion claim.
+preserves every original check and owner decision. The original relocated files are preserved byte-for-byte in [registry archive](../history/requirements/requirements-pre-20270101.json) and [matrix archive](../history/requirements/tab_acceptance-pre-20270101.json). Current statuses and evidence were reconciled against exact frozen and public distribution receipts. All 1,153 IDs, descriptions, references, requirements, dependencies, existing owner acceptance flags and scope remain unchanged. See [item-level reconciliation](EVIDENCE_RECONCILIATION_20270101.md). These records are not a blanket completion claim.
 
 Original references retain their recorded spelling and line numbers. Resolve an
 old path through [path-map.json](../history/path-map.json); former root Python

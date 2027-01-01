@@ -15,11 +15,12 @@ Keep at least 2 GiB free on both system and destination drives, plus the operati
 estimated peak space. Never unplug the drive during restoration or generation.
 
 BUILDS AND EVIDENCE
-Published executable: 727a055. Reference USB executable: 904132b.
-Current reorganized source is newer than both. Those binaries and their manifests
-have not been rebuilt or replaced by repository organization. Reconstruction and
-NTFS/FAT32 recovery have recorded receipts. A fully unattended installation from
-an empty cache remains unverified. Some studios require additional model weights.
+Current public and owner USB executable: 9c5aeda, 94,821,627 bytes.
+SHA-256: 20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47
+Historical 727a055 and 904132b remain preserved; base runtime 904132b unchanged.
+Use main format-2 bootstrap and ordered update component. Reconstructed native
+and process gates, 11 public assets and NTFS/FAT32 recovery have receipts.
+Empty-cache peer installation and complete model provisioning remain unverified.
 
 USE
 Choose among the 18 native studio tabs. Desktop features do not require phone

@@ -4,7 +4,7 @@
 
 # TTV — Development Roadmap
 
-![Build](https://img.shields.io/badge/PUBLISHED%20BUILD-727a055-663399?style=for-the-badge)
+![Build](https://img.shields.io/badge/PUBLISHED%20BUILD-9c5aeda-663399?style=for-the-badge)
 ![Studios](https://img.shields.io/badge/NATIVE%20STUDIOS-18-45236B?style=for-the-badge)
 ![Requirements](https://img.shields.io/badge/TRACKED%20REQUIREMENTS-1153-301846?style=for-the-badge)
 ![Branch](https://img.shields.io/badge/BRANCH-MAIN-15101F?style=for-the-badge)
@@ -19,9 +19,9 @@
 
 ## Release baseline
 
-**December 30, 2026**
+**January 1, 2027**
 
-Published executable: `727a055`. Reference USB executable: `904132b`. Current source organization is newer than both; neither binary has been replaced by this migration.
+Current public executable and owner USB: `9c5aeda`, 94,821,627 bytes, SHA-256 `20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47`. Owner-authorized publication recorded at `d49107d`. The historical `727a055` and `904132b` artifacts remain preserved; base runtime `904132b` unchanged. Six owner USB and six reconstructed native-plus-process gates passed, 35 application and 32 targeted distribution tests passed, all 11 new public assets verified. Issue #5 closed. Empty-cache peer installation/model provisioning, broader coding/agent quality, larger contexts and physical Android acceptance remain open; no full-product acceptance inferred.
 
 The repository has been consolidated into `main`, preserving the original development history.
 
@@ -47,6 +47,9 @@ The complete standalone portable distribution and outstanding full-scope accepta
 - [x] Complete Git history retrieval.
 - [x] Remote branch consolidation.
 - [x] Byte-identical duplicate recovery script cleanup.
+- [x] `9c5aeda` owner USB delivery and targeted frozen dual-model acceptance; 18 native layout checks and rollback verified.
+- [x] Isolated reconstructed public update and 11 release assets verified; issue #5 closed.
+- [x] Bounded model selection, real fresh/hot replies, genuine 27B reasoning and initial adjustable chat workspace. Wider acceptance remains open.
 
 Completed milestones do not imply that every related expansion requirement has been accepted.
 
@@ -69,6 +72,8 @@ fresh-PC, empty-cache or universal model completeness.
 - [ ] Confirm fresh-PC portable operation.
 
 ## GGUF Chat and coding
+
+The following broad requirements remain open. [Owner frozen evidence](docs/benchmarks/dual-model-frozen-20261231.json) and [reconstructed evidence](docs/benchmarks/distribution-9c5aeda.json) already establish the bounded exact-model gates. Do not repeat successful 7B/27B smoke tests without changed inputs or a distinct documented test objective. Match executable/source, backend, model shards, context, thinking profile, environment and acceptance scope; reuse matching evidence. New process is not controlled cold OS cache.
 
 - [ ] Complete outstanding conversation continuity requirements.
 - [ ] Improve layout and available workspace utilization.
@@ -187,7 +192,7 @@ Phone access remains optional and disabled by default.
 - [ ] Preserve FAT32 compatibility.
 - [ ] Preserve the reference hardware compatibility requirements.
 
-Performance changes must be supported by measurements rather than speculative architectural changes.
+Performance changes must be supported by measurements rather than speculative architectural changes. Reuse recorded 7B USB/C: and 27B fresh/hot baseline; remaining representative workload and phase-level profiling must be distinct.
 
 ## Final acceptance
 

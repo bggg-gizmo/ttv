@@ -12,7 +12,7 @@
 ![Offline](https://img.shields.io/badge/ARCHITECTURE-OFFLINE%20FIRST-301846?style=for-the-badge)
 ![Studios](https://img.shields.io/badge/NATIVE%20STUDIOS-18-45236B?style=for-the-badge)
 ![Portable](https://img.shields.io/badge/PORTABILITY-USB%20%2F%20FAT32-301846?style=for-the-badge)
-![Build](https://img.shields.io/badge/PUBLISHED%20BUILD-727a055-663399?style=for-the-badge)
+![Build](https://img.shields.io/badge/PUBLISHED%20BUILD-9c5aeda-663399?style=for-the-badge)
 ![License](https://img.shields.io/badge/APP%20CODE-MIT-15101F?style=for-the-badge)
 ![Sponsor](https://img.shields.io/badge/SUPPORT-TTV-663399?style=for-the-badge&logo=githubsponsors&logoColor=CC99FF)
 
@@ -60,15 +60,17 @@ TTV prioritizes local processing, CPU compatibility, user-controlled model selec
 
 | Component | Status |
 |:---|:---|
-| Published executable build | `727a055` |
-| Verified reference USB build | `904132b` |
+| Published executable build | `9c5aeda` |
+| Verified current reference USB build | `9c5aeda` |
+| Preserved historical public / USB builds | `727a055` / `904132b` |
+| Publication evidence commit | `d49107d` |
 | Original production release source revision | `50a0195` |
 | Repository consolidation baseline | `4beed56` |
 | Canonical branch | `main` |
-| Production update | Published December 30, 2026 |
+| Production update | Published January 1, 2027 (owner-authorized) |
 | Full portable distribution | Published |
 | Distribution reconstruction | Integrity verified |
-| Reconstructed application launch | Owner-confirmed |
+| Reconstructed application launch | Six native-plus-exit-zero gates; identical owner USB separately verified |
 | NTFS archive recovery | Verified |
 | FAT32 archive recovery | Verified |
 | Native studio tabs | 18 |
@@ -83,7 +85,7 @@ New users can install TTV using the [portable bootstrap](portable/Bootstrap-TTV.
 
 The portable distribution includes the published application executable and distributed runtime components. The bootstrap retrieves the distribution index, downloads the required components, verifies their integrity and reconstructs the portable application.
 
-The portable distribution has passed reconstruction integrity verification and owner-confirmed application launch.
+Current public executable and owner USB: `9c5aeda`, 94,821,627 bytes, SHA-256 `20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47`. Owner-authorized publication recorded at `d49107d`. The historical `727a055` and `904132b` artifacts remain preserved; base runtime `904132b` unchanged. Six owner USB and six reconstructed native-plus-process gates passed, 35 application and 32 targeted distribution tests passed, all 11 new public assets verified. Issue #5 closed. Empty-cache peer installation/model provisioning, broader coding/agent quality, larger contexts and physical Android acceptance remain open; no full-product acceptance inferred. See [current distribution evidence](docs/benchmarks/distribution-9c5aeda.json), [publication receipt](docs/benchmarks/publication-9c5aeda.json) and [owner USB receipt](docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json).
 
 Incremental updates and distribution archives are also available from the [GitHub Releases page](https://github.com/bggg-gizmo/ttv/releases).
 
@@ -141,8 +143,8 @@ Larger models and advanced media workflows may require considerable processing t
 
 | Component | Approximate storage |
 |:---|:---|
-| Compressed distribution archives | 4.64 GiB |
-| Published application executable | 90.42 MiB |
+| Compressed distribution archives | Approximately 4.73 GiB (three current components) |
+| Published application executable | 90.43 MiB (included in update component) |
 | Reconstructed portable distribution | Approximately 6 GiB |
 | Recommended initial free storage when using one drive | At least 12 GiB |
 | Additional model weights | Model-dependent |
@@ -196,7 +198,7 @@ The bootstrap:
 - Verifies component sizes and SHA-256 checksums.
 - Reuses compatible verified archive parts across repository revisions.
 - Reconstructs the portable application.
-- Installs the published executable.
+- Applies the ordered `TTV-update-9c5aeda` component last and verifies the corrected executable/source identity.
 - Generates an installation receipt.
 
 Interrupted extraction can resume using the existing staging directory without rewriting intact files.
@@ -216,11 +218,12 @@ Do not run multiple bootstrap processes against the same destination or cache si
 - [Distribution index](portable/distribution/distribution.json)
 - [Application archive manifest](portable/distribution/TTV-application-full-904132b.json)
 - [Engine archive manifest](portable/distribution/TTV-new-engines-904132b.json)
-- [Incremental update manifest](portable/distribution/TTV-update-904132b.json)
-- [Published executable](portable/distribution/builds/727a055/BGGremlin-TTV.exe)
-- [Published executable build manifest](portable/distribution/builds/727a055/build-manifest.json)
-- [Packaged application verification](docs/benchmarks/new-studios-727a055.json)
-- [Reconstruction verification](docs/benchmarks/distribution-reconstruction-727a055.json)
+- [Current update component](portable/distribution/TTV-update-9c5aeda.json)
+- [Current public release assets](https://github.com/bggg-gizmo/ttv/releases/tag/untagged-84fdfa5c87144dc3c3d4)
+- [Reconstructed verification](docs/benchmarks/distribution-9c5aeda.json)
+- [Publication evidence](docs/benchmarks/publication-9c5aeda.json)
+- [Model dependency record](portable/distribution/model-dependencies-9c5aeda.json)
+- Historical, not current install targets: [904132b update manifest](portable/distribution/TTV-update-904132b.json), [727a055 standalone executable](portable/distribution/builds/727a055/BGGremlin-TTV.exe), [old manifest](portable/distribution/builds/727a055/build-manifest.json), [old packaged receipt](docs/benchmarks/new-studios-727a055.json), [old reconstruction receipt](docs/benchmarks/distribution-reconstruction-727a055.json)
 - [Recovery verification](docs/benchmarks/bootstrap-recovery-20261231.json)
 
 The reconstructed application has passed integrity verification and owner-confirmed launch.
@@ -307,14 +310,16 @@ Development includes:
 - Durable execution state and cancellation.
 - Expanded agent supervision and orchestration.
 
-Actual managed browser interaction has been verified in frozen build `904132b`, with additional packaged verification recorded for build `727a055`.
+Actual managed browser interaction has been verified in frozen build `904132b`, with additional historical packaged verification recorded for build `727a055`. Current `9c5aeda` passed bounded actual fresh/hot replies on Qwen 7B (8192 context) and Qwen3.5 27B Heretic IQ3_XXS (2048), thinking on/off and native saved/rendered replies, adjustable workspace and model-supplied 27B reasoning. The 7B does not fabricate reasoning; broad coding/agent quality and larger contexts remain open.
 
 Broader autonomous computer interaction, supervision and multi-agent orchestration remain subject to their individual acceptance requirements.
 
 See:
 
 - [Reference frozen application verification](docs/benchmarks/new-studios-904132b.json)
-- [Published frozen application verification](docs/benchmarks/new-studios-727a055.json)
+- [Historical published frozen application verification](docs/benchmarks/new-studios-727a055.json)
+- [Current dual-model frozen evidence](docs/benchmarks/dual-model-frozen-20261231.json)
+- [Current reconstructed evidence](docs/benchmarks/distribution-9c5aeda.json)
 - [GGUF reply baseline](docs/benchmarks/gguf-reply-baseline-20261230.json)
 - [GGUF turn reuse verification](docs/benchmarks/gguf-turn-reuse-20261230.json)
 
@@ -433,13 +438,14 @@ The destination must already have the compatible `_internal` runtime. See [build
 | Property | Value |
 |:---|:---|
 | Executable | `BGGremlin-TTV.exe` |
-| Build | `727a055` |
-| Size | 94,812,314 bytes |
-| SHA-256 | `1ada6676b4556e271c5146f4ea08da77a209cfbbf1459949d37176d9eab6641b` |
-| Packaged verification | Passed |
-| Binary publication verification | Passed |
-| Distribution reconstruction | Passed |
-| Owner-confirmed application launch | Passed |
+| Build | `9c5aeda` |
+| Size | 94,821,627 bytes |
+| SHA-256 | `20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47` |
+| Packaged verification | Six frozen gates passed |
+| Binary publication verification | 11 new assets verified |
+| Distribution reconstruction | Six native-plus-process gates passed |
+| Owner USB launch | Separately verified, identical executable |
+| Fresh empty-cache peer installation | Open |
 
 For the default bootstrap installation, verify the executable using PowerShell:
 
@@ -449,18 +455,23 @@ Get-FileHash -Algorithm SHA256 -LiteralPath "$env:LOCALAPPDATA\BGGremlinGroup\TT
 
 See:
 
-- [Published executable build manifest](portable/distribution/builds/727a055/build-manifest.json)
-- [Packaged verification report](docs/benchmarks/new-studios-727a055.json)
-- [Distribution reconstruction report](docs/benchmarks/distribution-reconstruction-727a055.json)
+- [Current distribution index](portable/distribution/distribution.json)
+- [Current packaged/reconstructed report](docs/benchmarks/distribution-9c5aeda.json)
+- [Publication report](docs/benchmarks/publication-9c5aeda.json)
+
+Historical `727a055`, 94,812,314 bytes, SHA-256 `1ada6676b4556e271c5146f4ea08da77a209cfbbf1459949d37176d9eab6641b`: [manifest](portable/distribution/builds/727a055/build-manifest.json), [packaged](docs/benchmarks/new-studios-727a055.json), [reconstruction](docs/benchmarks/distribution-reconstruction-727a055.json).
 
 ### Reference USB executable
 
 | Property | Value |
 |:---|:---|
 | Executable | `BGGremlin-TTV.exe` |
-| Build | `904132b` |
-| Size | 86,913,555 bytes |
-| SHA-256 | `5b6c76182759f70f2a8f14fc9cc037d9a9485ffd3ade1d55bfb2e910e7dac806` |
+| Build | `9c5aeda` |
+| Size | 94,821,627 bytes |
+| SHA-256 | `20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47` |
+| Rollback verified | Yes |
+
+Historical reference `904132b`: 86,913,555 bytes, SHA-256 `5b6c76182759f70f2a8f14fc9cc037d9a9485ffd3ade1d55bfb2e910e7dac806`.
 
 For the reference USB installation, verify the executable using PowerShell:
 
@@ -468,15 +479,13 @@ For the reference USB installation, verify the executable using PowerShell:
 Get-FileHash -Algorithm SHA256 -LiteralPath 'G:\TTV\app\BGGremlin-TTV.exe'
 ```
 
-See [reference USB build verification](docs/benchmarks/new-studios-904132b.json).
+See [current owner USB receipt](docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json) and [historical verification](docs/benchmarks/new-studios-904132b.json).
 
 The hashes apply specifically to their recorded executable builds, not every future build.
 
 ## Distribution verification
 
-The published portable distribution has undergone archive integrity verification, executable integrity verification, reconstruction verification and owner-confirmed application launch.
-
-The recorded reconstruction verified or repaired 7,575 unique archived files:
+The current public distribution has verified archive, executable, isolated reconstruction and public asset integrity; the identical owner USB separately passed launch and all 18 studio layout checks. The historical `727a055` reconstruction verified or repaired 7,575 unique archived files:
 
 | Reconstruction result | Files |
 |:---|---:|
