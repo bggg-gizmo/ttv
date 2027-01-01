@@ -81,3 +81,21 @@ current source checks from preserved published/USB executable evidence.
 BG Gremlin Group banner, icon and UI identity remain unchanged. Detailed historical
 studio and design notes can be located through the [archive map](../history/path-map.json)
 when a subsystem task needs their original context.
+
+## GGUF startup and diagnostics (issue #5)
+
+GGUF Chat, Personas and Agent workflows share the owned llama-server startup
+path. `ttv.models.gguf_session.loading_budget_seconds` derives a conservative
+portable-storage allowance from total weight bytes (16 MiB/s plus 120 seconds,
+minimum 300 seconds, maximum 1,800 seconds by default). An explicit
+`TTV_GGUF_LOAD_TIMEOUT_SECONDS` integer from 60 to 3,600 may override it.
+The health loop uses a monotonic deadline, not a fixed retry count, checks
+cancellation and child-process exit, and reports elapsed time and actual health
+status rather than a fabricated percentage. CPU-only arguments, model and shard
+selection, memory preflight, context settings, and owned-turn reuse are unchanged.
+
+The last startup's bounded diagnostic tail is written to
+`gguf-startup-last.log` beside the private TTV settings file. The API key is
+redacted, capture stops before generation, and output is continuously drained
+while the process lives. Logs are local and must not be bundled into releases.
+A startup failure closes its owned backend, including a turn-session entry.

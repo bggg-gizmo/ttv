@@ -23,3 +23,12 @@ Recorded reconstruction and NTFS/FAT32 recovery receipts are in
 remains unverified. Individual studios may need additional compatible model weights.
 Physical Android pairing and full remote connectivity remain separate acceptance
 checks. Phone listeners are optional and explicitly enabled by the user.
+
+## Known slow USB model startup (issue #5)
+
+The public 727a055 EXE and the owner-only 8451335 USB development EXE still
+contain the previous fixed readiness retry limit. The source fix on main allows
+larger/slow-storage GGUF models more bounded initialization time and emits
+loading status plus a local startup diagnostic log. It is not yet in the
+published distribution. No model downgrade, mandatory C: relocation or GPU
+is required by this fix. See [reference-PC verification](../development/VERIFICATION.md#december-31-gguf-startup-regression-issue-5).

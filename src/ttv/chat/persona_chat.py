@@ -72,33 +72,42 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
     progress(.03,f"Loading exact selected GGUF on CPU · {resources['shards']} file(s), {resources['model_bytes']/2**30:.2f} GiB weights")
     from ttv.core.inference_metrics import InferenceMetrics
     metrics=InferenceMetrics()
-    from ttv.models.gguf_session import current,stop
+    from ttv.models.gguf_session import current,stop,loading_budget_seconds,wait_for_ready,StartupLog
+    budget=loading_budget_seconds(resources['model_bytes'])
     session=current()
     def launch():
-        return dict(process=subprocess.Popen(command,env=env,cwd=binary.parent,stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)),port=port,token=token)
+        process=subprocess.Popen(command,env=env,cwd=binary.parent,stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        try:
+            logger=StartupLog(process,token)
+        except Exception:
+            stop(process)
+            raise
+        return dict(process=process,port=port,token=token,startup_log=logger)
     if session:
         entry,reused=session.acquire((str(binary.resolve()),str(model_file.resolve()),context_tokens),launch)
-        process=entry['process'];port=entry['port'];token=entry['token']
         if reused:progress(.03,'Reusing the same local model within this conversation turn')
-    else:process=launch()['process']
+    else:
+        entry,reused=launch(),False
+    process=entry['process'];port=entry['port'];token=entry['token']
+    logger=None if reused else entry['startup_log']
     def check():
         if cancelled():
             raise InterruptedError("Chat cancelled")
         if process.poll() is not None:
             raise RuntimeError(f"GGUF backend stopped ({process.returncode}). Check the selected model and CPU runtime.")
     try:
-        ready=False
-        for _ in range(3000 if resources['model_bytes']>6*1024**3 else 600):
-            check()
-            try:
-                req=urllib.request.Request(f"http://127.0.0.1:{port}/health",headers={"Authorization":"Bearer "+token})
-                with urllib.request.urlopen(req,timeout=1) as r:
-                    ready=r.status==200
-                if ready:break
-            except (OSError,urllib.error.URLError):
-                time.sleep(.1)
-        if not ready:raise RuntimeError("GGUF backend did not become ready within its model-loading allowance")
+        try:
+            startup=wait_for_ready(process,port,token,budget,progress,cancelled)
+        except Exception as error:
+            if session:session.close()
+            else:stop(process)
+            path=logger.finish(f'GGUF startup failed: {error}') if logger else None
+            if path and not isinstance(error,InterruptedError):
+                raise RuntimeError(f'{error} Startup diagnostics: {path}') from error
+            raise
+        if logger:
+            logger.finish(f'GGUF startup ready: {startup}')
         metrics.mark('backend_ready')
         def post(path,data):
             req=urllib.request.Request(f"http://127.0.0.1:{port}"+path,json.dumps(data).encode(),

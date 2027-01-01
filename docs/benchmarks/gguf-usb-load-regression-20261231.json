@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-31",
+  "issue": 5,
+  "source_baseline": "8451335c3f07a81b79d721cf033cf0cd2b732ed5",
+  "model": "coder-7b-unrestricted",
+  "model_bytes": 4683081440,
+  "context_tokens": 8192,
+  "hardware": "Reference Windows CPU laptop, Intel Core i5-1035G1, 16 GB RAM, USB FAT32",
+  "owner_usb_original": {
+    "build": "904132b",
+    "bytes": 86913555,
+    "sha256": "5b6c76182759f70f2a8f14fc9cc037d9a9485ffd3ade1d55bfb2e910e7dac806"
+  },
+  "owner_usb_active": {
+    "build": "8451335",
+    "bytes": 94798819,
+    "sha256": "d708247d49efa9c7b9a6f48e31102d66a4ccdb76523c49d18612e8f63da66437",
+    "development_only": true
+  },
+  "published_exe": "727a055",
+  "embedded_gguf_functions_equivalent_after_import_name_normalization": true,
+  "matched_shards": [
+    {
+      "index": 1,
+      "bytes": 1768486784,
+      "sha256": "496b4bffe217451dc1996c828a8e1ac4998f6d119b9ea4a533687be5845f73ca"
+    },
+    {
+      "index": 2,
+      "bytes": 1777652992,
+      "sha256": "c48824ed5b379a612b9535e2aee05300f112d51d9202205374da600dd036b233"
+    },
+    {
+      "index": 3,
+      "bytes": 1136941664,
+      "sha256": "90a9a28869fe8c72d789598459118035892d02246b1e19853e45fb9bdc1fc023"
+    }
+  ],
+  "all_c_and_g_shard_hashes_match": true,
+  "pre_fix_direct_backend": {
+    "usb": {
+      "ready_seconds": 143.297,
+      "health_attempts": 1224,
+      "generation_nonempty": true
+    },
+    "onboard_existing_copy": {
+      "ready_seconds": 16.656,
+      "health_attempts": 145,
+      "generation_nonempty": true
+    },
+    "same_backend_and_context": true,
+    "os_cache_state_controlled": false
+  },
+  "post_fix_source": {
+    "frozen": false,
+    "backend_start_seconds": 120.218,
+    "total_seconds": 121.875,
+    "loading_health_seconds": 120.203,
+    "health_attempts": 563,
+    "deadline_seconds": 400,
+    "context_tokens": 8192,
+    "reply_nonempty": true,
+    "completion_tokens": 3,
+    "peak_working_set_bytes": 8064831488,
+    "peak_commit_bytes": 3788062720,
+    "private_startup_log_present": true
+  },
+  "tests": {
+    "focused": 9,
+    "related": 13,
+    "total_passed": 22,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0
+  },
+  "limitations": [
+    "No new packaged executable or release publication.",
+    "No proof that every peer experiences the timeout; old logic is shared.",
+    "No controlled OS cold-cache reset; earlier observed load-speed change remains unestablished.",
+    "No broad coding-quality acceptance or 27B inference claim in this 7B receipt."
+  ],
+  "changes_to_installed_executable_or_weights": false
+}

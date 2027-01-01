@@ -50,3 +50,36 @@ pairing remain distinct outstanding acceptance checks.
 
 The registries retain historical fine-grained statuses. Source organization does
 not reconcile all product acceptance gaps or authorize additional roadmap deferrals.
+
+## December 31 GGUF startup regression (issue #5)
+
+A working 7B portable model was reported timing out after publication on the
+reference PC. The actual local USB executable was identified as the owner-only
+8451335 development build, not the downloadable 727a055 executable. The
+904132b rollback and active USB executable were independently hashed and their
+embedded GGUF startup/model selection functions compared; the loader logic was
+unchanged apart from package-qualified imports.
+
+The original USB model took 143.297 seconds and 1,224 health checks to become
+ready with the original CPU backend and 8,192-token context. It generated a
+valid reply when allowed to finish. Existing C: copies of all three model shards
+were independently SHA-256 matched to the USB files; the same executable,
+settings and prompt reached readiness in 16.656 seconds and generated again.
+This isolates the readiness-limit defect on the reference PC, not a proven
+regression for every public installation. OS cache state was not controlled.
+
+The targeted source fix replaces retry counts with a bounded monotonic deadline,
+reports elapsed loading and actual health status, preserves cancellation and
+process ownership, and retains a bounded, redacted, startup-only diagnostic log.
+The real patched source completed Qwen 7B on USB with the same 8,192 context:
+120.218 seconds backend start, 121.875 seconds total, nonempty generated reply,
+and private startup log present. Twenty-two focused tests passed, including a
+simulated load exceeding 143 seconds, timeout, cancellation, early exit,
+log redaction/retention, existing resource checks, session reuse, reasoning,
+continuation, chat delivery and agent budgets. See the [matched evidence receipt](../benchmarks/gguf-usb-load-regression-20261231.json).
+
+**Release boundary:** This is source and real reference-PC inference evidence,
+not a newly packaged/frozen EXE acceptance or public release update. The
+existing USB and published executables remain unchanged. Verify a newly
+packaged build with the exact 7B model on USB and the reconstructed portable
+distribution before publishing or declaring the issue resolved in a release.
