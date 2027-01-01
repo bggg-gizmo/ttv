@@ -83,3 +83,34 @@ not a newly packaged/frozen EXE acceptance or public release update. The
 existing USB and published executables remain unchanged. Verify a newly
 packaged build with the exact 7B model on USB and the reconstructed portable
 distribution before publishing or declaring the issue resolved in a release.
+
+## Fresh and hot model startup baseline; selected 27B (December 31)
+
+The 7B follow-up used the same owned CPU backend within a single turn, the same
+USB shards, 8,192-token context and identical short prompts. Fresh process:
+143.531 seconds backend start, 145.125 seconds total. Hot reuse: 0 seconds
+reported backend start and 0.468 seconds total, including 35 cached prompt
+tokens. Both produced nonempty replies; the exact process ID was reused and
+closed after the turn. OS cache state was not controlled; do not present this
+as a reboot-controlled cold benchmark or as a guarantee for unrelated prompts.
+
+The selected Qwen3.5 27B Uncensored Heretic IQ3_XXS is registered in seven
+native FAT32 shards; the existing verified acquisition/tensor receipt is
+preserved. Real patched source startup succeeded on the minimum reference PC
+at 2,048 context in 668.891 seconds (3,145 health checks, 787-second allowance).
+TTV prepared the prompt, began generation, and the test cancelled its own
+backend when physical memory remained under 768 MiB for over 10 seconds
+(minimum 439,013,376 bytes; 691.594 seconds elapsed). This is a successful
+startup milestone, **not completed inference or coding/agent quality acceptance**.
+A 27B hot reply baseline remains unverified. Do not repeat the heavy test under
+identical pressure merely to improve the label.
+
+Actual native source selectors in GGUF Chat, Personas and Agent Studio expose
+the exact installed model. Explicitly selecting it applies its adjustable
+2,048-context / 512-reply starting defaults, while programmatic restoration
+preserves saved settings and manual changes remain possible. Eight targeted
+unit tests passed and the actual offscreen native selectors passed; permissions
+and phone remain off. See [27B startup receipt](../benchmarks/qwen27-heretic-startup-20261231.json).
+No change to the model weights, no fresh download, no frozen/public acceptance,
+and no new roadmap deferral. Further memory-fit and meaningful inference
+verification remains required on the binding reference hardware.

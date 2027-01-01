@@ -27,6 +27,18 @@ def spin(low,high,value,decimals=False):
     return result
 
 
+def apply_model_recommendation(model_id,context,reply,status):
+    """Apply explicit-selection defaults only; restored cards retain owner settings."""
+    from ttv.models.studio_models import MODELS
+    model=MODELS.get(model_id,{})
+    recommended=model.get('recommended_context_tokens')
+    if recommended is None:return False
+    context.setValue(recommended)
+    reply.setValue(model['recommended_reply_tokens'])
+    status.setText(f"Selected {model['name']} · recommended CPU starting settings: {context.value()} context / {reply.value()} reply tokens. Both remain adjustable.")
+    return True
+
+
 class LocalTask(QThread):
     update=Signal(float,str);done=Signal(object);failed=Signal(str)
     def __init__(self,action):super().__init__();self.action=action
@@ -153,6 +165,7 @@ class ChatPane(NativePane):
         self.summary=QPlainTextEdit();self.summary.setMaximumHeight(80);form.addRow("Rolling memory (editable)",self.summary)
         self.context=spin(1024,16384,8192);self.context.setSingleStep(1024);form.addRow("Context tokens",self.context)
         self.reply=spin(32,4096,2048);form.addRow("Maximum reply tokens",self.reply)
+        self.models.activated.connect(lambda _:apply_model_recommendation(self.models.currentData(),self.context,self.reply,self.status))
         self.temperature=spin(0,2,.75,True);self.temperature.setSingleStep(.05);form.addRow("Temperature",self.temperature)
         self.auto_memory=QCheckBox("Automatically summarize older turns while retaining the complete saved history");self.auto_memory.setChecked(True);form.addRow(self.auto_memory)
         self.body.addWidget(memory)

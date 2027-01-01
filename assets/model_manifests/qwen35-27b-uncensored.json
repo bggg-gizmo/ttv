@@ -11,7 +11,9 @@
   "license": "Apache-2.0",
   "quantization": "IQ3_XXS",
   "default_context": 2048,
-  "hardware_status": "Experimental 16 GB CPU; acquisition is not inference proof",
+  "hardware_status": "Reference 16 GB CPU: 2048-context startup verified; generation stopped by low-memory guard. Experimental, not inference or quality accepted.",
   "inference_verified": false,
-  "unrestricted": true
+  "unrestricted": true,
+  "startup_verified": true,
+  "reference_startup_seconds": 668.891
 }

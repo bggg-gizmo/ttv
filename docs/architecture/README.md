@@ -99,3 +99,12 @@ The last startup's bounded diagnostic tail is written to
 redacted, capture stops before generation, and output is continuously drained
 while the process lives. Logs are local and must not be bundled into releases.
 A startup failure closes its owned backend, including a turn-session entry.
+
+### Explicit large-model starting settings
+
+The pinned Qwen3.5 27B Heretic IQ3_XXS catalogue entry exposes the manifest's
+2,048-context recommendation and a 512-token initial reply limit. Chat,
+Personas and Agent Studio apply these adjustable defaults only on explicit
+model selection. Programmatic card/agent restoration and unrelated models retain
+owner settings; routing priority and permission defaults are unchanged. The
+model's metadata distinguishes the tested startup from unverified inference.

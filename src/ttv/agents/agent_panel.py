@@ -6,7 +6,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QComboBox,QLineEdit,QPlainTextEdit,QCheckBox,QFileDialog,QMessageBox,QLabel,QHBoxLayout,QGroupBox,QVBoxLayout,QFormLayout,QApplication
-from ttv.ui.native_studios import NativePane,button,spin
+from ttv.ui.native_studios import NativePane,button,spin,apply_model_recommendation
 from ttv.agents.local_agents import AgentLibrary,WorkspaceBroker,AgentControl
 
 
@@ -45,6 +45,7 @@ class AgentPane(NativePane):
         self.knowledge_button=button('Knowledge / skills…',self.open_knowledge,self.body)
         self.inference_settings=QGroupBox('Task limits and inference');settings=QFormLayout(self.inference_settings)
         self.rounds=spin(1,200,24);self.task_minutes=spin(1,240,60);self.context_tokens=spin(1024,16384,8192);self.reply_tokens=spin(32,4096,2048)
+        self.models.activated.connect(lambda _:apply_model_recommendation(self.models.currentData(),self.context_tokens,self.reply_tokens,self.status))
         self.notify=QCheckBox('Notify when task stops');self.notify.setChecked(True)
         for label,field in [('Maximum rounds',self.rounds),('Maximum minutes',self.task_minutes),('Context tokens',self.context_tokens),('Reply tokens',self.reply_tokens)]:settings.addRow(label,field)
         settings.addRow(self.notify);self.body.addWidget(self.inference_settings)

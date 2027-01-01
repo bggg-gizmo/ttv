@@ -70,7 +70,9 @@ MODELS[_qwen['id']]=dict(name=_qwen['name'],kind='chat',family='gguf',gib=_qwen[
 _uncensored=json.loads((resource_root()/'assets/model_manifests/qwen35-27b-uncensored.json').read_text(encoding='utf-8'))
 MODELS[_uncensored['id']]=dict(name=_uncensored['name'],kind='chat',family='gguf',gib=_uncensored['size']/GIB,
     repo=_uncensored['repo'],revision=_uncensored['revision'],file=_uncensored['file'],license=_uncensored['license'],unrestricted=True,
-    capabilities=['code','chat'],priority=10,hardware_status=_uncensored['hardware_status'],verified_shards_required=True,source_sha256=_uncensored['sha256'])
+    capabilities=['code','chat'],priority=10,hardware_status=_uncensored['hardware_status'],verified_shards_required=True,source_sha256=_uncensored['sha256'],
+    recommended_context_tokens=_uncensored['default_context'],recommended_reply_tokens=min(512,_uncensored['default_context']//4),
+    startup_verified=_uncensored.get('startup_verified',False),inference_verified=_uncensored['inference_verified'])
 
 LLAMA_TAG = "b13595"
 LLAMA_SHA = "0694c67b00dde53f8db856474cae4b45ae7619bb25dbec16a10dabc540c98a7f"

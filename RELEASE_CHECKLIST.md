@@ -15,6 +15,7 @@ preserved unchanged. Historical flags alone are not current verification.
 | Distribution reconstruction and NTFS/FAT32 recovery | Recorded receipts retained; unattended empty-cache installation remains unverified |
 | Source/package reorganization | Source-level evidence only; no replacement executable or new frozen acceptance claimed |
 | GGUF USB startup (issue #5) | Source fix and actual Qwen 7B USB completion verified; new frozen EXE and reconstructed-distribution acceptance remain open |
+| Selected Qwen3.5 27B Heretic IQ3_XXS | Actual source startup and native selection verified; generation stopped by reference-PC memory guard, inference/hot reply and packaged acceptance remain open |
 | Android and remote phone access | Built/signature evidence is separate from physical pairing and end-to-end remote acceptance |
 | Remaining full-spectrum work | All original and additive records stay active; no additional deferrals |
 

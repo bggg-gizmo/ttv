@@ -79,5 +79,33 @@
     "No controlled OS cold-cache reset; earlier observed load-speed change remains unestablished.",
     "No broad coding-quality acceptance or 27B inference claim in this 7B receipt."
   ],
-  "changes_to_installed_executable_or_weights": false
+  "changes_to_installed_executable_or_weights": false,
+  "followup_paired_usb": {
+    "source_fix_commit": "b366fe7330a097616443768bc8440858d2a1cb97",
+    "model": "coder-7b-unrestricted",
+    "context_tokens": 8192,
+    "completion_tokens": 3,
+    "same_owned_pid": true,
+    "closed_after_turn": true,
+    "os_cache_state_controlled": false,
+    "fresh_process": {
+      "ok": true,
+      "backend_start_seconds": 143.531,
+      "total_seconds": 145.125,
+      "first_visible_text_seconds": 1.328,
+      "cached_prompt_tokens": 0,
+      "peak_working_set_bytes": 8064892928,
+      "peak_commit_bytes": 3787735040
+    },
+    "hot_reuse": {
+      "ok": true,
+      "backend_start_seconds": 0,
+      "total_seconds": 0.468,
+      "first_visible_text_seconds": 0.171,
+      "cached_prompt_tokens": 35,
+      "peak_working_set_bytes": 8064978944,
+      "peak_commit_bytes": 3787771904
+    },
+    "scope": "Same owned process within one turn; prompt cache contributes to hot timing. Not a reboot-controlled cold measurement."
+  }
 }

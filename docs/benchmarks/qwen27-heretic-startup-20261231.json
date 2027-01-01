@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-31",
+  "model_id": "qwen35-27b-uncensored-iq3xxs",
+  "architecture": "qwen35",
+  "quantization": "IQ3_XXS",
+  "publisher_revision": "89979989f3799d9cf475613f4f00971ae2196f68",
+  "source_sha256": "611894faafc9805a96aa17d297695c0eaf159ff62148a7382bdec080c239417a",
+  "source_bytes": 11186370912,
+  "installed_shard_bytes": 11186387808,
+  "shard_count": 7,
+  "existing_provisioning_receipt": {
+    "verified": true,
+    "tensor_count": 851,
+    "all_tensor_payloads_identical": true,
+    "chat_template_preserved": true,
+    "native_splitter_preserved": true
+  },
+  "reference_hardware": "Intel Core i5-1035G1, 16 GB RAM, Intel UHD, Windows x64 CPU-first, FAT32 USB",
+  "loader_fix_commit": "b366fe7330a097616443768bc8440858d2a1cb97",
+  "model_registered_installed": true,
+  "model_startup": {
+    "frozen": false,
+    "context_tokens": 2048,
+    "reply_limit_test": 96,
+    "ready": true,
+    "seconds": 668.891,
+    "health_checks": 3145,
+    "deadline_seconds": 787,
+    "prompt_context_prepared": true,
+    "available_memory_at_start_bytes": 9442185216,
+    "estimated_runtime_bytes": 12260129632,
+    "minimum_available_bytes": 439013376,
+    "completion_ok": false,
+    "interrupted_after_seconds": 691.594,
+    "reason": "Sustained available physical memory below 768 MiB for over 10 seconds triggered the test safety guard; owned backend stopped.",
+    "startup_diagnostics_present": true,
+    "os_cache_state_controlled": false
+  },
+  "hot_reply_baseline": null,
+  "hot_reply_baseline_reason": "No completed first 27B reply; a second resident generation was not attempted under the same low-memory conditions.",
+  "native_source_selection": {
+    "ok": true,
+    "studios": [
+      "GGUF Chat",
+      "Personas",
+      "Agent Studio"
+    ],
+    "recommended_context_tokens": 2048,
+    "recommended_reply_tokens": 512,
+    "programmatic_selection_preserves_saved_values": true,
+    "explicit_selection_applies_defaults": true,
+    "manual_override_preserved": true,
+    "phone_off": true,
+    "agent_permissions_off": true,
+    "unit_tests_passed": 8,
+    "errors": 0,
+    "failures": 0
+  },
+  "status": {
+    "startup_verified": true,
+    "inference_verified": false,
+    "quality_accepted": false,
+    "full_coding_agent_workflow_verified": false,
+    "model_deferred": false,
+    "frozen_or_public_release_verified": false
+  },
+  "limitations": [
+    "Startup is not completed inference; test safety guard stopped generation before a valid reply.",
+    "No OS cold-cache reset, no repeat large-model load or hot inference claim.",
+    "No alternate quantization, redownload, model relocation, mandatory hardware upgrade or roadmap transfer.",
+    "No installed or published EXE changed."
+  ]
+}
