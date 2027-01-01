@@ -32,3 +32,9 @@ larger/slow-storage GGUF models more bounded initialization time and emits
 loading status plus a local startup diagnostic log. It is not yet in the
 published distribution. No model downgrade, mandatory C: relocation or GPU
 is required by this fix. See [reference-PC verification](../development/VERIFICATION.md#december-31-gguf-startup-regression-issue-5).
+
+
+The owner-authorized replacement candidate has passed the [six frozen
+verification gates](../benchmarks/dual-model-frozen-20261231.json). Published
+EXE/runtime archives are still the older distribution. No public update is
+implied by a source commit or local USB verification/delivery.

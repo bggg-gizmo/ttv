@@ -1,0 +1,725 @@
+{
+  "date": "2026-12-31",
+  "purpose": "Owner-authorized local dual-model frozen candidate verification; no public release",
+  "source_parent": "3fd4b7a4739f4ffb913f09e00c66802419896748",
+  "tested_source_blobs": [
+    {
+      "path": "src/ttv/chat/persona_chat.py",
+      "sha": "ae77cb74bc89b44b66a66ea615f964a012dbf143"
+    },
+    {
+      "path": "src/ttv/models/gguf_resources.py",
+      "sha": "8e54577b53e5c0c967864aa8de592eda70947db2"
+    },
+    {
+      "path": "src/ttv/ui/desktop.py",
+      "sha": "0a3123afed03ccdd6a6c6590a045a0d2017fbf27"
+    },
+    {
+      "path": "tests/test_gguf_resources.py",
+      "sha": "6ab41cd639712fc773696b39807218348d4677e1"
+    },
+    {
+      "path": "src/ttv/core/verification/gguf_startup_verification.py",
+      "sha": "1467979af9215a3d64d52b10bae30fa61ad1528f"
+    },
+    {
+      "path": "src/ttv/core/inference_metrics.py",
+      "sha": "695d71a67adb4ccbbb778f2257f56bfd1645c39f"
+    },
+    {
+      "path": "tests/test_inference_metrics.py",
+      "sha": "714e5e2b7a3209b49b8d53cbcefa88812d0c7425"
+    },
+    {
+      "path": "src/ttv/ui/native_studios.py",
+      "sha": "5d63e4693285bd0b5c40034eba043a435bb5e108"
+    },
+    {
+      "path": "src/ttv/ui/workflow_sidebar.py",
+      "sha": "aebcce816ccbe1e17344b74e1b849414badacdbf"
+    },
+    {
+      "path": "tests/test_model_reasoning.py",
+      "sha": "8657a88a1e3cb77337e6e8141d493517c737ea0d"
+    },
+    {
+      "path": "tests/test_chat_workspace_layout.py",
+      "sha": "0bebc4aaa657ee8c75720d73f37f919f630b3fde"
+    }
+  ],
+  "exe_bytes": 94821627,
+  "exe_sha256": "20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47",
+  "runtime_reused": "Owner USB runtime, unchanged native dependencies",
+  "reference_hardware": "Intel Core i5-1035G1, 16 GB RAM, Intel UHD, Windows x64, FAT32 USB",
+  "source_regression_tests": {
+    "passed": 35,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "layout": {
+    "reference_display_physical_pixels": [
+      1920,
+      1080
+    ],
+    "device_pixel_ratio": 1.25,
+    "default_window_logical_pixels": [
+      1200,
+      760
+    ],
+    "component_scale_default_percent": 85,
+    "adjustable_percent": [
+      70,
+      150
+    ],
+    "visible_7b_history_logical_pixels": 356,
+    "split_logical_pixels": [
+      193,
+      191
+    ],
+    "diagnostics_collapsed_by_default": true,
+    "thinking_sidebar_control": true,
+    "reasoning_display_control": true
+  },
+  "gates": {
+    "7b-thinking": {
+      "ok": true,
+      "frozen": true,
+      "model": "coder-7b-unrestricted",
+      "mode": "paired_inference",
+      "state": "complete",
+      "context_tokens": 8192,
+      "model_bytes": 4683081440,
+      "shards": 3,
+      "cpu_launch_flags": [
+        "--batch-size",
+        "128"
+      ],
+      "reasoning_launch_flags": [],
+      "thinking_disabled_requested": false,
+      "startup_budget_seconds": 400,
+      "starting_available_bytes": 12938379264,
+      "fresh_process_stream": {
+        "reasoning_chars": 0,
+        "answer_chars": 3
+      },
+      "progress": "Reply ready",
+      "elapsed_seconds": 149.984,
+      "minimum_available_bytes": 4360282112,
+      "fresh_process": {
+        "nonempty": true,
+        "expected_word": true,
+        "performance": {
+          "backend_start_seconds": 143,
+          "context_preparation_seconds": 0,
+          "first_visible_text_seconds": 1.281,
+          "first_reasoning_seconds": null,
+          "first_generated_seconds": 1.281,
+          "total_seconds": 144.531,
+          "completion_tokens": 3,
+          "streamed_tokens_per_second": 8,
+          "peak_working_set_bytes": 8065318912,
+          "peak_commit_bytes": 3788099584
+        },
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 36,
+          "total_tokens": 39,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "resources": {
+          "model_bytes": 4683081440,
+          "shards": 3,
+          "minimum_estimated_runtime_bytes": 5756823264,
+          "physical_bytes": 16913686528,
+          "available_bytes": 12938305536,
+          "suitability_measured": false,
+          "cpu_launch_flags": [
+            "--batch-size",
+            "128"
+          ],
+          "reasoning_launch_flags": [],
+          "thinking_disabled": false
+        }
+      },
+      "hot_reused_stream": {
+        "reasoning_chars": 0,
+        "answer_chars": 3
+      },
+      "hot_reused": {
+        "nonempty": true,
+        "expected_word": true,
+        "performance": {
+          "backend_start_seconds": 0,
+          "context_preparation_seconds": 0,
+          "first_visible_text_seconds": 0.125,
+          "first_reasoning_seconds": null,
+          "first_generated_seconds": 0.125,
+          "total_seconds": 0.391,
+          "completion_tokens": 3,
+          "streamed_tokens_per_second": 8,
+          "peak_working_set_bytes": 8065363968,
+          "peak_commit_bytes": 3788128256
+        },
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 36,
+          "total_tokens": 39,
+          "prompt_tokens_details": {
+            "cached_tokens": 35
+          }
+        },
+        "resources": {
+          "model_bytes": 4683081440,
+          "shards": 3,
+          "minimum_estimated_runtime_bytes": 5756823264,
+          "physical_bytes": 16913686528,
+          "available_bytes": 4378468352,
+          "suitability_measured": false,
+          "cpu_launch_flags": [
+            "--batch-size",
+            "128"
+          ],
+          "reasoning_launch_flags": [],
+          "thinking_disabled": false
+        }
+      },
+      "same_owned_process": true,
+      "native_saved_reply": {
+        "nonempty": true,
+        "expected_word": true,
+        "reasoning_chars": 0,
+        "answer_chars": 3,
+        "thinking_enabled": true,
+        "same_owned_process": true
+      },
+      "owned_process_closed": true,
+      "startup_log_present": true,
+      "native_rendered_delivery": {
+        "answer_visible": true,
+        "reasoning_separate": true,
+        "reasoning_visible": false,
+        "selected_model": "coder-7b-unrestricted"
+      },
+      "quality_acceptance_claimed": false,
+      "cancel_reason": null
+    },
+    "7b-no-think": {
+      "ok": true,
+      "frozen": true,
+      "model": "coder-7b-unrestricted",
+      "mode": "paired_inference",
+      "state": "complete",
+      "context_tokens": 8192,
+      "model_bytes": 4683081440,
+      "shards": 3,
+      "cpu_launch_flags": [
+        "--batch-size",
+        "128"
+      ],
+      "reasoning_launch_flags": [
+        "--reasoning",
+        "off",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\":false}"
+      ],
+      "thinking_disabled_requested": true,
+      "startup_budget_seconds": 400,
+      "starting_available_bytes": 12431589376,
+      "fresh_process_stream": {
+        "reasoning_chars": 0,
+        "answer_chars": 3
+      },
+      "progress": "Reply ready",
+      "elapsed_seconds": 12.641,
+      "minimum_available_bytes": 4355239936,
+      "fresh_process": {
+        "nonempty": true,
+        "expected_word": true,
+        "performance": {
+          "backend_start_seconds": 5.438,
+          "context_preparation_seconds": 0,
+          "first_visible_text_seconds": 1.312,
+          "first_reasoning_seconds": null,
+          "first_generated_seconds": 1.312,
+          "total_seconds": 7,
+          "completion_tokens": 3,
+          "streamed_tokens_per_second": 8,
+          "peak_working_set_bytes": 8065617920,
+          "peak_commit_bytes": 3788398592
+        },
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 36,
+          "total_tokens": 39,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "resources": {
+          "model_bytes": 4683081440,
+          "shards": 3,
+          "minimum_estimated_runtime_bytes": 5756823264,
+          "physical_bytes": 16913686528,
+          "available_bytes": 12431593472,
+          "suitability_measured": false,
+          "cpu_launch_flags": [
+            "--batch-size",
+            "128"
+          ],
+          "reasoning_launch_flags": [
+            "--reasoning",
+            "off",
+            "--chat-template-kwargs",
+            "{\"enable_thinking\":false}"
+          ],
+          "thinking_disabled": true
+        }
+      },
+      "hot_reused_stream": {
+        "reasoning_chars": 0,
+        "answer_chars": 3
+      },
+      "hot_reused": {
+        "nonempty": true,
+        "expected_word": true,
+        "performance": {
+          "backend_start_seconds": 0,
+          "context_preparation_seconds": 0,
+          "first_visible_text_seconds": 0.125,
+          "first_reasoning_seconds": null,
+          "first_generated_seconds": 0.125,
+          "total_seconds": 0.375,
+          "completion_tokens": 3,
+          "streamed_tokens_per_second": 8,
+          "peak_working_set_bytes": 8065658880,
+          "peak_commit_bytes": 3788419072
+        },
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 36,
+          "total_tokens": 39,
+          "prompt_tokens_details": {
+            "cached_tokens": 35
+          }
+        },
+        "resources": {
+          "model_bytes": 4683081440,
+          "shards": 3,
+          "minimum_estimated_runtime_bytes": 5756823264,
+          "physical_bytes": 16913686528,
+          "available_bytes": 4394762240,
+          "suitability_measured": false,
+          "cpu_launch_flags": [
+            "--batch-size",
+            "128"
+          ],
+          "reasoning_launch_flags": [
+            "--reasoning",
+            "off",
+            "--chat-template-kwargs",
+            "{\"enable_thinking\":false}"
+          ],
+          "thinking_disabled": true
+        }
+      },
+      "same_owned_process": true,
+      "native_saved_reply": {
+        "nonempty": true,
+        "expected_word": true,
+        "reasoning_chars": 0,
+        "answer_chars": 3,
+        "thinking_enabled": false,
+        "same_owned_process": true
+      },
+      "owned_process_closed": true,
+      "startup_log_present": true,
+      "native_rendered_delivery": {
+        "answer_visible": true,
+        "reasoning_separate": true,
+        "reasoning_visible": false,
+        "selected_model": "coder-7b-unrestricted"
+      },
+      "quality_acceptance_claimed": false,
+      "cancel_reason": null
+    },
+    "27b-thinking": {
+      "ok": true,
+      "frozen": true,
+      "model": "qwen35-27b-uncensored-iq3xxs",
+      "mode": "paired_inference",
+      "state": "complete",
+      "context_tokens": 2048,
+      "model_bytes": 11186387808,
+      "shards": 7,
+      "cpu_launch_flags": [
+        "--batch-size",
+        "32",
+        "--ubatch-size",
+        "32",
+        "--no-repack"
+      ],
+      "reasoning_launch_flags": [
+        "--reasoning-budget",
+        "48"
+      ],
+      "thinking_disabled_requested": false,
+      "startup_budget_seconds": 787,
+      "starting_available_bytes": 12053839872,
+      "fresh_process_stream": {
+        "reasoning_chars": 166,
+        "answer_chars": 2
+      },
+      "progress": "Reply ready",
+      "elapsed_seconds": 269.656,
+      "minimum_available_bytes": 937172992,
+      "fresh_process": {
+        "nonempty": true,
+        "expected_word": true,
+        "performance": {
+          "backend_start_seconds": 12.422,
+          "context_preparation_seconds": 0,
+          "first_visible_text_seconds": 76.89,
+          "first_reasoning_seconds": 6.875,
+          "first_generated_seconds": 6.875,
+          "total_seconds": 90.719,
+          "completion_tokens": 52,
+          "streamed_tokens_per_second": 0.71,
+          "peak_working_set_bytes": 11217752064,
+          "peak_commit_bytes": 1211428864
+        },
+        "usage": {
+          "completion_tokens": 52,
+          "prompt_tokens": 17,
+          "total_tokens": 69,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "resources": {
+          "model_bytes": 11186387808,
+          "shards": 7,
+          "minimum_estimated_runtime_bytes": 12260129632,
+          "physical_bytes": 16913686528,
+          "available_bytes": 12052889600,
+          "suitability_measured": false,
+          "cpu_launch_flags": [
+            "--batch-size",
+            "32",
+            "--ubatch-size",
+            "32",
+            "--no-repack"
+          ],
+          "reasoning_launch_flags": [
+            "--reasoning-budget",
+            "48"
+          ],
+          "thinking_disabled": false
+        }
+      },
+      "hot_reused_stream": {
+        "reasoning_chars": 166,
+        "answer_chars": 2
+      },
+      "hot_reused": {
+        "nonempty": true,
+        "expected_word": true,
+        "performance": {
+          "backend_start_seconds": 0,
+          "context_preparation_seconds": 0.016,
+          "first_visible_text_seconds": 75.125,
+          "first_reasoning_seconds": 6.172,
+          "first_generated_seconds": 6.172,
+          "total_seconds": 76.719,
+          "completion_tokens": 52,
+          "streamed_tokens_per_second": 0.72,
+          "peak_working_set_bytes": 11533115392,
+          "peak_commit_bytes": 1530281984
+        },
+        "usage": {
+          "completion_tokens": 52,
+          "prompt_tokens": 17,
+          "total_tokens": 69,
+          "prompt_tokens_details": {
+            "cached_tokens": 13
+          }
+        },
+        "resources": {
+          "model_bytes": 11186387808,
+          "shards": 7,
+          "minimum_estimated_runtime_bytes": 12260129632,
+          "physical_bytes": 16913686528,
+          "available_bytes": 1202122752,
+          "suitability_measured": false,
+          "cpu_launch_flags": [
+            "--batch-size",
+            "32",
+            "--ubatch-size",
+            "32",
+            "--no-repack"
+          ],
+          "reasoning_launch_flags": [
+            "--reasoning-budget",
+            "48"
+          ],
+          "thinking_disabled": false
+        }
+      },
+      "same_owned_process": true,
+      "native_saved_reply": {
+        "nonempty": true,
+        "expected_word": true,
+        "reasoning_chars": 169,
+        "answer_chars": 2,
+        "thinking_enabled": true,
+        "same_owned_process": true
+      },
+      "owned_process_closed": true,
+      "startup_log_present": true,
+      "native_rendered_delivery": {
+        "answer_visible": true,
+        "reasoning_separate": true,
+        "reasoning_visible": true,
+        "selected_model": "qwen35-27b-uncensored-iq3xxs"
+      },
+      "quality_acceptance_claimed": false,
+      "cancel_reason": null
+    },
+    "selector-7b": {
+      "ok": true,
+      "frozen": true,
+      "model": "coder-7b-unrestricted",
+      "mode": "selectors",
+      "state": "complete",
+      "checks": [
+        {
+          "studio": "GGUF Chat",
+          "selected": "coder-7b-unrestricted",
+          "defaults": [
+            4096,
+            1024
+          ]
+        },
+        {
+          "studio": "Personas",
+          "selected": "coder-7b-unrestricted",
+          "defaults": [
+            4096,
+            1024
+          ]
+        },
+        {
+          "studio": "Agent Studio",
+          "selected": "coder-7b-unrestricted",
+          "defaults": [
+            4096,
+            1024
+          ]
+        }
+      ],
+      "phone_off": true,
+      "agent_permissions_off": true,
+      "elapsed_seconds": 1.031,
+      "minimum_available_bytes": null,
+      "cancel_reason": null
+    },
+    "27b-no-think": {
+      "ok": true,
+      "frozen": true,
+      "model": "qwen35-27b-uncensored-iq3xxs",
+      "mode": "paired_inference",
+      "state": "complete",
+      "context_tokens": 2048,
+      "model_bytes": 11186387808,
+      "shards": 7,
+      "cpu_launch_flags": [
+        "--batch-size",
+        "32",
+        "--ubatch-size",
+        "32",
+        "--no-repack"
+      ],
+      "reasoning_launch_flags": [
+        "--reasoning",
+        "off",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\":false}"
+      ],
+      "thinking_disabled_requested": true,
+      "startup_budget_seconds": 787,
+      "starting_available_bytes": 12802048000,
+      "fresh_process_stream": {
+        "reasoning_chars": 0,
+        "answer_chars": 2
+      },
+      "progress": "Reply ready",
+      "elapsed_seconds": 62.5,
+      "minimum_available_bytes": 900849664,
+      "fresh_process": {
+        "nonempty": true,
+        "expected_word": true,
+        "performance": {
+          "backend_start_seconds": 14.579,
+          "context_preparation_seconds": 0.015,
+          "first_visible_text_seconds": 8.656,
+          "first_reasoning_seconds": null,
+          "first_generated_seconds": 8.656,
+          "total_seconds": 24.625,
+          "completion_tokens": 2,
+          "streamed_tokens_per_second": 0.73,
+          "peak_working_set_bytes": 11246256128,
+          "peak_commit_bytes": 1211830272
+        },
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 19,
+          "total_tokens": 21,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "resources": {
+          "model_bytes": 11186387808,
+          "shards": 7,
+          "minimum_estimated_runtime_bytes": 12260129632,
+          "physical_bytes": 16913686528,
+          "available_bytes": 12801732608,
+          "suitability_measured": false,
+          "cpu_launch_flags": [
+            "--batch-size",
+            "32",
+            "--ubatch-size",
+            "32",
+            "--no-repack"
+          ],
+          "reasoning_launch_flags": [
+            "--reasoning",
+            "off",
+            "--chat-template-kwargs",
+            "{\"enable_thinking\":false}"
+          ],
+          "thinking_disabled": true
+        }
+      },
+      "hot_reused_stream": {
+        "reasoning_chars": 0,
+        "answer_chars": 2
+      },
+      "hot_reused": {
+        "nonempty": true,
+        "expected_word": true,
+        "performance": {
+          "backend_start_seconds": 0,
+          "context_preparation_seconds": 0.016,
+          "first_visible_text_seconds": 5.015,
+          "first_reasoning_seconds": null,
+          "first_generated_seconds": 5.015,
+          "total_seconds": 6.406,
+          "completion_tokens": 2,
+          "streamed_tokens_per_second": 0.73,
+          "peak_working_set_bytes": 11246379008,
+          "peak_commit_bytes": 1211899904
+        },
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 19,
+          "total_tokens": 21,
+          "prompt_tokens_details": {
+            "cached_tokens": 15
+          }
+        },
+        "resources": {
+          "model_bytes": 11186387808,
+          "shards": 7,
+          "minimum_estimated_runtime_bytes": 12260129632,
+          "physical_bytes": 16913686528,
+          "available_bytes": 1547812864,
+          "suitability_measured": false,
+          "cpu_launch_flags": [
+            "--batch-size",
+            "32",
+            "--ubatch-size",
+            "32",
+            "--no-repack"
+          ],
+          "reasoning_launch_flags": [
+            "--reasoning",
+            "off",
+            "--chat-template-kwargs",
+            "{\"enable_thinking\":false}"
+          ],
+          "thinking_disabled": true
+        }
+      },
+      "same_owned_process": true,
+      "native_saved_reply": {
+        "nonempty": true,
+        "expected_word": true,
+        "reasoning_chars": 0,
+        "answer_chars": 2,
+        "thinking_enabled": false,
+        "same_owned_process": true
+      },
+      "owned_process_closed": true,
+      "startup_log_present": true,
+      "native_rendered_delivery": {
+        "answer_visible": true,
+        "reasoning_separate": true,
+        "reasoning_visible": false,
+        "selected_model": "qwen35-27b-uncensored-iq3xxs"
+      },
+      "quality_acceptance_claimed": false,
+      "cancel_reason": null
+    },
+    "selector-27b": {
+      "ok": true,
+      "frozen": true,
+      "model": "qwen35-27b-uncensored-iq3xxs",
+      "mode": "selectors",
+      "state": "complete",
+      "checks": [
+        {
+          "studio": "GGUF Chat",
+          "selected": "qwen35-27b-uncensored-iq3xxs",
+          "defaults": [
+            2048,
+            512
+          ]
+        },
+        {
+          "studio": "Personas",
+          "selected": "qwen35-27b-uncensored-iq3xxs",
+          "defaults": [
+            2048,
+            512
+          ]
+        },
+        {
+          "studio": "Agent Studio",
+          "selected": "qwen35-27b-uncensored-iq3xxs",
+          "defaults": [
+            2048,
+            512
+          ]
+        }
+      ],
+      "phone_off": true,
+      "agent_permissions_off": true,
+      "elapsed_seconds": 5.828,
+      "minimum_available_bytes": null,
+      "cancel_reason": null
+    }
+  },
+  "all_six_gates_passed": true,
+  "completed_real_replies": 12,
+  "limitations": [
+    "Fresh process is not a reboot-controlled cold OS cache measurement.",
+    "The 27B tests used a lower-memory CPU profile and sufficient available memory after other apps closed. Minimum available RAM remained close to 1 GiB.",
+    "Short replies verify loading, selection, generation, persistence and native rendering, not general coding or agent quality.",
+    "Public distribution remains unchanged."
+  ],
+  "delivery_status": "Verified candidate. Separate owner USB delivery receipt records installation."
+}

@@ -32,7 +32,7 @@ def continuation_suffix(previous,reply):
 @serialized
 def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=lambda:False,
              temperature=.75, max_tokens=512, context_tokens=8192, return_metadata=False,
-             on_chunk=None,on_reasoning=None,private_root=None):
+             on_chunk=None,on_reasoning=None,private_root=None,thinking_enabled=True):
     progress=progress or (lambda *_:None)
     context_tokens=max(1024,min(16384,int(context_tokens)))
     max_tokens=max(32,min(4096,int(max_tokens)))
@@ -55,8 +55,14 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
     binary = llama_server()
     if not binary.is_file():
         raise ValueError("Install the CPU GGUF backend in Models first")
-    from ttv.models.gguf_resources import load_plan
+    from ttv.models.gguf_resources import load_plan,cpu_launch_flags,reasoning_launch_flags,prepare_reasoning_messages
     resources=load_plan(model_file)
+    cpu_flags=cpu_launch_flags(model_id)
+    resources['cpu_launch_flags']=cpu_flags
+    messages,thinking_disabled=prepare_reasoning_messages(model_id,messages,thinking_enabled)
+    reasoning_flags=reasoning_launch_flags(model_id,max_tokens,thinking_disabled)
+    resources['reasoning_launch_flags']=reasoning_flags
+    resources['thinking_disabled']=thinking_disabled
     with socket.socket() as probe:
         probe.bind(("127.0.0.1",0))
         port = probe.getsockname()[1]
@@ -64,7 +70,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
     command = [str(binary),"--model",str(model_file),"--host","127.0.0.1",
                "--port",str(port),"--api-key",token,"--n-gpu-layers","0",
                "--ctx-size",str(context_tokens),"--threads",str(max(1,min(6,(os.cpu_count() or 4)-1))),
-               "--parallel","1","--batch-size","128","--no-webui","--no-warmup"]
+               "--parallel","1",*cpu_flags,*reasoning_flags,"--no-webui","--no-warmup"]
     env=os.environ.copy()
     windows=Path(env.get("SystemRoot","C:/Windows"))
     env["PATH"]=os.pathsep.join((str(binary.parent),str(windows/"System32"),str(windows)))
@@ -85,7 +91,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
             raise
         return dict(process=process,port=port,token=token,startup_log=logger)
     if session:
-        entry,reused=session.acquire((str(binary.resolve()),str(model_file.resolve()),context_tokens),launch)
+        entry,reused=session.acquire((str(binary.resolve()),str(model_file.resolve()),context_tokens,tuple(reasoning_flags)),launch)
         if reused:progress(.03,'Reusing the same local model within this conversation turn')
     else:
         entry,reused=launch(),False
@@ -143,15 +149,18 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
                             from ttv.chat.model_stream import fields
                             delta,provided_reasoning=fields(choice.get('delta',{}))
                             if provided_reasoning:
+                                metrics.mark('first_generated');metrics.mark('first_reasoning')
                                 reasoning.append(provided_reasoning)
                                 if on_reasoning:on_reasoning(provided_reasoning)
                             if delta:
-                                metrics.mark('first_text')
+                                metrics.mark('first_generated');metrics.mark('first_text')
                                 pieces.append(delta);events+=1
                                 if on_chunk:on_chunk(delta)
                         if events and events%8==0:progress(.2,f"Generating reply · {sum(map(len,pieces))} characters received")
                 value="".join(pieces)
-                if not value.strip():raise RuntimeError("The model returned an empty reply")
+                if not value.strip():
+                    if reasoning:raise RuntimeError(f"The model returned reasoning ({sum(map(len,reasoning))} characters) but no final reply; increase the reply-token allowance.")
+                    raise RuntimeError("The model returned an empty reply")
                 from ttv.core.optional_engines import _process_memory
                 performance=dict(metrics.finish(usage),**_process_memory(process))
                 response_queue.put((True,dict(text=value,reasoning=''.join(reasoning),usage=usage,context=context_info,performance=performance,resources=resources)))
@@ -231,7 +240,7 @@ class PersonaLibrary:
             identifier=card.get("id") or uuid.uuid4().hex
             target=self._path(identifier)
             old=self.get(identifier) if target.exists() else {}
-            result={**old,**{k:card[k] for k in ("name","description","personality","scenario","first_mes","mes_example","image","mode","system_prompt","memory","summary","summarized_count","auto_memory","context_tokens","max_tokens","temperature","model","context_info","usage","performance","user_avatar","routing","allow_handoffs","unrestricted_only","last_route") if k in card}}
+            result={**old,**{k:card[k] for k in ("name","description","personality","scenario","first_mes","mes_example","image","mode","system_prompt","memory","summary","summarized_count","auto_memory","context_tokens","max_tokens","temperature","model","context_info","usage","performance","user_avatar","routing","allow_handoffs","unrestricted_only","last_route","thinking_enabled") if k in card}}
             result.update(id=identifier,name=str(result.get("name") or "New character")[:100])
             for key in ("description","personality","scenario","first_mes","mes_example"):
                 result[key]=str(result.get(key,""))[:12000]
@@ -272,6 +281,10 @@ class PersonaLibrary:
     def chat(self,identifier,text,model_id,progress,cancelled,role="user",on_chunk=None,continuation=False,on_reasoning=None):
         card=self.get(identifier)
         if not text.strip():raise ValueError("Enter a message")
+        from ttv.models.gguf_resources import split_thinking_control
+        preference,prompt=split_thinking_control(text)
+        if role=="user" and preference is not None and not prompt.strip():
+            return self.save(dict(card,thinking_enabled=preference))
         from ttv.chat.conversation_intent import is_continuation
         if not continuation and role=='user' and is_continuation(text) and card.get('messages') and card['messages'][-1]['role']=='assistant':continuation=True
         task_text=next((m['content'] for m in reversed(card.get('messages',[])) if m['role']=='user'),text) if continuation else text
@@ -343,7 +356,7 @@ class PersonaLibrary:
             if on_reasoning:on_reasoning(chunk)
         try:
             result=complete([dict(role="system",content=system)]+history[summarized:],inference_model,progress,cancelled,
-                            context_tokens=context_tokens,max_tokens=int(card.get("max_tokens",768)),temperature=float(card.get("temperature",.75)),return_metadata=True,on_chunk=streamed,on_reasoning=reasoning_chunk,**({'private_root':self.root.parent} if inference_model.startswith('trained:') else {}))
+                            context_tokens=context_tokens,max_tokens=int(card.get("max_tokens",768)),temperature=float(card.get("temperature",.75)),return_metadata=True,on_chunk=streamed,on_reasoning=reasoning_chunk,**({'private_root':self.root.parent} if inference_model.startswith('trained:') else {}),**({'thinking_enabled':False} if not card.get('thinking_enabled',True) else {}))
         except Exception as error:
             status="interrupted" if isinstance(error,InterruptedError) else "failed"
             history[-1]["status"]=status

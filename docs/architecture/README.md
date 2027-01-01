@@ -108,3 +108,25 @@ Personas and Agent Studio apply these adjustable defaults only on explicit
 model selection. Programmatic card/agent restoration and unrelated models retain
 owner settings; routing priority and permission defaults are unchanged. The
 model's metadata distinguishes the tested startup from unverified inference.
+
+
+### Compact chat workspace and explicit thinking commands
+
+Chat and Personas place the conversation/final answer in the expanding viewport
+and model-provided reasoning in a separate resizable vertical splitter child.
+Reasoning receives half the space by default when present; hiding it returns
+the space to the conversation. Split position and 70–150% component scale
+persist per workspace (85% compact default). Advanced controls and idle
+diagnostics are collapsible; original actions, attachments, model selection,
+composer, progress, cancellation and chat history remain accessible.
+
+The sidebar separates the saved per-conversation Thinking setting (actual
+template control for the two tested models) from Show reasoning (display only).
+Standalone /think and /no_think update the default without an inference turn;
+with a message, the command overrides that reply and is removed only from the
+outgoing template input, not stored history. The actual backend off flag and
+enable_thinking:false template argument are used together. Reuse keys include
+the reasoning profile. Other models retain their original default arguments.
+The 27B alone uses a 32-token batch/microbatch and no repacking to reduce CPU
+memory overhead; its bounded thinking budget reserves final-answer capacity.
+See the [frozen verification](../benchmarks/dual-model-frozen-20261231.json).

@@ -114,3 +114,47 @@ and phone remain off. See [27B startup receipt](../benchmarks/qwen27-heretic-sta
 No change to the model weights, no fresh download, no frozen/public acceptance,
 and no new roadmap deferral. Further memory-fit and meaningful inference
 verification remains required on the binding reference hardware.
+
+
+## Final frozen dual-model acceptance candidate (December 31)
+
+The owner required completed replies from both exact models, with thinking on
+and off, before local USB delivery. All six gates passed on executable SHA-256
+`20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47`
+(94,821,627 bytes): both native selector checks and four paired inference modes.
+Each mode produced fresh and hot replies, persisted an additional real chat
+reply, and rendered the actual answer plus separately supplied reasoning where
+present in native ChatPane. All owned backends closed. Thirty-five focused
+regression tests passed; see [full frozen evidence](../benchmarks/dual-model-frozen-20261231.json).
+
+| Mode | Fresh-process load | Fresh total | Hot total |
+| --- | ---: | ---: | ---: |
+| Qwen 7B normal | 143.000 s | 144.531 s | 0.391 s |
+| Qwen 7B no-think | 5.438 s | 7.000 s | 0.375 s |
+| Qwen 27B thinking | 12.422 s | 90.719 s | 76.719 s |
+| Qwen 27B no-think | 14.579 s | 24.625 s | 6.406 s |
+
+No OS cache flush or reboot was performed; later short fresh-process loads
+benefited from previously read data and are not controlled cold-boot times.
+The earlier 27B 668.891-second startup and 7B slow USB baseline remain
+preserved. The 27B lower-memory CPU profile (32-token batch/microbatch,
+no repacking, exact unchanged model) and sufficient available RAM allowed
+inference without triggering the memory guard. The 27B reserves half the
+configured reply allowance for final-answer capacity and preserves
+model-provided reasoning. Stream rate now measures from the first actual
+generated token (reasoning or answer), not from the first final-answer token.
+No general coding, large-context or agent-quality acceptance is claimed.
+
+The shared GGUF Chat/Personas workspace now has a visible primary conversation
+pane, default 50/50 conversation/reasoning split when reasoning is present,
+compact default 85% user-adjustable 70–150% component scale, collapsed idle
+diagnostics and accessible original actions. On the reference 125% display scale,
+the default 1200x760 window was inspected using a non-private sample:
+7B history height was 356 logical pixels and the 27B split was 193/191.
+Saved Thinking and display-only Show reasoning controls are in the contextual
+sidebar. Standalone /think and /no_think change the conversation default;
+with a message the command overrides that reply only. Unrelated commands
+are not declared implemented.
+
+Published distribution remains unchanged. A separate owner-local USB delivery
+receipt identifies the installed executable; no public release approval is implied.

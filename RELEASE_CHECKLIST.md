@@ -14,14 +14,15 @@ preserved unchanged. Historical flags alone are not current verification.
 | Reference USB binary | 904132b, separate exact identity/evidence retained |
 | Distribution reconstruction and NTFS/FAT32 recovery | Recorded receipts retained; unattended empty-cache installation remains unverified |
 | Source/package reorganization | Source-level evidence only; no replacement executable or new frozen acceptance claimed |
-| GGUF USB startup (issue #5) | Source fix and actual Qwen 7B USB completion verified; new frozen EXE and reconstructed-distribution acceptance remain open |
-| Selected Qwen3.5 27B Heretic IQ3_XXS | Actual source startup and native selection verified; generation stopped by reference-PC memory guard, inference/hot reply and packaged acceptance remain open |
+| GGUF USB startup (issue #5) | New frozen candidate passed both exact models, both modes, fresh/hot and native delivery; owner USB delivery and public reconstruction remain separate |
+| Selected Qwen3.5 27B Heretic IQ3_XXS | Frozen bounded reply and hot reuse passed both modes at 2,048 context; wider coding/agent quality and larger contexts remain open |
 | Android and remote phone access | Built/signature evidence is separate from physical pairing and end-to-end remote acceptance |
 | Remaining full-spectrum work | All original and additive records stay active; no additional deferrals |
 
 - [ ] Resolve each applicable open requirement using implementation, verification and owner acceptance evidence.
 - [ ] Verify any newly compiled executable, including isolated workers and portable relocation, before replacing verified builds.
-- [ ] Verify the corrected frozen GGUF startup on the reference FAT32 USB and the reconstructed public distribution using the exact Qwen 7B model, including slow loading, cancellation and startup diagnostics.
+- [x] Verify corrected frozen GGUF startup and real replies on the reference FAT32 USB for both selected models and both thinking modes (matched candidate evidence).
+- [ ] Verify reconstructed public distribution with the corrected executable before separately authorized publication.
 - [ ] Complete outstanding clean-install and device acceptance with actual evidence.
 - [ ] Review privacy, licenses, provenance, dependency completeness and final distribution integrity.
 - [ ] Obtain explicit owner authorization for a new final release publication.

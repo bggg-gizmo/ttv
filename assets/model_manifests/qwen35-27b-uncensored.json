@@ -11,9 +11,18 @@
   "license": "Apache-2.0",
   "quantization": "IQ3_XXS",
   "default_context": 2048,
-  "hardware_status": "Reference 16 GB CPU: 2048-context startup verified; generation stopped by low-memory guard. Experimental, not inference or quality accepted.",
-  "inference_verified": false,
+  "hardware_status": "Reference 16 GB CPU: bounded frozen inference and native saved/rendered replies passed at 2048 context with lower-memory CPU profile and sufficient free RAM; close memory-heavy apps; general coding/agent quality remains unverified.",
+  "inference_verified": true,
   "unrestricted": true,
   "startup_verified": true,
-  "reference_startup_seconds": 668.891
+  "reference_startup_seconds": 668.891,
+  "reference_inference_context": 2048,
+  "reference_cpu_profile": {
+    "batch_size": 32,
+    "ubatch_size": 32,
+    "weight_repacking": false,
+    "reasoning_reserve": "half of configured reply token allowance; explicit /no_think disables template thinking"
+  },
+  "reference_paired_inference_verified": true,
+  "reference_quality_accepted": false
 }

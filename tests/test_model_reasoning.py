@@ -59,3 +59,20 @@ class ModelReasoningTests(unittest.TestCase):
                 with self.assertRaises(InterruptedError):library.chat(card['id'],'Request','chosen',lambda *_:None,lambda:False)
             message=library.get(card['id'])['messages'][-1]
             self.assertEqual(message['content'],'');self.assertTrue(message['partial']);self.assertEqual(message['model_reasoning'],'PROVIDER_PARTIAL_FIXTURE')
+
+    def test_standalone_thinking_commands_save_default_without_inference(self):
+        with tempfile.TemporaryDirectory() as folder:
+            library=PersonaLibrary(folder);card=library.save({'name':'Test','mode':'chat','messages':[]})
+            with patch('ttv.chat.persona_chat.complete') as model:
+                result=library.chat(card['id'],'/no_think','coder-7b-unrestricted',lambda *_:None,lambda:False)
+                self.assertFalse(result['thinking_enabled']);self.assertEqual(result['messages'],[])
+                result=library.chat(card['id'],'/think','coder-7b-unrestricted',lambda *_:None,lambda:False)
+                self.assertTrue(result['thinking_enabled']);model.assert_not_called()
+
+    def test_saved_off_preference_reaches_real_completion_adapter(self):
+        with tempfile.TemporaryDirectory() as folder:
+            library=PersonaLibrary(folder);card=library.save({'name':'Test','mode':'chat','messages':[],'thinking_enabled':False})
+            with patch('ttv.chat.persona_chat.complete',return_value={'text':'Final answer','reasoning':''}) as model,patch('ttv.models.studio_models.catalogue',return_value=[]):
+                result=library.chat(card['id'],'Question','coder-7b-unrestricted',lambda *_:None,lambda:False)
+            self.assertFalse(model.call_args.kwargs['thinking_enabled'])
+            self.assertEqual(result['messages'][-1]['content'],'Final answer')

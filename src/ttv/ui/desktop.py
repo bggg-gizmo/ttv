@@ -2291,6 +2291,9 @@ def entrypoint():
     elif len(sys.argv) > 2 and sys.argv[1] == "--ttv-studio-check":
         from ttv.core.verification.studio_verification import verify as verify_studio
         raise SystemExit(verify_studio(Path(sys.argv[2]), serve="--serve" in sys.argv))
+    elif len(sys.argv)>3 and sys.argv[1]=='--ttv-gguf-startup-check':
+        from ttv.core.verification.gguf_startup_verification import verify as verify_gguf_startup
+        raise SystemExit(verify_gguf_startup(Path(sys.argv[2]),sys.argv[3],selectors_only='--selectors-only' in sys.argv,no_think='--no-think' in sys.argv))
     elif len(sys.argv)>2 and sys.argv[1]=='--ttv-layout-check':
         from ttv.core.verification.studio_verification import verify as verify_layout
         raise SystemExit(verify_layout(Path(sys.argv[2]),layout_only=True))

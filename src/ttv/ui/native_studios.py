@@ -7,7 +7,7 @@ import uuid
 import html
 import re
 from PySide6.QtCore import Qt,QThread,QTimer,Signal,QUrl,QRectF
-from PySide6.QtGui import QDesktopServices,QImage,QPixmap,QPainter,QPen,QColor,QMovie
+from PySide6.QtGui import QDesktopServices,QImage,QPixmap,QPainter,QPen,QColor,QMovie,QFont
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QLabel,QPushButton,
     QProgressBar,QPlainTextEdit,QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QCheckBox,QFileDialog,
     QMessageBox,QScrollArea,QListWidget,QListWidgetItem,QSplitter,QGroupBox,QDialog,QColorDialog,QTextBrowser,QInputDialog)
@@ -139,7 +139,7 @@ class ChatPane(NativePane):
         super().__init__(owner,"Personas" if persona else "GGUF Chat",
             "Choose a local model, start a conversation and type. Images and phone access are optional.")
         row=QHBoxLayout();self.saved=QComboBox();row.addWidget(self.saved,1)
-        button("New persona" if persona else "New chat",self.new,row);button("Refresh models",self.refresh_models,row);self.body.addLayout(row)
+        button("New persona" if persona else "New chat",self.new,row);button("Refresh models",self.refresh_models,row);self.body.addLayout(row);conversation_row=row
         self.models=QComboBox();self.models.setAccessibleName("GGUF model");self.body.addWidget(self.models)
         self.coder_button=button("Select coding model",self.select_coder,self.body)
         self.knowledge_button=button('Knowledge / skills…',self.open_knowledge,self.body)
@@ -147,8 +147,19 @@ class ChatPane(NativePane):
         self.body.addWidget(self.active_model)
         self.performance_label=QLabel();self.performance_label.setWordWrap(True);self.body.addWidget(self.performance_label)
         self.models.currentIndexChanged.connect(lambda:self.active_model.setText("Selected model: "+self.models.currentText()))
-        self.routing=QCheckBox("Allow visible coding-model handoffs for this chat");self.routing.setChecked(False);self.body.addWidget(self.routing)
-        self.unrestricted=QCheckBox("Use uncensored models for automatic handoffs");self.unrestricted.setChecked(True);self.body.addWidget(self.unrestricted)
+        self.routing=QCheckBox("Coding handoffs");self.routing.setToolTip("Allow visible coding-model handoffs for this chat.");self.routing.setChecked(False);self.body.addWidget(self.routing)
+        self.unrestricted=QCheckBox("Uncensored handoffs");self.unrestricted.setToolTip("Use uncensored models for automatic handoffs.");self.unrestricted.setChecked(True);self.body.addWidget(self.unrestricted)
+        self.thinking_toggle=QCheckBox("Thinking");self.thinking_toggle.setChecked(True);self.body.addWidget(self.thinking_toggle)
+        self.thinking_toggle.setToolTip("Sets this conversation’s default. /think or /no_think alone saves a preference; with a prompt, it affects that reply only.")
+        from ttv.voice.ttv_core import read_settings
+        prefs=read_settings()
+        self.reasoning_toggle=QCheckBox("Show reasoning");self.reasoning_toggle.setChecked(bool(prefs.get('show_model_reasoning',True)));self.body.addWidget(self.reasoning_toggle)
+        self.reasoning_toggle.setToolTip("Display only. This does not change how the model generates.")
+        self._layout_key='personas' if persona else 'gguf_chat'
+        self.ui_scale=QSpinBox();self.ui_scale.setRange(70,150);self.ui_scale.setSingleStep(5);self.ui_scale.setSuffix("%")
+        self.ui_scale.setValue(max(70,min(150,int(prefs.get(self._layout_key+'_ui_scale',85)))))
+        self.body.addWidget(self.ui_scale)
+        self._base_chat_font=QFont(self.font())
         self.name=QLineEdit();self.name.setPlaceholderText("Conversation / character name");self.body.addWidget(self.name)
         self.system=QPlainTextEdit();self.system.setPlaceholderText("System prompt" if not persona else "Character appearance, personality, backstory and scenario")
         self.system.setMaximumHeight(130);self.body.addWidget(self.system)
@@ -183,7 +194,7 @@ class ChatPane(NativePane):
         row=QHBoxLayout();self.role=QComboBox();self.role.addItems(["Me","Narrator"]);row.addWidget(self.role)
         button("Send",self.send,row);button("Save character / chat",self.save,row);button("Export conversation",self.export,row);button("Import conversation",self.import_chat,row)
         self.body.addLayout(row);self.saved.currentIndexChanged.connect(self.load_selected)
-        # Keep the conversation/composer foremost; advanced character and memory controls remain one click away.
+        # Keep advanced controls reachable without letting them displace the chat.
         start=self.body.indexOf(self.name);end=self.body.indexOf(memory)
         self.settings_panel=QWidget();settings_layout=QVBoxLayout(self.settings_panel)
         for _ in range(end-start+1):
@@ -192,30 +203,66 @@ class ChatPane(NativePane):
             elif item.layout():child=item.layout();child.setParent(None);settings_layout.addLayout(child)
         toggle=QPushButton("Edit character / system prompt / memory");toggle.setCheckable(True);toggle.toggled.connect(self.settings_panel.setVisible)
         self.body.insertWidget(start,toggle);self.body.insertWidget(start+1,self.settings_panel);self.settings_panel.hide()
-        self.body.removeWidget(self.message)
-        self.body.removeWidget(self.models)
-        self.body.removeWidget(self.coder_button)
-        for i in range(self.body.count()):
-            if self.body.itemAt(i).widget() is self.models:self.body.takeAt(i);break
-        for i in range(self.body.count()):
-            if self.body.itemAt(i).layout() is row:self.body.takeAt(i);row.setParent(None);break
-        self.layout().insertWidget(1,self.message)
+        for widget in (self.message,self.models,self.coder_button,self.history,self.performance_label):
+            self.body.removeWidget(widget)
+        for target in (conversation_row,row):
+            for i in range(self.body.count()):
+                if self.body.itemAt(i).layout() is target:
+                    self.body.takeAt(i);target.setParent(None);break
+        outer=self.layout()
+        self.options_scroll=outer.itemAt(0).widget()
+        activity_row=outer.itemAt(3).layout()
+        while outer.count():
+            item=outer.takeAt(0)
+            if item.layout():item.layout().setParent(None)
+        self.options_button=QPushButton("Settings / more actions")
+        self.options_button.setCheckable(True)
+        self.options_button.toggled.connect(self.options_scroll.setVisible)
+        conversation_row.addWidget(self.options_button)
+        outer.addLayout(conversation_row)
+        outer.addWidget(self.options_scroll)
+        self.options_scroll.hide()
+        outer.addWidget(self.performance_label)
+        self.performance_label.hide()
+
+        self.answer_panel=QGroupBox('Conversation / final answer')
+        answer_layout=QVBoxLayout(self.answer_panel)
+        answer_layout.setContentsMargins(3,3,3,3)
+        self.history.setMinimumHeight(80)
+        answer_layout.addWidget(self.history,1)
         self.typing_label=QLabel();self.typing_label.setStyleSheet("color:#b17bff;padding:2px 8px;")
-        self.typing_label.hide();self.layout().insertWidget(2,self.typing_label)
+        self.typing_label.hide();answer_layout.addWidget(self.typing_label)
         self.stream_reply=QTextBrowser();self.stream_reply.setReadOnly(True)
         self.stream_reply.setStyleSheet("QTextBrowser {background:#313338;color:#dbdee1;border-left:3px solid #b17bff;padding:8px;}")
-        self.stream_reply.setMaximumHeight(180);self.stream_reply.hide()
-        self.layout().insertWidget(3,self.stream_reply)
+        self.stream_reply.hide();answer_layout.addWidget(self.stream_reply)
         self.reasoning_panel=QGroupBox('Model-provided reasoning · separate from the answer')
-        reasoning_layout=QVBoxLayout(self.reasoning_panel);self.reasoning_view=QTextBrowser();self.reasoning_view.setMaximumHeight(150)
-        reasoning_layout.addWidget(self.reasoning_view);self.reasoning_panel.hide();self.layout().insertWidget(4,self.reasoning_panel)
+        reasoning_layout=QVBoxLayout(self.reasoning_panel);reasoning_layout.setContentsMargins(3,3,3,3)
+        self.reasoning_view=QTextBrowser();self.reasoning_view.setReadOnly(True)
+        reasoning_layout.addWidget(self.reasoning_view)
+        self.chat_splitter=QSplitter(Qt.Orientation.Vertical)
+        self.chat_splitter.setChildrenCollapsible(False)
+        self.chat_splitter.addWidget(self.answer_panel);self.chat_splitter.addWidget(self.reasoning_panel)
+        self.chat_splitter.setStretchFactor(0,1);self.chat_splitter.setStretchFactor(1,1)
+        self.reasoning_panel.hide();outer.addWidget(self.chat_splitter,1)
+        self.chat_splitter.splitterMoved.connect(self.save_chat_split)
         model_row=QHBoxLayout();model_row.addWidget(self.models,1);model_row.addWidget(self.coder_button)
-        button("Attach file…",self.attach_file,model_row)
-        button("Read webpage…",self.attach_webpage,model_row)
-        self.layout().insertLayout(4,model_row);self.layout().insertLayout(5,row)
+        button("Attach file.",self.attach_file,model_row)
+        button("Read webpage.",self.attach_webpage,model_row)
+        outer.addLayout(model_row)
+        outer.addWidget(self.message)
+        self.role.setMaximumWidth(120)
+        outer.addLayout(row)
         attachment_row=QHBoxLayout();self.attachment_status=QLabel('No attachment')
         self.attachment_status.setWordWrap(True);attachment_row.addWidget(self.attachment_status,1)
-        button('Remove attachment',self.clear_attachment,attachment_row);self.layout().insertLayout(6,attachment_row)
+        button('Remove attachment',self.clear_attachment,attachment_row);outer.addLayout(attachment_row)
+        outer.addWidget(self.status);outer.addWidget(self.progress)
+        self.details_toggle=QPushButton('Diagnostics');self.details_toggle.setCheckable(True);self.details_toggle.toggled.connect(self.log.setVisible)
+        activity_row.addWidget(self.details_toggle)
+        outer.addLayout(activity_row);outer.addWidget(self.log);self.log.hide()
+        self.ui_scale.valueChanged.connect(self.apply_chat_scale)
+        self.thinking_toggle.toggled.connect(self.set_thinking_default)
+        self.reasoning_toggle.toggled.connect(self.set_reasoning_display)
+        self.apply_chat_scale(self.ui_scale.value(),persist=False)
         self.typing_timer=QTimer(self);self.typing_timer.timeout.connect(self.update_typing)
         self.draft_timer=QTimer(self);self.draft_timer.setSingleShot(True);self.draft_timer.setInterval(500)
         self.draft_timer.timeout.connect(self.persist_draft);self.message.textChanged.connect(lambda:self.draft_timer.start())
@@ -224,6 +271,37 @@ class ChatPane(NativePane):
         self.refresh_models();self.refresh_saved()
         if self.saved.count():self.load_selected()
         else:self.new()
+    def apply_chat_scale(self,value,persist=True):
+        from ttv.voice.ttv_core import save_settings
+        factor=value/100
+        font=QFont(self._base_chat_font);font.setPointSizeF(max(7,self._base_chat_font.pointSizeF()*factor));self.setFont(font)
+        pad=max(3,round(5*factor));text=max(10,round(13*factor))
+        self.setStyleSheet(f'QPushButton {{padding:{pad}px {pad*2}px;font-size:{text}px;}} '
+                          f'QComboBox,QLineEdit,QSpinBox,QDoubleSpinBox {{padding:{pad}px {pad*2}px;font-size:{text}px;min-height:{max(14,round(18*factor))}px;}} '
+                          f'QPlainTextEdit,QTextBrowser {{font-size:{text}px;}}')
+        self.layout().setSpacing(max(3,round(6*factor)))
+        self.message.setMinimumHeight(max(33,round(45*factor)));self.message.setMaximumHeight(round(82*factor))
+        self.stream_reply.setMaximumHeight(round(120*factor));self.log.setMaximumHeight(round(100*factor))
+        self.options_scroll.setMaximumHeight(round(210*factor))
+        self.history.document().setDefaultFont(font);self.reasoning_view.document().setDefaultFont(font)
+        if persist:save_settings({self._layout_key+'_ui_scale':value})
+    def save_chat_split(self,*_):
+        from ttv.voice.ttv_core import save_settings
+        if self.reasoning_panel.isHidden():return
+        sizes=self.chat_splitter.sizes();total=sum(sizes)
+        if total:save_settings({self._layout_key+'_reasoning_percent':max(10,min(90,round(100*sizes[1]/total)))})
+    def reset_chat_split(self):
+        from ttv.voice.ttv_core import save_settings
+        save_settings({self._layout_key+'_reasoning_percent':50})
+        self.chat_splitter.setSizes([1,1])
+    def set_thinking_default(self,enabled):
+        if self.card:
+            self.card=self.service.library.save(dict(self.card,thinking_enabled=bool(enabled)))
+        self.status.setText('Thinking default '+('on' if enabled else 'off')+' for supported models in this conversation.')
+    def set_reasoning_display(self,enabled):
+        from ttv.voice.ttv_core import save_settings
+        save_settings({'show_model_reasoning':bool(enabled)})
+        self.show_model_reasoning(self.reasoning_view.toPlainText())
     def refresh_models(self):
         previous=self.models.currentData();self.models.clear()
         models=[m for m in self.service.catalogue()["models"] if m["kind"]=="chat" and m["installed"]]
@@ -310,7 +388,9 @@ class ChatPane(NativePane):
         timings=[f'{label}: {performance[key]:.2f}s' for key,label in fields if isinstance(performance.get(key),(int,float))]
         if performance.get('streamed_tokens_per_second') is not None:timings.append(f"Stream: {performance['streamed_tokens_per_second']:.2f} tokens/s")
         self.performance_label.setText('Last reply · '+' · '.join(timings) if timings else '')
+        self.performance_label.setVisible(bool(timings))
         self.routing.setChecked(c.get("allow_handoffs",False));self.unrestricted.setChecked(c.get("unrestricted_only",True))
+        self.thinking_toggle.blockSignals(True);self.thinking_toggle.setChecked(bool(c.get("thinking_enabled",True)));self.thinking_toggle.blockSignals(False)
         if self.persona:
             self.system.setPlainText(c.get("description",""))
             for key,field in self.persona_fields.items():field.setPlainText(c.get(key,""))
@@ -357,7 +437,7 @@ class ChatPane(NativePane):
     def save(self):
         if not self.card:self.new()
         c=dict(self.card,name=self.name.text() or "New chat",memory=self.memory.toPlainText(),summary=self.summary.toPlainText(),
-            context_tokens=self.context.value(),max_tokens=self.reply.value(),temperature=self.temperature.value(),auto_memory=self.auto_memory.isChecked(),model=self.models.currentData() or "",allow_handoffs=self.routing.isChecked(),unrestricted_only=self.unrestricted.isChecked())
+            context_tokens=self.context.value(),max_tokens=self.reply.value(),temperature=self.temperature.value(),auto_memory=self.auto_memory.isChecked(),model=self.models.currentData() or "",allow_handoffs=self.routing.isChecked(),unrestricted_only=self.unrestricted.isChecked(),thinking_enabled=self.thinking_toggle.isChecked())
         if self.persona:
             c["description"]=self.system.toPlainText()
             for key,field in self.persona_fields.items():c[key]=field.toPlainText()
@@ -374,6 +454,11 @@ class ChatPane(NativePane):
         try:
             if not self.models.currentData():raise ValueError("Install or import a GGUF in Models first")
             input_text=self.message.toPlainText();text=input_text
+            from ttv.models.gguf_resources import split_thinking_control
+            preference,prompt=split_thinking_control(input_text)
+            if not self.attachment and self.role.currentIndex()==0 and preference is not None and not prompt.strip():
+                self.thinking_toggle.blockSignals(True);self.thinking_toggle.setChecked(preference);self.thinking_toggle.blockSignals(False)
+                self.set_thinking_default(preference);self.message.clear();self.persist_draft(force=True);return
             from ttv.chat.conversation_intent import is_continuation
             if not continuation and not self.attachment and self.role.currentIndex()==0 and is_continuation(input_text) and self.card and self.card.get('messages') and self.card['messages'][-1]['role']=='assistant':continuation=True
             if self.attachment:
@@ -400,7 +485,18 @@ class ChatPane(NativePane):
         else:self.typing_timer.stop()
     def show_model_reasoning(self,text):
         from ttv.voice.ttv_core import read_settings
-        self.reasoning_view.setPlainText(str(text));self.reasoning_panel.setVisible(bool(text) and bool(read_settings().get('show_model_reasoning',True)))
+        prefs=read_settings();enabled=bool(prefs.get('show_model_reasoning',True))
+        self.reasoning_toggle.blockSignals(True);self.reasoning_toggle.setChecked(enabled);self.reasoning_toggle.blockSignals(False)
+        value=str(text)
+        if value!=self.reasoning_view.toPlainText():
+            self.reasoning_view.setPlainText(value)
+            self.reasoning_view.verticalScrollBar().setValue(self.reasoning_view.verticalScrollBar().maximum())
+        visible=bool(text) and enabled
+        was_hidden=self.reasoning_panel.isHidden()
+        self.reasoning_panel.setVisible(visible)
+        if visible and was_hidden:
+            percent=max(10,min(90,int(prefs.get(self._layout_key+'_reasoning_percent',50))))
+            self.chat_splitter.setSizes([100-percent,percent])
     def error(self,message):
         if self.pending_text and not self.message.toPlainText():
             self.message.setPlainText(self.pending_input)
