@@ -19,3 +19,5 @@ modules. Source excerpts and recorded paths inside receipts remain evidence.
 Archiving is organizational: binding requirements remain discoverable through the
 [current requirements index](../requirements/README.md). Routine tasks start in
 [current architecture](../architecture/README.md), not by loading this entire archive.
+
+The `requirements/` snapshots preserve the exact pre-January-1 registry and 16-row acceptance matrix. The immutable hash ledger now points to those snapshots; the current operational registry/matrix retain their original public paths and advance only status/evidence. See [reconciliation](../requirements/EVIDENCE_RECONCILIATION_20270101.md).

@@ -1,5 +1,22 @@
 # Verification and limitations
 
+## Current verification baseline — January 1, 2027
+
+Current public executable and owner USB: `9c5aeda`, 94,821,627 bytes, SHA-256 `20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47`. Owner-authorized publication recorded at `d49107d`. The historical `727a055` and `904132b` artifacts remain preserved; base runtime `904132b` unchanged. Six owner USB and six reconstructed native-plus-process gates passed, 35 application and 32 targeted distribution tests passed, all 11 new public assets verified. Issue #5 closed. Empty-cache peer installation/model provisioning, broader coding/agent quality, larger contexts and physical Android acceptance remain open; no full-product acceptance inferred.
+
+[Owner USB frozen](../benchmarks/dual-model-frozen-20261231.json), [delivery](../benchmarks/owner-usb-delivery-9c5aeda-20261231.json), [reconstructed distribution](../benchmarks/distribution-9c5aeda.json) and [publication](../benchmarks/publication-9c5aeda.json) are cumulative.
+
+| Exact mode | Owner USB fresh load / total / hot (s) | Reconstructed fresh load / total / hot (s) |
+| --- | --- | --- |
+| 7B normal | 143.000 / 144.531 / 0.391 | 146.938 / 148.781 / 0.484 |
+| 7B no-think | 5.438 / 7.000 / 0.375 | 11.547 / 13.781 / 0.688 |
+| 27B thinking | 12.422 / 90.719 / 76.719 | 352.406 / 427.375 / 74.500 |
+| 27B no-think | 14.579 / 24.625 / 6.406 | 21.125 / 29.422 / 6.515 |
+
+The earlier memory-guard cancellations and native-only 27B result without captured exit remain historical, while the January 1 standalone run passed with actual exit 0. Do not repeat successful 7B/27B smoke tests without changed inputs or a distinct documented test objective. Match executable/source, backend, model shards, context, thinking profile, environment and acceptance scope; reuse matching evidence. New process is not controlled cold OS cache.
+
+## Historical chronology (older current/pending wording describes its original checkpoint only)
+
 The repository organization is a **source change**. Published executable 727a055
 and reference USB executable 904132b retain their original identities, manifests
 and verification receipts. No replacement executable, model download, runtime
@@ -84,7 +101,9 @@ existing USB and published executables remain unchanged. Verify a newly
 packaged build with the exact 7B model on USB and the reconstructed portable
 distribution before publishing or declaring the issue resolved in a release.
 
-## Fresh and hot model startup baseline; selected 27B (December 31)
+## Historical fresh and hot model startup baseline; selected 27B (December 31)
+
+The source-only startup and cancelled reply below preceded the completed frozen and reconstructed inference gates; the unverified hot-reply status is superseded.
 
 The 7B follow-up used the same owned CPU backend within a single turn, the same
 USB shards, 8,192-token context and identical short prompts. Fresh process:
@@ -171,7 +190,7 @@ studio layout checks and 27B native selection. See the [owner delivery receipt](
 This is owner-only verified delivery, not a public release or complete
 full-spectrum product acceptance.
 
-## Prepared 9c5aeda public distribution review
+## Historical prepared 9c5aeda public distribution review (publication state superseded)
 
 PASS for the targeted reconstructed-distribution gates. Original failed attempts remain in the evidence history. This is an unpublished candidate, not full product acceptance. See [owner review](../distribution/RELEASE_REVIEW_9c5aeda.md) and [exact evidence](../benchmarks/distribution-9c5aeda.json). Publication still requires explicit owner authorization.
 

@@ -39,6 +39,8 @@ Use [BUILD.md](docs/development/BUILD.md) before building. The runtime-reuse com
 requires an existing compatible `_internal` destination. Test changed paths;
 reuse unaffected real inference/training evidence. Source checks do not establish
 new frozen verification. Keep GitHub Actions disabled; no paid CI.
+Do not repeat successful 7B/27B smoke tests without changed inputs or a distinct documented test objective. Match executable/source, backend, model shards, context, thinking profile, environment and acceptance scope; reuse matching evidence. New process is not controlled cold OS cache.
+Start current release/status work with [evidence reconciliation](docs/requirements/EVIDENCE_RECONCILIATION_20270101.md).
 
 ## Preservation and execution
 

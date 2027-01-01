@@ -144,11 +144,11 @@
     "sha256": "e8f218566fdd8920006bd6f9d021d220b7ab11838d0883ac445b0249bba5deaf"
   },
   "docs/requirements.json": {
-    "path": "docs/requirements/requirements.json",
+    "path": "docs/history/requirements/requirements-pre-20270101.json",
     "sha256": "94dd62c3061fb8b5d9fb4ae4c56ec6d429a2a113f7a3959c58c229856c546d23"
   },
   "docs/tab_acceptance.json": {
-    "path": "docs/requirements/tab_acceptance.json",
+    "path": "docs/history/requirements/tab_acceptance-pre-20270101.json",
     "sha256": "349405445ccb0faf172d97bd5648ecc3ebc0cc3958536c7cc2bd3c8217949aea"
   },
   "AGENTS.md": {

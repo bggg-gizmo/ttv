@@ -1,14 +1,12 @@
 # Installation and distribution
 
-## Published distribution and pending review candidate
+## Current published distribution — January 1, 2027
 
-The public release remains executable **727a055** until explicit owner
-authorization. The working-tree format-2 index proposes **9c5aeda**, the exact
-owner-verified executable; it is not a publication claim. See the
-[proposed release notes](RELEASE_NOTES_9c5aeda.md) and
-[candidate evidence](../benchmarks/distribution-9c5aeda.json).
+Current public executable and owner USB: `9c5aeda`, 94,821,627 bytes, SHA-256 `20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47`. Owner-authorized publication recorded at `d49107d`. The historical `727a055` and `904132b` artifacts remain preserved; base runtime `904132b` unchanged. Six owner USB and six reconstructed native-plus-process gates passed, 35 application and 32 targeted distribution tests passed, all 11 new public assets verified. Issue #5 closed. Empty-cache peer installation/model provisioning, broader coding/agent quality, larger contexts and physical Android acceptance remain open; no full-product acceptance inferred.
 
-The proposal reuses both original multipart base components unchanged and applies
+See [current publication](../benchmarks/publication-9c5aeda.json), [distribution evidence](../benchmarks/distribution-9c5aeda.json) and [public release](https://github.com/bggg-gizmo/ttv/releases/tag/untagged-84fdfa5c87144dc3c3d4). Candidate [notes](RELEASE_NOTES_9c5aeda.md), [review](RELEASE_REVIEW_9c5aeda.md), issue draft and staged index retain pre-publication wording/hashes. The canonical bootstrap reads the current main-branch index, not the historical attached index asset.
+
+The current distribution reuses both original multipart base components unchanged and applies
 `TTV-update-9c5aeda` last. That component contains the corrected executable,
 matching source/resource overlay, build manifest and launchers. The bootstrap
 verifies the final EXE and source identity instead of copying the older published
@@ -39,10 +37,7 @@ can launch through `Start-TTV.cmd`. See the [README](../../README.md#getting-sta
 for commands and user setup.
 
 [distribution.json](../../portable/distribution/distribution.json) is the public
-artifact index. It identifies published executable **727a055**, runtime build
-**904132b**, exact executable size/hash and component manifests. The reference USB
-executable **904132b** is a different verified artifact. Current source commits
-must not be presented as if either executable had been rebuilt from them.
+artifact index. It identifies published executable **9c5aeda**, unchanged runtime **904132b**, exact executable size/hash and three ordered component manifests. The former reference **904132b** and published **727a055** remain historical artifacts; later documentation and publication commits are not rebuilt executables.
 
 Archive acquisition, verified cache reuse, resumable extraction and FAT32 recovery
 remain the existing implementation. No archives, caches, runtimes, model weights or
@@ -55,7 +50,7 @@ remains unverified. Individual studios may need additional compatible model weig
 Physical Android pairing and full remote connectivity remain separate acceptance
 checks. Phone listeners are optional and explicitly enabled by the user.
 
-## Known slow USB model startup (issue #5)
+## Historical slow USB model startup (issue #5; current published fix verified, issue closed)
 
 The public 727a055 EXE and the owner-only 8451335 USB development EXE still
 contain the previous fixed readiness retry limit. The source fix on main allows
@@ -75,7 +70,9 @@ The current owner reference USB executable is now 9c5aeda, SHA-256
 Older reference builds/receipts are preserved. The [owner USB delivery](../benchmarks/owner-usb-delivery-9c5aeda-20261231.json) does not change the public
 release or its manifest; public reconstruction remains a separate gate.
 
-## Owner-run outstanding thinking gate
+## Historical owner-run thinking gate (completed January 1)
+
+The following procedure is preserved as historical context. Exit zero and all native criteria are already verified; do not rerun absent changed inputs or a distinct objective.
 
 From a local PowerShell terminal in the repository root, after closing memory-heavy
 applications and leaving the portable drive connected, run:
@@ -111,3 +108,6 @@ checksum file itself. Owner publication approval remains mandatory.
 ## Authorized 9c5aeda publication
 
 Owner publication approval was received after the standalone 27B thinking validation succeeded with actual exit 0. All six reconstructed-distribution native-plus-process gates pass. All eleven new release assets and unchanged base component references were verified against GitHub SHA-256 digests and sizes. See [publication evidence](../benchmarks/publication-9c5aeda.json). Historical assets, original failures and rollback installations remain preserved. Attached candidate review documents retain their pre-publication wording as historical evidence; the current distribution index records verified publication. Empty-cache peer provisioning and broader product requirements are not represented as completed by this update.
+
+
+Do not repeat successful 7B/27B smoke tests without changed inputs or a distinct documented test objective. Match executable/source, backend, model shards, context, thinking profile, environment and acceptance scope; reuse matching evidence. New process is not controlled cold OS cache.

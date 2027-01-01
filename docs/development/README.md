@@ -17,6 +17,7 @@ Run focused regressions with isolated settings:
 Qt-heavy suites can be run one module per process to isolate native widget and
 application lifetimes. Avoid sharing a live user's inference lock; do not launch
 competing heavy model work. Reuse unchanged inference/training evidence.
+Do not repeat successful 7B/27B smoke tests without changed inputs or a distinct documented test objective. Match executable/source, backend, model shards, context, thinking profile, environment and acceptance scope; reuse matching evidence. New process is not controlled cold OS cache.
 
 [Build instructions](BUILD.md), [verification boundaries](VERIFICATION.md),
 [requirements](../requirements/README.md) and [architecture](../architecture/README.md)
