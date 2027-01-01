@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "publication_preserved": true,
+  "assets_and_reconciled_documents_unchanged": true,
+  "tests_run": 17,
+  "failures": 0,
+  "errors": 0,
+  "scope": "17 focused finalizer regressions after publication guard change; original 32-test distribution receipt remains historical and unchanged",
+  "code_sha256": {
+    "tools/finalize_distribution_review.py": "b537248970c18dcb4dd7b7dbc0bc87c77c65ecbef36874e0c40fa6e19faa57a7",
+    "tests/test_release_evidence.py": "7cfe613fb6bb15c1f08765c0bbbefed66fa9b258d9648a94ff0e7cbbfad068a5"
+  },
+  "inference_started": false,
+  "application_source_unchanged": "9c5aeda57bb6ddad1d4753afd6b5fe03052a6089",
+  "preserved_reconciliation_commit": "04eee628b56abfa29da40a670ae78c9815f1a82e"
+}

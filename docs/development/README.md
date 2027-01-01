@@ -24,3 +24,9 @@ Do not repeat successful 7B/27B smoke tests without changed inputs or a distinct
 are current operational references. Provisioning tools remain in `tools/`; no
 downloads are needed to check this repository migration. Maintenance/recovery CMD
 scripts are in `scripts/`. Never run cleanup as part of routine verification.
+
+## Post-publication finalization
+
+The evidence finalizer verifies an already-published candidate without regenerating its assets, resetting publication approval or overwriting subsequent requirement reconciliation. Published asset mismatches or failed native gates stop it without modifying evidence. The published 9c5aeda executable and its original test receipts remain unchanged.
+
+[Guard verification](../benchmarks/post-publication-guard-20270101.json): 17 focused finalizer tests passed, including unchanged-file timestamps and rejection of tampering or failed native gates. The real published-candidate check preserved all staged assets and reconciled records without inference.

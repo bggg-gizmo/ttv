@@ -24,6 +24,50 @@ def native_fixture():
 
 
 class EvidenceTests(unittest.TestCase):
+    def published_fixture(self,home):
+        root=home/'repo';state=root/'.private/release-9c5aeda';state.mkdir(parents=True)
+        stage=home/'stage';stage.mkdir()
+        for name in EXPECTED_NAMES:(stage/name).write_bytes(('published fixture '+name).encode())
+        sums=''.join(f'{sha(p)}  {p.name}\n' for p in sorted(stage.iterdir()) if p.name!='SHA256SUMS.txt')
+        (stage/'SHA256SUMS.txt').write_text(sums,encoding='utf-8',newline='\n')
+        assets=verify_checksums(stage)
+        (state/'review-current.json').write_text(json.dumps(dict(ok=True,assets=assets)))
+        index=root/'portable/distribution/distribution.json';index.parent.mkdir(parents=True)
+        from tools.release_evidence import SOURCE
+        index.write_text(json.dumps(dict(binary_publication_verified=True,source_commit=SOURCE,executable_sha256=EXE_SHA,publication_report='docs/benchmarks/publication.json')))
+        publication=root/'docs/benchmarks/publication.json';publication.parent.mkdir(parents=True)
+        publication.write_text(json.dumps(dict(verified=True,application_source_commit=SOURCE,assets=assets)))
+        (root/'RELEASE_CHECKLIST.md').write_text('Independent reconciled owner requirements\n')
+        return root,stage,dict(ok=True,selected={t:{} for t in GATES},blockers=[]),publication
+
+    def test_published_finalization_preserves_reconciled_docs_and_all_file_timestamps(self):
+        with tempfile.TemporaryDirectory() as folder:
+            home=Path(folder);root,stage,evidence,_=self.published_fixture(home)
+            before={str(p.relative_to(home)):(p.read_bytes(),p.stat().st_mtime_ns) for p in home.rglob('*') if p.is_file()}
+            with patch('tools.finalize_distribution_review.resolve',return_value=evidence),patch('tools.finalize_distribution_review.integrity',return_value={}):
+                result=finalize(root,home/'owner',stage)
+                second=finalize(root,home/'owner',stage)
+            after={str(p.relative_to(home)):(p.read_bytes(),p.stat().st_mtime_ns) for p in home.rglob('*') if p.is_file()}
+            self.assertEqual(before,after)
+            self.assertTrue(result['published']);self.assertTrue(second['publication_preserved'])
+            self.assertFalse(result['finalization_performed'])
+
+    def test_published_asset_tampering_is_rejected_without_overwriting_evidence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            home=Path(folder);root,stage,evidence,_=self.published_fixture(home)
+            (stage/'Restore-TTV.ps1').write_bytes(b'tampered')
+            before={str(p.relative_to(home)):p.read_bytes() for p in home.rglob('*') if p.is_file()}
+            with patch('tools.finalize_distribution_review.resolve',return_value=evidence),patch('tools.finalize_distribution_review.integrity',return_value={}):
+                with self.assertRaises(EvidenceError):finalize(root,home/'owner',stage)
+            self.assertEqual(before,{str(p.relative_to(home)):p.read_bytes() for p in home.rglob('*') if p.is_file()})
+
+    def test_published_state_does_not_bypass_failed_native_gate(self):
+        with tempfile.TemporaryDirectory() as folder:
+            home=Path(folder);root,stage,evidence,_=self.published_fixture(home)
+            evidence.update(ok=False,blockers=['thinking native failed'])
+            with patch('tools.finalize_distribution_review.resolve',return_value=evidence),patch('tools.finalize_distribution_review.integrity',return_value={}):
+                with self.assertRaises(EvidenceError):finalize(root,home/'owner',stage)
+
     def test_valid_native_is_not_a_process_exit_proof(self):
         validate_native('27b-thinking',native_fixture())
         with self.assertRaises(EvidenceError):validate_process({},'a'*64,[])

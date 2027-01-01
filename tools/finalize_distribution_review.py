@@ -135,6 +135,23 @@ def finalize(root,owner,stage):
     require(not (evidence.get('pending_executions') and not evidence['ok']),'; '.join(evidence['blockers']))
     require(not evidence['ok'] or set(evidence['selected'])==set(GATES),'Passing evidence must cover all six gates')
     proof=integrity(root,owner,stage,evidence)
+    # Publication and subsequent requirement reconciliation supersede the
+    # candidate generator. Never rewrite their status or immutable release files.
+    index=read(root/'portable/distribution/distribution.json')
+    if index.get('binary_publication_verified') is True:
+        require(evidence['ok'],'Published validation no longer passes; preserve publication and investigate')
+        prior=read(state/'review-current.json')
+        require(prior.get('ok') is True,'Published candidate receipt is not passing')
+        report_path=(root/index.get('publication_report','')).resolve()
+        require(report_path.is_relative_to(root) and report_path.is_file(),'Published evidence reference is invalid')
+        publication=read(report_path)
+        require(publication.get('verified') is True and publication.get('application_source_commit')==SOURCE,
+                'Published evidence identity differs')
+        require(index.get('source_commit')==SOURCE and index.get('executable_sha256')==EXE_SHA,'Published index identity differs')
+        actual=verify_checksums(stage)
+        expected={n:dict(bytes=v['bytes'],sha256=v['sha256']) for n,v in publication.get('assets',{}).items()}
+        require(actual==prior.get('assets')==expected,'Published asset bytes differ; refusing regeneration')
+        return dict(prior,idempotent=True,published=True,publication_preserved=True,finalization_performed=False)
     source_files=['portable/Bootstrap-TTV.ps1','portable/Restore-TTV.ps1','portable/distribution/model-dependencies-9c5aeda.json','docs/distribution/RELEASE_NOTES_9c5aeda.md']
     regression_path=state/'finalization-regression.json'
     regression=read(regression_path) if regression_path.exists() else dict(ok=False,limitation='Targeted finalization checks pending')

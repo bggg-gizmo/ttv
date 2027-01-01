@@ -83,9 +83,12 @@
   ],
   "all_historical_assets_preserved": true,
   "publication_commit": "541b52b327eb5756e16bd19d13bb7605bc426486",
-  "issue_closed": false,
+  "issue_closed": true,
   "application_source_commit": "9c5aeda57bb6ddad1d4753afd6b5fe03052a6089",
   "verification_basis": "GitHub server SHA-256 digests and byte sizes for all 11 new assets and unchanged base component parts; published source references matched committed bytes",
-  "issue_status": "Pending final publication comment and closure verification",
-  "historical_candidate_documents_preserved": true
+  "issue_status": "Closed after verified authorized publication",
+  "historical_candidate_documents_preserved": true,
+  "issue_url": "https://github.com/bggg-gizmo/ttv/issues/5",
+  "issue_closed_at": "2027-01-01T16:30:27Z",
+  "issue_resolution_comment": "https://github.com/bggg-gizmo/ttv/issues/5#issuecomment-8285608237"
 }
