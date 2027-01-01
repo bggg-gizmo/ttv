@@ -1,0 +1,32 @@
+{
+  "status": "OPEN OWNER-REPORTED LIVE REGRESSION",
+  "installed_application_source": "9c5aeda",
+  "reference_pre_push_build": "904132b",
+  "reference_sha256": "5b6c76182759f70f2a8f14fc9cc037d9a9485ffd3ade1d55bfb2e910e7dac806",
+  "reports": [
+    "7B and 27B loading problems in ordinary desktop workflow",
+    "Cancel appeared to hang/crash; process was observed unresponsive",
+    "Owner requires USB launch with C: output destination and optional remote access off"
+  ],
+  "observed": [
+    "Exact installed EXE matched published 9c5aeda",
+    "Selected 27B worker used exact first of seven shards",
+    "Only the user-requested model worker had a loopback listener; no phone listener was observed",
+    "Assistant forcibly interrupted a later 7B request; its resulting nonzero exit is not a diagnosis of the original failure"
+  ],
+  "source_changes": [
+    "Remove repeated disk reads from reasoning-display polling",
+    "Acknowledge cancellation immediately",
+    "Describe initializing local model without exposing HTTP 503 in progress"
+  ],
+  "source_tests": {
+    "tests_run": 9,
+    "passed": 9,
+    "failures": 0,
+    "errors": 0
+  },
+  "repair_build": "Separate CMD runtime-reuse build; preserves icon and canonical USB installation",
+  "packaged_and_owner_acceptance": "Pending current private receipt and real desktop loading/cancellation verification",
+  "loading_root_cause": "Not established; do not claim repaired from layout or source tests",
+  "historical_evidence": "Original successful frozen receipts remain unchanged and apply only to their recorded workload; live regression remains open"
+}

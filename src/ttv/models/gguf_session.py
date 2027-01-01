@@ -65,7 +65,7 @@ def wait_for_ready(process, port, token, budget, progress, cancelled, *,
                     return dict(elapsed_seconds=round(clock() - started, 3), attempts=attempts, budget_seconds=budget)
                 status = f'HTTP {response.status}'
         except urllib.error.HTTPError as exc:
-            status = f'HTTP {exc.code}' + (' (model initializing)' if exc.code == 503 else '')
+            status = 'local model initializing' if exc.code == 503 else f'Local backend status {exc.code}'
             exc.close()
         except (OSError, urllib.error.URLError):
             status = 'waiting for local backend'

@@ -23,6 +23,9 @@ class ChatWorkspaceLayoutTests(unittest.TestCase):
                 self.assertTrue(pane.log.isHidden())
                 self.assertFalse(pane.history.isHidden())
                 pane.show_model_reasoning('Example provider reasoning');app.processEvents()
+                with patch('ttv.voice.ttv_core.read_settings',side_effect=AssertionError('Polling must not read USB settings')):
+                    pane.show_model_reasoning('New provider reasoning')
+                    pane.show_model_reasoning('New provider reasoning')
                 self.assertFalse(pane.reasoning_panel.isHidden())
                 self.assertEqual(pane.chat_splitter.count(),2)
                 pane.reset_chat_split();app.processEvents()

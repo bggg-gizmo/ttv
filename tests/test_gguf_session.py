@@ -57,7 +57,8 @@ class StartupDeadlineTests(unittest.TestCase):
         self.assertGreater(result['attempts'], 600)
         self.assertGreaterEqual(result['elapsed_seconds'], 143.3)
         self.assertGreater(result['budget_seconds'], result['elapsed_seconds'])
-        self.assertTrue(any('model initializing' in args[0][1] for args in self.progress.call_args_list))
+        self.assertTrue(any('local model initializing' in args[0][1] for args in self.progress.call_args_list))
+        self.assertFalse(any('HTTP 503' in args[0][1] for args in self.progress.call_args_list))
 
     def test_budget_scales_and_override_is_bounded(self):
         with patch.dict('os.environ', {}, clear=True):

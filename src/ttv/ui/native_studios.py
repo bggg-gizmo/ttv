@@ -99,6 +99,9 @@ class NativePane(QWidget):
     def cancel(self):
         if self.job_id:self.service.cancel(self.job_id)
         if self.task:self.task.requestInterruption()
+        if self.active:
+            self.cancel_button.setEnabled(False)
+            self.status.setText("Cancellation requested · waiting for this task to release its worker. Your draft and model files are preserved.")
     def poll(self):
         self.pulse=not self.pulse
         if self.active:
@@ -156,6 +159,7 @@ class ChatPane(NativePane):
         self.reasoning_toggle=QCheckBox("Show reasoning");self.reasoning_toggle.setChecked(bool(prefs.get('show_model_reasoning',True)));self.body.addWidget(self.reasoning_toggle)
         self.reasoning_toggle.setToolTip("Display only. This does not change how the model generates.")
         self._layout_key='personas' if persona else 'gguf_chat'
+        self._reasoning_percent=max(10,min(90,int(prefs.get(self._layout_key+'_reasoning_percent',50))))
         self.ui_scale=QSpinBox();self.ui_scale.setRange(70,150);self.ui_scale.setSingleStep(5);self.ui_scale.setSuffix("%")
         self.ui_scale.setValue(max(70,min(150,int(prefs.get(self._layout_key+'_ui_scale',85)))))
         self.body.addWidget(self.ui_scale)
@@ -289,10 +293,13 @@ class ChatPane(NativePane):
         from ttv.voice.ttv_core import save_settings
         if self.reasoning_panel.isHidden():return
         sizes=self.chat_splitter.sizes();total=sum(sizes)
-        if total:save_settings({self._layout_key+'_reasoning_percent':max(10,min(90,round(100*sizes[1]/total)))})
+        if total:
+            self._reasoning_percent=max(10,min(90,round(100*sizes[1]/total)))
+            save_settings({self._layout_key+'_reasoning_percent':self._reasoning_percent})
     def reset_chat_split(self):
         from ttv.voice.ttv_core import save_settings
         save_settings({self._layout_key+'_reasoning_percent':50})
+        self._reasoning_percent=50
         self.chat_splitter.setSizes([1,1])
     def set_thinking_default(self,enabled):
         if self.card:
@@ -484,9 +491,9 @@ class ChatPane(NativePane):
         if self.pending_text:self.typing_step+=1;self.typing_label.setText(self.card["name"]+" is typing "+"."*((self.typing_step%3)+1))
         else:self.typing_timer.stop()
     def show_model_reasoning(self,text):
-        from ttv.voice.ttv_core import read_settings
-        prefs=read_settings();enabled=bool(prefs.get('show_model_reasoning',True))
-        self.reasoning_toggle.blockSignals(True);self.reasoning_toggle.setChecked(enabled);self.reasoning_toggle.blockSignals(False)
+        # This is called every 350 ms while the model loads/streams. Never read
+        # USB settings on the GUI thread here: a slow read also blocks Cancel.
+        enabled=self.reasoning_toggle.isChecked()
         value=str(text)
         if value!=self.reasoning_view.toPlainText():
             self.reasoning_view.setPlainText(value)
@@ -495,7 +502,7 @@ class ChatPane(NativePane):
         was_hidden=self.reasoning_panel.isHidden()
         self.reasoning_panel.setVisible(visible)
         if visible and was_hidden:
-            percent=max(10,min(90,int(prefs.get(self._layout_key+'_reasoning_percent',50))))
+            percent=self._reasoning_percent
             self.chat_splitter.setSizes([100-percent,percent])
     def error(self,message):
         if self.pending_text and not self.message.toPlainText():
@@ -667,7 +674,9 @@ class OutputsPane(NativePane):
         save_settings({'show_model_reasoning':bool(enabled)})
         for name in ('chat_studio','persona_studio'):
             pane=getattr(self.owner,name,None)
-            if pane and pane.card:pane.show_card()
+            if pane:
+                pane.reasoning_toggle.blockSignals(True);pane.reasoning_toggle.setChecked(bool(enabled));pane.reasoning_toggle.blockSignals(False)
+                pane.show_model_reasoning(pane.reasoning_view.toPlainText())
         agent=getattr(self.owner,'agent_studio',None)
         if agent:agent.refresh_reasoning_visibility()
     def refresh(self):
