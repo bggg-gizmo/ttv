@@ -1,0 +1,91 @@
+{
+  "authorized": true,
+  "source_commit": "541b52b327eb5756e16bd19d13bb7605bc426486",
+  "release_url": "https://github.com/bggg-gizmo/ttv/releases/tag/untagged-84fdfa5c87144dc3c3d4",
+  "uploaded": [
+    "TTV-update-9c5aeda.zip.part01",
+    "Bootstrap-TTV.ps1",
+    "ISSUE_5_UPDATE_DRAFT.md",
+    "RELEASE_NOTES_9c5aeda.md",
+    "RELEASE_REVIEW_9c5aeda.md",
+    "Restore-TTV.ps1",
+    "SHA256SUMS.txt",
+    "TTV-update-9c5aeda.json",
+    "distribution-9c5aeda.json",
+    "distribution.json",
+    "model-dependencies-9c5aeda.json"
+  ],
+  "verified": true,
+  "assets": {
+    "Bootstrap-TTV.ps1": {
+      "bytes": 13816,
+      "sha256": "5fbe0943722b4661f51aac7ab5e6c7040d5bd43ced2028525b94c8d08847eeb0",
+      "url": "https://github.com/bggg-gizmo/ttv/releases/download/untagged-84fdfa5c87144dc3c3d4/Bootstrap-TTV.ps1"
+    },
+    "ISSUE_5_UPDATE_DRAFT.md": {
+      "bytes": 1156,
+      "sha256": "b911afc3c3823060e63182ec69e7fa3d6a04619d8b6837c69f6b76bb3b99af12",
+      "url": "https://github.com/bggg-gizmo/ttv/releases/download/untagged-84fdfa5c87144dc3c3d4/ISSUE_5_UPDATE_DRAFT.md"
+    },
+    "RELEASE_NOTES_9c5aeda.md": {
+      "bytes": 2849,
+      "sha256": "37e31ef91edb03cdf49bbe02c579ca42d19bd56fff83344ada67ba8103082fb6",
+      "url": "https://github.com/bggg-gizmo/ttv/releases/download/untagged-84fdfa5c87144dc3c3d4/RELEASE_NOTES_9c5aeda.md"
+    },
+    "RELEASE_REVIEW_9c5aeda.md": {
+      "bytes": 4166,
+      "sha256": "9014fd52396f4935456e2dc5c4fca43b6544e1452323d6c69f3271e4b34987a0",
+      "url": "https://github.com/bggg-gizmo/ttv/releases/download/untagged-84fdfa5c87144dc3c3d4/RELEASE_REVIEW_9c5aeda.md"
+    },
+    "Restore-TTV.ps1": {
+      "bytes": 13015,
+      "sha256": "3622abc45521b9779286803454a4a729667c33d2ae21ed870014f11b79e8c42d",
+      "url": "https://github.com/bggg-gizmo/ttv/releases/download/untagged-84fdfa5c87144dc3c3d4/Restore-TTV.ps1"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 899,
+      "sha256": "ae1651a8a88eb8e192c936f44a8e78328ab89dacdcca9dc03713e0f23bfc71c4",
+      "url": "https://github.com/bggg-gizmo/ttv/releases/download/untagged-84fdfa5c87144dc3c3d4/SHA256SUMS.txt"
+    },
+    "TTV-update-9c5aeda.json": {
+      "bytes": 357,
+      "sha256": "308745c0249f4519e4905f516d418a56edfaa9edc4e5f2454e38ce2959de9080",
+      "url": "https://github.com/bggg-gizmo/ttv/releases/download/untagged-84fdfa5c87144dc3c3d4/TTV-update-9c5aeda.json"
+    },
+    "TTV-update-9c5aeda.zip.part01": {
+      "bytes": 94503812,
+      "sha256": "660ce143168e3c41dffb4c5a0375c8792bbb000abcbabaaab84f256e087a023c",
+      "url": "https://github.com/bggg-gizmo/ttv/releases/download/untagged-84fdfa5c87144dc3c3d4/TTV-update-9c5aeda.zip.part01"
+    },
+    "distribution-9c5aeda.json": {
+      "bytes": 68417,
+      "sha256": "aaa3d79a87c7ece2005d86d1486f30cafb448f163645dfc82d09b06cd26044d2",
+      "url": "https://github.com/bggg-gizmo/ttv/releases/download/untagged-84fdfa5c87144dc3c3d4/distribution-9c5aeda.json"
+    },
+    "distribution.json": {
+      "bytes": 1154,
+      "sha256": "6373c7ce5aa204db7ffc088cc051b1cd97ffadadf84da4634f9564d86f03a7d7",
+      "url": "https://github.com/bggg-gizmo/ttv/releases/download/untagged-84fdfa5c87144dc3c3d4/distribution.json"
+    },
+    "model-dependencies-9c5aeda.json": {
+      "bytes": 2539,
+      "sha256": "8f4b5314585a4b4031712ede5631e51c2ff639e605aaac3c3dd84bdb9c3da2c2",
+      "url": "https://github.com/bggg-gizmo/ttv/releases/download/untagged-84fdfa5c87144dc3c3d4/model-dependencies-9c5aeda.json"
+    }
+  },
+  "distribution_references_verified": [
+    "portable/Bootstrap-TTV.ps1",
+    "portable/Restore-TTV.ps1",
+    "docs/benchmarks/distribution-9c5aeda.json",
+    "portable/distribution/TTV-application-full-904132b.json",
+    "portable/distribution/TTV-new-engines-904132b.json",
+    "portable/distribution/TTV-update-9c5aeda.json"
+  ],
+  "all_historical_assets_preserved": true,
+  "publication_commit": "541b52b327eb5756e16bd19d13bb7605bc426486",
+  "issue_closed": false,
+  "application_source_commit": "9c5aeda57bb6ddad1d4753afd6b5fe03052a6089",
+  "verification_basis": "GitHub server SHA-256 digests and byte sizes for all 11 new assets and unchanged base component parts; published source references matched committed bytes",
+  "issue_status": "Pending final publication comment and closure verification",
+  "historical_candidate_documents_preserved": true
+}

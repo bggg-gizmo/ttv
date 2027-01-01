@@ -10,7 +10,7 @@
   "executable_sha256": "20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47",
   "verification_report": "docs/benchmarks/distribution-9c5aeda.json",
   "packaged_verification_passed": true,
-  "binary_publication_verified": false,
+  "binary_publication_verified": true,
   "fresh_installation_verified": false,
   "restore_script": "portable/Restore-TTV.ps1",
   "components": [
@@ -24,5 +24,6 @@
   "source_commit": "9c5aeda57bb6ddad1d4753afd6b5fe03052a6089",
   "executable_component": "TTV-update-9c5aeda",
   "build_manifest_sha256": "ecfe206bae84d55f21df2be66f2f17cca16517db90c3fe31731573c3e79797a1",
-  "release_authorization": "PENDING OWNER APPROVAL"
+  "release_authorization": "OWNER APPROVED: explicit authorization following successful standalone validation",
+  "publication_report": "docs/benchmarks/publication-9c5aeda.json"
 }

@@ -174,3 +174,8 @@ full-spectrum product acceptance.
 ## Prepared 9c5aeda public distribution review
 
 PASS for the targeted reconstructed-distribution gates. Original failed attempts remain in the evidence history. This is an unpublished candidate, not full product acceptance. See [owner review](../distribution/RELEASE_REVIEW_9c5aeda.md) and [exact evidence](../benchmarks/distribution-9c5aeda.json). Publication still requires explicit owner authorization.
+
+
+## Authorized 9c5aeda publication
+
+Owner publication approval was received after the standalone 27B thinking validation succeeded with actual exit 0. All six reconstructed-distribution native-plus-process gates pass. All eleven new release assets and unchanged base component references were verified against GitHub SHA-256 digests and sizes. See [publication evidence](../benchmarks/publication-9c5aeda.json). Historical assets, original failures and rollback installations remain preserved. Attached candidate review documents retain their pre-publication wording as historical evidence; the current distribution index records verified publication. Empty-cache peer provisioning and broader product requirements are not represented as completed by this update.
