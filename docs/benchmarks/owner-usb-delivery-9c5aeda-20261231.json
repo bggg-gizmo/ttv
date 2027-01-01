@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "canonical_replaced": true,
+  "source_commit": "9c5aeda57bb6ddad1d4753afd6b5fe03052a6089",
+  "exe_bytes": 94821627,
+  "exe_sha256": "20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47",
+  "previous_exe_sha256": "d708247d49efa9c7b9a6f48e31102d66a4ccdb76523c49d18612e8f63da66437",
+  "build_manifest_sha256": "ecfe206bae84d55f21df2be66f2f17cca16517db90c3fe31731573c3e79797a1",
+  "rollback_verified": true,
+  "rollback_id": "8451335-before-9c5aeda-dual-model-update",
+  "verified_overlay_file_count": 11,
+  "frozen_gates": [
+    "selector-27b",
+    "selector-7b",
+    "27b-thinking",
+    "27b-no-think",
+    "7b-thinking",
+    "7b-no-think"
+  ],
+  "model_weights_unchanged": true,
+  "native_dependencies_unchanged": true,
+  "public_release_modified": false,
+  "delivered_utc": "2027-01-01T01:14:55.057394Z",
+  "post_install_layout_verified": true,
+  "post_install_native_tabs": 18,
+  "post_install_27b_selector_verified": true,
+  "post_install_verified_utc": "2027-01-01T01:15:49.2504164Z"
+}

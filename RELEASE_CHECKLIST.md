@@ -11,10 +11,11 @@ preserved unchanged. Historical flags alone are not current verification.
 | Text to Video initial gate | Owner accepted for now; wider requirements remain tracked |
 | Genuine CPU training | Tested lifecycle evidence preserved for the tested configuration; not universal architecture coverage |
 | Published binary | 727a055, exact manifest and packaged evidence retained |
-| Reference USB binary | 904132b, separate exact identity/evidence retained |
+| Historical reference USB binary | 904132b, separate exact identity/evidence retained |
+| Current owner USB binary | 9c5aeda, exact six-gate-passed executable installed, rollback verified, all 18 tabs and post-install 27B selector verified; no public release update |
 | Distribution reconstruction and NTFS/FAT32 recovery | Recorded receipts retained; unattended empty-cache installation remains unverified |
 | Source/package reorganization | Source-level evidence only; no replacement executable or new frozen acceptance claimed |
-| GGUF USB startup (issue #5) | New frozen candidate passed both exact models, both modes, fresh/hot and native delivery; owner USB delivery and public reconstruction remain separate |
+| GGUF USB startup (issue #5) | New frozen candidate passed both exact models, both modes, fresh/hot and native delivery; owner USB delivery verified; public reconstruction remains separate |
 | Selected Qwen3.5 27B Heretic IQ3_XXS | Frozen bounded reply and hot reuse passed both modes at 2,048 context; wider coding/agent quality and larger contexts remain open |
 | Android and remote phone access | Built/signature evidence is separate from physical pairing and end-to-end remote acceptance |
 | Remaining full-spectrum work | All original and additive records stay active; no additional deferrals |

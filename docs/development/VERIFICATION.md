@@ -158,3 +158,15 @@ are not declared implemented.
 
 Published distribution remains unchanged. A separate owner-local USB delivery
 receipt identifies the installed executable; no public release approval is implied.
+
+## Owner USB delivery completed (December 31, PST)
+
+The exact dual-model candidate from source `9c5aeda57bb6ddad1d4753afd6b5fe03052a6089` was installed on the reference USB after verifying all six gates. The
+previous executable and every changed runtime-overlay file were backed up and
+SHA-256 verified before replacement. Installed EXE matches the candidate hash
+and length; 11 source/manifest-only overlay files were verified. Model shards,
+native dependencies, user data and public release assets remain unchanged.
+The actual newly installed canonical EXE subsequently passed all 18 native
+studio layout checks and 27B native selection. See the [owner delivery receipt](../benchmarks/owner-usb-delivery-9c5aeda-20261231.json).
+This is owner-only verified delivery, not a public release or complete
+full-spectrum product acceptance.

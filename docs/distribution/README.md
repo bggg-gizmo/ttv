@@ -38,3 +38,8 @@ The owner-authorized replacement candidate has passed the [six frozen
 verification gates](../benchmarks/dual-model-frozen-20261231.json). Published
 EXE/runtime archives are still the older distribution. No public update is
 implied by a source commit or local USB verification/delivery.
+
+The current owner reference USB executable is now 9c5aeda, SHA-256
+`20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47`.
+Older reference builds/receipts are preserved. The [owner USB delivery](../benchmarks/owner-usb-delivery-9c5aeda-20261231.json) does not change the public
+release or its manifest; public reconstruction remains a separate gate.
