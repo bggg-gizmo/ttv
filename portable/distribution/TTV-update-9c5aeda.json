@@ -1,0 +1,12 @@
+{
+  "name": "TTV-update-9c5aeda",
+  "archive": "TTV-update-9c5aeda.zip",
+  "archive_sha256": "660ce143168e3c41dffb4c5a0375c8792bbb000abcbabaaab84f256e087a023c",
+  "parts": [
+    {
+      "name": "TTV-update-9c5aeda.zip.part01",
+      "bytes": 94503812,
+      "sha256": "660ce143168e3c41dffb4c5a0375c8792bbb000abcbabaaab84f256e087a023c"
+    }
+  ]
+}

@@ -96,16 +96,30 @@ def verify():
                 failures.append(f"Broken documentation link: {path.relative_to(ROOT)} -> {target}")
     checks["operational_document_pages"] = len(docs)
     distribution = json.loads((ROOT / "portable/distribution/distribution.json").read_text(encoding="utf-8-sig"))
-    exe = ROOT / distribution["executable_path"]
-    if exe.stat().st_size != distribution["executable_bytes"] or digest(exe) != distribution["executable_sha256"]:
-        failures.append("Published executable integrity mismatch")
-    for ref in [distribution["build_manifest"], distribution["verification_report"],
-                distribution["restore_script"], *distribution["components"]]:
+    refs = [distribution["verification_report"], distribution["restore_script"], *distribution["components"]]
+    if distribution.get("executable_component"):
+        component = ROOT / "portable/distribution" / (distribution["executable_component"] + ".json")
+        if component not in [ROOT / ref for ref in distribution["components"]]:
+            failures.append("Executable overlay is not an ordered distribution component")
+        if distribution.get("format") != 2 or not re.fullmatch(r"[0-9a-f]{40}", distribution.get("source_commit", "")):
+            failures.append("Overlay distribution requires format 2 and a pinned source commit")
+        for ref in distribution["components"]:
+            manifest = json.loads((ROOT / ref).read_text(encoding="utf-8-sig"))
+            if any(part["bytes"] > 4294967295 for part in manifest["parts"]):
+                failures.append("Distribution part exceeds FAT32 maximum")
+        checks["executable_integrity_scope"] = "Component metadata checked here; reconstructed executable is checked by the separate frozen distribution receipt"
+    else:
+        exe = ROOT / distribution["executable_path"]
+        if exe.stat().st_size != distribution["executable_bytes"] or digest(exe) != distribution["executable_sha256"]:
+            failures.append("Published executable integrity mismatch")
+        refs.append(distribution["build_manifest"])
+        checks["executable_integrity_scope"] = "Repository executable hashed locally"
+    for ref in refs:
         if not (ROOT / ref).is_file():
             failures.append("Missing distribution reference: " + ref)
-    checks["published_executable_sha256"] = distribution["executable_sha256"]
-    checks["published_executable_build"] = distribution["executable_build"]
-    checks["reference_usb_build"] = distribution["runtime_build"]
+    checks["indexed_executable_sha256"] = distribution["executable_sha256"]
+    checks["indexed_executable_build"] = distribution["executable_build"]
+    checks["base_runtime_build"] = distribution["runtime_build"]
     return dict(ok=not failures, frozen=False, checks=checks, failures=failures)
 
 

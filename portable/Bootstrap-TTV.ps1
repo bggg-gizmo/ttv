@@ -4,7 +4,10 @@
 
     [string]$Cache = (Join-Path $env:LOCALAPPDATA 'BGGremlinGroup\TTV-DownloadCache'),
 
-    [switch]$DownloadOnly
+    [switch]$DownloadOnly,
+    [string]$PreparedBundle,
+    [string[]]$PartRoots,
+    [string]$ReuseFileMap
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,6 +37,7 @@ if (!(Get-Command git.exe -ErrorAction SilentlyContinue)) {
     throw 'Git for Windows is required for authenticated repository access.'
 }
 
+if (!$PreparedBundle) {
 $token = $env:GITHUB_TOKEN
 
 if (!$token) {
@@ -63,14 +67,22 @@ $headers = @{
     'User-Agent' = 'TTV-Bootstrap'
     'X-GitHub-Api-Version' = '2022-11-28'
 }
+}
 
 New-Item -ItemType Directory -Path $Cache -Force | Out-Null
 
+if ($PreparedBundle) {
+    $PreparedBundle = [IO.Path]::GetFullPath($PreparedBundle)
+    $preparedIndex = Join-Path $PreparedBundle 'portable\distribution\distribution.json'
+    $revision = (Get-Content -LiteralPath $preparedIndex -Raw | ConvertFrom-Json).source_commit
+    if ($revision -notmatch '^[0-9a-f]{40}$') { throw 'Prepared bundle needs a pinned source commit' }
+} else {
 $commit = Invoke-RestMethod `
     -Uri "https://api.github.com/repos/$repo/commits/$branch" `
     -Headers $headers
 
 $revision = $commit.sha
+}
 
 Write-Host "Distribution source: $revision"
 
@@ -80,6 +92,14 @@ function Get-MainFile {
         [string]$OutputPath
     )
 
+    if ($PreparedBundle) {
+        $source = [IO.Path]::GetFullPath((Join-Path $PreparedBundle $RepositoryPath))
+        if (!$source.StartsWith($PreparedBundle.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe prepared resource path' }
+        $sourceItem = Get-Item -LiteralPath $source -Force
+        if ($sourceItem.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Prepared resource cannot be a reparse point' }
+        Copy-Item -LiteralPath $source -Destination $OutputPath -Force
+        return
+    }
     $rawHeaders = $headers.Clone()
     $rawHeaders.Accept = 'application/vnd.github.raw+json'
 
@@ -123,7 +143,7 @@ Get-MainFile `
 $index = Get-Content -LiteralPath $indexPath -Raw | ConvertFrom-Json
 
 if (
-    $index.format -ne 1 -or
+    $index.format -notin @(1,2) -or
     $index.application -ne 'BGGremlin-TTV' -or
     $index.repository -ne $repo -or
     $index.branch -ne $branch
@@ -131,9 +151,13 @@ if (
     throw 'Invalid distribution index.'
 }
 
+if ($PreparedBundle) {
+    $release = @{ draft = $false; assets = @() }
+} else {
 $release = Invoke-RestMethod `
     -Uri "https://api.github.com/repos/$repo/releases/$($index.release_id)" `
     -Headers $headers
+}
 
 if ($release.draft) {
     throw 'Distribution release is still a draft.'
@@ -146,6 +170,8 @@ foreach ($asset in $release.assets) {
 }
 
 $work = Join-Path $Cache $revision
+$resolvedPartRoots = [Collections.Generic.List[string]]::new()
+foreach ($root in $PartRoots) { $resolvedPartRoots.Add([IO.Path]::GetFullPath($root)) }
 
 New-Item -ItemType Directory -Path $work -Force | Out-Null
 
@@ -175,6 +201,7 @@ foreach ($component in $index.components) {
         $candidates = @(
             (Join-Path $Cache $part.name)
         )
+        $candidates += @($PartRoots | ForEach-Object { Join-Path $_ $part.name })
 
         $candidates += @(
             Get-ChildItem -LiteralPath $Cache -Directory |
@@ -191,7 +218,7 @@ foreach ($component in $index.components) {
 
         foreach ($candidate in $candidates) {
             if (Test-FileIntegrity $candidate $part.bytes $part.sha256) {
-                Move-Item -LiteralPath $candidate -Destination $path -Force
+                $resolvedPartRoots.Add([IO.Path]::GetDirectoryName($candidate))
                 Write-Host "PASS: Reused existing archive $($part.name)"
                 $reused = $true
                 break
@@ -260,6 +287,8 @@ foreach ($component in $index.components) {
     }
 }
 
+$exe = $null
+if (!$index.executable_component) {
 $exe = Join-Path $work 'BGGremlin-TTV.exe'
 
 if (!(Test-FileIntegrity $exe $index.executable_bytes $index.executable_sha256)) {
@@ -293,6 +322,7 @@ if (!(Test-FileIntegrity $exe $index.executable_bytes $index.executable_sha256))
 
     Move-Item -LiteralPath "$exe.partial" -Destination $exe -Force
 }
+}
 
 $restore = Join-Path $work 'Restore-TTV.ps1'
 
@@ -300,9 +330,11 @@ Get-MainFile `
     -RepositoryPath $index.restore_script `
     -OutputPath $restore
 
+if (!$index.executable_component) {
 Get-MainFile `
     -RepositoryPath $index.build_manifest `
     -OutputPath (Join-Path $work 'build-manifest.json')
+}
 
 Get-MainFile `
     -RepositoryPath $index.verification_report `
@@ -337,15 +369,10 @@ if (Test-Path -LiteralPath $staging) {
     Write-Host "Resuming previous installation: $staging"
 }
 
-& powershell.exe `
-    -NoProfile `
-    -ExecutionPolicy Bypass `
-    -File $restore `
-    -Destination $staging
-
-if ($LASTEXITCODE -ne 0) {
-    throw 'Runtime restoration failed.'
-}
+$restoreArgs = @{ Destination = $staging; ManifestNames = @($index.components | ForEach-Object { [IO.Path]::GetFileName($_) }) }
+if ($resolvedPartRoots.Count) { $restoreArgs.PartRoots = @($resolvedPartRoots | Select-Object -Unique) }
+if ($ReuseFileMap) { $restoreArgs.ReuseFileMap = $ReuseFileMap }
+& $restore @restoreArgs
 
 $installedExe = Join-Path $staging 'app\BGGremlin-TTV.exe'
 
@@ -353,15 +380,24 @@ if (!(Test-Path -LiteralPath $installedExe)) {
     throw 'Restored application executable is missing.'
 }
 
+if ($exe) {
 Copy-Item -LiteralPath $exe -Destination $installedExe -Force
 
 Copy-Item `
     -LiteralPath (Join-Path $work 'build-manifest.json') `
     -Destination (Join-Path $staging 'app\build-manifest.json') `
     -Force
+}
 
 if (!(Test-FileIntegrity $installedExe $index.executable_bytes $index.executable_sha256)) {
     throw 'Installed executable failed integrity verification.'
+}
+if ($index.executable_component) {
+    if (!(@($index.components | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_) }) -contains $index.executable_component)) { throw 'Executable component is not in the verified component list' }
+    $installedManifest = Join-Path $staging 'app\build-manifest.json'
+    if ($index.build_manifest_sha256 -and (Get-FileHash -LiteralPath $installedManifest -Algorithm SHA256).Hash.ToLowerInvariant() -ne $index.build_manifest_sha256) { throw 'Installed build manifest checksum mismatch' }
+    $installedBuild = Get-Content -LiteralPath $installedManifest -Raw | ConvertFrom-Json
+    if ($installedBuild.source_commit -ne $index.source_commit) { throw 'Installed source commit does not match the candidate' }
 }
 
 $receipt = [ordered]@{
@@ -370,6 +406,8 @@ $receipt = [ordered]@{
     runtime_build = $index.runtime_build
     executable_build = $index.executable_build
     executable_sha256 = $index.executable_sha256
+    source_commit = $index.source_commit
+    executable_component = $index.executable_component
     installed_utc = [DateTime]::UtcNow.ToString('o')
     integrity_verified = $true
     local_functional_verification = $false

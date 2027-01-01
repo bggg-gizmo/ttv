@@ -1,4 +1,9 @@
-﻿param([string]$Destination = (Join-Path $PSScriptRoot 'TTV'))
+﻿param(
+    [string]$Destination = (Join-Path $PSScriptRoot 'TTV'),
+    [string[]]$ManifestNames,
+    [string[]]$PartRoots,
+    [string]$ReuseFileMap
+)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression
 # Read a logical ZIP across small release parts without joining it into a >4GB file.
@@ -39,7 +44,19 @@ public sealed class TtvPartsStream : Stream {
 '@
 $targetRoot = [IO.Path]::GetFullPath($Destination).TrimEnd('\') + '\'
 [IO.Directory]::CreateDirectory($targetRoot) | Out-Null
-$manifests = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'TTV-*.json' -File)
+$reuseFiles = @{}
+if ($ReuseFileMap) {
+    $mapping = Get-Content -LiteralPath $ReuseFileMap -Raw | ConvertFrom-Json
+    foreach ($property in $mapping.PSObject.Properties) { $reuseFiles[$property.Name] = [string]$property.Value }
+}
+if ($ManifestNames) {
+    $manifests = @($ManifestNames | ForEach-Object {
+        if ([IO.Path]::GetFileName($_) -cne $_) { throw 'Invalid manifest filename' }
+        Get-Item -LiteralPath (Join-Path $PSScriptRoot $_) -ErrorAction Stop
+    })
+} else {
+    $manifests = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'TTV-*.json' -File | Sort-Object Name)
+}
 if (!$manifests.Count) { throw 'Download all release component manifests and their matching parts beside this script first.' }
 Add-Type -TypeDefinition @"
 using System;
@@ -81,6 +98,7 @@ public static class TtvNativeFileReplacement
 
 $verifiedFiles = 0
 $restoredFiles = 0
+$linkedFiles = 0
 foreach ($file in $manifests) {
     $manifest = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json
     if (!$manifest.parts -or !$manifest.archive_sha256) { continue }
@@ -89,6 +107,12 @@ foreach ($file in $manifests) {
     foreach ($part in $manifest.parts) {
         if ([IO.Path]::GetFileName($part.name) -cne $part.name) { throw 'Invalid part filename' }
         $path = Join-Path $PSScriptRoot $part.name
+        if (!(Test-Path -LiteralPath $path -PathType Leaf)) {
+            foreach ($root in $PartRoots) {
+                $candidate = Join-Path $root $part.name
+                if (Test-Path -LiteralPath $candidate -PathType Leaf) { $path = $candidate; break }
+            }
+        }
         if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing release part: $($part.name)" }
         if ((Get-Item -LiteralPath $path).Length -ne $part.bytes) { throw "Wrong part length: $($part.name)" }
         if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $part.sha256) { throw "Checksum failed: $($part.name)" }
@@ -166,6 +190,30 @@ foreach ($file in $manifests) {
                 $temporary = "$destinationPath.ttv-recovery-$([Guid]::NewGuid().ToString('N'))"
 
                 try {
+                    $reuse = $reuseFiles[$entry.FullName]
+                    $linked = $false
+                    if ($reuse -and (Test-Path -LiteralPath $reuse -PathType Leaf)) {
+                        $source = Get-Item -LiteralPath $reuse -Force
+                        $sourceAncestor = $source.FullName
+                        while ($sourceAncestor) {
+                            $sourceItem = Get-Item -LiteralPath $sourceAncestor -Force
+                            if ($sourceItem.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Unsafe reuse source reparse point' }
+                            $sourceParent = [IO.Path]::GetDirectoryName($sourceAncestor)
+                            if (!$sourceParent -or $sourceParent -eq $sourceAncestor) { break }
+                            $sourceAncestor = $sourceParent
+                        }
+                        if ([IO.Path]::GetPathRoot($reuse) -eq [IO.Path]::GetPathRoot($destinationPath) -and $source.Length -eq $entry.Length) {
+                            $sourceHash = (Get-FileHash -LiteralPath $reuse -Algorithm SHA256).Hash.ToLowerInvariant()
+                            if ($sourceHash -eq $expectedHash) {
+                                New-Item -ItemType HardLink -Path $temporary -Target $source.FullName -ErrorAction Stop | Out-Null
+                                $linked = $true
+                            }
+                        }
+                    }
+                    $drive = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($destinationPath))
+                    $needed = if ($linked) { 0L } else { [long]$entry.Length }
+                    if ($drive.AvailableFreeSpace - $needed -lt 2GB) { throw 'Restoration must preserve 2 GiB free space' }
+                    if (!$linked) {
                     $inputStream = $entry.Open()
 
                     try {
@@ -187,6 +235,7 @@ foreach ($file in $manifests) {
                     finally {
                         $inputStream.Dispose()
                     }
+                    }
 
                     $actualHash = (
                         Get-FileHash -LiteralPath $temporary -Algorithm SHA256
@@ -207,6 +256,7 @@ foreach ($file in $manifests) {
                     }
 
                     $restoredFiles++
+                    if ($linked) { $linkedFiles++ }
                 }
                 finally {
                     if ([IO.File]::Exists($temporary)) {
@@ -222,3 +272,4 @@ Write-Host "Restored TTV to $targetRoot. Start-TTV.cmd launches the native deskt
 
 Write-Host "Existing files verified: $verifiedFiles"
 Write-Host "Files restored or repaired: $restoredFiles"
+Write-Host "Checksum-verified same-volume files reused through hard links: $linkedFiles"

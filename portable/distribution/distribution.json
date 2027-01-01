@@ -1,25 +1,28 @@
-﻿{
-    "format":  1,
-    "application":  "BGGremlin-TTV",
-    "repository":  "bggg-gizmo/ttv",
-    "branch":  "main",
-    "release_id":  505022053,
-    "runtime_build":  "904132b",
-    "executable_build":  "727a055",
-    "executable_path":  "portable/distribution/builds/727a055/BGGremlin-TTV.exe",
-    "executable_bytes":  94812314,
-    "executable_sha256":  "1ada6676b4556e271c5146f4ea08da77a209cfbbf1459949d37176d9eab6641b",
-    "build_manifest":  "portable/distribution/builds/727a055/build-manifest.json",
-    "verification_report":  "docs/benchmarks/new-studios-727a055.json",
-    "packaged_verification_passed":  true,
-    "binary_publication_verified":  true,
-    "fresh_installation_verified":  false,
-    "restore_script":  "portable/Restore-TTV.ps1",
-    "components":  [
-                       "portable/distribution/TTV-application-full-904132b.json",
-                       "portable/distribution/TTV-new-engines-904132b.json"
-                   ],
-    "reconstruction_verified":  true,
-    "owner_launch_confirmed":  true,
-    "reconstruction_report":  "docs/benchmarks/distribution-reconstruction-727a055.json"
+{
+  "format": 2,
+  "application": "BGGremlin-TTV",
+  "repository": "bggg-gizmo/ttv",
+  "branch": "main",
+  "release_id": 505022053,
+  "runtime_build": "904132b",
+  "executable_build": "9c5aeda",
+  "executable_bytes": 94821627,
+  "executable_sha256": "20155deb720af9c12418a87eeb145e543ae3b8b6452b79820105f98d90594b47",
+  "verification_report": "docs/benchmarks/distribution-9c5aeda.json",
+  "packaged_verification_passed": true,
+  "binary_publication_verified": false,
+  "fresh_installation_verified": false,
+  "restore_script": "portable/Restore-TTV.ps1",
+  "components": [
+    "portable/distribution/TTV-application-full-904132b.json",
+    "portable/distribution/TTV-new-engines-904132b.json",
+    "portable/distribution/TTV-update-9c5aeda.json"
+  ],
+  "reconstruction_verified": true,
+  "owner_launch_confirmed": false,
+  "reconstruction_report": "docs/benchmarks/distribution-9c5aeda.json",
+  "source_commit": "9c5aeda57bb6ddad1d4753afd6b5fe03052a6089",
+  "executable_component": "TTV-update-9c5aeda",
+  "build_manifest_sha256": "ecfe206bae84d55f21df2be66f2f17cca16517db90c3fe31731573c3e79797a1",
+  "release_authorization": "PENDING OWNER APPROVAL"
 }

@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "source_commit": "9c5aeda57bb6ddad1d4753afd6b5fe03052a6089",
+  "minimum_hardware": {"cpu": "Intel Core i5-1035G1", "cores": 4, "threads": 8, "ram_gib": 16, "graphics": "Intel UHD integrated", "os": "Windows 10/11 x64", "cpu_first": true, "cuda_required": false},
+  "gguf_models": [
+    {
+      "id": "coder-7b-unrestricted",
+      "repository": "mradermacher/Qwen2.5-Coder-7B-Instruct-abliterated-GGUF",
+      "revision": "5fcbd793067483708b79fb9847677cd7120cca61",
+      "source_file": "Qwen2.5-Coder-7B-Instruct-abliterated.Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "verified_native_shards": 3,
+      "reference_context_tokens": 8192,
+      "native_reasoning_stream": false
+    },
+    {
+      "id": "qwen35-27b-uncensored-iq3xxs",
+      "repository": "mradermacher/Qwen3.5-27B-uncensored-heretic-i1-GGUF",
+      "revision": "89979989f3799d9cf475613f4f00971ae2196f68",
+      "source_file": "Qwen3.5-27B-uncensored-heretic.i1-IQ3_XXS.gguf",
+      "source_sha256": "611894faafc9805a96aa17d297695c0eaf159ff62148a7382bdec080c239417a",
+      "quantization": "IQ3_XXS",
+      "verified_native_shards": 7,
+      "reference_context_tokens": 2048,
+      "native_reasoning_stream": true,
+      "resource_profile": "Existing lower-memory CPU profile; bounded reasoning budget; runtime memory validation and cancellation retained"
+    }
+  ],
+  "acquisition": "Use the existing Models installer, pinned descriptors, resumable acquisition, official native GGUF splitter and integrity/registration checks. No model or quantization substitution.",
+  "fat32_maximum_file_bytes": 4294967295,
+  "model_weights_in_new_update_component": false,
+  "offline_operation": "After compatible runtimes and exact models have been provisioned; independent validation reuses existing installed weights read-only.",
+  "base_components": ["TTV-application-full-904132b", "TTV-new-engines-904132b"],
+  "base_contents": "Bundled voice assets and application runtime; additional browser, training, temporal-video and GGUF engine files as described by their manifests.",
+  "additional_studio_dependencies": "Image/avatar engines and specialist models may require explicit provisioning on a fresh peer PC. Their availability on the owner PC is not proof of a complete empty-cache peer installation. Existing full-spectrum provisioning requirements remain open until independently verified.",
+  "license_boundary": "Retain publisher licenses and notices for each separately acquired model. No new model weights are redistributed by this update."
+}

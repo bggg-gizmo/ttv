@@ -31,3 +31,7 @@ preserved unchanged. Historical flags alone are not current verification.
 See [verification and limitations](docs/development/VERIFICATION.md) and
 [roadmap](ROADMAP.md). The historical deadline remains in the originals; it does
 not independently authorize publication, scope changes or a false completion claim.
+
+## Prepared 9c5aeda public distribution review
+
+PASS for the targeted reconstructed-distribution gates. Original failed attempts remain in the evidence history. This is an unpublished candidate, not full product acceptance. See [owner review](docs/distribution/RELEASE_REVIEW_9c5aeda.md) and [exact evidence](docs/benchmarks/distribution-9c5aeda.json). Publication still requires explicit owner authorization.

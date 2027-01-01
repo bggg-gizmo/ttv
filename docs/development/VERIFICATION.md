@@ -170,3 +170,7 @@ The actual newly installed canonical EXE subsequently passed all 18 native
 studio layout checks and 27B native selection. See the [owner delivery receipt](../benchmarks/owner-usb-delivery-9c5aeda-20261231.json).
 This is owner-only verified delivery, not a public release or complete
 full-spectrum product acceptance.
+
+## Prepared 9c5aeda public distribution review
+
+PASS for the targeted reconstructed-distribution gates. Original failed attempts remain in the evidence history. This is an unpublished candidate, not full product acceptance. See [owner review](../distribution/RELEASE_REVIEW_9c5aeda.md) and [exact evidence](../benchmarks/distribution-9c5aeda.json). Publication still requires explicit owner authorization.
