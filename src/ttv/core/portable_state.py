@@ -18,6 +18,8 @@ def configure():
     root = Path(os.environ.get("TTV_DATA_ROOT") or application.parent / "data" / profile)
     temporary = root / "temp"
     temporary.mkdir(parents=True, exist_ok=True)
+    if os.environ.get('APPDATA'):
+        os.environ.setdefault('TTV_HOST_APPDATA',os.environ['APPDATA'])
     os.environ["APPDATA"] = str(root / "settings")
     os.environ["LOCALAPPDATA"] = str(root / "local")
     os.environ["TEMP"] = os.environ["TMP"] = str(temporary)

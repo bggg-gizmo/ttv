@@ -17,6 +17,7 @@ import uuid
 
 from ttv.core.render_guard import serialized
 from ttv.models.gguf_session import reuse_within_turn
+from ttv.chat.conversation_memory import pending_turn_guard
 
 
 def continuation_suffix(previous,reply):
@@ -32,7 +33,7 @@ def continuation_suffix(previous,reply):
 @serialized
 def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=lambda:False,
              temperature=.75, max_tokens=512, context_tokens=8192, return_metadata=False,
-             on_chunk=None,on_reasoning=None,private_root=None,thinking_enabled=True):
+             on_chunk=None,on_reasoning=None,private_root=None,thinking_enabled=True,prepare_messages=None):
     progress=progress or (lambda *_:None)
     context_tokens=max(1024,min(16384,int(context_tokens)))
     max_tokens=max(32,min(4096,int(max_tokens)))
@@ -78,7 +79,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
     progress(.03,f"Loading exact selected GGUF on CPU · {resources['shards']} file(s), {resources['model_bytes']/2**30:.2f} GiB weights")
     from ttv.core.inference_metrics import InferenceMetrics
     metrics=InferenceMetrics()
-    from ttv.models.gguf_session import current,stop,loading_budget_seconds,wait_for_ready,StartupLog
+    from ttv.models.gguf_session import current,stop,loading_budget_seconds,wait_for_ready,StartupLog,ResourceGuard
     budget=loading_budget_seconds(resources['model_bytes'])
     session=current()
     def launch():
@@ -89,7 +90,7 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
         except Exception:
             stop(process)
             raise
-        return dict(process=process,port=port,token=token,startup_log=logger)
+        return dict(process=process,port=port,token=token,startup_log=logger,resource_guard=ResourceGuard(process))
     if session:
         entry,reused=session.acquire((str(binary.resolve()),str(model_file.resolve()),context_tokens,tuple(reasoning_flags)),launch)
         if reused:progress(.03,'Reusing the same local model within this conversation turn')
@@ -97,34 +98,56 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
         entry,reused=launch(),False
     process=entry['process'];port=entry['port'];token=entry['token']
     logger=None if reused else entry['startup_log']
+    guard=entry['resource_guard']
     def check():
         if cancelled():
             raise InterruptedError("Chat cancelled")
+        guard.check()
         if process.poll() is not None:
             raise RuntimeError(f"GGUF backend stopped ({process.returncode}). Check the selected model and CPU runtime.")
     try:
         try:
-            startup=wait_for_ready(process,port,token,budget,progress,cancelled)
+            startup=wait_for_ready(process,port,token,budget,progress,cancelled,resource_check=guard.check)
         except Exception as error:
             if session:session.close()
             else:stop(process)
-            path=logger.finish(f'GGUF startup failed: {error}') if logger else None
+            activity=list(getattr(process,'_ttv_startup_activity',[]))
+            path=logger.finish(f'GGUF startup failed: {error}\nBounded worker activity: '+json.dumps(activity)) if logger else None
             if path and not isinstance(error,InterruptedError):
                 raise RuntimeError(f'{error} Startup diagnostics: {path}') from error
             raise
         if logger:
             logger.finish(f'GGUF startup ready: {startup}')
+        resources['startup']=startup
         metrics.mark('backend_ready')
         def post(path,data):
-            req=urllib.request.Request(f"http://127.0.0.1:{port}"+path,json.dumps(data).encode(),
-                    headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
-            with urllib.request.urlopen(req,timeout=30) as response:return json.load(response)
-        def token_count(offered):
+            replies=queue.Queue(maxsize=1)
+            def request_json():
+                try:
+                    req=urllib.request.Request(f"http://127.0.0.1:{port}"+path,json.dumps(data).encode(),
+                        headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+                    with urllib.request.urlopen(req,timeout=30) as response:replies.put((True,json.load(response)))
+                except Exception as error:replies.put((False,error))
+            threading.Thread(target=request_json,daemon=True).start()
+            while True:
+                check()
+                try:ok,value=replies.get(timeout=.1)
+                except queue.Empty:continue
+                if not ok:raise value
+                return value
+        def token_count(offered,strict=False):
             try:
                 rendered=post("/apply-template",dict(messages=offered,add_generation_prompt=True))["prompt"]
                 return len(post("/tokenize",dict(content=rendered,add_special=True))["tokens"])
             except (OSError,ValueError,KeyError):
+                if strict:raise RuntimeError('The active backend tokenizer is required for automatic memory')
                 return sum(len(m["content"].encode("utf-8"))+20 for m in offered)+32
+        if prepare_messages is not None:
+            memory_started=time.monotonic()
+            messages=prepare_messages(lambda offered:token_count(offered,strict=True))
+            resources['memory_preparation_seconds']=round(time.monotonic()-memory_started,3)
+            messages,_=prepare_reasoning_messages(model_id,messages,thinking_enabled)
+            check()
         history,context_info=fit_context(messages,token_count,context_tokens,max_tokens)
         metrics.mark('context_ready')
         progress(.18,f"Context {context_info['tokens']}/{context_tokens} tokens; {context_info['omitted_messages']} older messages outside this window; full history remains saved")
@@ -174,6 +197,11 @@ def complete(messages, model_id="qwen-15b", progress=lambda *_:None, cancelled=l
             if not ok:raise RuntimeError(str(value))
             progress(1.,"Reply ready")
             return value if return_metadata else value["text"]
+    except BaseException:
+        # Release this turn's owned worker BEFORE potentially slow USB history
+        # recovery writes. Cancelling preparation/streaming must not leave it alive.
+        if session:session.close()
+        raise
     finally:
         if not session:stop(process)
 
@@ -240,7 +268,7 @@ class PersonaLibrary:
             identifier=card.get("id") or uuid.uuid4().hex
             target=self._path(identifier)
             old=self.get(identifier) if target.exists() else {}
-            result={**old,**{k:card[k] for k in ("name","description","personality","scenario","first_mes","mes_example","image","mode","system_prompt","memory","summary","summarized_count","auto_memory","context_tokens","max_tokens","temperature","model","context_info","usage","performance","user_avatar","routing","allow_handoffs","unrestricted_only","last_route","thinking_enabled") if k in card}}
+            result={**old,**{k:card[k] for k in ("name","description","personality","scenario","first_mes","mes_example","image","mode","system_prompt","memory","summary","summarized_count","memory_checkpoint","memory_provenance","memory_batches_per_turn","auto_memory","context_tokens","max_tokens","temperature","model","context_info","usage","performance","user_avatar","routing","allow_handoffs","unrestricted_only","last_route","thinking_enabled") if k in card}}
             result.update(id=identifier,name=str(result.get("name") or "New character")[:100])
             for key in ("description","personality","scenario","first_mes","mes_example"):
                 result[key]=str(result.get(key,""))[:12000]
@@ -278,7 +306,8 @@ class PersonaLibrary:
         return self.save(card)
 
     @reuse_within_turn
-    def chat(self,identifier,text,model_id,progress,cancelled,role="user",on_chunk=None,continuation=False,on_reasoning=None):
+    @pending_turn_guard
+    def chat(self,identifier,text,model_id,progress,cancelled,role="user",on_chunk=None,continuation=False,on_reasoning=None,on_memory=None):
         card=self.get(identifier)
         if not text.strip():raise ValueError("Enter a message")
         from ttv.models.gguf_resources import split_thinking_control
@@ -313,18 +342,24 @@ class PersonaLibrary:
             current=self.get(identifier);current.update(messages=history,model=model_id,last_route=route)
             self.save(current)
         summarized=int(card.get("summarized_count",0));summary=str(card.get("summary",""))
-        if card.get("auto_memory",True) and len(history)-summarized>12 and sum(len(m["content"].encode()) for m in history[summarized:])>context_tokens*2:
-            end=len(history)-8
-            cursor=summarized
+        memory_needed=card.get("auto_memory",True) and len(history)-summarized>12 and sum(len(m["content"].encode()) for m in history[summarized:])>context_tokens*2
+        # The adapter worker has its own tokenizer/runtime protocol. Preserve its
+        # existing summarization path; the new live-GGUF callback must not silently
+        # skip memory for trained models that do not enter this backend.
+        if memory_needed and inference_model.startswith('trained:'):
+            cursor=summarized;end=len(history)-8
             while cursor<end:
                 batch=[];used=0
-                while cursor<end and (not batch or used+len(history[cursor]["content"].encode())<context_tokens*2):
-                    batch.append(history[cursor]);used+=len(history[cursor]["content"].encode());cursor+=1
-                progress(.08,"Updating persistent conversation memory")
-                summary=complete([dict(role="system",content="Update a compact factual memory of this conversation. Retain names, relationships, user preferences, commitments, timeline, current scene and unresolved matters. Do not invent facts. Prior memory: "+summary),
-                                  dict(role="user",content="\n".join(m["role"]+": "+m["content"] for m in batch))],model_id,progress,cancelled,
-                                 max_tokens=768,context_tokens=context_tokens,**({'private_root':self.root.parent} if model_id.startswith('trained:') else {}))
-            summarized=end
+                while cursor<end and (not batch or used+len(history[cursor]['content'].encode())<context_tokens*2):
+                    batch.append(history[cursor]);used+=len(history[cursor]['content'].encode());cursor+=1
+                progress(.08,'Updating persistent trained-model conversation memory')
+                summary=complete([dict(role='system',content='Update a compact factual memory. Do not invent facts. Prior memory: '+summary),
+                                  dict(role='user',content='\n'.join(m['role']+': '+m['content'] for m in batch))],
+                                 inference_model,progress,cancelled,max_tokens=768,context_tokens=context_tokens,private_root=self.root.parent)
+                summarized=cursor
+                with self.lock:
+                    saved=self.get(identifier);saved.update(summary=summary,summarized_count=summarized);self.save(saved)
+            memory_needed=False
         if card.get("mode")=="chat":
             system=str(card.get("system_prompt") or "You are a capable conversational assistant. Maintain continuity and follow the user's chosen style and instructions.")
         else:
@@ -333,7 +368,6 @@ class PersonaLibrary:
                     f"Scenario: {card.get('scenario','')}\nDialogue examples: {card.get('mes_example','')}")
         if memory:system+="\nPinned user memory (retain these facts):\n"+memory
         system+="\nCurrent local date and time: "+datetime.now().astimezone().isoformat(timespec="seconds")
-        if summary:system+="\nEarlier conversation memory:\n"+summary
         for name,path in self.instruction_paths(identifier).items():
             instructions=path.read_text(encoding="utf-8")
             if len(instructions)>16000:raise ValueError(name+" exceeds 16,000 characters")
@@ -354,8 +388,37 @@ class PersonaLibrary:
         def reasoning_chunk(chunk):
             provided_reasoning.append(chunk)
             if on_reasoning:on_reasoning(chunk)
+        reply_tokens=max(32,min(4096,int(card.get('max_tokens',768))))
+        thinking=bool(card.get('thinking_enabled',True)) if preference is None else preference
+        def prepare(token_count):
+            nonlocal summary,summarized
+            from ttv.chat.conversation_memory import compact
+            def checkpoint(value,cursor,state):
+                nonlocal summary,summarized
+                summary=value;summarized=cursor
+                with self.lock:
+                    current=self.get(identifier)
+                    current.update(summary=value,summarized_count=cursor,memory_checkpoint=state,
+                                   memory_provenance=current.get('memory_provenance',[])+state['fragments'])
+                    self.save(current)
+            def generate(offered,batch):
+                counts={'answer':0,'reasoning':0}
+                def stream_phase(kind,chunk):
+                    counts[kind]+=len(chunk)
+                    if on_memory:on_memory(kind,batch,chunk)
+                    progress(.08,f'Memory batch {batch}: {kind} {counts[kind]} characters; final answer not started')
+                return complete(offered,inference_model,
+                    lambda f,m:progress(.08,f'Memory batch {batch}: {m}'),cancelled,
+                    max_tokens=reply_tokens,context_tokens=context_tokens,thinking_enabled=thinking,
+                    on_chunk=lambda c:stream_phase('answer',c),on_reasoning=lambda c:stream_phase('reasoning',c),
+                    **({'private_root':self.root.parent} if inference_model.startswith('trained:') else {}))
+            summary,summarized,_=compact(history,card.get('memory_checkpoint'),summary,summarized,len(history)-8,
+                context_tokens,reply_tokens,token_count,generate,checkpoint,progress,cancelled,
+                max_batches=max(1,min(16,int(card.get('memory_batches_per_turn',2)))))
+            return [dict(role='system',content=system+'\nEarlier conversation memory:\n'+summary)]+history[summarized:]
         try:
-            result=complete([dict(role="system",content=system)]+history[summarized:],inference_model,progress,cancelled,
+            result=complete([dict(role="system",content=system+('\nEarlier conversation memory:\n'+summary if summary else ''))]+history[summarized:],inference_model,progress,cancelled,
+                            **({'prepare_messages':prepare} if memory_needed else {}),
                             context_tokens=context_tokens,max_tokens=int(card.get("max_tokens",768)),temperature=float(card.get("temperature",.75)),return_metadata=True,on_chunk=streamed,on_reasoning=reasoning_chunk,**({'private_root':self.root.parent} if inference_model.startswith('trained:') else {}),**({'thinking_enabled':False} if not card.get('thinking_enabled',True) else {}))
         except Exception as error:
             status="interrupted" if isinstance(error,InterruptedError) else "failed"
@@ -378,7 +441,7 @@ class PersonaLibrary:
                 continuation_count=int(history[-1].get('continuation_count',0))+1)
         else:
             history[-1]["status"]="complete"
-            history.append(dict(role="assistant",content=reply,model=inference_model,capability=route["capability"],sender="Coding assistant" if route["capability"]=="code" else card["name"]))
+            history.append(dict(role="assistant",content=reply,model=inference_model,turn_id=turn_id,status='complete',capability=route["capability"],sender="Coding assistant" if route["capability"]=="code" else card["name"]))
         with self.lock:
             current=self.get(identifier)
             current.update(messages=history,summary=summary,summarized_count=summarized,model=model_id,last_route=route)

@@ -1,0 +1,1138 @@
+{
+  "schema_version": 1,
+  "milestone_local_date": "2027-01-01",
+  "issue": 13,
+  "status": "PARTIAL ACCEPTANCE: exact 27B fresh thinking-on native gate and restart PASS; not a completed release or full matrix",
+  "hardware": {
+    "cpu": "Intel Core i5-1035G1",
+    "cores": 4,
+    "logical_processors": 8,
+    "installed_ram_gb": 16,
+    "visible_physical_bytes": 16913686528,
+    "inference": "CPU-first local model, USB weights, isolated host executable"
+  },
+  "owner_observation": "After exiting ChatGPT desktop, around 11 GB RAM available, approximately 9 GB before load; owner observation, not instrumented measurement.",
+  "candidate": {
+    "sha256": "5cb7174f13b47bb2f46a7378c90564269299c4268aa1af797fa5ebe5572984e2",
+    "bytes": 118823359,
+    "baseline_commit": "403d7bfc6e95040d77f3cba6936fbaee9d1e0c20",
+    "source_sha256": {
+      "src/ttv/__init__.py": "858d267ac6ec24fa7b53a76e3b96e20f8d7791b3014970ed2dd90d6b4c83870e",
+      "src/ttv/__main__.py": "c85f1a19c4e6f322164a15f714e29e321958f725284056a999ea20f9ccd8b7da",
+      "src/ttv/agents/__init__.py": "87e80b9ecb375b30c5d9b2f9764160ebbba86c258e95330cada3d03cb8c7dd52",
+      "src/ttv/agents/agent_panel.py": "48af11db0be8259175c76ab4ad21adfc2335de8a658c9fc165b12c3ceec1cd00",
+      "src/ttv/agents/browser_backend.py": "f4e1227f1d468462a7c4fb7e69557e0fd3134eee2f1d63a6649cdde907db9bc6",
+      "src/ttv/agents/browser_worker.py": "c9c3a351ce1124a6d2dfeff3b836c04434c9b3918ec910258f021f79e2e16838",
+      "src/ttv/agents/command_process.py": "e1ee86ad484228e1393cdceef09e49f1133eabaa3d11ae76e7eaa148379af9b1",
+      "src/ttv/agents/harness_browser_hands.py": "e6ee85ab6e73c2f83901a4f3128b96e4f143c56ff18699db2ef57ab6935dc166",
+      "src/ttv/agents/harness_browser_registry.py": "2dd8e1d92d8d1fafed208d7c0ceb89cf872ba58f74b0d47eb56bf3aec18a76ac",
+      "src/ttv/agents/local_agents.py": "70bb7d5b72d7cbf92dddf6cacf820f78f87a8a206b0b5bbfc1abcf4b2e0205fc",
+      "src/ttv/agents/web_context.py": "105f3f8812ba9f8a075575169cf6263834cc6949fc79f6800621f9d6fcd94b38",
+      "src/ttv/chat/__init__.py": "55dff15cac2560209fb8c4ffc90d47f25816d390b2e64fd278b7474977f3fec3",
+      "src/ttv/chat/artifact_delivery.py": "0e29e6d95540ba3930ee894eed75555e97223b4a4d08efc2012e452bdc7991cf",
+      "src/ttv/chat/code_artifacts.py": "63467855a465d95eae1609d6565bd66912e9e1eb9ace9e41f857e743da71d55b",
+      "src/ttv/chat/conversation_intent.py": "c504ec3bc319f128285a7187bd6d5f7d967707daa92d6721fd081575ff449a99",
+      "src/ttv/chat/conversation_memory.py": "caa95ab719069b9a3ed8c268095b22d52de2a870f6d28b41dac96c82ecf7476b",
+      "src/ttv/chat/document_context.py": "adb7384e9865e9f17dec82189f7a280e9dee7eaf6bbe2f0dc4514d23966a6b79",
+      "src/ttv/chat/knowledge_dialog.py": "fe24daa56544b4af1a81a910fb4042e39d4dd3a1c08e5eb57b842c185d2316a2",
+      "src/ttv/chat/local_knowledge.py": "f776dad36e6f902b979dd057b3189bc5b554fb3e2fd3ace16e315931ff374955",
+      "src/ttv/chat/model_router.py": "96bf15d1eb791478d4c728cad1876e72d0975cc476f41df6f809c085887fffd1",
+      "src/ttv/chat/model_stream.py": "92e0ecbdb88e503e77e9c733ec4eb661112396dc7d299e9c71f92809c3702033",
+      "src/ttv/chat/persona_chat.py": "290b1279a0fae84aa795c90ace8f3635345652c83f6e0330a9c1fa6ecd00f49e",
+      "src/ttv/core/__init__.py": "713e2041a8fbdfd62b62da9be9c0f40a9da24717b7effa9859f332f9bf8764a2",
+      "src/ttv/core/acquisition.py": "ac5e6b1563b4302e9d8c47db078de8c9566e24b1f2c5dcbbac62a10d848d5fe8",
+      "src/ttv/core/edit_asset_lock.py": "071f509ab071ca9b7295ffe22f6d0b47a638173d3534fba45b6eb8fc436215b5",
+      "src/ttv/core/execution_journal.py": "645c401e5c86adf65cde49e21201e045d94ed0908556fc80955c06827cdcfba9",
+      "src/ttv/core/first_run.py": "453c603ba2ecf90d056dc7609cdccd49c8958d6f18dce67bc897140c5a224684",
+      "src/ttv/core/host_output.py": "9b2d329b48946b03c1db60ae14d196808b3215c4eff3d361e120c18674a3e564",
+      "src/ttv/core/inference_metrics.py": "acd06698e48575225f0ad65a1833c5485b495ed0c006450402fffeababa047c7",
+      "src/ttv/core/optional_engines.py": "c1deb4ec46dd8c99be7ab48aad3485067e056c28cca10bdd6a12f70f3411ba7e",
+      "src/ttv/core/output_paths.py": "7601d0dc046a17c115949b21d880792e6aad34ae2c19b399fb77a68047140a0a",
+      "src/ttv/core/paths.py": "6a4a0a9b6b72d523cf698ddb09a4d8d2893ff156270720348595f97eb7803f34",
+      "src/ttv/core/portable_state.py": "dbb7d66ccde4c187e70c612d3fadefa47dcaac147500c20196338e4eafc5dc4c",
+      "src/ttv/core/render_guard.py": "a53f84404390e881b3e062ecdb2744485d50706e181f79062a0c45a95a476e13",
+      "src/ttv/core/request_validation.py": "a5826a571358e36fdc4a49e2b9cf0501ab43f10a21470bbf6485d66178cf2972",
+      "src/ttv/core/studio_service.py": "79a2f9ff6e35e473297c9e388791094e9f5323fc89be8b898068585a1ec60d6e",
+      "src/ttv/core/uninstall.py": "2d335ed5df8c33010cc29985882dbe660b86d7a3a49d60ea286446eb0947e8e5",
+      "src/ttv/core/verification/__init__.py": "35e3bee9f5424fe614e54a68207d27723e55c39c20ffb9ab84d366463185da57",
+      "src/ttv/core/verification/agent_chat_verification.py": "fdb3324de1a88564638e1beb27b25d33d10657148da509d7e93cfc176688b190",
+      "src/ttv/core/verification/agent_verification.py": "d66ce3130bc145ee358de82862b158382fa682ade06258c9a9621e389d426aa6",
+      "src/ttv/core/verification/coding_delivery_verification.py": "da3e11f1675b70e34ab577d278e63506429bbd9713932dc3bbc23712319bd7b4",
+      "src/ttv/core/verification/flux_verification.py": "6133e2564f6dec43eaeb919449beda240bd752e1ca4310867ead308dac4770af",
+      "src/ttv/core/verification/gguf_startup_verification.py": "0b9235415bc23ffe8c5cfc4b56f34761d7f66d5ca9c55dd9f4ac1bf40dc72c8a",
+      "src/ttv/core/verification/image_verification.py": "f07b279fdcfd3222c9ec61c4ab567cd618772b92418a378295cf6854a546815e",
+      "src/ttv/core/verification/image_workflow_verification.py": "99b6c14d3acebbee95757485718b9343e9d3b447948df1315fd1a54f3ffec6d2",
+      "src/ttv/core/verification/instruction_edit_verification.py": "6dbb648ee9307947bf11fe0f5f0a57e2ddfdbe63b9a2bbf74f30fd6568563667",
+      "src/ttv/core/verification/media_verification.py": "97067bb614fabe3ffc4cf2b2509e07e23f2e03f3e81e993848ad45d928678035",
+      "src/ttv/core/verification/native_chat_live.py": "92fed15190585e820fc93df99ef01e93afb0dd380433d12b1dad821406321eea",
+      "src/ttv/core/verification/new_studios_verification.py": "66c95123f5de4d93e91873751ddd98061df3b98883260d70383693de28bf3038",
+      "src/ttv/core/verification/offline_selftest.py": "3d78ea8915ffdf399789c4fb4af54a7137078947c35669fb6702331997b31221",
+      "src/ttv/core/verification/studio_verification.py": "05b2d99d8b00c60a6aacec424703fead6bfbf0d9d2212c54280b83d5c254eaba",
+      "src/ttv/core/verification/training_lifecycle_verification.py": "29425376f5a9e9735e322d6385e9fedd13467b01ad2ee2e7a4198d2fa2444c84",
+      "src/ttv/core/verification/training_verification.py": "dffafd9674fc5e9a9b4fb4e382912673fc241405d6b344388fe8705f16257e6e",
+      "src/ttv/image/__init__.py": "5311255c246cabad30136c3b4d669249662ebf49387b318865b0769909115c6e",
+      "src/ttv/image/flux_backend.py": "ebf30d723e076b31f9c5d01886563381ba262fbbc4e4f3327f2df7cfb227e37d",
+      "src/ttv/image/image_adapter_controls.py": "5d124a168204e17cd9012f98077c5ca0a351d0eb5157101f568a6d3d63ed85ec",
+      "src/ttv/image/image_capabilities.py": "38af317a284179f5601ecbbb0c01706de836566b16b647003fcad5da71cd1ff3",
+      "src/ttv/image/image_edit_operations.py": "f3db678278036f139401b6e7cee4e460faf0bc8533481d8487e6c0ce02d5ae31",
+      "src/ttv/image/image_edit_widgets.py": "8ee4ba39d74943b909f88ad025a1c87af1c7589729304f52d48cf0b5d091d4a0",
+      "src/ttv/image/image_engine.py": "2169b0749271f340d0c1b4e1ad04112b9c75943868f374b715d03c5cb5d182bf",
+      "src/ttv/image/image_inspector.py": "ef48343e4c1e6d95b2d7b7fcc1c911d0565c2d0fce149ae615135c9b0a05fa9e",
+      "src/ttv/image/image_model_status.py": "20f7a5c70dc9a0852a58cdc7032dd0ea76a7d5059dde154d698797921a056371",
+      "src/ttv/image/image_panel.py": "c6731b294a0c2813b72316f5dd81d478c222c6d1841b97e8e7ca6fe71586373c",
+      "src/ttv/image/image_worker.py": "bf991ba7f8895bbb0afce3b6b1472f6427536c9b2a9548568a203ef1df37387c",
+      "src/ttv/image/instruction_edit_backend.py": "418fe9e51ac39a7cbdd678b96f5063c42fbaf6378428495776e2de8fd66de0c0",
+      "src/ttv/image/mask_editor.py": "9cae4a4348a28962ea24ba47346bdb771b0e9aa69a4b91c11a6b61c3462df653",
+      "src/ttv/image/prompt_check.py": "0518b1903f3a6a8451ef3f3e52301c4818c1db9f6de59dbe7f9726201c2925f4",
+      "src/ttv/image/style_library.py": "2695579d0b0c003bfbb73cbc861c4c44cfbf8a806a52fc998291f83053816c5b",
+      "src/ttv/media/__init__.py": "a270e423ccb0fb1858d044a18a79f630de6d817a958d7ebf6cfb5ef91db69c91",
+      "src/ttv/media/avatar_studio.py": "3c100c84bd81105fe61fc454e21e9d536001386f32472275cdd84bc05bfaf5d0",
+      "src/ttv/media/media_studio.py": "57d29a555131e854beaef2b74fe711df0c7e2c9b56c55a9a3b14331821b8aed4",
+      "src/ttv/media/neural_avatar.py": "25b634557431ef120cdc06a6339a6a626919ffeb4994f9fb2a8c596d2639f763",
+      "src/ttv/media/video_backend.py": "2f3e4fb5356b6cfcc77526853dfc01de6c6ffc055a232120304bcd1389c92b6a",
+      "src/ttv/media/video_panel.py": "80caf5798a0d6289cb844ab88ba1996a01490b631fde61189c72678cd3a8adef",
+      "src/ttv/media/video_worker.py": "f769f5ac7c23c059bf081d172d93c6c677e28b0979ad9619d7cd06ae3a55e17e",
+      "src/ttv/models/__init__.py": "ff184448cd82fbba1ed08c2ffeef0f9f27e6f919d6ea9ac659e0ab166306697f",
+      "src/ttv/models/gguf_resources.py": "8452bbcd5c792f9abecb08f55064f273ecd4c6a4978f4fd3126a4ad232e856bf",
+      "src/ttv/models/gguf_session.py": "4346b7e4206d16d5e8a36b44a3625b40dde9135997a4656dcca69bde2ae9c9fa",
+      "src/ttv/models/model_library.py": "0afdb4676063856018661662cdeaead89090e205475b7950c5e2771c4a0cd314",
+      "src/ttv/models/model_registry.py": "a6ae8edbfef6f40c42c74fac297df74fcc3990ca1965c927c0ef48e5caf1009d",
+      "src/ttv/models/studio_models.py": "519e886bf92e322f473dd8e7daace4ca6ead4cf03806e51045b6ab4ce6b97795",
+      "src/ttv/phone/__init__.py": "d86a8d4fc678af759b852d435ff580a109fa709c1e99deb2841e0c937efe57e1",
+      "src/ttv/phone/phone_panel.py": "471480d9fc1fc549637d373935534a830e4336e6f4b3ad8ed7853929f49d7fdd",
+      "src/ttv/phone/phone_server.py": "7b199f6df5ec89079775ec9b2eb18e7430c96ce38f288628f1ca41fd55f1f1ca",
+      "src/ttv/phone/phone_ssh.py": "6c574566d3609394d808c9af42d82c24683990b1ba2211b2c437549fda49fd7c",
+      "src/ttv/phone/studio_http.py": "f4c416098831e48ec6ed245536c8f366bff43befb3250198641529ebcdc1a03c",
+      "src/ttv/phone/web_panel.py": "d6b08da8bc7471bd27ed4d03464a09a7315faee2799c79478011f8d50989ac1b",
+      "src/ttv/printing/__init__.py": "8f6000e325648f61934002a7a80bfbf1e3ba93d1dbfd0a563da26f1fcf6e8897",
+      "src/ttv/printing/print_panel.py": "22fc4fa15fbb495c97f91f83c4ca0a5acd30456d15997480985bd55fb9685b5e",
+      "src/ttv/printing/print_studio.py": "b1cf2746d86d7d13d7b6c411699f62d4a46938be31cf29de988f6ad42ee475bb",
+      "src/ttv/training/__init__.py": "6ccfd761b602e506052b8c59c974777d8810c0fa8482b0a2e32ac7b11b64da6c",
+      "src/ttv/training/model_training.py": "67f2af53bb6b2ee7abbb68db65e6b03e16e23f56adc7a8f87ae62ae456b0e672",
+      "src/ttv/training/training_data.py": "8a2b197653ce0219f01ede3ed434a73fbd2ebfa8cfddc2d58089dc98ce184d65",
+      "src/ttv/training/training_panel.py": "ef3a20f67ee5f120558eaac5b8e464585b5943ff266da7caa86c921bc12542c6",
+      "src/ttv/training/training_provision.py": "e9178320d2b3018d490847a547f80ba9c42a2f700c3a1027915d7eb63d05d632",
+      "src/ttv/training/training_worker.py": "b420a97ef7c9673f3f83d511581d2fd6cef729e1ae34c11fde8aeec74f725331",
+      "src/ttv/ui/__init__.py": "ebaa0795671c72868aa580188047ee80e0d64cf067805a3cef1839277ea4e6d4",
+      "src/ttv/ui/desktop.py": "e04e8c4b3489222c55779dd87c23508e5237f023845fd5d6961242ef43657256",
+      "src/ttv/ui/native_studios.py": "a47ee721171ad2bade5396f57a511f7f39e9c8c3786b424f3244e763f1a816c8",
+      "src/ttv/ui/progress_feedback.py": "2f14d2c7c621e35cf96b9858f822966cc4dc042e05767cd5f5e2a8179a36c737",
+      "src/ttv/ui/reasoning_preference.py": "3657bef4ec88aae9f7ee4d2e1e006b64918cec7b45ba531706eedfc7fe3f0a2e",
+      "src/ttv/ui/sidebar_sections.py": "28db9d543594cfc3a5fde7683406b4d3a4013a405b64e559424d4fd8549e4bf6",
+      "src/ttv/ui/theme.py": "3029631742aa67714c4357cfa17b26289d372dcd8373e1a90bdf556dd0e87d6c",
+      "src/ttv/ui/ui_controls.py": "611fb5ef55ea6da8dbc12a821b1a56ba0dbc75f86f9e45d51bf791d475b745aa",
+      "src/ttv/ui/wheel_guard.py": "5f651381af737c53c9c2e66eefd4417ef3770203f6e9d534fce329344f781fef",
+      "src/ttv/ui/workflow_sidebar.py": "426067f2de990af0c3cf5f2685445d883d838f59f54bc1a9566862146ec048e8",
+      "src/ttv/voice/__init__.py": "bb6a16aeae2bd21a52b0dc9548ad3bb92859e9d4d4dc1e1a40834956b5b98267",
+      "src/ttv/voice/bootstrap_voices.py": "504e771bdabc3252b278a5eccbcb1ffae915f4e34474889a9e66c815729de2ae",
+      "src/ttv/voice/character_studio.py": "3abd495d74ad3147fce538128936e37cccf79b945ab8d152a82ca3396678d959",
+      "src/ttv/voice/optional_worker.py": "dd65ff1b52b25cc13fb832accf046ad977253132937c66aac4420813a5ebb5cb",
+      "src/ttv/voice/ttv_core.py": "ced41898becd544d5071615fa3e58d0f8337294937d9c586062505d37a4adcbe",
+      "src/ttv/voice/voice_cards.py": "ed40e9ef978407e00504876194b105f320cf7edb253befc57921fcf00700f8b8",
+      "src/ttv/voice/voice_discovery.py": "2ebbf25ee6a911be620e4b3fa0bfa5e412c4a53908e40df7b2f483db548332f9",
+      "src/ttv/voice/voice_import.py": "c10620463a4480ebfcec0495e2a721e8e1459fbca871bc5a8fc38aa7c3c16004",
+      "src/ttv/voice/voice_training.py": "0b46817e348f40dce1cda60a9f1d3528c1efd7145db1d6fecf56e023017602fc",
+      "tests/test_conversation_memory.py": "1a261d15bf9fd82cafa75329715a68f15c44f01249cd4c4f0c967465f35097fa",
+      "tests/test_host_output_preference.py": "369b3c24a3cf4eaf2d4fb24c2f16a133ebfbf51e22ba7f30f87a9363c301a893",
+      "tests/test_memory_backend_reuse.py": "1afbbc8e0e1455452cf86aa66f9b8a72ab76060938c81d6873f6958066155496",
+      "tests/test_native_validation_controller.py": "ba986096dac742c99bf5d48d59f30591f98c0ea4e0e3cae7738836630cec453f",
+      "tests/test_p0_live_contract.py": "4efd6395356438ceab385de1adbe79b6b1548080300c7cfd7e3bd9c88b3a4f93",
+      "tests/test_p0_native_chat.py": "b2d4d406b2dcd4684508a2f6231a4913d44759a130f3abd136f79202782d709c",
+      "tools/validate_native_chat.py": "00cae799988a474b6d6ede91264f6494b27016bdfd7a37f2f3815c17c2b625b2",
+      "tools/validate_release_thinking.py": "793d891ac4bc1d694b18e8d13e163bd2b70be53c1e743db63030a1af8c0a9edb",
+      "main.py": "15a14bb7a001699fc025845ec76f6a3e8942fe8c22c369c9b2524812d9509475",
+      "tests/test_model_reasoning.py": "d11ed2545f00dbdb66d929f5730ba426f48e156a4fd1277079904d9f3f1dcf04",
+      "tests/test_native_workflows.py": "7e3fed9696c9629eac131c285b7f4da4c028551f5c54f116f7e7e638af149223",
+      "tests/test_chat_workspace_layout.py": "c6785fd4122a14d0e7268ebb74d904d1cfbd273c066c7ea442bbc66dd39aaa12"
+    },
+    "source_hashes_verified": 127,
+    "build_exit_code": 0,
+    "focused_tests": {
+      "tests_run": 33,
+      "passed": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0,
+      "exit_code": 0,
+      "log_sha256": "d5f6ea9437173cb3d2b9f74e2771869d6f1a64faa57a2f07e857548f08d3297f"
+    },
+    "source_snapshot_sha256": "331bd29a000ea560b88fd492d5017a1becc1aa9d16483b2be162b67f4a08756c"
+  },
+  "resource_policy": {
+    "inference_only_disk_floor_bytes": 104857600,
+    "build_install_download_training_reserves_unchanged": true,
+    "ram_guard_available_bytes": 805306368,
+    "ram_guard_sustained_seconds": 10,
+    "duplicate_payload_removed_after_identical_USB_hashes_bytes": 4683081440
+  },
+  "native_cases": [
+    {
+      "case": "27b-fresh-on-complete-20270102-044002-036419",
+      "candidate_sha256": "50d9c1a271ea71bcc4ce7b2424f4efbbdf4f61deac16d69c27d7c5f710b4de0d",
+      "classification": "sustained low available physical RAM",
+      "request": {
+        "model": "qwen35-27b-uncensored-iq3xxs",
+        "history": "fresh",
+        "thinking": "on",
+        "cancel_phase": null,
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_batches_per_turn": 2,
+        "timeout_seconds": 5400,
+        "objective": "Ordinary native Send/live polling/Cancel with synthetic equivalent state; distinct from prior short-prompt QA"
+      },
+      "native_live": {
+        "ok": false,
+        "frozen": true,
+        "model": "qwen35-27b-uncensored-iq3xxs",
+        "history_kind": "fresh",
+        "thinking": true,
+        "cancel_phase": null,
+        "resume_only": false,
+        "owner_profile_used": false,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "job_status": "failed",
+        "last_phase": "MemoryError: Model stopped after sustained low available physical memory; files are preserved",
+        "elapsed_seconds": 157.235,
+        "max_gui_tick_gap_seconds": 0.187,
+        "screenshots": [
+          {
+            "name": "27b-fresh-on-complete-20270102-044002-036419-error.png",
+            "sha256": "708f1335baf0dc8643d85e57c4a4c7ee11d4eeccdaf50531f7e9a3326d8d3104",
+            "width": 1500,
+            "height": 950
+          }
+        ],
+        "worker_exit_codes": [
+          1
+        ],
+        "workers": [
+          {
+            "model_file": "Qwen3.5-27B-uncensored-heretic.i1-IQ3_XXS-00001-of-00007.gguf",
+            "context": "2048",
+            "batch": "32",
+            "ubatch": "32",
+            "no_repack": true,
+            "host": "127.0.0.1",
+            "authenticated": true,
+            "reasoning": null,
+            "reasoning_budget": "256",
+            "started_seconds": 3.985
+          }
+        ]
+      },
+      "receipt_sha256": "b76b61a7d8a805be524cca485e4783df3596fa7b288d4155bb8bd9203e11b693",
+      "operation": {
+        "state": "FAILED",
+        "started": "2027-01-02T04:40:02.212890+00:00",
+        "finished": "2027-01-02T04:42:41.898827+00:00",
+        "exit_code": 1
+      },
+      "resume": {},
+      "resume_receipt_sha256": null,
+      "resume_exit_code": null
+    },
+    {
+      "case": "27b-fresh-on-complete-20270102-044826-311703",
+      "candidate_sha256": "50d9c1a271ea71bcc4ce7b2424f4efbbdf4f61deac16d69c27d7c5f710b4de0d",
+      "classification": "sustained low available physical RAM",
+      "request": {
+        "model": "qwen35-27b-uncensored-iq3xxs",
+        "history": "fresh",
+        "thinking": "on",
+        "cancel_phase": null,
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_batches_per_turn": 2,
+        "timeout_seconds": 5400,
+        "objective": "Ordinary native Send/live polling/Cancel with synthetic equivalent state; distinct from prior short-prompt QA"
+      },
+      "native_live": {
+        "ok": false,
+        "frozen": true,
+        "model": "qwen35-27b-uncensored-iq3xxs",
+        "history_kind": "fresh",
+        "thinking": true,
+        "cancel_phase": null,
+        "resume_only": false,
+        "owner_profile_used": false,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "job_status": "failed",
+        "last_phase": "MemoryError: Model stopped after sustained low available physical memory; files are preserved",
+        "elapsed_seconds": 104.766,
+        "max_gui_tick_gap_seconds": 0.157,
+        "screenshots": [
+          {
+            "name": "27b-fresh-on-complete-20270102-044826-311703-error.png",
+            "sha256": "e013051d4808466b1dd73b329bcbcdee3718ce38fbddd6eecb287de4feeb47e4",
+            "width": 1500,
+            "height": 950
+          }
+        ],
+        "worker_exit_codes": [
+          1
+        ],
+        "workers": [
+          {
+            "model_file": "Qwen3.5-27B-uncensored-heretic.i1-IQ3_XXS-00001-of-00007.gguf",
+            "context": "2048",
+            "batch": "32",
+            "ubatch": "32",
+            "no_repack": true,
+            "host": "127.0.0.1",
+            "authenticated": true,
+            "reasoning": null,
+            "reasoning_budget": "256",
+            "started_seconds": 5.312
+          }
+        ]
+      },
+      "receipt_sha256": "414718f92cfb21774aa0a4da85781e575b3ac652498ec2b5b877e6939c6ae485",
+      "operation": {
+        "state": "FAILED",
+        "started": "2027-01-02T04:48:26.505986+00:00",
+        "finished": "2027-01-02T04:50:13.585978+00:00",
+        "exit_code": 1
+      },
+      "resume": {},
+      "resume_receipt_sha256": null,
+      "resume_exit_code": null
+    },
+    {
+      "case": "27b-fresh-on-complete-20270102-045331-697053",
+      "candidate_sha256": "50d9c1a271ea71bcc4ce7b2424f4efbbdf4f61deac16d69c27d7c5f710b4de0d",
+      "classification": "previous inference disk reserve (2 GiB)",
+      "request": {
+        "model": "qwen35-27b-uncensored-iq3xxs",
+        "history": "fresh",
+        "thinking": "on",
+        "cancel_phase": null,
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_batches_per_turn": 2,
+        "timeout_seconds": 5400,
+        "objective": "Ordinary native Send/live polling/Cancel with synthetic equivalent state; distinct from prior short-prompt QA"
+      },
+      "native_live": {
+        "ok": false,
+        "frozen": true,
+        "model": "qwen35-27b-uncensored-iq3xxs",
+        "history_kind": "fresh",
+        "thinking": true,
+        "cancel_phase": null,
+        "resume_only": false,
+        "owner_profile_used": false,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "job_status": "failed",
+        "last_phase": "RuntimeError: Model stopped to preserve the 2 GiB drive reserve Startup diagnostics: G:\\TTV\\testing\\P0-native-chat\\27b-fresh-on-complete-20270102-045331-697053\\settings\\BGGremlinGroup\\TTV\\gguf-startup-last.log",
+        "elapsed_seconds": 17.813,
+        "max_gui_tick_gap_seconds": 0.187,
+        "screenshots": [
+          {
+            "name": "27b-fresh-on-complete-20270102-045331-697053-error.png",
+            "sha256": "6825bddf15203b71b3692ffcd2ceaf5e03a87a3ef573a28c3f67f9a2efe7905b",
+            "width": 1500,
+            "height": 950
+          }
+        ],
+        "worker_exit_codes": [
+          1
+        ],
+        "workers": [
+          {
+            "model_file": "Qwen3.5-27B-uncensored-heretic.i1-IQ3_XXS-00001-of-00007.gguf",
+            "context": "2048",
+            "batch": "32",
+            "ubatch": "32",
+            "no_repack": true,
+            "host": "127.0.0.1",
+            "authenticated": true,
+            "reasoning": null,
+            "reasoning_budget": "256",
+            "started_seconds": 4.594
+          }
+        ]
+      },
+      "receipt_sha256": "5d95e2dc4de5387ee59c4be5af980cae6fbef1197025ceb8fba58f49e438bdca",
+      "operation": {
+        "state": "FAILED",
+        "started": "2027-01-02T04:53:31.875892+00:00",
+        "finished": "2027-01-02T04:53:51.951991+00:00",
+        "exit_code": 1
+      },
+      "resume": {},
+      "resume_receipt_sha256": null,
+      "resume_exit_code": null
+    },
+    {
+      "case": "27b-fresh-on-complete-20270102-052048-128244",
+      "candidate_sha256": "5cb7174f13b47bb2f46a7378c90564269299c4268aa1af797fa5ebe5572984e2",
+      "classification": "PASS",
+      "request": {
+        "model": "qwen35-27b-uncensored-iq3xxs",
+        "history": "fresh",
+        "thinking": "on",
+        "cancel_phase": null,
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_batches_per_turn": 2,
+        "timeout_seconds": 5400,
+        "starting_disk_free_bytes": {
+          "C:\\": 7344304128,
+          "G:\\": 4093149184
+        },
+        "objective": "Ordinary native Send/live polling/Cancel with synthetic equivalent state; distinct from prior short-prompt QA"
+      },
+      "native_live": {
+        "ok": true,
+        "frozen": true,
+        "model": "qwen35-27b-uncensored-iq3xxs",
+        "history_kind": "fresh",
+        "thinking": true,
+        "cancel_phase": null,
+        "resume_only": false,
+        "owner_profile_used": false,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "job_status": "complete",
+        "last_phase": "Saved",
+        "final_answer_in_viewport": true,
+        "composer_empty": true,
+        "terminal_idle": true,
+        "final_answer_chars": 46,
+        "final_reasoning_chars": 903,
+        "visible_final_answer": true,
+        "pending_turns": 0,
+        "selected_model_verified": true,
+        "host_txt_sha256": "1cd43a96dc6968bae6dfc4d13d5fb5912b2d97e77ae1653cafc661f2e671a30c",
+        "host_artifact_sha256": "375507be919b2bb7e19f4cbb85bf1239252b2e38894a4ac5d46b3ec513456734",
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_fragments": 0,
+        "performance": {
+          "backend_start_seconds": 80.172,
+          "context_preparation_seconds": 0.063,
+          "first_visible_text_seconds": 434.0,
+          "first_reasoning_seconds": 33.093,
+          "first_generated_seconds": 33.093,
+          "total_seconds": 526.672,
+          "completion_tokens": 267,
+          "streamed_tokens_per_second": 0.64,
+          "peak_working_set_bytes": 11562807296,
+          "peak_commit_bytes": 1526337536
+        },
+        "context_info": {
+          "tokens": 121,
+          "limit": 2048,
+          "omitted_messages": 0
+        },
+        "lock_released": true,
+        "elapsed_seconds": 533.375,
+        "max_gui_tick_gap_seconds": 0.297,
+        "screenshots": [
+          {
+            "name": "27b-fresh-on-complete-20270102-052048-128244-complete.png",
+            "sha256": "e92edfb5a03a2419321782ee65fdff23da32243f30e23ecb64697b6bf7504cab",
+            "width": 1920,
+            "height": 991
+          }
+        ],
+        "worker_exit_codes": [
+          1
+        ],
+        "workers": [
+          {
+            "model_file": "Qwen3.5-27B-uncensored-heretic.i1-IQ3_XXS-00001-of-00007.gguf",
+            "context": "2048",
+            "batch": "32",
+            "ubatch": "32",
+            "no_repack": true,
+            "host": "127.0.0.1",
+            "authenticated": true,
+            "reasoning": null,
+            "reasoning_budget": "256",
+            "started_seconds": 4.235
+          }
+        ]
+      },
+      "receipt_sha256": "1c9117307590f19d666d721dea9057bae21e38a83e7ab5eb155fe278e772037b",
+      "operation": {
+        "state": "SUCCEEDED",
+        "started": "2027-01-02T05:20:48.345813+00:00",
+        "finished": "2027-01-02T05:29:43.982046+00:00",
+        "exit_code": 0
+      },
+      "resume": {
+        "ok": true,
+        "restart_preferences_verified": true,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "elapsed_seconds": 3.86,
+        "screenshots": [
+          {
+            "name": "27b-fresh-on-complete-20270102-052048-128244-resume.png",
+            "sha256": "8961c8065b3f46ff407e78373401a2eb4905d799edd89f5ef14e060e83ebb392",
+            "width": 1500,
+            "height": 950
+          }
+        ]
+      },
+      "resume_receipt_sha256": "1e7dfbbca88a77f1c204a37ddbfddfcefc98566d8f5d4656736db5f9dd528807",
+      "resume_exit_code": 0
+    },
+    {
+      "case": "7b-fresh-off-complete-20270102-041112-623047",
+      "candidate_sha256": "7c15431afdbd94388751071107a5d1a71983a0968801ed10d89e7f88d5928cb7",
+      "classification": "harness export filename mismatch; inference completed",
+      "request": {
+        "model": "coder-7b-unrestricted",
+        "history": "fresh",
+        "thinking": "off",
+        "cancel_phase": null,
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_batches_per_turn": 2,
+        "timeout_seconds": 5400,
+        "objective": "Ordinary native Send/live polling/Cancel with synthetic equivalent state; distinct from prior short-prompt QA"
+      },
+      "native_live": {
+        "ok": false,
+        "frozen": true,
+        "model": "coder-7b-unrestricted",
+        "history_kind": "fresh",
+        "thinking": false,
+        "cancel_phase": null,
+        "resume_only": false,
+        "owner_profile_used": false,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "job_status": "complete",
+        "last_phase": "Saved",
+        "elapsed_seconds": 59.61,
+        "max_gui_tick_gap_seconds": 0.188,
+        "worker_exit_codes": [
+          1
+        ],
+        "workers": [
+          {
+            "model_file": "Qwen2.5-Coder-7B-Instruct-abliterated.Q4_K_M-00001-of-00003.gguf",
+            "context": "2048",
+            "batch": "128",
+            "ubatch": null,
+            "no_repack": false,
+            "host": "127.0.0.1",
+            "authenticated": true,
+            "reasoning": "off",
+            "reasoning_budget": null,
+            "started_seconds": 8.75
+          }
+        ]
+      },
+      "receipt_sha256": "493a1ab3a15180ff195526def5d66d5a04f5311cb9ad2df0e7a00dc78f17c962",
+      "operation": {
+        "state": "FAILED",
+        "started": "2027-01-02T04:11:12.875410+00:00",
+        "finished": "2027-01-02T04:12:15.342876+00:00",
+        "exit_code": 1
+      },
+      "resume": {},
+      "resume_receipt_sha256": null,
+      "resume_exit_code": null
+    },
+    {
+      "case": "7b-fresh-off-complete-20270102-041735-676999",
+      "candidate_sha256": "b72d24a34cf77419a705d7556a0148af782fbd2c59a43a339b0841810c196c47",
+      "classification": "PASS",
+      "request": {
+        "model": "coder-7b-unrestricted",
+        "history": "fresh",
+        "thinking": "off",
+        "cancel_phase": null,
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_batches_per_turn": 2,
+        "timeout_seconds": 5400,
+        "objective": "Ordinary native Send/live polling/Cancel with synthetic equivalent state; distinct from prior short-prompt QA"
+      },
+      "native_live": {
+        "ok": true,
+        "frozen": true,
+        "model": "coder-7b-unrestricted",
+        "history_kind": "fresh",
+        "thinking": false,
+        "cancel_phase": null,
+        "resume_only": false,
+        "owner_profile_used": false,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "job_status": "complete",
+        "last_phase": "Saved",
+        "final_answer_chars": 2,
+        "final_reasoning_chars": 0,
+        "visible_final_answer": true,
+        "pending_turns": 0,
+        "selected_model_verified": true,
+        "host_txt_sha256": "f99d78901dc99471c890851e2917d80564a429a57c708457ac0adb030bb0b48d",
+        "host_artifact_sha256": "d644dad5721559ec15bad22b2dbcd697c3033ad6c33b21c1da4da6f1ab2b63a8",
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_fragments": 0,
+        "performance": {
+          "backend_start_seconds": 7.469,
+          "context_preparation_seconds": 0.015,
+          "first_visible_text_seconds": 6.375,
+          "first_reasoning_seconds": null,
+          "first_generated_seconds": 6.375,
+          "total_seconds": 14.109,
+          "completion_tokens": 2,
+          "streamed_tokens_per_second": 4.0,
+          "peak_working_set_bytes": 7736188928,
+          "peak_commit_bytes": 3434938368
+        },
+        "context_info": {
+          "tokens": 115,
+          "limit": 2048,
+          "omitted_messages": 0
+        },
+        "lock_released": true,
+        "elapsed_seconds": 20.109,
+        "max_gui_tick_gap_seconds": 0.203,
+        "screenshots": [
+          {
+            "name": "7b-fresh-off-complete-20270102-041735-676999-complete.png",
+            "sha256": "4c6388003a10539a771d5383507de72877412a90c4ce838d624fd338de19cc08",
+            "width": 1500,
+            "height": 950
+          }
+        ],
+        "worker_exit_codes": [
+          1
+        ],
+        "workers": [
+          {
+            "model_file": "Qwen2.5-Coder-7B-Instruct-abliterated.Q4_K_M-00001-of-00003.gguf",
+            "context": "2048",
+            "batch": "128",
+            "ubatch": null,
+            "no_repack": false,
+            "host": "127.0.0.1",
+            "authenticated": true,
+            "reasoning": "off",
+            "reasoning_budget": null,
+            "started_seconds": 4.187
+          }
+        ]
+      },
+      "receipt_sha256": "88142d94e1477f142913a0be163da6685b74c10f331dad412df34ea8b5fce6a8",
+      "operation": {
+        "state": "SUCCEEDED",
+        "started": "2027-01-02T04:17:35.845795+00:00",
+        "finished": "2027-01-02T04:17:58.335188+00:00",
+        "exit_code": 0
+      },
+      "resume": {
+        "ok": true,
+        "restart_preferences_verified": true,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "elapsed_seconds": 2.578,
+        "screenshots": [
+          {
+            "name": "7b-fresh-off-complete-20270102-041735-676999-resume.png",
+            "sha256": "bcdb1d4ebf114582e5107c2e8f53c1470f369e8f33893f83f7f147d05e71b0a9",
+            "width": 1500,
+            "height": 950
+          }
+        ]
+      },
+      "resume_receipt_sha256": "3529d609ecba59ea9d07360263921876ab1b73d8921c54b4105f2a14a296437d",
+      "resume_exit_code": 0
+    },
+    {
+      "case": "7b-fresh-off-complete-20270102-043837-179199",
+      "candidate_sha256": "50d9c1a271ea71bcc4ce7b2424f4efbbdf4f61deac16d69c27d7c5f710b4de0d",
+      "classification": "PASS",
+      "request": {
+        "model": "coder-7b-unrestricted",
+        "history": "fresh",
+        "thinking": "off",
+        "cancel_phase": null,
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_batches_per_turn": 2,
+        "timeout_seconds": 5400,
+        "objective": "Ordinary native Send/live polling/Cancel with synthetic equivalent state; distinct from prior short-prompt QA"
+      },
+      "native_live": {
+        "ok": true,
+        "frozen": true,
+        "model": "coder-7b-unrestricted",
+        "history_kind": "fresh",
+        "thinking": false,
+        "cancel_phase": null,
+        "resume_only": false,
+        "owner_profile_used": false,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "job_status": "complete",
+        "last_phase": "Saved",
+        "final_answer_in_viewport": true,
+        "composer_empty": true,
+        "terminal_idle": true,
+        "final_answer_chars": 3,
+        "final_reasoning_chars": 0,
+        "visible_final_answer": true,
+        "pending_turns": 0,
+        "selected_model_verified": true,
+        "host_txt_sha256": "4e87977b0d58332a9e5a8a82b058bafbd9417c9bcc2bff9c2910c152fbdad88c",
+        "host_artifact_sha256": "5a3e1f7ad2b3f85445482a632271ac97e84f3c6feb4fee808eab7abfe965e41d",
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_fragments": 0,
+        "performance": {
+          "backend_start_seconds": 7.281,
+          "context_preparation_seconds": 0,
+          "first_visible_text_seconds": 6.157,
+          "first_reasoning_seconds": null,
+          "first_generated_seconds": 6.157,
+          "total_seconds": 13.906,
+          "completion_tokens": 3,
+          "streamed_tokens_per_second": 4.27,
+          "peak_working_set_bytes": 7735656448,
+          "peak_commit_bytes": 3434545152
+        },
+        "context_info": {
+          "tokens": 115,
+          "limit": 2048,
+          "omitted_messages": 0
+        },
+        "lock_released": true,
+        "elapsed_seconds": 20.046,
+        "max_gui_tick_gap_seconds": 0.25,
+        "screenshots": [
+          {
+            "name": "7b-fresh-off-complete-20270102-043837-179199-complete.png",
+            "sha256": "98c9937e4a1b063a78f0da4b0ec2e518d3365f4397a3f3f395d46d9ec315537b",
+            "width": 1500,
+            "height": 950
+          }
+        ],
+        "worker_exit_codes": [
+          1
+        ],
+        "workers": [
+          {
+            "model_file": "Qwen2.5-Coder-7B-Instruct-abliterated.Q4_K_M-00001-of-00003.gguf",
+            "context": "2048",
+            "batch": "128",
+            "ubatch": null,
+            "no_repack": false,
+            "host": "127.0.0.1",
+            "authenticated": true,
+            "reasoning": "off",
+            "reasoning_budget": null,
+            "started_seconds": 4.578
+          }
+        ]
+      },
+      "receipt_sha256": "dde0647d1ebda72fc3e85de9a65b7900df0ab73c43cb469e632a0f2ab1d86a9d",
+      "operation": {
+        "state": "SUCCEEDED",
+        "started": "2027-01-02T04:38:37.353943+00:00",
+        "finished": "2027-01-02T04:39:00.028889+00:00",
+        "exit_code": 0
+      },
+      "resume": {
+        "ok": true,
+        "restart_preferences_verified": true,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "elapsed_seconds": 2.61,
+        "screenshots": [
+          {
+            "name": "7b-fresh-off-complete-20270102-043837-179199-resume.png",
+            "sha256": "b46ca8c3b2abe3e11269df6e3de682b2131f495193c5862fca0d793e3d814b67",
+            "width": 1500,
+            "height": 950
+          }
+        ]
+      },
+      "resume_receipt_sha256": "2c95725b0eff3c58fdbcbda9a5676d379002e8546974d52198a2001bcf39dfd4",
+      "resume_exit_code": 0
+    },
+    {
+      "case": "7b-fresh-on-complete-20270102-042318-765986",
+      "candidate_sha256": "b72d24a34cf77419a705d7556a0148af782fbd2c59a43a339b0841810c196c47",
+      "classification": "PASS",
+      "request": {
+        "model": "coder-7b-unrestricted",
+        "history": "fresh",
+        "thinking": "on",
+        "cancel_phase": null,
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_batches_per_turn": 2,
+        "timeout_seconds": 5400,
+        "objective": "Ordinary native Send/live polling/Cancel with synthetic equivalent state; distinct from prior short-prompt QA"
+      },
+      "native_live": {
+        "ok": true,
+        "frozen": true,
+        "model": "coder-7b-unrestricted",
+        "history_kind": "fresh",
+        "thinking": true,
+        "cancel_phase": null,
+        "resume_only": false,
+        "owner_profile_used": false,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "job_status": "complete",
+        "last_phase": "Saved",
+        "final_answer_chars": 2,
+        "final_reasoning_chars": 0,
+        "visible_final_answer": true,
+        "pending_turns": 0,
+        "selected_model_verified": true,
+        "host_txt_sha256": "f99d78901dc99471c890851e2917d80564a429a57c708457ac0adb030bb0b48d",
+        "host_artifact_sha256": "a9ef1728c88eb893de69583a41d1ddbf1997b780186641a256bdf8c998e6fc21",
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_fragments": 0,
+        "performance": {
+          "backend_start_seconds": 5.89,
+          "context_preparation_seconds": 0,
+          "first_visible_text_seconds": 6.094,
+          "first_reasoning_seconds": null,
+          "first_generated_seconds": 6.094,
+          "total_seconds": 12.156,
+          "completion_tokens": 2,
+          "streamed_tokens_per_second": 5.81,
+          "peak_working_set_bytes": 7735500800,
+          "peak_commit_bytes": 3434434560
+        },
+        "context_info": {
+          "tokens": 115,
+          "limit": 2048,
+          "omitted_messages": 0
+        },
+        "lock_released": true,
+        "elapsed_seconds": 17.125,
+        "max_gui_tick_gap_seconds": 0.172,
+        "screenshots": [
+          {
+            "name": "7b-fresh-on-complete-20270102-042318-765986-complete.png",
+            "sha256": "d087b5dd74d3f02581f0d49a76b27f23145edbf99bf6f3704b14ef0ead9003c2",
+            "width": 1500,
+            "height": 950
+          }
+        ],
+        "worker_exit_codes": [
+          1
+        ],
+        "workers": [
+          {
+            "model_file": "Qwen2.5-Coder-7B-Instruct-abliterated.Q4_K_M-00001-of-00003.gguf",
+            "context": "2048",
+            "batch": "128",
+            "ubatch": null,
+            "no_repack": false,
+            "host": "127.0.0.1",
+            "authenticated": true,
+            "reasoning": null,
+            "reasoning_budget": null,
+            "started_seconds": 3.39
+          }
+        ]
+      },
+      "receipt_sha256": "ce85cd93b818b87dfac2024ab9811c4a41d088d0ad9577da1dadaa7309d66f58",
+      "operation": {
+        "state": "SUCCEEDED",
+        "started": "2027-01-02T04:23:18.950707+00:00",
+        "finished": "2027-01-02T04:23:38.043413+00:00",
+        "exit_code": 0
+      },
+      "resume": {
+        "ok": true,
+        "restart_preferences_verified": true,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "elapsed_seconds": 3.094,
+        "screenshots": [
+          {
+            "name": "7b-fresh-on-complete-20270102-042318-765986-resume.png",
+            "sha256": "191de7cb394a67f222f73b6611955a24b8e2f7f0cfd3c73f4046b290f5087adc",
+            "width": 1500,
+            "height": 950
+          }
+        ]
+      },
+      "resume_receipt_sha256": "2faea9b3157efdcce86695e20e2188e3fad400c964e2a889a7d27782a2aa0bd7",
+      "resume_exit_code": 0
+    },
+    {
+      "case": "7b-long-off-complete-20270102-041836-789776",
+      "candidate_sha256": "b72d24a34cf77419a705d7556a0148af782fbd2c59a43a339b0841810c196c47",
+      "classification": "PASS",
+      "request": {
+        "model": "coder-7b-unrestricted",
+        "history": "long",
+        "thinking": "off",
+        "cancel_phase": null,
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_batches_per_turn": 2,
+        "timeout_seconds": 5400,
+        "objective": "Ordinary native Send/live polling/Cancel with synthetic equivalent state; distinct from prior short-prompt QA"
+      },
+      "native_live": {
+        "ok": true,
+        "frozen": true,
+        "model": "coder-7b-unrestricted",
+        "history_kind": "long",
+        "thinking": false,
+        "cancel_phase": null,
+        "resume_only": false,
+        "owner_profile_used": false,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "job_status": "complete",
+        "last_phase": "Saved",
+        "final_answer_chars": 40,
+        "final_reasoning_chars": 0,
+        "visible_final_answer": true,
+        "pending_turns": 0,
+        "selected_model_verified": true,
+        "host_txt_sha256": "ca0282febe6d9b36629ec6ecce7fd81d96ebc76f9f9ca0fc43c5dc54d08b2c4c",
+        "host_artifact_sha256": "9795cd060789160cef1156849f24985f459a0de760e14011bbeab0fafa68f1b7",
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_fragments": 4,
+        "performance": {
+          "backend_start_seconds": 7.687,
+          "context_preparation_seconds": 167.625,
+          "first_visible_text_seconds": 67.329,
+          "first_reasoning_seconds": null,
+          "first_generated_seconds": 67.329,
+          "total_seconds": 244.531,
+          "completion_tokens": 7,
+          "streamed_tokens_per_second": 3.17,
+          "peak_working_set_bytes": 7909765120,
+          "peak_commit_bytes": 3604275200
+        },
+        "context_info": {
+          "tokens": 1279,
+          "limit": 2048,
+          "omitted_messages": 10
+        },
+        "lock_released": true,
+        "elapsed_seconds": 251.031,
+        "max_gui_tick_gap_seconds": 0.719,
+        "screenshots": [
+          {
+            "name": "7b-long-off-complete-20270102-041836-789776-complete.png",
+            "sha256": "288da007de52aa9edf55d8ea5e348b629925f2620f1e88439d894f27d883c4db",
+            "width": 1125,
+            "height": 973
+          }
+        ],
+        "worker_exit_codes": [
+          1
+        ],
+        "workers": [
+          {
+            "model_file": "Qwen2.5-Coder-7B-Instruct-abliterated.Q4_K_M-00001-of-00003.gguf",
+            "context": "2048",
+            "batch": "128",
+            "ubatch": null,
+            "no_repack": false,
+            "host": "127.0.0.1",
+            "authenticated": true,
+            "reasoning": "off",
+            "reasoning_budget": null,
+            "started_seconds": 4.266
+          }
+        ]
+      },
+      "receipt_sha256": "6ece6b5820c539d99e2f6f6321d3d2e2410057562e2dc6d2b3bf38b03c8f628f",
+      "operation": {
+        "state": "SUCCEEDED",
+        "started": "2027-01-02T04:18:36.955030+00:00",
+        "finished": "2027-01-02T04:22:50.073278+00:00",
+        "exit_code": 0
+      },
+      "resume": {
+        "ok": true,
+        "restart_preferences_verified": true,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "elapsed_seconds": 2.953,
+        "screenshots": [
+          {
+            "name": "7b-long-off-complete-20270102-041836-789776-resume.png",
+            "sha256": "b14fe22c86e8f4ce520733191f7c47bba77a62df4e8caa2055d1d64cadcec4ab",
+            "width": 1500,
+            "height": 950
+          }
+        ]
+      },
+      "resume_receipt_sha256": "ef2d3c35f9508a723f73df98d0e331a222bad0ebc81e584f77d130b2e7db5a52",
+      "resume_exit_code": 0
+    },
+    {
+      "case": "7b-long-on-complete-20270102-042404-517162",
+      "candidate_sha256": "b72d24a34cf77419a705d7556a0148af782fbd2c59a43a339b0841810c196c47",
+      "classification": "PASS",
+      "request": {
+        "model": "coder-7b-unrestricted",
+        "history": "long",
+        "thinking": "on",
+        "cancel_phase": null,
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_batches_per_turn": 2,
+        "timeout_seconds": 5400,
+        "objective": "Ordinary native Send/live polling/Cancel with synthetic equivalent state; distinct from prior short-prompt QA"
+      },
+      "native_live": {
+        "ok": true,
+        "frozen": true,
+        "model": "coder-7b-unrestricted",
+        "history_kind": "long",
+        "thinking": true,
+        "cancel_phase": null,
+        "resume_only": false,
+        "owner_profile_used": false,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "job_status": "complete",
+        "last_phase": "Saved",
+        "final_answer_chars": 2,
+        "final_reasoning_chars": 0,
+        "visible_final_answer": true,
+        "pending_turns": 0,
+        "selected_model_verified": true,
+        "host_txt_sha256": "da03a8a3897c59d7d4743cce53e64516bb2bf1c68fe0b04ad0f65866581c9f65",
+        "host_artifact_sha256": "a44c73c682598463c86d84c15646a8cdd0e52c37759587527ecee1736726ba59",
+        "context": 2048,
+        "reply_tokens": 512,
+        "auto_memory": true,
+        "handoffs": true,
+        "memory_fragments": 4,
+        "performance": {
+          "backend_start_seconds": 6.984,
+          "context_preparation_seconds": 173.406,
+          "first_visible_text_seconds": 69.438,
+          "first_reasoning_seconds": null,
+          "first_generated_seconds": 69.438,
+          "total_seconds": 250.062,
+          "completion_tokens": 2,
+          "streamed_tokens_per_second": 4.27,
+          "peak_working_set_bytes": 7911411712,
+          "peak_commit_bytes": 3605811200
+        },
+        "context_info": {
+          "tokens": 1281,
+          "limit": 2048,
+          "omitted_messages": 10
+        },
+        "lock_released": true,
+        "elapsed_seconds": 256.594,
+        "max_gui_tick_gap_seconds": 0.609,
+        "screenshots": [
+          {
+            "name": "7b-long-on-complete-20270102-042404-517162-complete.png",
+            "sha256": "a46c69ed1d82d816be522d8d4cfe11a47d30d10346d1fdf1d6f4d4c0b27194a1",
+            "width": 1125,
+            "height": 973
+          }
+        ],
+        "worker_exit_codes": [
+          1
+        ],
+        "workers": [
+          {
+            "model_file": "Qwen2.5-Coder-7B-Instruct-abliterated.Q4_K_M-00001-of-00003.gguf",
+            "context": "2048",
+            "batch": "128",
+            "ubatch": null,
+            "no_repack": false,
+            "host": "127.0.0.1",
+            "authenticated": true,
+            "reasoning": null,
+            "reasoning_budget": null,
+            "started_seconds": 4.234
+          }
+        ]
+      },
+      "receipt_sha256": "e3d50344f47e983d15079ec13f577e6ceb83663697d7499623ef61d81d217064",
+      "operation": {
+        "state": "SUCCEEDED",
+        "started": "2027-01-02T04:24:04.705581+00:00",
+        "finished": "2027-01-02T04:28:23.520028+00:00",
+        "exit_code": 0
+      },
+      "resume": {
+        "ok": true,
+        "restart_preferences_verified": true,
+        "idle_no_worker_or_listener": true,
+        "phone_disabled": true,
+        "elapsed_seconds": 3.078,
+        "screenshots": [
+          {
+            "name": "7b-long-on-complete-20270102-042404-517162-resume.png",
+            "sha256": "f103a6423c3298094711be5170dec61061363068b718adb8a7fc4c74a27fdbef",
+            "width": 1500,
+            "height": 950
+          }
+        ]
+      },
+      "resume_receipt_sha256": "f68ce565b9f70fc31a09df959064b947f4111241b343b42fb42a9fae9845f0d5",
+      "resume_exit_code": 0
+    }
+  ],
+  "limitations": [
+    "No claim of complete issue 13 acceptance.",
+    "Current candidate only passed 27B fresh thinking-on and restart; earlier 7B and failure records refer to older candidate hashes.",
+    "USB model weights, isolated executable on host drive, not final USB launch.",
+    "Synthetic history, not owner profile.",
+    "Brief acknowledgement proves inference feasibility, not general coding quality.",
+    "Remaining fresh thinking-off, long-history, cancellation, USB launch, full owner settings and peer-install gates remain open.",
+    "Published release and canonical USB installation unchanged.",
+    "Original receipt hashes refer to private originals; this public evidence includes selected fields only, no personal system paths, private chat, credentials or process IDs."
+  ]
+}

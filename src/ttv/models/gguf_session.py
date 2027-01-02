@@ -32,8 +32,84 @@ def loading_budget_seconds(model_bytes, override=None):
     return seconds
 
 
+def process_activity(process):
+    """Bounded read-only telemetry; never command arguments, tokens or prompts."""
+    import os
+    if os.name!='nt' or type(getattr(process,'pid',None)) is not int:return {}
+    try:
+        import ctypes
+        from ctypes import wintypes
+        from ttv.core.optional_engines import _process_memory
+        from ttv.models.gguf_resources import memory_status
+        class IO(ctypes.Structure):
+            _fields_=[(n,ctypes.c_uint64) for n in ('reads','writes','other','read_bytes','write_bytes','other_bytes')]
+        io=IO();api=ctypes.WinDLL('kernel32',use_last_error=True)
+        query=api.GetProcessIoCounters;query.argtypes=[ctypes.c_void_p,ctypes.POINTER(IO)]
+        result=dict(pid=process.pid,**_process_memory(process),**memory_status())
+        if query(int(process._handle),ctypes.byref(io)):result.update(read_bytes=io.read_bytes,write_bytes=io.write_bytes)
+        times=[wintypes.FILETIME() for _ in range(4)]
+        query_times=api.GetProcessTimes;query_times.argtypes=[ctypes.c_void_p]+[ctypes.POINTER(wintypes.FILETIME)]*4
+        if query_times(int(process._handle),*[ctypes.byref(t) for t in times]):
+            result['cpu_seconds']=round(sum((t.dwHighDateTime<<32)+t.dwLowDateTime for t in times[2:])/10**7,3)
+        return result
+    except (OSError,ValueError,TypeError,AttributeError):return {}
+
+
+# Installed GGUF inference reads existing model files; it does not reserve
+# storage for a build, download or installation. Owner-approved hard floor.
+INFERENCE_DISK_FLOOR_BYTES=100*1024**2
+
+
+def check_inference_storage(paths):
+    """Return per-drive availability; abort only at the actual inference floor."""
+    from pathlib import Path
+    import shutil
+    drives=sorted({Path(p).anchor or Path(p).absolute().anchor for p in paths if p})
+    free={drive:shutil.disk_usage(drive).free for drive in drives}
+    for drive,available in free.items():
+        if available<INFERENCE_DISK_FLOOR_BYTES:
+            raise OSError(f'Model stopped: drive {drive} has {available} free bytes, below the {INFERENCE_DISK_FLOOR_BYTES}-byte (100 MiB) inference floor; files are preserved')
+    return free
+
+
+class ResourceGuard:
+    """One continuous memory/disk guard for a turn, including memory and streaming."""
+    def __init__(self,process,clock=None):
+        import time
+        from pathlib import Path
+        import os
+        import sys
+        self.process=process;self.clock=clock or time.monotonic
+        self.lock=threading.Lock();self.next_check=0.;self.low_since=None;self.reason=None
+        self.drives={Path.home().anchor,Path(sys.executable).anchor}
+        self.disk_free_bytes={}
+        for name in ('APPDATA','LOCALAPPDATA','TTV_DATA_ROOT','TTV_OUTPUT_ROOT'):
+            if os.environ.get(name):self.drives.add(Path(os.environ[name]).absolute().anchor)
+        if isinstance(getattr(process,'args',None),(tuple,list)) and process.args:self.drives.add(Path(process.args[0]).anchor)
+        self.drives.discard('')
+    def check(self):
+        if type(getattr(self.process,'pid',None)) is not int:return
+        with self.lock:
+            now=self.clock()
+            if self.reason:raise RuntimeError(self.reason)
+            if now<self.next_check:return
+            self.next_check=now+2
+            from ttv.models.gguf_resources import memory_status
+            available=memory_status().get('available_bytes')
+            if available is not None and available<768*1024**2:
+                if self.low_since is None:self.low_since=now
+                elif now-self.low_since>=10:
+                    self.reason='Model stopped after sustained low available physical memory; files are preserved'
+                    raise MemoryError(self.reason)
+            else:self.low_since=None
+            try:self.disk_free_bytes=check_inference_storage(self.drives)
+            except OSError as error:
+                self.reason=str(error)
+                raise
+
+
 def wait_for_ready(process, port, token, budget, progress, cancelled, *,
-                   clock=None, sleep=None, opener=None):
+                   clock=None, sleep=None, opener=None, resource_check=None):
     """Wait for the owned backend using monotonic time; report real health state."""
     import time
     import urllib.error
@@ -46,9 +122,14 @@ def wait_for_ready(process, port, token, budget, progress, cancelled, *,
     next_notice = started
     attempts = 0
     status = 'waiting for local backend'
+    from collections import deque
+    samples=deque(maxlen=12)
+    process._ttv_startup_activity=samples
+    resource_check=resource_check or ResourceGuard(process,clock).check
     while True:
         if cancelled():
             raise InterruptedError('Chat cancelled while loading GGUF model')
+        resource_check()
         exit_code = process.poll()
         if exit_code is not None:
             raise RuntimeError(f'GGUF backend stopped during loading (exit {exit_code})')
@@ -62,7 +143,7 @@ def wait_for_ready(process, port, token, budget, progress, cancelled, *,
                                              headers={'Authorization': 'Bearer ' + token})
             with opener(request, timeout=min(1.0, remaining)) as response:
                 if response.status == 200:
-                    return dict(elapsed_seconds=round(clock() - started, 3), attempts=attempts, budget_seconds=budget)
+                    return dict(elapsed_seconds=round(clock() - started, 3), attempts=attempts, budget_seconds=budget,activity=list(samples))
                 status = f'HTTP {response.status}'
         except urllib.error.HTTPError as exc:
             status = 'local model initializing' if exc.code == 503 else f'Local backend status {exc.code}'
@@ -71,7 +152,18 @@ def wait_for_ready(process, port, token, budget, progress, cancelled, *,
             status = 'waiting for local backend'
         now = clock()
         if now >= next_notice:
-            progress(.03, f'Loading GGUF on CPU · {int(now-started)}s elapsed / {budget}s allowance · {status}')
+            sample=process_activity(process);sample.update(elapsed_seconds=round(now-started,3),health=status)
+            guard=getattr(resource_check,'__self__',None)
+            disk=getattr(guard,'disk_free_bytes',{})
+            if disk:sample['drive_free_bytes']=dict(disk)
+            samples.append(sample)
+            details=''
+            if disk:
+                details+=' | disk free '+', '.join(f'{drive} {available/2**20:.0f} MiB' for drive,available in disk.items())
+            if 'read_bytes' in sample:details+=f" · worker reads {sample['read_bytes']/2**20:.1f} MiB"
+            if 'cpu_seconds' in sample:details+=f" · worker CPU {sample['cpu_seconds']:.1f}s"
+            if 'available_bytes' in sample:details+=f" · RAM available {sample['available_bytes']/2**30:.2f} GiB"
+            progress(.03, f'Loading GGUF on CPU · {int(now-started)}s elapsed / {budget}s allowance · {status}{details}')
             next_notice = now + 10
         sleep(min(.2, max(0, deadline - now)))
 

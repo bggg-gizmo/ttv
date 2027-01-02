@@ -28,11 +28,12 @@ class ModelReasoningTests(unittest.TestCase):
         app=QApplication.instance() or QApplication([])
         with tempfile.TemporaryDirectory() as folder:
             owner=QWidget();owner.local_studio=SimpleNamespace(root=Path(folder),library=PersonaLibrary(Path(folder)/'personas'),catalogue=lambda:{'models':[]})
-            pane=ChatPane(owner)
-            with patch('ttv.voice.ttv_core.read_settings',return_value={'show_model_reasoning':True}):
+            with patch('ttv.voice.ttv_core.read_settings',return_value={'show_model_reasoning':True}),patch('ttv.voice.ttv_core.save_settings'):
+                pane=ChatPane(owner)
                 pane.show_model_reasoning('PROVIDER_FIELD_FIXTURE');self.assertFalse(pane.reasoning_panel.isHidden())
-            with patch('ttv.voice.ttv_core.read_settings',return_value={'show_model_reasoning':False}):
-                pane.show_model_reasoning('PROVIDER_FIELD_FIXTURE');self.assertTrue(pane.reasoning_panel.isHidden())
+                with patch('ttv.voice.ttv_core.read_settings',side_effect=AssertionError('Polling read settings')):
+                    pane.reasoning_toggle.setChecked(False)
+                    pane.show_model_reasoning('PROVIDER_FIELD_FIXTURE');self.assertTrue(pane.reasoning_panel.isHidden())
             self.assertEqual(pane.stream_reply.toPlainText(),'')
             pane.timer.stop();pane.draft_timer.stop();pane.close();owner.close()
     def test_only_explicit_provider_fields_are_separated(self):

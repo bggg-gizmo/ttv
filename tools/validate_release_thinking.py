@@ -61,7 +61,7 @@ def active_validations(rows,exclude):
         name=row.get('Name','').lower();command=row.get('CommandLine') or ''
         if name=='llama-server.exe' or (name=='bggremlin-ttv.exe' and '--ttv-' in command) or (
             name in ('python.exe','pythonw.exe') and any(n in command for n in
-            ('validate_release_thinking.py','capture-thinking-exit.py','validate-reconstruction.py'))):
+            ('validate_release_thinking.py','validate_native_chat.py','capture-thinking-exit.py','validate-reconstruction.py'))):
             active.append(dict(pid=row['ProcessId'],name=row['Name']))
     return active
 

@@ -257,6 +257,13 @@ class NativeWorkflows(unittest.TestCase):
         pane=self.window.chat_studio
         pane.models.addItem("Test GGUF", "test-gguf")
         pane.models.setCurrentIndex(pane.models.count()-1)
+        pane.card=pane.service.library.save(dict(pane.card,messages=[
+            dict(role="user",content=f"Earlier message {number}: "+"words "*30) for number in range(30)]))
+        self.window.studio_tabs.setCurrentWidget(pane);self.window.resize(1500,950);self.window.show();self.app.processEvents()
+        pane.show_card();self.app.processEvents()
+        if pane.models.findData("test-gguf")<0:pane.models.addItem("Test GGUF","test-gguf")
+        pane.models.setCurrentIndex(pane.models.findData("test-gguf"))
+        pane.auto_memory.setChecked(False);pane.routing.setChecked(False)
         pane.message.setPlainText("Make a small page")
         started=threading.Event();release=threading.Event()
         def reply(messages,model_id,*args,**kwargs):
@@ -268,16 +275,35 @@ class NativeWorkflows(unittest.TestCase):
             return dict(text="First second",context={},usage={})
         with patch('ttv.chat.persona_chat.complete',side_effect=reply):
             pane.send()
-            self.assertTrue(started.wait(5))
+            self.assertTrue(started.wait(5),pane.status.text())
             self.assertIn("Make a small page",pane.history.toPlainText())
-            history=pane.history.toHtml()
-            pane.poll()
+            with patch.object(pane.history,'setHtml',side_effect=AssertionError('Streaming rebuilt the full transcript')):
+                pane.poll();self.app.processEvents()
             self.assertEqual(pane.stream_reply.toPlainText(),"First")
-            self.assertEqual(pane.history.toHtml(),history)
-            self.assertTrue(pane.stream_reply.isVisibleTo(pane))
-            release.set();self.wait(pane)
+            self.assertIn("First",pane.history.toPlainText())
+            self.assertIn("Earlier message 0",pane.history.toPlainText())
+            self.assertTrue(pane.stream_reply.isHidden())
+            self.assertEqual(pane.message.toPlainText(),"")
+            bar=pane.history.verticalScrollBar();self.assertEqual(bar.value(),bar.maximum())
+            # A reader scrolling up should not get dragged to the live row.
+            bar.setValue(bar.maximum()//3);position=bar.value()
+            pane.render_stream_reply("First second");self.app.processEvents()
+            self.assertEqual(bar.value(),position)
+            pane.follow_history_end();self.app.processEvents()
+            self.assertEqual(bar.value(),bar.maximum())
+            proof=os.environ.get('TTV_UI_FIXTURE_SCREENSHOTS')
+            if proof:self.assertTrue(self.window.grab().save(str(Path(proof)/'fixture-inline-stream.png'),'PNG'))
+            release.set();self.wait(pane);self.app.processEvents()
         self.assertIn("First second",pane.history.toPlainText())
-        self.assertFalse(pane.stream_reply.isVisibleTo(pane))
+        self.assertEqual(pane.history.toPlainText().count("First second"),1)
+        self.assertTrue(pane.stream_reply.isHidden());self.assertEqual(pane.message.toPlainText(),"")
+        self.assertEqual(bar.value(),bar.maximum())
+        self.assertEqual(pane.activity.text().strip(),'Idle')
+        from PySide6.QtGui import QTextCursor,QTextDocument
+        document=pane.history.document();end=QTextCursor(document);end.movePosition(QTextCursor.MoveOperation.End)
+        found=document.find("First second",end,QTextDocument.FindFlag.FindBackward)
+        self.assertFalse(found.isNull());self.assertTrue(pane.history.cursorRect(found).intersects(pane.history.viewport().rect()))
+        if proof:self.assertTrue(self.window.grab().save(str(Path(proof)/'fixture-final-visible.png'),'PNG'))
         self.assertEqual(pane.card["messages"][-1]["model"],"test-gguf")
 
     def test_failed_chat_restores_user_draft(self):

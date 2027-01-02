@@ -7,7 +7,7 @@ import uuid
 import html
 import re
 from PySide6.QtCore import Qt,QThread,QTimer,Signal,QUrl,QRectF
-from PySide6.QtGui import QDesktopServices,QImage,QPixmap,QPainter,QPen,QColor,QMovie,QFont
+from PySide6.QtGui import QDesktopServices,QImage,QPixmap,QPainter,QPen,QColor,QMovie,QFont,QTextCursor,QTextTable,QTextCharFormat
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QLabel,QPushButton,
     QProgressBar,QPlainTextEdit,QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QCheckBox,QFileDialog,
     QMessageBox,QScrollArea,QListWidget,QListWidgetItem,QSplitter,QGroupBox,QDialog,QColorDialog,QTextBrowser,QInputDialog)
@@ -116,6 +116,7 @@ class NativePane(QWidget):
             if not events:self.status.setText("0% · "+job["message"])
             return
         callback=self.completed_action;self.job_id=None;self.cancel_button.setEnabled(False);self.progress.setProperty("ttvActive",False)
+        if not self.active:self.activity.setText("Idle")
         if job["status"]=="complete":
             self.report(1.,"Complete")
             result=job.get("result") or {}
@@ -183,6 +184,8 @@ class ChatPane(NativePane):
         self.models.activated.connect(lambda _:apply_model_recommendation(self.models.currentData(),self.context,self.reply,self.status))
         self.temperature=spin(0,2,.75,True);self.temperature.setSingleStep(.05);form.addRow("Temperature",self.temperature)
         self.auto_memory=QCheckBox("Automatically summarize older turns while retaining the complete saved history");self.auto_memory.setChecked(True);form.addRow(self.auto_memory)
+        self.memory_batches=spin(1,16,2);self.memory_batches.setToolTip('Limit memory preparation per reply. Each completed fragment is checkpointed; remaining preparation resumes on later turns. Original history is always retained.')
+        form.addRow('Memory batches per reply',self.memory_batches)
         self.body.addWidget(memory)
         row=QHBoxLayout();button("Choose my avatar…",self.pick_user_avatar,row)
         if persona:button("Choose persona avatar…",self.pick_portrait,row)
@@ -238,7 +241,14 @@ class ChatPane(NativePane):
         self.typing_label.hide();answer_layout.addWidget(self.typing_label)
         self.stream_reply=QTextBrowser();self.stream_reply.setReadOnly(True)
         self.stream_reply.setStyleSheet("QTextBrowser {background:#313338;color:#dbdee1;border-left:3px solid #b17bff;padding:8px;}")
-        self.stream_reply.hide();answer_layout.addWidget(self.stream_reply)
+        # Keep the legacy stream buffer hidden; the partial answer is inserted
+        # into the same read-only transcript as the final answer.
+        self.stream_reply.hide()
+        self._stream_start=None;self._stream_end=None;self._stream_rendered=''
+        self.reasoning_details=QPushButton('Model reasoning (collapse)')
+        self.reasoning_details.setCheckable(True);self.reasoning_details.setChecked(True)
+        self.reasoning_details.toggled.connect(lambda _:self.show_model_reasoning(self.reasoning_view.toPlainText()))
+        self.reasoning_details.hide();outer.addWidget(self.reasoning_details)
         self.reasoning_panel=QGroupBox('Model-provided reasoning · separate from the answer')
         reasoning_layout=QVBoxLayout(self.reasoning_panel);reasoning_layout.setContentsMargins(3,3,3,3)
         self.reasoning_view=QTextBrowser();self.reasoning_view.setReadOnly(True)
@@ -260,12 +270,19 @@ class ChatPane(NativePane):
         self.attachment_status.setWordWrap(True);attachment_row.addWidget(self.attachment_status,1)
         button('Remove attachment',self.clear_attachment,attachment_row);outer.addLayout(attachment_row)
         outer.addWidget(self.status);outer.addWidget(self.progress)
-        self.details_toggle=QPushButton('Diagnostics');self.details_toggle.setCheckable(True);self.details_toggle.toggled.connect(self.log.setVisible)
+        self.details_toggle=QPushButton('Activity / diagnostics (expand)');self.details_toggle.setCheckable(True)
+        self.details_toggle.setToolTip('Actual task events, memory progress and diagnostic output; no fabricated commands.')
+        self.details_toggle.toggled.connect(self.log.setVisible)
+        self.details_toggle.toggled.connect(lambda expanded:self.details_toggle.setText('Activity / diagnostics ('+('collapse' if expanded else 'expand')+')'))
         activity_row.addWidget(self.details_toggle)
         outer.addLayout(activity_row);outer.addWidget(self.log);self.log.hide()
         self.ui_scale.valueChanged.connect(self.apply_chat_scale)
         self.thinking_toggle.toggled.connect(self.set_thinking_default)
         self.reasoning_toggle.toggled.connect(self.set_reasoning_display)
+        from ttv.ui.reasoning_preference import preference
+        self.reasoning_preference=preference(owner)
+        self.reasoning_preference.changed.connect(self.reasoning_preference_changed)
+        self.reasoning_preference_changed(self.reasoning_preference.enabled)
         self.apply_chat_scale(self.ui_scale.value(),persist=False)
         self.typing_timer=QTimer(self);self.typing_timer.timeout.connect(self.update_typing)
         self.draft_timer=QTimer(self);self.draft_timer.setSingleShot(True);self.draft_timer.setInterval(500)
@@ -306,8 +323,9 @@ class ChatPane(NativePane):
             self.card=self.service.library.save(dict(self.card,thinking_enabled=bool(enabled)))
         self.status.setText('Thinking default '+('on' if enabled else 'off')+' for supported models in this conversation.')
     def set_reasoning_display(self,enabled):
-        from ttv.voice.ttv_core import save_settings
-        save_settings({'show_model_reasoning':bool(enabled)})
+        self.reasoning_preference.set_enabled(enabled)
+    def reasoning_preference_changed(self,enabled):
+        self.reasoning_toggle.blockSignals(True);self.reasoning_toggle.setChecked(enabled);self.reasoning_toggle.blockSignals(False)
         self.show_model_reasoning(self.reasoning_view.toPlainText())
     def refresh_models(self):
         previous=self.models.currentData();self.models.clear()
@@ -383,10 +401,63 @@ class ChatPane(NativePane):
         self.attachment_text=draft.get('attachment_text');self.attachment_loading=False
         self.attachment_status.setText(('Recovered attachment ready: '+self.attachment.name if self.attachment_text is not None else 'Recovered attachment needs processing: '+self.attachment.name) if self.attachment else 'No attachment')
         if draft.get('text') or self.attachment:self.status.setText('Recovered local draft; review it before sending. Nothing was automatically submitted.')
-    def show_card(self):
+    def history_at_end(self):
+        scrollbar=self.history.verticalScrollBar()
+        return scrollbar.value()>=scrollbar.maximum()-30
+
+    def follow_history_end(self):
+        scrollbar=self.history.verticalScrollBar()
+        scrollbar.setValue(scrollbar.maximum())
+        anchor=scrollbar.value()
+        # Layout can grow after text is inserted. Do not override a scroll
+        # the reader makes before the queued layout settles.
+        def follow_after_layout():
+            try:
+                if scrollbar.value()==anchor:scrollbar.setValue(scrollbar.maximum())
+            except RuntimeError:
+                # The owning widget may have closed before the queued callback.
+                pass
+        QTimer.singleShot(0,self,follow_after_layout)
+
+    def render_stream_reply(self,streamed,follow=None):
+        """Update one transient assistant row inside the transcript, not the composer."""
+        if streamed==self._stream_rendered:return
+        scrollbar=self.history.verticalScrollBar()
+        follow=self.history_at_end() if follow is None else follow
+        scroll=scrollbar.value();doc=self.history.document()
+        if self._stream_start is None:
+            table=next((frame for frame in doc.rootFrame().childFrames() if isinstance(frame,QTextTable)),None)
+            if table is None:
+                cursor=QTextCursor(doc);cursor.movePosition(QTextCursor.MoveOperation.End)
+                cursor.insertBlock()
+                table=cursor.insertTable(1,2)
+                row=0
+            else:
+                row=table.rows();table.appendRows(1)
+            icon=table.cellAt(row,0).firstCursorPosition()
+            icon.insertHtml('<span style="font-size:26px;color:#b17bff">&#9679;</span>')
+            cursor=table.cellAt(row,1).firstCursorPosition()
+            cursor.insertHtml('<b style="color:#ffffff">'+html.escape(self.card.get('name','Assistant'))+'</b><small> (streaming)</small><br>')
+            cursor.setCharFormat(QTextCharFormat())
+            self._stream_start=self._stream_end=cursor.position()
+        cursor=QTextCursor(doc)
+        if streamed.startswith(self._stream_rendered):
+            cursor.setPosition(self._stream_end)
+            suffix=streamed[len(self._stream_rendered):]
+        else:
+            cursor.setPosition(self._stream_start)
+            cursor.setPosition(self._stream_end,QTextCursor.MoveMode.KeepAnchor)
+            suffix=streamed
+        cursor.insertText(suffix,QTextCharFormat())
+        self._stream_end=cursor.position();self._stream_rendered=streamed
+        self.stream_reply.setPlainText(streamed);self.stream_reply.hide()
+        if follow:self.follow_history_end()
+        else:scrollbar.setValue(scroll)
+
+    def show_card(self,follow_new=None):
         if not self.card:return
         scrollbar=self.history.verticalScrollBar()
-        follow_new=bool(self.pending_text) or scrollbar.value()>=scrollbar.maximum()-30
+        follow_new=(bool(self.pending_text) or self.history_at_end()) if follow_new is None else follow_new
         saved_scroll=scrollbar.value()
         c=self.card;self.name.setText(c["name"])
         self.show_model_reasoning(next((m.get('model_reasoning','') for m in reversed(c.get('messages',[])) if m.get('role')=='assistant'),''))
@@ -404,6 +475,7 @@ class ChatPane(NativePane):
         else:self.system.setPlainText(c.get("system_prompt","You are a capable conversational assistant. Maintain continuity with the conversation."))
         self.memory.setPlainText(c.get("memory",""));self.summary.setPlainText(c.get("summary",""));self.context.setValue(c.get("context_tokens",8192))
         self.reply.setValue(c.get("max_tokens",2048));self.temperature.setValue(c.get("temperature",.75));self.auto_memory.setChecked(c.get("auto_memory",True))
+        self.memory_batches.setValue(c.get('memory_batches_per_turn',2))
         if c.get("model") and self.models.findData(c["model"])>=0:self.models.setCurrentIndex(self.models.findData(c["model"]))
         rows=[]
         visible=list(c.get("messages",[]))
@@ -432,7 +504,11 @@ class ChatPane(NativePane):
                 names=', '.join(f['name'] for f in delivery.get('files',[]))
                 rows.append('<tr><td></td><td><b>File delivery: '+html.escape(delivery.get('status',''))+'</b><br>'+html.escape(names or delivery.get('message',''))+'</td></tr>')
         self.history.setHtml('<table width="100%" cellspacing="6">'+"".join(rows)+'</table>')
-        scrollbar.setValue(scrollbar.maximum() if follow_new else saved_scroll)
+        self._stream_start=None;self._stream_end=None;self._stream_rendered=''
+        if self.pending_text and self.stream_reply.toPlainText():
+            self.render_stream_reply(self.stream_reply.toPlainText(),follow=follow_new)
+        if follow_new:self.follow_history_end()
+        else:scrollbar.setValue(saved_scroll)
         info=c.get("context_info",{})
         if info:self.status.setText(f"Context: {info.get('tokens',0)}/{info.get('limit',8192)} tokens · all {len(c.get('messages',[]))} messages saved")
     def load_selected(self):
@@ -443,13 +519,23 @@ class ChatPane(NativePane):
             self.persist_draft();self.card=self.service.library.get(self.saved.currentData());self.show_card();self.restore_chat_draft()
     def save(self):
         if not self.card:self.new()
-        c=dict(self.card,name=self.name.text() or "New chat",memory=self.memory.toPlainText(),summary=self.summary.toPlainText(),
-            context_tokens=self.context.value(),max_tokens=self.reply.value(),temperature=self.temperature.value(),auto_memory=self.auto_memory.isChecked(),model=self.models.currentData() or "",allow_handoffs=self.routing.isChecked(),unrestricted_only=self.unrestricted.isChecked(),thinking_enabled=self.thinking_toggle.isChecked())
+        base=self.service.library.get(self.card['id']) if self.active else self.card
+        c=dict(base,name=self.name.text() or "New chat",memory=self.memory.toPlainText(),summary=base.get('summary','') if self.active else self.summary.toPlainText(),
+            context_tokens=self.context.value(),max_tokens=self.reply.value(),temperature=self.temperature.value(),auto_memory=self.auto_memory.isChecked(),memory_batches_per_turn=self.memory_batches.value(),model=self.models.currentData() or "",allow_handoffs=self.routing.isChecked(),unrestricted_only=self.unrestricted.isChecked(),thinking_enabled=self.thinking_toggle.isChecked())
         if self.persona:
             c["description"]=self.system.toPlainText()
             for key,field in self.persona_fields.items():c[key]=field.toPlainText()
         else:c["system_prompt"]=self.system.toPlainText()
         self.card=self.service.library.save(c);self.refresh_saved();return self.card
+
+    def set_turn_controls_enabled(self,enabled):
+        for field in (self.models,self.thinking_toggle,self.context,self.reply,self.temperature,
+                      self.auto_memory,self.memory_batches,self.routing,self.unrestricted):
+            field.setEnabled(enabled)
+
+    def watch(self,request,on_done=None):
+        super().watch(request,on_done)
+        self.set_turn_controls_enabled(False)
 
     def open_instruction(self,name):
         if not self.card:self.new()
@@ -474,18 +560,26 @@ class ChatPane(NativePane):
             if not text.strip():return
             self.save();self.persist_draft();self.watch(dict(kind="chat",persona=self.card["id"],text=text,model=self.models.currentData(),continuation=bool(continuation),role="user" if self.role.currentIndex()==0 else "narrator"),self.chat_done)
             self.pending_input=input_text;self.pending_attachment=self.attachment;self.pending_text=text;self.attachment=None;self.typing_step=0
+            self._memory_stream_seen=''
             self.stream_reply.clear();self.stream_reply.hide();self.show_card()
             self.typing_label.setText(self.card["name"]+" is typing .");self.typing_label.show();self.typing_timer.start(450);self.message.clear()
             self.attachment_status.setText('Attachment submitted with this message' if self.pending_attachment else 'No attachment')
         except Exception as error:self.error(str(error))
     def poll(self):
         if self.job_id and self.pending_text:
+            memory_stream=self.service.job(self.job_id).get('memory_stream','')
+            previous=getattr(self,'_memory_stream_seen','')
+            if memory_stream!=previous:
+                self.log.appendPlainText(memory_stream[len(previous):] if memory_stream.startswith(previous) else memory_stream)
+                self._memory_stream_seen=memory_stream
             self.show_model_reasoning(self.service.job(self.job_id).get('stream_reasoning',''))
             streamed=self.service.job(self.job_id).get("stream_text","")
-            if streamed and streamed!=self.stream_reply.toPlainText():
-                self.stream_reply.setPlainText(streamed)
-                self.stream_reply.show();self.typing_label.hide()
-                self.stream_reply.verticalScrollBar().setValue(self.stream_reply.verticalScrollBar().maximum())
+            if streamed and streamed!=self._stream_rendered:
+                # Measure reading position before hiding the typing label, as
+                # its removal changes the viewport geometry.
+                follow=self.history_at_end()
+                self.typing_label.hide()
+                self.render_stream_reply(streamed,follow=follow)
         super().poll()
     def update_typing(self):
         if self.pending_text:self.typing_step+=1;self.typing_label.setText(self.card["name"]+" is typing "+"."*((self.typing_step%3)+1))
@@ -498,13 +592,17 @@ class ChatPane(NativePane):
         if value!=self.reasoning_view.toPlainText():
             self.reasoning_view.setPlainText(value)
             self.reasoning_view.verticalScrollBar().setValue(self.reasoning_view.verticalScrollBar().maximum())
-        visible=bool(text) and enabled
+        available=bool(text) and enabled
+        self.reasoning_details.setVisible(available)
+        self.reasoning_details.setText('Model reasoning ('+('collapse' if self.reasoning_details.isChecked() else 'expand')+')')
+        visible=available and self.reasoning_details.isChecked()
         was_hidden=self.reasoning_panel.isHidden()
         self.reasoning_panel.setVisible(visible)
         if visible and was_hidden:
             percent=self._reasoning_percent
             self.chat_splitter.setSizes([100-percent,percent])
     def error(self,message):
+        self.set_turn_controls_enabled(True)
         if self.pending_text and not self.message.toPlainText():
             self.message.setPlainText(self.pending_input)
             self.attachment=self.pending_attachment
@@ -516,10 +614,12 @@ class ChatPane(NativePane):
             self.card=self.service.library.get(self.card["id"]);self.show_card()
         super().error(message)
     def chat_done(self,card):
+        follow=self.history_at_end()
+        self.set_turn_controls_enabled(True)
         self.service.library.clear_draft(card['id'])
         self.pending_text="";self.pending_input="";self.pending_attachment=None
         self.typing_timer.stop();self.typing_label.hide();self.stream_reply.hide()
-        self.card=card;self.refresh_saved();self.show_card();self.export()
+        self.card=card;self.refresh_saved();self.show_card(follow_new=follow);self.export()
         delivery=next((m.get('artifact_delivery') for m in reversed(card.get('messages',[])) if m.get('role')=='assistant'),None)
         if delivery:
             files=delivery.get('files',[])
@@ -665,20 +765,20 @@ class OutputsPane(NativePane):
         from ttv.voice.ttv_core import read_settings
         self.reasoning_toggle=QCheckBox('Show model-provided reasoning when available');self.reasoning_toggle.setChecked(bool(read_settings().get('show_model_reasoning',True)))
         self.reasoning_toggle.toggled.connect(self.set_reasoning_visibility);self.body.addWidget(self.reasoning_toggle)
+        from ttv.ui.reasoning_preference import preference
+        self.reasoning_preference=preference(owner)
+        def synchronize(enabled):
+            self.reasoning_toggle.blockSignals(True);self.reasoning_toggle.setChecked(enabled);self.reasoning_toggle.blockSignals(False)
+        self.reasoning_preference.changed.connect(synchronize);synchronize(self.reasoning_preference.enabled)
         self.folder=QLineEdit();self.folder.setReadOnly(True);self.body.addWidget(self.folder)
         row=QHBoxLayout();button("Choose output folder…",self.choose,row);button("Use portable default",self.default,row);button("Refresh files",self.refresh,row);self.body.addLayout(row)
+        host_row=QHBoxLayout();self.body.addLayout(host_row)
+        button('Use this PC’s Desktop',self.use_desktop,host_row)
+        button('Restore saved Windows output choice',self.restore_host_output,host_row)
         self.files=QListWidget();self.files.setMinimumHeight(280);self.files.itemDoubleClicked.connect(self.open_file);self.body.addWidget(self.files)
         button("Open selected file",self.open_file,self.body);self.refresh()
     def set_reasoning_visibility(self,enabled):
-        from ttv.voice.ttv_core import save_settings
-        save_settings({'show_model_reasoning':bool(enabled)})
-        for name in ('chat_studio','persona_studio'):
-            pane=getattr(self.owner,name,None)
-            if pane:
-                pane.reasoning_toggle.blockSignals(True);pane.reasoning_toggle.setChecked(bool(enabled));pane.reasoning_toggle.blockSignals(False)
-                pane.show_model_reasoning(pane.reasoning_view.toPlainText())
-        agent=getattr(self.owner,'agent_studio',None)
-        if agent:agent.refresh_reasoning_visibility()
+        self.reasoning_preference.set_enabled(enabled)
     def refresh(self):
         from ttv.core.output_paths import ensure_all,output_root
         from ttv.voice.ttv_core import read_settings
@@ -694,6 +794,15 @@ class OutputsPane(NativePane):
         path=QFileDialog.getExistingDirectory(self,"Choose where finished files are saved")
         if path:self.set_folder(path)
     def default(self):self.set_folder("")
+    def use_desktop(self):
+        from ttv.core.host_output import desktop_output
+        try:self.set_folder(str(desktop_output()))
+        except OSError as error:self.error(str(error))
+    def restore_host_output(self):
+        from ttv.core.host_output import saved_host_output
+        chosen=saved_host_output()
+        if chosen:self.set_folder(str(chosen))
+        else:self.error('No explicit Windows-profile output choice was found. Choose a folder or use this PC’s Desktop.')
     def set_folder(self,path):
         from ttv.core.output_paths import ensure_all
         from ttv.voice.ttv_core import read_settings,save_settings

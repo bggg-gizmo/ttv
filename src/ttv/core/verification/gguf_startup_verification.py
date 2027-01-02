@@ -111,8 +111,10 @@ def verify(destination, model, selectors_only=False, no_think=False):
                         elif now-memory['low_since']>10:
                             memory['reason']='sustained low available physical memory';return True
                     else:memory['low_since']=None
-                if any(shutil.disk_usage(drive).free<2*1024**3 for drive in {destination.anchor,Path(sys.executable).anchor}):
-                    memory['reason']='disk reserve below 2 GiB';return True
+                from ttv.models.gguf_session import check_inference_storage
+                try:memory['drive_free_bytes']=check_inference_storage([destination,Path(sys.executable)])
+                except OSError as error:
+                    memory['reason']=str(error);return True
                 return False
 
         last_report=[0.0]

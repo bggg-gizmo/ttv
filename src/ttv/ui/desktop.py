@@ -2291,6 +2291,12 @@ def entrypoint():
     elif len(sys.argv) > 2 and sys.argv[1] == "--ttv-studio-check":
         from ttv.core.verification.studio_verification import verify as verify_studio
         raise SystemExit(verify_studio(Path(sys.argv[2]), serve="--serve" in sys.argv))
+    elif len(sys.argv)>3 and sys.argv[1]=='--ttv-native-chat-check':
+        from ttv.core.verification.native_chat_live import verify as verify_native_chat
+        history='long' if '--long-history' in sys.argv else 'fresh'
+        cancel=next((sys.argv[i+1] for i,a in enumerate(sys.argv[:-1]) if a=='--cancel-phase'),None)
+        if cancel not in (None,'loading','memory','generation'):raise SystemExit('Invalid cancellation phase')
+        raise SystemExit(verify_native_chat(Path(sys.argv[2]),sys.argv[3],history_kind=history,thinking='--no-think' not in sys.argv,cancel_phase=cancel,resume_only='--resume-only' in sys.argv))
     elif len(sys.argv)>3 and sys.argv[1]=='--ttv-gguf-startup-check':
         from ttv.core.verification.gguf_startup_verification import verify as verify_gguf_startup
         raise SystemExit(verify_gguf_startup(Path(sys.argv[2]),sys.argv[3],selectors_only='--selectors-only' in sys.argv,no_think='--no-think' in sys.argv))

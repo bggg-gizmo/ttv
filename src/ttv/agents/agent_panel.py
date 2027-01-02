@@ -63,6 +63,9 @@ class AgentPane(NativePane):
         reasoning_layout=QVBoxLayout(self.reasoning_panel);self.reasoning_view=QPlainTextEdit();self.reasoning_view.setReadOnly(True);self.reasoning_view.setMaximumHeight(180)
         reasoning_layout.addWidget(self.reasoning_view);self.body.addWidget(self.reasoning_panel);self.reasoning_panel.hide()
         self.reasoning_received.connect(self.append_reasoning)
+        from ttv.ui.reasoning_preference import preference
+        self.reasoning_preference=preference(owner)
+        self.reasoning_preference.changed.connect(lambda _:self.refresh_reasoning_visibility())
         steering=QHBoxLayout();self.body.addLayout(steering)
         self.task_update=QLineEdit();self.task_update.setPlaceholderText('Add instructions to the active task without restarting it');steering.addWidget(self.task_update,1)
         button('Send update',self.steer,steering)
@@ -78,8 +81,7 @@ class AgentPane(NativePane):
     def append_reasoning(self,chunk):
         self.reasoning_view.insertPlainText(chunk);self.refresh_reasoning_visibility()
     def refresh_reasoning_visibility(self):
-        from ttv.voice.ttv_core import read_settings
-        self.reasoning_panel.setVisible(bool(self.reasoning_view.toPlainText()) and bool(read_settings().get('show_model_reasoning',True)))
+        self.reasoning_panel.setVisible(bool(self.reasoning_view.toPlainText()) and self.reasoning_preference.enabled)
     def show_result(self,result):
         visible=dict(result,events=[e for e in result.get('events',[]) if e.get('kind')!='model_reasoning'])
         self.result.setPlainText(json.dumps(visible,indent=2,ensure_ascii=False))

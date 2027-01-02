@@ -214,7 +214,7 @@ class StudioService:
     def job(self,identifier):
         with self.lock:
             if identifier not in self.jobs:raise FileNotFoundError("Job not found")
-            return dict(self.jobs[identifier])
+            return dict(self.jobs[identifier],events=list(self.jobs[identifier]['events']))
 
     def cancel(self,identifier):
         with self.lock:
@@ -243,6 +243,11 @@ class StudioService:
                 with self.lock:
                     job=self.jobs[identifier];job['stream_reasoning']=job.get('stream_reasoning','')+str(chunk)
             stream.reasoning=reasoning
+            def memory_stream(kind,batch,chunk):
+                with self.lock:
+                    job=self.jobs[identifier]
+                    job['memory_stream']=(job.get('memory_stream','')+f'\n[Memory batch {batch} {kind}] '+str(chunk))[-65536:]
+            stream.memory=memory_stream
             try:
                 if cancelled():raise InterruptedError("Cancelled")
                 with self.lock:self.jobs[identifier].update(status="running",started=time.time())
@@ -296,7 +301,7 @@ class StudioService:
                 if sidecar.is_file():context=json.loads(sidecar.read_text(encoding="utf-8")).get("prompt",context)
             return self.library.generate(context,str(request.get("instructions","")),request.get("model","qwen-15b"),progress,cancelled,asset)
         if kind=="chat":
-            return self.library.chat(request["persona"],str(request.get("text","")),request.get("model","qwen-15b"),progress,cancelled,request.get("role","user"),on_chunk=stream,continuation=bool(request.get('continuation',False)),on_reasoning=getattr(stream,'reasoning',None))
+            return self.library.chat(request["persona"],str(request.get("text","")),request.get("model","qwen-15b"),progress,cancelled,request.get("role","user"),on_chunk=stream,continuation=bool(request.get('continuation',False)),on_reasoning=getattr(stream,'reasoning',None),on_memory=getattr(stream,'memory',None))
         if kind in ("image","unremember"):
             from ttv.image.image_engine import generate_image,unremember_image
             from ttv.image.style_library import compose,ART_STYLES
