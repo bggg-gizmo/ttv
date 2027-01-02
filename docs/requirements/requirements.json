@@ -20404,7 +20404,9 @@
         "docs/benchmarks/dual-model-frozen-20261231.json",
         "docs/benchmarks/distribution-9c5aeda.json",
         "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
-        "docs/benchmarks/gguf-usb-load-regression-20261231.json"
+        "docs/benchmarks/gguf-usb-load-regression-20261231.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Reference i5-1035G1 4 cores/8 threads verified, CPU-first 27B fresh native gate passed.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Proof applies to the tested profiles and enough free RAM, not all models, tasks, all Windows versions, paging characteristics, GPU/CPU instruction matrix or broad hardware acceptance."
@@ -20441,7 +20443,9 @@
         "docs/benchmarks/dual-model-frozen-20261231.json",
         "docs/benchmarks/distribution-9c5aeda.json",
         "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
-        "docs/benchmarks/gguf-usb-load-regression-20261231.json"
+        "docs/benchmarks/gguf-usb-load-regression-20261231.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: 16 GB reference, peak model working set 10.77 GiB, 27B fresh pass after prior sustained RAM aborts; memory/paging scope remains open.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Proof applies to the tested profiles and enough free RAM, not all models, tasks, all Windows versions, paging characteristics, GPU/CPU instruction matrix or broad hardware acceptance."
@@ -20478,7 +20482,9 @@
         "docs/benchmarks/dual-model-frozen-20261231.json",
         "docs/benchmarks/distribution-9c5aeda.json",
         "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
-        "docs/benchmarks/gguf-usb-load-regression-20261231.json"
+        "docs/benchmarks/gguf-usb-load-regression-20261231.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: 27B CPU-first local inference on reference i5, no dedicated GPU requirement for this run.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Proof applies to the tested profiles and enough free RAM, not all models, tasks, all Windows versions, paging characteristics, GPU/CPU instruction matrix or broad hardware acceptance."
@@ -20515,7 +20521,9 @@
         "docs/benchmarks/dual-model-frozen-20261231.json",
         "docs/benchmarks/distribution-9c5aeda.json",
         "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
-        "docs/benchmarks/gguf-usb-load-regression-20261231.json"
+        "docs/benchmarks/gguf-usb-load-regression-20261231.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Authenticated loopback model with USB weights, no cloud inference, no idle listener; native host executable not canonical USB launch.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Proof applies to the tested profiles and enough free RAM, not all models, tasks, all Windows versions, paging characteristics, GPU/CPU instruction matrix or broad hardware acceptance."
@@ -20629,7 +20637,9 @@
         "docs/benchmarks/distribution-9c5aeda.json",
         "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
         "docs/benchmarks/publication-9c5aeda.json",
-        "portable/distribution/model-dependencies-9c5aeda.json"
+        "portable/distribution/model-dependencies-9c5aeda.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Exact 27B seven native USB shards used on final gate; broader shard/model compatibility remains open.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Full peer empty-cache installation, every model/tensor/shard architecture, all drive letters and independent model provisioning/storage scenarios are not established."
@@ -20708,7 +20718,9 @@
         "2027-01-01 current reconciliation (supersedes conflicting prior status for this bounded path only): Matched frozen CPU measurements include exact model IDs, context, load, first reasoning/final, token count/rate, cache, peak working set/commit, memory guard and owned-backend reuse/closure. 27B thinking hot 76.719s owner USB and 74.500s reconstructed, 0.71–0.75 tokens/s including reasoning; fixed 32 batch/ubatch and no repack with bounded reasoning reserve; 7B unchanged 128 batch. Failures retained.",
         "docs/benchmarks/gguf-usb-load-regression-20261231.json",
         "docs/benchmarks/dual-model-frozen-20261231.json",
-        "docs/benchmarks/distribution-9c5aeda.json"
+        "docs/benchmarks/distribution-9c5aeda.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Ten actual native receipts including candidate hashes and failures, measured performance, separate owner observation; remaining distinct tests open.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Fresh process is not controlled cold cache; short prompts are not quality or broad throughput acceptance; CPU thread sweeps, paging/page faults, actual I/O phase profiling, long contexts, GPU and alternate models remain unverified."
@@ -21891,7 +21903,9 @@
         "2027-01-01 current reconciliation (supersedes conflicting prior status for this bounded path only): 9c5aeda implemented the shared GGUF Chat/Personas workspace: adjustable 70–150% scale (85% default), 50/50 chat/reasoning split when present, collapsed idle diagnostics and contextual controls. Verified reference 125% display, 1200x760 logical window and all 18 native entry-point/sidebars in both delivered and reconstructed evidence.",
         "docs/benchmarks/dual-model-frozen-20261231.json",
         "docs/benchmarks/distribution-9c5aeda.json",
-        "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+        "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Visible final transcript and separate reasoning, empty composer and Idle on isolated native 27B fresh gate; all layout scenarios open.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Layout/entry-point scope only; complete workspace UX, all resolutions, restart persistence across all panels, broad hands-on owner acceptance and other studio functionality remain open."
@@ -22134,7 +22148,10 @@
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Fresh 27B native restart restored conversation/preference; earlier 7B synthetic long-history success on distinct candidate; actual owner history/interruptions open.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
+      ],
       "limitations": [
         "Existing partial durable context; long-project acceptance open."
       ],
@@ -22169,7 +22186,10 @@
       "verification_status": "UNVERIFIED",
       "source_files": [],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Earlier distinct 7B long synthetic gates passed with bounded compaction (4 memory fragments); final 27B fresh used 121/2048 tokens; long history still outstanding on final candidate.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
+      ],
       "limitations": [
         "Source partial; long cross-session verification open."
       ],
@@ -22216,7 +22236,9 @@
         "2027-01-01 current reconciliation (supersedes conflicting prior status for this bounded path only): 9c5aeda verifies actual streamed replies, persisted native answer, separate model-returned 27B reasoning and display behavior; /think and /no_think plus contextual Thinking/Show reasoning controls. 7B returns answer without fabricated reasoning. Startup reports elapsed/health and bounded diagnostics; process cancellation and closure recorded.",
         "docs/benchmarks/dual-model-frozen-20261231.json",
         "docs/benchmarks/distribution-9c5aeda.json",
-        "docs/benchmarks/gguf-usb-load-regression-20261231.json"
+        "docs/benchmarks/gguf-usb-load-regression-20261231.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Final answer visible in original native transcript, composer empty, Idle; peak GUI gap 0.297 s. Cancellation and broader streaming open.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Bounded real replies and tested controls, not proof of every streaming, long-scroll, interruption/partial-preservation, settings, tool-log or all model/UI behavior; broader owner acceptance stays open."
@@ -22260,7 +22282,9 @@
         "2027-01-01 current reconciliation (supersedes conflicting prior status for this bounded path only): Both exact 7B and 27B model IDs selected in native GGUF Chat, Personas and Agent Studio; actual frozen paired chat inference and native saved/rendered replies verified unchanged weights and quantization. 27B defaults 2048 context/512 reply are adjustable; selection preserves user control.",
         "docs/benchmarks/dual-model-frozen-20261231.json",
         "docs/benchmarks/distribution-9c5aeda.json",
-        "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+        "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Exact 27B selected and verified; earlier 7B candidate records distinct. No silent fallback.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Selectors in Agent Studio are not proof of agent inference/tool task quality; broad model, persona creation/avatar/history, attachment/skills/output control coverage and every workflow remain open."
@@ -22313,7 +22337,9 @@
         "assets/model_manifests/qwen35-27b-uncensored.json",
         "docs/benchmarks/dual-model-frozen-20261231.json",
         "docs/benchmarks/distribution-9c5aeda.json",
-        "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+        "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: 27B fresh thinking-on passed at 2048/512 on binding hardware; task quality and remaining modes/history open.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Short functional prompts at 2048 (27B) and 8192 (7B) do not establish broader coding, long-context, structured-output, agent reliability, all community models or all evaluation metrics. The earlier acquisition/source-only status is historical; the normal 27B variant remains experimental."
@@ -22405,7 +22431,9 @@
         "2027-01-01 current reconciliation (supersedes conflicting prior status for this bounded path only): Matched frozen CPU measurements include exact model IDs, context, load, first reasoning/final, token count/rate, cache, peak working set/commit, memory guard and owned-backend reuse/closure. 27B thinking hot 76.719s owner USB and 74.500s reconstructed, 0.71–0.75 tokens/s including reasoning; fixed 32 batch/ubatch and no repack with bounded reasoning reserve; 7B unchanged 128 batch. Failures retained.",
         "docs/benchmarks/gguf-usb-load-regression-20261231.json",
         "docs/benchmarks/dual-model-frozen-20261231.json",
-        "docs/benchmarks/distribution-9c5aeda.json"
+        "docs/benchmarks/distribution-9c5aeda.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: 27B measured startup 80.172 s, 267 completion tokens at 0.64 t/s, peak worker working set 11,562,807,296 bytes; broader profiling open.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Fresh process is not controlled cold cache; short prompts are not quality or broad throughput acceptance; CPU thread sweeps, paging/page faults, actual I/O phase profiling, long contexts, GPU and alternate models remain unverified."
@@ -22630,7 +22658,9 @@
         "2027-01-01 current reconciliation (supersedes conflicting prior status for this bounded path only): 9c5aeda verifies actual streamed replies, persisted native answer, separate model-returned 27B reasoning and display behavior; /think and /no_think plus contextual Thinking/Show reasoning controls. 7B returns answer without fabricated reasoning. Startup reports elapsed/health and bounded diagnostics; process cancellation and closure recorded.",
         "docs/benchmarks/dual-model-frozen-20261231.json",
         "docs/benchmarks/distribution-9c5aeda.json",
-        "docs/benchmarks/gguf-usb-load-regression-20261231.json"
+        "docs/benchmarks/gguf-usb-load-regression-20261231.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: 903 characters actual separate model reasoning and 46-character visible answer; restart verified. No fabricated 7B reasoning. Interruption and thinking-off current candidate open.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Bounded real replies and tested controls, not proof of every streaming, long-scroll, interruption/partial-preservation, settings, tool-log or all model/UI behavior; broader owner acceptance stays open."
@@ -22674,7 +22704,9 @@
         "2027-01-01 current reconciliation (supersedes conflicting prior status for this bounded path only): Both exact 7B and 27B model IDs selected in native GGUF Chat, Personas and Agent Studio; actual frozen paired chat inference and native saved/rendered replies verified unchanged weights and quantization. 27B defaults 2048 context/512 reply are adjustable; selection preserves user control.",
         "docs/benchmarks/dual-model-frozen-20261231.json",
         "docs/benchmarks/distribution-9c5aeda.json",
-        "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+        "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Native selected model, thinking, saved host output, idle phone disabled and restart verified on fresh 27B; broader controls remain open.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Selectors in Agent Studio are not proof of agent inference/tool task quality; broad model, persona creation/avatar/history, attachment/skills/output control coverage and every workflow remain open."
@@ -23818,7 +23850,9 @@
         "2027-01-01 current reconciliation (supersedes conflicting prior status for this bounded path only): Matched frozen CPU measurements include exact model IDs, context, load, first reasoning/final, token count/rate, cache, peak working set/commit, memory guard and owned-backend reuse/closure. 27B thinking hot 76.719s owner USB and 74.500s reconstructed, 0.71–0.75 tokens/s including reasoning; fixed 32 batch/ubatch and no repack with bounded reasoning reserve; 7B unchanged 128 batch. Failures retained.",
         "docs/benchmarks/gguf-usb-load-regression-20261231.json",
         "docs/benchmarks/dual-model-frozen-20261231.json",
-        "docs/benchmarks/distribution-9c5aeda.json"
+        "docs/benchmarks/distribution-9c5aeda.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Actual 27B native completion 267 tokens, 0.64 t/s, context 121/2048; broader profiling open.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Fresh process is not controlled cold cache; short prompts are not quality or broad throughput acceptance; CPU thread sweeps, paging/page faults, actual I/O phase profiling, long contexts, GPU and alternate models remain unverified."
@@ -23895,7 +23929,9 @@
         "2027-01-01 current reconciliation (supersedes conflicting prior status for this bounded path only): Matched frozen CPU measurements include exact model IDs, context, load, first reasoning/final, token count/rate, cache, peak working set/commit, memory guard and owned-backend reuse/closure. 27B thinking hot 76.719s owner USB and 74.500s reconstructed, 0.71–0.75 tokens/s including reasoning; fixed 32 batch/ubatch and no repack with bounded reasoning reserve; 7B unchanged 128 batch. Failures retained.",
         "docs/benchmarks/gguf-usb-load-regression-20261231.json",
         "docs/benchmarks/dual-model-frozen-20261231.json",
-        "docs/benchmarks/distribution-9c5aeda.json"
+        "docs/benchmarks/distribution-9c5aeda.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Peak working set and commit captured; low RAM aborts retained; no silent change to original 768 MiB sustained guard.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Fresh process is not controlled cold cache; short prompts are not quality or broad throughput acceptance; CPU thread sweeps, paging/page faults, actual I/O phase profiling, long contexts, GPU and alternate models remain unverified."
@@ -23937,7 +23973,9 @@
         "2027-01-01 current reconciliation (supersedes conflicting prior status for this bounded path only): Matched frozen CPU measurements include exact model IDs, context, load, first reasoning/final, token count/rate, cache, peak working set/commit, memory guard and owned-backend reuse/closure. 27B thinking hot 76.719s owner USB and 74.500s reconstructed, 0.71–0.75 tokens/s including reasoning; fixed 32 batch/ubatch and no repack with bounded reasoning reserve; 7B unchanged 128 batch. Failures retained.",
         "docs/benchmarks/gguf-usb-load-regression-20261231.json",
         "docs/benchmarks/dual-model-frozen-20261231.json",
-        "docs/benchmarks/distribution-9c5aeda.json"
+        "docs/benchmarks/distribution-9c5aeda.json",
+        "2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Native repaired transcript, visible result and responsiveness measured; peak GUI tick gap 0.297 s; broader latency open.",
+        "docs/benchmarks/native-p0-gguf-20270101.json"
       ],
       "limitations": [
         "Fresh process is not controlled cold cache; short prompts are not quality or broad throughput acceptance; CPU thread sweeps, paging/page faults, actual I/O phase profiling, long contexts, GPU and alternate models remain unverified."

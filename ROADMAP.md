@@ -27,6 +27,12 @@ The repository has been consolidated into `main`, preserving the original develo
 
 The complete standalone portable distribution and outstanding full-scope acceptance requirements remain separate delivery obligations.
 
+## Current P0 repair milestone (not a roadmap deferral)
+
+- [x] January 1, 2027: verified native 27B thinking-on on the minimum machine (USB model weights/isolated host executable); source and ten-run evidence on main at `0a48e2d`. [Receipt](docs/benchmarks/native-p0-gguf-20270101.json).
+- [ ] [Issue #13](https://github.com/bggg-gizmo/ttv/issues/13): finish distinct remaining native 27B modes/history, cancellation, owner USB launch and settings/outputs; maintain exact model, 2048/512 acceptance profile, reference hardware and safe resource enforcement. No case repeated without changed input or distinct objective.
+- [ ] Meaningful coding/agent/math and larger-context acceptance, clean peer provisioning, physical Android and all existing scope remain binding. No new deferral or release replacement.
+
 ## Completed milestones
 
 - [x] Original branded CPU voiceover application.

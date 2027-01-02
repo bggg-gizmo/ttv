@@ -203,3 +203,20 @@ Owner publication approval was received after the standalone 27B thinking valida
 ## Owner live GGUF regression — January 1, 2027
 
 Ordinary desktop loading and cancellation failed owner verification after publication, including the 7B workflow. The exact pre-push 904132b and installed 9c5aeda executables were inspected. Nine focused source tests pass for the polling/cancellation-feedback changes; a separate repair executable is staged. These are not proof that the underlying load stall or packaged cancellation is fixed. Preserve the prior bounded receipts, keep this live regression open, and do not restart or stop owner tests without explicit instruction. USB launch, the owner’s C: output choice, and default-off remote access remain binding. See [regression record](../benchmarks/owner-live-gguf-regression-20270101.json).
+
+## January 1 evening — ordinary native GGUF Send repair (issue #13)
+
+Source checkpoint `0a48e2d`, isolated frozen candidate SHA-256 `5cb7174f13b47bb2f46a7378c90564269299c4268aa1af797fa5ebe5572984e2` (118,823,359 bytes; 127/127 verified source inputs; 33 focused checks passed). [Sanitized ten-case evidence, including failures](../benchmarks/native-p0-gguf-20270101.json).
+
+| Candidate | Native gate | Result |
+| --- | --- | --- |
+| 7c15431 | 7B fresh thinking off | Inference and saved output succeeded; harness export-name assertion failed |
+| b72d24a | 7B fresh/long, thinking on/off | Four native plus restart passes; bounded synthetic long-history compaction |
+| 50d9c1a | 7B fresh thinking off | Inline transcript final visible; composer empty; Idle; owner witnessed pass |
+| 50d9c1a | 27B fresh thinking on | Two RAM-guard aborts after successful load; distinct memory availability |
+| 50d9c1a | 27B fresh thinking on | Previous 2 GiB inference disk reserve prevented generation; not RAM failure |
+| 5cb7174 | 27B fresh thinking on, standalone | PASS, native gate and restart both exit 0; actual reasoning/answer, host export and persistence |
+
+Minimum reference i5-1035G1 4C/8T, 16 GB, CPU-only; seven exact Qwen3.5 Heretic IQ3_XXS USB shards; 2048 context, 512 reply budget, batch/ubatch 32, no repack, 6 CPU threads; local authenticated loopback inference. Observed native metrics: 80.172 s backend startup, 0.063 s context preparation, 33.093 s first reasoning, 434.0 s first final text, 526.672 s total (533.375 s native elapsed), 267 completion tokens, 0.64 streamed tokens/s, peak worker working set 11,562,807,296 bytes and peak commit 1,526,337,536 bytes. Max GUI tick gap 0.297 s. Actual final 46 chars, reasoning 903 chars; viewport visible, composer empty, Idle, zero pending, matching host JSON/TXT and lock released. Restart preference check PASS; worker exit code 1 recorded separately, no unexpected cleanup. Phone access disabled, no idle listeners. Fresh means new backend, not controlled cold OS cache. Owner observation after closing desktop ChatGPT: roughly 11 GB available, dropping to roughly 9 GB before model load, distinct from instrumented measurements.
+
+Storage policy: 100 MiB hard floor for installed inference only, exact per-drive bytes; original sustained-low-RAM guard (768 MiB for 10 s), acquisition/build/download/training reserves retained. Owner-approved byte-identical duplicate model shards removed only from host after USB hash matches. No downloads or canonical installation changes. Host execution with USB-hosted weights, synthetic test history; actual USB launcher, exact owner profile, remaining 27B thinking-off/long gates, both-model cancellation phases and meaningful workload acceptance are still open. Earlier outcomes and screenshots remain separate by candidate hash. No claim of final issue resolution or new binary publication.

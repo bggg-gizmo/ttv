@@ -34,6 +34,12 @@
 
 ---
 
+## January 1, 2027 — native 27B feasibility milestone
+
+BG Gremlin Group demonstrated a complete local Qwen3.5 27B Heretic IQ3_XXS (seven USB-hosted GGUF shards) native GGUF Chat turn with thinking enabled on the binding minimum machine: Intel Core i5-1035G1 (4 cores/8 threads), 16 GB RAM, CPU-first, no required discrete GPU or cloud inference. The isolated repair executable ran from the host drive, not the canonical USB launcher. The model loaded in 80.172 s; first reasoning in 33.093 s, first final-answer text in 434.0 s, total workflow 526.672 s, 267 completion tokens at 0.64 tokens/s; peak worker working set 11,562,807,296 bytes (10.77 GiB). Native Send displayed 903 characters of model-returned reasoning separately and a visible 46-character final answer, kept the composer empty, returned Idle, saved JSON/TXT to the selected host destination, cleared pending turns, released the inference lock and restored the saved conversation/preferences after restart. Both validation processes exited zero; backend worker termination code was 1, recorded separately, with no unexpected owned worker cleanup. No phone listener at idle.
+
+Repair source [`0a48e2d`](https://github.com/bggg-gizmo/ttv/commit/0a48e2dda7d4b9a824d4ada97fe511b859eb6b24) and [sanitized native evidence](docs/benchmarks/native-p0-gguf-20270101.json) are on main. This is a bounded feasibility pass, not a new binary release or complete [issue #13](https://github.com/bggg-gizmo/ttv/issues/13) resolution. Published executable and canonical USB installation remain `9c5aeda`; the earlier 7B passes and 27B failures remain linked to their distinct executable hashes. Broader quality, long-history, cancellation, thinking-off, USB launch and peer installation remain open.
+
 ## What is TTV?
 
 TTV (Text to Various) is an integrated desktop environment for local artificial intelligence, creative media, voice synthesis, image processing, coding, model training and agent-assisted workflows.

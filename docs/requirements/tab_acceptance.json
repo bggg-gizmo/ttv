@@ -1664,9 +1664,10 @@
           "evidence": [
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
-            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior."
+          "verification_detail": "2027-01-01 bounded evidence: Actual 18 native studio entry points and reference sidebar/portable layout verified; this does not establish all workspace behavior. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Final native answer visible, separate reasoning and empty composer."
         },
         "T02": {
           "description": "Contextual sidebar",
@@ -1685,9 +1686,10 @@
             "docs/benchmarks/agent-chat-skills-be75602.json",
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
-            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance. 2027-01-01 bounded evidence: Shared ChatPane has saved Thinking and display-only Show reasoning, adjustable scale and split, and original actions; complete control integration remains open."
+          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance. 2027-01-01 bounded evidence: Shared ChatPane has saved Thinking and display-only Show reasoning, adjustable scale and split, and original actions; complete control integration remains open. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Thinking enabled and actual selected model, distinct from full control coverage."
         },
         "T04": {
           "description": "Approved additions",
@@ -1715,9 +1717,10 @@
           "evidence": [
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
-            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "2027-01-01 bounded evidence: 7B and exact Qwen3.5 27B Heretic IQ3_XXS selectors verified in this studio; no other models or tasks inferred."
+          "verification_detail": "2027-01-01 bounded evidence: 7B and exact Qwen3.5 27B Heretic IQ3_XXS selectors verified in this studio; no other models or tasks inferred. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Exact 27B model selection verified."
         },
         "T07": {
           "description": "Compatibility",
@@ -1755,9 +1758,10 @@
           "evidence": [
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
-            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "2027-01-01 bounded evidence: Actual paired fresh/hot and persisted native conversation replies, both modes, both exact models; broader coding/context/agent quality unverified."
+          "verification_detail": "2027-01-01 bounded evidence: Actual paired fresh/hot and persisted native conversation replies, both modes, both exact models; broader coding/context/agent quality unverified. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Native local inference completed and restarted; no idle worker/listener."
         },
         "T12": {
           "description": "Preview",
@@ -1770,9 +1774,10 @@
           "evidence": [
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
-            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "2027-01-01 bounded evidence: Real short final answers; genuine provider reasoning separately visible on 27B, none fabricated for 7B; long/other artifact outputs not established."
+          "verification_detail": "2027-01-01 bounded evidence: Real short final answers; genuine provider reasoning separately visible on 27B, none fabricated for 7B; long/other artifact outputs not established. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Actual 46-char answer and 903-char model reasoning; broader artifact tasks open."
         },
         "T14": {
           "description": "Output inspection",
@@ -1780,9 +1785,10 @@
           "evidence": [
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
-            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "2027-01-01 bounded evidence: Native rendered reply and separated reasoning verified; broader output inspection remains open."
+          "verification_detail": "2027-01-01 bounded evidence: Native rendered reply and separated reasoning verified; broader output inspection remains open. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Both screenshots verified, answer in viewport."
         },
         "T15": {
           "description": "Saving",
@@ -1790,9 +1796,10 @@
           "evidence": [
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
-            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "2027-01-01 bounded evidence: Additional actual saved conversation reply verified with matched owned process; all export formats/storage flows not established."
+          "verification_detail": "2027-01-01 bounded evidence: Additional actual saved conversation reply verified with matched owned process; all export formats/storage flows not established. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Host JSON/TXT artifact hash and restart verified; broader file tasks open."
         },
         "T16": {
           "description": "Opening outputs",
@@ -1805,9 +1812,10 @@
           "evidence": [
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
-            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "2027-01-01 bounded evidence: Actual startup elapsed/health, first generated/final and reply state measured; broader progress/streaming UX open."
+          "verification_detail": "2027-01-01 bounded evidence: Actual startup elapsed/health, first generated/final and reply state measured; broader progress/streaming UX open. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Actual timing and terminal Idle; GUI peak gap 0.297 s."
         },
         "T18": {
           "description": "Cancellation",
@@ -1825,9 +1833,10 @@
           "evidence": [
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
-            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "2027-01-01 bounded evidence: Bounded startup diagnostic log and memory-cancel evidence preserved; all error handling not established."
+          "verification_detail": "2027-01-01 bounded evidence: Bounded startup diagnostic log and memory-cancel evidence preserved; all error handling not established. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Previous RAM and disk guard failures retained; no cancellation pass inferred."
         },
         "T20": {
           "description": "Persistent settings",
@@ -1835,9 +1844,10 @@
           "evidence": [
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
-            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "2027-01-01 bounded evidence: Saved controls/defaults and adjustable scale; full cross-restart/settings acceptance not established."
+          "verification_detail": "2027-01-01 bounded evidence: Saved controls/defaults and adjustable scale; full cross-restart/settings acceptance not established. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Native restart preferences verified for isolated fresh profile."
         },
         "T21": {
           "description": "Layout persistence",
@@ -1855,9 +1865,10 @@
           "evidence": [
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
-            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "2027-01-01 bounded evidence: Measured resource profile, RAM min, peak working set/commit and model reuse; all workloads remain open."
+          "verification_detail": "2027-01-01 bounded evidence: Measured resource profile, RAM min, peak working set/commit and model reuse; all workloads remain open. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: 16 GB reference peak working set 10.77 GiB; 100 MiB inference-only floor and RAM guard retained."
         },
         "T23": {
           "description": "Permissions",
@@ -1875,9 +1886,10 @@
           "evidence": [
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
-            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "2027-01-01 bounded evidence: 35 targeted application regression tests passed for exact executable; broader suite not claimed."
+          "verification_detail": "2027-01-01 bounded evidence: 35 targeted application regression tests passed for exact executable; broader suite not claimed. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: 33 targeted source checks; exact isolated candidate native fresh 27B pass."
         },
         "T26": {
           "description": "Packaged verification",
@@ -1886,9 +1898,10 @@
             "docs/benchmarks/agent-chat-skills-be75602.json",
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
-            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json"
+            "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance. 2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions."
+          "verification_detail": "be75602 focused native controls, actual command broker, valid PDF/text/code exports, attachment extraction and local skill retrieval verified; not whole-studio acceptance. 2027-01-01 bounded evidence: 9c5aeda owner USB and reconstructed native startup/layout checks passed; no inference/output claim for untested studio functions. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Frozen native completion and restart exit zero for 5cb7174; not current published binary."
         },
         "T27": {
           "description": "Evidence and docs",
@@ -1897,9 +1910,10 @@
             "docs/benchmarks/dual-model-frozen-20261231.json",
             "docs/benchmarks/distribution-9c5aeda.json",
             "docs/benchmarks/owner-usb-delivery-9c5aeda-20261231.json",
-            "docs/benchmarks/publication-9c5aeda.json"
+            "docs/benchmarks/publication-9c5aeda.json",
+            "docs/benchmarks/native-p0-gguf-20270101.json"
           ],
-          "verification_detail": "2027-01-01 bounded evidence: Owner USB/frozen and reconstructed/publication evidence linked; full studio docs/owner acceptance open."
+          "verification_detail": "2027-01-01 bounded evidence: Owner USB/frozen and reconstructed/publication evidence linked; full studio docs/owner acceptance open. 2027-01-01 evening source 0a48e2d, isolated candidate 5cb7174: Ten-case evidence published with candidate identities, limits and failures."
         }
       },
       "current_source_milestones": {

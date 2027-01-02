@@ -141,4 +141,8 @@ All 1,153 unique IDs, original descriptions, source references, dependencies, ex
 - Physical Android device acceptance, remaining all-studio inference/output/interaction checks, applicable full regression, licensing/privacy/provenance and future owner acceptance. No new roadmap deferrals. No broader product completion claim.
 - Existing approved historical Image Studio/Image to Image/LongCat/Kontext exclusions remain only where explicitly authorized. All other original requirements remain binding.
 
-The [release checklist](../../RELEASE_CHECKLIST.md) and [verification index](../development/VERIFICATION.md) distinguish this verified public update from full product completion. 
+The [release checklist](../../RELEASE_CHECKLIST.md) and [verification index](../development/VERIFICATION.md) distinguish this verified public update from full product completion.
+
+## Subsequent January 1 evening checkpoint — 27B feasibility
+
+The daytime 9c5aeda reconciliation above remains historical, with original evidence and statuses preserved. Owner-authorized source and evidence push `0a48e2d` added a distinct native ordinary Send repair, not a released executable. The [ten native records](../benchmarks/native-p0-gguf-20270101.json) preserve earlier pass/failure cases and exact candidate boundaries. Latest candidate `5cb7174` passed fresh 27B thinking-on and restart on the 16 GB i5 reference with USB weights, separate reasoning/final transcript, host export, no pending and released lock. Earlier native 7B fresh/long and GUI outcomes belong to their earlier candidates. The registry and GGUF Chat matrix add direct bounded evidence links; no statuses are promoted, no descriptions or owner acceptance flags are edited, and no requirements are deferred. Full issue #13, actual USB launch, remaining modes and cancellation, peer installation and broader quality remain open.

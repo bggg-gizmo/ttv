@@ -34,6 +34,17 @@ See [verification and limitations](docs/development/VERIFICATION.md) and
 [roadmap](ROADMAP.md). The historical deadline remains in the originals; it does
 not independently authorize publication, scope changes or a false completion claim.
 
+## Issue #13 — native Send repair checkpoint (source on main)
+
+- [x] Verify isolated 27B fresh thinking-on native completion and restart on the 16 GB minimum reference with USB-hosted model, host executable, 2048 context/512 reply tokens. Candidate `5cb7174`; source `0a48e2d`; both validation exits zero. [Ten native run records](docs/benchmarks/native-p0-gguf-20270101.json).
+- [x] Preserve the four earlier 7B fresh/long on/off successes on candidate `b72d24a` and corrected inline GUI fresh-off success on `50d9c1a`; do not relabel these as current-candidate tests.
+- [x] Publish source-only repair and sanitized evidence; 127/127 source inputs hash-matched, 33 focused tests passed before final candidate. Installed-inference disk floor 100 MiB; RAM guard and build/download/training reserves unchanged.
+- [ ] Complete remaining distinct native 27B thinking-off and long history gates, both-model cancellation during loading/summary/generation, follow-up tasks, ordinary USB launch, owner output/restart and memory pressure gates. Reuse matching evidence; do not repeat successful tests without changed input or a distinct objective.
+- [ ] Verify meaningful math, coding/website, attachment and artifact workflows, larger contexts and broader agent quality separately; empty-cache peer and physical Android remain open.
+- [ ] Separately authorize any replacement of canonical USB or release asset publication after required gates. [Issue #13 remains open](https://github.com/bggg-gizmo/ttv/issues/13).
+
+No new scope deferral; all 1,153 requirements remain binding. The previous 9c5aeda release status below is historical evidence, not evidence that the reported native workflow regression is resolved.
+
 ## Historical prepared 9c5aeda review (publication state superseded)
 
 PASS for the targeted reconstructed-distribution gates. Original failed attempts remain in the evidence history. This is an unpublished candidate, not full product acceptance. See [owner review](docs/distribution/RELEASE_REVIEW_9c5aeda.md) and [exact evidence](docs/benchmarks/distribution-9c5aeda.json). Publication still requires explicit owner authorization.
